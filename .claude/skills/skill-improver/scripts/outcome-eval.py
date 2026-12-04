@@ -26,16 +26,26 @@ run and after the last, from each log's `rate_limit_event`. Plan usage is whole
 percents, includes anything else using the plan meanwhile, and is absent for
 API-key logins.
 
+One run per skill at a time: a second run for the same skill directory is
+refused while the first holds its lock. The skill's content hash is taken at
+start and checked before every phase and before the stamp is written; an edit
+mid-run stops the run without writing `evals/last-run.json`. Each phase's
+`claude plugin eval` runs in its own process group, and stopping this script
+(`outcome-eval.py --stop <skill-dir>`, or Ctrl-C) stops that group with it.
+
 `--write-benchmark` writes `evals/benchmark.plugin-eval.json` with
 `with_skill` / `without_skill` pass rates, which `eval-evidence.py` reads for the
 Dim 10 gate.
 """
 
 import argparse
+import fcntl
 import fnmatch
 import hashlib
 import json
+import os
 import shutil
+import signal
 import statistics as st
 import subprocess
 import sys
@@ -106,8 +116,84 @@ def run(plugin: Path, out: Path, a, ablation: str) -> dict:
         str(out),
     ]
     print("running:", " ".join(cmd), flush=True)
-    subprocess.run(cmd, check=False)
+    global CHILD
+    CHILD = subprocess.Popen(cmd, start_new_session=True)
+    try:
+        CHILD.wait()
+    finally:
+        CHILD = None
     return json.loads(out.read_text())
+
+
+CHILD: subprocess.Popen | None = None
+
+
+def stop_child(signum, _):
+    """Take the running eval's whole process group down with this script."""
+    if CHILD is not None and CHILD.poll() is None:
+        try:
+            os.killpg(CHILD.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    sys.exit(128 + signum)
+
+
+def lock_path(skill: Path) -> Path:
+    key = hashlib.sha256(str(skill).encode()).hexdigest()[:16]
+    return Path(tempfile.gettempdir()) / f"outcome-eval-{skill.name}-{key}.lock"
+
+
+def take_lock(skill: Path):
+    """Hold an exclusive lock for this skill directory, or None when taken.
+
+    The lock lives outside the repo, so `make stage` can never pick it up, and
+    the kernel drops it when the process dies, however it dies.
+    """
+    fd = os.open(lock_path(skill), os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        holder = os.read(fd, 64).decode(errors="replace").strip()
+        os.close(fd)
+        return None, holder
+    os.ftruncate(fd, 0)
+    os.write(fd, str(os.getpid()).encode())
+    return fd, ""
+
+
+def stop_run(skill: Path) -> int:
+    """Stop the run that holds this skill's lock, and its eval with it."""
+    fd, holder = take_lock(skill)
+    if fd is not None:
+        os.close(fd)
+        print(f"outcome-eval: no run in progress for {skill.name}")
+        return 0
+    pid = int(holder) if holder.isdigit() else 0
+    try:
+        cmdline = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        cmdline = b""
+    if not pid or b"outcome-eval.py" not in cmdline:
+        print(f"outcome-eval: lock holder {holder!r} is not an outcome-eval run")
+        return 1
+    os.kill(pid, signal.SIGTERM)
+    print(f"outcome-eval: stopped run {pid} for {skill.name}")
+    return 0
+
+
+class ContentChanged(Exception):
+    pass
+
+
+def guard(skill: Path, start_hash: str, phase: str) -> None:
+    """Stop before spending on a phase when the skill changed since start."""
+    now = content_hash(skill)
+    if now != start_hash:
+        raise ContentChanged(
+            f"skill content changed during the run (before {phase}: "
+            f"{start_hash} -> {now}). Stopped; evals/last-run.json not written. "
+            "Finish all edits, then run once."
+        )
 
 
 def run_scores(result: dict, arm: str) -> dict:
@@ -526,6 +612,35 @@ def selfcheck() -> int:
         "low",
         "loses",
     ]
+    # One run per skill: a second lock on the same directory is refused and
+    # names the holder; it is free again once the first is released.
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp) / "some-skill"
+        d.mkdir()
+        fd, _ = take_lock(d)
+        assert fd is not None
+        again, holder = take_lock(d)
+        assert again is None and holder == str(os.getpid()), (again, holder)
+        os.close(fd)
+        fd2, _ = take_lock(d)
+        assert fd2 is not None
+        os.close(fd2)
+
+    # An edit during the run stops it before the next phase.
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp) / "s"
+        d.mkdir()
+        subprocess.run(["git", "init", "-q", str(d)], check=True)
+        (d / "SKILL.md").write_text("---\nname: s\n---\nbody one\n")
+        h = content_hash(d)
+        guard(d, h, "unchanged")
+        (d / "SKILL.md").write_text("---\nname: s\n---\nbody two\n")
+        try:
+            guard(d, h, "the main run")
+            raise AssertionError("guard missed a content change")
+        except ContentChanged:
+            pass
+
     print("selfcheck: all assertions passed")
     return 0
 
@@ -560,11 +675,18 @@ def main() -> int:
     ap.add_argument("--natural", action="store_true")
     ap.add_argument("--write-benchmark", action="store_true")
     ap.add_argument("--selfcheck", action="store_true")
+    ap.add_argument(
+        "--stop",
+        action="store_true",
+        help="Stop the run in progress for this skill, with its eval workers.",
+    )
     a = ap.parse_args()
     if a.selfcheck:
         return selfcheck()
     if not a.skill:
         ap.error("skill directory required")
+    if a.stop:
+        return stop_run(a.skill.resolve())
     if not a.judge_model:
         a.judge_model = "sonnet" if a.write_benchmark else "haiku"
     skill = a.skill.resolve()
@@ -581,6 +703,31 @@ def main() -> int:
         ]
         if not evals:
             ap.error(f"--case {a.case!r} matches no case in evals.json")
+    lock, holder = take_lock(skill)
+    if lock is None:
+        print(
+            f"outcome-eval: another run for {name} is in progress (pid "
+            f"{holder or '?'}). Wait for it, or stop it with: "
+            f"{Path(__file__).name} --stop {skill}",
+            file=sys.stderr,
+        )
+        return 2
+    signal.signal(signal.SIGTERM, stop_child)
+    signal.signal(signal.SIGINT, stop_child)
+    start_hash = content_hash(skill)
+    print(
+        f"outcome-eval: pid {os.getpid()}, content {start_hash}; stop with: "
+        f"{Path(__file__).name} --stop {skill}",
+        flush=True,
+    )
+    try:
+        return measure(a, ap, skill, name, evals, start_hash)
+    except ContentChanged as e:
+        print(f"outcome-eval: {e}", file=sys.stderr)
+        return 3
+
+
+def measure(a, ap, skill: Path, name: str, evals: list, start_hash: str) -> int:
     stamp_path = skill / "evals" / "last-run.json"
     try:
         stamp = json.loads(stamp_path.read_text())
@@ -600,6 +747,7 @@ def main() -> int:
                 "without --with-only."
             )
     work = Path(tempfile.mkdtemp(prefix=f"outcome-eval-{name}-results."))
+    guard(skill, start_hash, "the main run")
     main_res = run(
         build_plugin(skill, evals, name, a.natural),
         work / "current.json",
@@ -616,6 +764,7 @@ def main() -> int:
         # The cheap judge fails long answers that meet a check. A weak case is
         # run again, both arms, and the sonnet-judged result replaces it.
         print(f"second opinion (sonnet judge) on: {', '.join(doubted)}")
+        guard(skill, start_hash, "the second opinion")
         again = run(
             build_plugin(
                 skill, [e for e in evals if case_key(e) in doubted], name, a.natural
@@ -658,6 +807,7 @@ def main() -> int:
                 input=arc,
                 check=True,
             )
+        guard(skill, start_hash, "the --against run")
         ref_res = run(
             build_plugin(other, evals, name, a.natural),
             work / "against.json",
@@ -700,12 +850,15 @@ def main() -> int:
             }
     if means["current"] is not None and means["without"] is not None:
         # Every measured run leaves a stamp tied to the content it ran against,
-        # so a later check can tell whether the skill changed since.
+        # so a later check can tell whether the skill changed since. The hash is
+        # the one measured, re-checked here: an edit after the last phase would
+        # otherwise stamp text no run ever saw.
+        guard(skill, start_hash, "writing the stamp")
         (skill / "evals" / "last-run.json").write_text(
             json.dumps(
                 {
                     "date": date.today().isoformat(),
-                    "content_hash": content_hash(skill),
+                    "content_hash": start_hash,
                     "cases": [case_key(e) for e in evals],
                     "runs_per_case": a.runs,
                     "model": a.model,
