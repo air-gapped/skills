@@ -325,6 +325,7 @@ Limits and grant semantics SKILL.md acts on (Mode 1 Step 3 permissions, Mode 2 f
 | tonitangpotato/autoresearch-engram | https://github.com/tonitangpotato/autoresearch-engram | Persistent cross-session memory, frequency-weighted retrieval | 2026-10-27 | `master`. The GitHub default branch is `feat/engram-memory`; those are the only two branches and `main` does not exist |
 | sentient-agi/EvoSkill | https://github.com/sentient-agi/EvoSkill | Evolves reusable skills from failed trajectories; Claude Code / Codex / OpenCode / OpenHands / Goose | 2026-10-27 | main |
 | Rehearse | https://arxiv.org/abs/2607.27687 | Confidence cliff in autoresearch loops, and comparing candidates before execution | 2026-10-27 | 2026-07-30 |
+| Agent Management Science (ASRI blog) | https://agent-sciences.org/blog/ams/ | Blog post; re-evaluation of optimizer edits (winner's curse). Full paper announced, not out | 2026-12-04 | 2026-12-01 |
 
 ## Eval-Driven Development
 

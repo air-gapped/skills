@@ -79,7 +79,8 @@ Don't gate on this; just note it so the user can choose.
 the iteration cap: a 5-minute verifier over 20 iterations is ~1.7 hours of compute
 plus the agent's own token spend, and the loop is designed to run unattended.
 Triple that product if Step 2's noise floor turns out to force median-of-3 runs
-per iteration. State the figure when presenting the configuration. If it exceeds
+per iteration, and add one more verifier pass per kept change (step 6 confirms
+every keep). State the figure when presenting the configuration. If it exceeds
 what the user has agreed to, lower `--max` or make the verifier cheaper (smaller
 input, fewer trials) *before* starting — mid-loop budget changes invalidate the
 baseline that every recorded delta is measured against.
@@ -159,7 +160,14 @@ LOOP:
      nothing (`references/experiment-loop.md` §Reward Hacking).
 
   6. DECIDE:
-     - IMPROVED beyond the noise floor: Keep the commit as new baseline. Log "kept".
+     - IMPROVED beyond the noise floor: CONFIRM before keeping. Run the
+       verifier again on the same commit, the same way as step 4 (one run, or
+       median of 3). Keep only if the confirmation also beats the baseline by
+       more than the noise floor, and record the confirmation as the new
+       baseline, never the first number: that one was selected for being high,
+       and a lucky baseline makes every later real gain look like a discard.
+       Log "kept". On a failed confirmation: revert as for REGRESSED, log
+       "discarded-unconfirmed" with both numbers.
        **Anomaly check:** If delta >3x rolling average of kept deltas AND
        follows 3+ consecutive discards, flag: `⚠ ANOMALY: delta=X is Nx rolling
        avg after plateau — inspect for reward hacking.` Pause one iteration to

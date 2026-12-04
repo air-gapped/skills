@@ -122,6 +122,14 @@ Descendants whose contribution is a specific loop mechanism rather than a port.
   checking them against the nearest results.tsv rows rather than committing to
   the first idea — the correction is cheap because results.tsv is already the
   memory it needs.
+- [Agent Management Science](https://agent-sciences.org/blog/ams/) (ASRI,
+  Stanford / Northeastern, 2026-12-01, blog; paper announced) — re-evaluated
+  150 edits that beat their parent during GEPA, MetaHarness and AdaEvolve runs
+  on τ²-Bench: 22% kept an advantage of at least one standard error, 71% fell
+  inside it, 7% were worse. Names it the winner's curse / superstitious
+  learning: the optimizer keeps noise and raises the bar for later
+  candidates. The mechanism behind Mode 1 DECIDE confirming every keep with a
+  fresh run and recording the confirmation, not the selected number.
 
 ## Swarm / Distributed
 

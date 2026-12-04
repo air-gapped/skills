@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-04",
+  "content_hash": "78d59ffdf3126891",
+  "cases": [
+    "04-resume-stalled-parser-run",
+    "05-image-resize-speedup-doesnt-transfer"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "04-resume-stalled-parser-run": "sonnet",
+    "05-image-resize-speedup-doesnt-transfer": "haiku"
+  },
+  "with_skill": 0.5833,
+  "without_skill": 0.5556,
+  "without_from": "this run",
+  "baselines": {
+    "04-resume-stalled-parser-run": {
+      "score": 0.2778,
+      "id": "70f4113f7fab",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-04"
+    },
+    "05-image-resize-speedup-doesnt-transfer": {
+      "score": 0.8333,
+      "id": "3afb368717a7",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-04"
+    }
+  }
+}
