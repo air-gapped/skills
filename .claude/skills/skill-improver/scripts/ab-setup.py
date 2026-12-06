@@ -64,7 +64,10 @@ def setup(ref: str, skill: Path) -> tuple[Path, Path]:
             os.utime(Path(root) / n, (EPOCH, EPOCH), follow_symlinks=False)
     os.utime(ab, (EPOCH, EPOCH))
 
-    text = (top / ".claude" / "agents" / "skill-comparator.md").read_text()
+    own = Path(__file__).resolve().parents[3] / "agents" / "skill-comparator.md"
+    text = (
+        own if own.exists() else top / ".claude" / "agents" / "skill-comparator.md"
+    ).read_text()
     m = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S)
     if not m:
         sys.exit("skill-comparator.md has no frontmatter")
