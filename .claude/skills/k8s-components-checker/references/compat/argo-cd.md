@@ -5,8 +5,8 @@
 - **Truth source type:** `published_matrix`
 - **Axis type:** `single`
 - **min_tracked_version:** 3.0
-- **Last sifted:** 2026-11-25 — `gh release list`, repo security advisories, `tested-kubernetes-versions.md` at v3.6.3 / v3.5.9 / v3.4.15 / v3.3.19, upgrade docs 3.4→3.5 and 3.5→3.6, v3.3.19 / v3.6.0 / v3.6.3 release notes.
-- **Last release-verified (gh):** 2026-11-25 — releases and security advisories of 3.3–3.6 enumerated; ceilings v3.6.3 / v3.5.9 / v3.4.15 / v3.3.19 (final).
+- **Last sifted:** 2026-12-07 — v3.6.4 / v3.5.10 / v3.4.16 release notes (2026-12-01/02; only v3.6.4 lists a breaking change), security advisories (none published after 2026-11-24), `tested-kubernetes-versions.md@v3.6.4` (windows unchanged). Previous: 2026-11-25 — `gh release list`, repo security advisories, `tested-kubernetes-versions.md` at v3.6.3 / v3.5.9 / v3.4.15 / v3.3.19, upgrade docs 3.4→3.5 and 3.5→3.6, v3.3.19 / v3.6.0 / v3.6.3 release notes.
+- **Last release-verified (gh):** 2026-12-07 — releases and security advisories of 3.3–3.6 enumerated; ceilings v3.6.4 / v3.5.10 / v3.4.16 / v3.3.19 (final). Security floors unchanged (v3.6.3 / v3.5.9 / v3.4.15).
 - **2026-09-15 RETRACTION of the 2026-05-30 "operator correction".** That note claimed the 3.2
   line ended at **v3.2.6**, that it never received the CVE-2026-42880 backport, and that
   `v3.2.10` / `v3.2.12` **do not exist**. All three are false. The 3.2 line runs to **v3.2.12**
@@ -38,7 +38,7 @@
 
 Tested-Kubernetes-versions matrix at v3.6.3 lists only v3.4 / v3.5 / v3.6 (v3.3.19 lists 3.1–3.3, v3.4.15 lists 3.2–3.4). v3.0 / v3.1 rows pulled from `release-3.0` / `release-3.1` historical docs. **Both v3.0 and v3.1 are EOL upstream** (v3.0 EOL 2026-02-02 at v3.0.23; v3.1 EOL 2026-05-06 at v3.1.16) — encountering either is an automatic ✗ blocker, but the rows are kept for migration-path planning. See companion skill `argo-cd-apps` for application-authoring detail; this file is k8s-compat only.
 
-## 3.6 (GA 2026-11-03, latest: v3.6.3, 2026-11-24 — current minor)
+## 3.6 (GA 2026-11-03, latest: v3.6.4, 2026-12-02 — current minor)
 
 - **Security floor:** v3.6.3 (2026-11-24 advisories — header). v3.6.0 carries the 2026-11-20 fixes; release candidates rc1 / rc2 are affected by earlier advisories (rc1: 2026-10-07 batch; rc1 + rc2: tar-symlink) — never run an RC.
 - **k8s floor:** 1.34 – 1.37 (tested-versions matrix at v3.6.3) — a 3.6 bump drops k8s 1.33.
@@ -49,9 +49,10 @@ Tested-Kubernetes-versions matrix at v3.6.3 lists only v3.4 / v3.5 / v3.6 (v3.3.
   - `argocd app diff --local --server-side-generate` default `--local-include` gains `*.tpl` and `Chart.lock`; a custom `--local-include` replaces the defaults entirely.
   - Progressive Sync: before stepping, the ApplicationSet controller annotates all owned Applications for refresh and waits — slower step progression with many Applications.
   - GitOps Promoter `PromotionStrategy` / `ChangeTransferPolicy` report `Healthy` (was `Progressing`) while a promotion is in flight.
+- **Breaking from v3.6.4** (#31338, fixes #31038): resources excluded by `resource.selectors` (new in 3.6.0) are dropped from the target state, like `resource.exclusions` — they are no longer created or updated, and existing ones are left in place, not pruned. On 3.6.0–3.6.3 they were still applied; an Application that relied on that stops managing those objects at 3.6.4.
 - **CRD migrations:** none (API change: ephemeral `configHash` on `Cluster`).
 
-## 3.5 (GA 2026-08-04, latest: v3.5.9, 2026-11-24 — supported, previous minor)
+## 3.5 (GA 2026-08-04, latest: v3.5.10, 2026-12-01 — supported, previous minor)
 
 - **Security floor:** v3.5.9 (2026-11-24 advisories — header).
 - **k8s floor:** 1.33 – 1.36 (tested-versions matrix at v3.5.9; unchanged).
@@ -65,7 +66,7 @@ Tested-Kubernetes-versions matrix at v3.6.3 lists only v3.4 / v3.5 / v3.6 (v3.3.
   - GnuPG verification replaced by Source Integrity; `AppProject.spec.signatureKeys` deprecated (legacy config still works with a warning).
 - Its GA date is what put 3.2 out of support — see the EOL rule in the header.
 
-## 3.4 (latest: v3.4.15, 2026-11-24 — supported, oldest supported minor)
+## 3.4 (latest: v3.4.16, 2026-12-01 — supported, oldest supported minor)
 
 - **Security floor:** v3.4.15 (2026-11-24 advisories — header). Also fixes GHSA-jj8j-82j2-7ph7 at 3.4.7 (see § 3.5).
 - **Helm release names are validated from v3.4.15** (header) — the first patch in this line that can fail manifest generation for an Application with an invalid `releaseName`.

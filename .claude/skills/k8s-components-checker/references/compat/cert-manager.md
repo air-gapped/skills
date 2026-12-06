@@ -21,7 +21,7 @@ registry's "current + prior 2 minors" floor). 1.21 EOLs at the release of 1.23.
 | 1.20 | 2026-03-10 | 1.32 – 1.35 | current |
 | 1.19 | 2025-10-07 | 1.31 – 1.35 | EOL 2026-07-08 |
 
-**k8s floor moved to 1.33 in 1.21** — a cluster on 1.32 can run 1.20 but not 1.21. **When 1.22 GAs, 1.20 reaches EOL** (support table: 1.20 EOL = release of 1.22) — a 1.20 landing is temporary. Vendor-only: Palo Alto Networks sells a **1.17 LTS** (EOL 2027-02-03); the community 1.17 line is EOL (2025-10-07) and the matrix gives it no k8s 1.34+ overlap.
+**k8s floor moved to 1.33 in 1.21** — a cluster on 1.32 can run 1.20 but not 1.21. **When 1.22 GAs, 1.20 reaches EOL** (support table: 1.20 EOL = release of 1.22) — a 1.20 landing is temporary. 1.22 is listed for ~Nov 2026 and only `v1.22.0-alpha.0` exists (2026-12-07): 1.20 EOL can arrive any week, so land on 1.21.3, not 1.20.5. Vendor-only: Palo Alto Networks sells a **1.17 LTS** (EOL 2027-02-03); the community 1.17 line is EOL (2025-10-07) and the matrix gives it no k8s 1.34+ overlap.
 
 ## 1.21.0 (2026-07-08)
 

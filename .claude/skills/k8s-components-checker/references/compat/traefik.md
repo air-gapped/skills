@@ -5,7 +5,7 @@
 - **Truth source type:** `release_notes`
 - **Axis type:** `single`
 - **min_tracked_version:** 2.11
-- **Last sifted:** 2026-11-25 — read: v3.8.0 release body, `docs/content/migrate/v3.md` at v3.8.0 and v3.7.20, `docs/content/deprecation/releases.md` at master and v3.8.0, release notes v3.7.17–v3.7.20 and v2.11.61–v2.11.64, `gh api repos/traefik/traefik/security-advisories`, `go.mod` at v3.8.0 / v3.7.20 / v2.11.64.
+- **Last sifted:** 2026-12-07 — `deprecation/releases.md` at master now carries the 3.8 row (3.7 active support ended 2026-11-23); no new release or advisory since 2026-11-24. Previous: 2026-11-25 — read: v3.8.0 release body, `docs/content/migrate/v3.md` at v3.8.0 and v3.7.20, `docs/content/deprecation/releases.md` at master and v3.8.0, release notes v3.7.17–v3.7.20 and v2.11.61–v2.11.64, `gh api repos/traefik/traefik/security-advisories`, `go.mod` at v3.8.0 / v3.7.20 / v2.11.64.
 - **Last release-verified:** 2026-11-25 (`gh release list --repo traefik/traefik`: v3.8.0 `isLatest`, v3.7.20, v2.11.64 — all 2026-11-23; v3.8.0-rc.1..rc.3 are pre-releases)
 
 > ## Verdict shortcut — land on `v3.7.20` or `v3.8.0`; everything older is inside open advisories
@@ -14,11 +14,12 @@
 > includes *every* release of 3.0 through 3.6 — is inside published advisories, and on every line except
 > 3.7 / 3.8 there is no patch and never will be.
 >
-> Upstream's own support table (`docs/content/deprecation/releases.md` at master, read 2026-11-25; it has **no 3.8 row yet**):
+> Upstream's own support table (`docs/content/deprecation/releases.md` at master, read 2026-12-07):
 >
 > | Line | Active support | Security support |
 > |------|----------------|------------------|
-> | **3.7** | **Yes** | **Yes** |
+> | **3.8** | **Yes** | **Yes** |
+> | 3.7 | **ended 2026-11-23** | Yes (no end date published) |
 > | 3.6 | ended 2026-05-07 | **ended 2026-08-16** |
 > | 3.5 / 3.4 / 3.3 / 3.2 / 3.1 / 3.0 | ended | **No** |
 > | 2.11 | ended 2025-04-29 | stated end **2026-09-07** (patches continue, see below) |
@@ -83,12 +84,12 @@ consolidated the dedicated `service.type` / `loadBalancerSourceRanges` / `extern
 `type: LoadBalancer`). Re-diff `helm show values` against your overrides on every
 chart-major bump.
 
-Community support window per `deprecation/releases.md` (master, read 2026-11-25; **no 3.8 row yet**):
+Community support window per `deprecation/releases.md` (master, read 2026-12-07):
 
 | Minor | Released   | Active support       | Security support |
 |-------|------------|----------------------|------------------|
-| 3.8   | 2026-11-23 | not in upstream table | advisories name v3.8.0 as the patched release |
-| 3.7   | 2026-05-05 | Yes                  | Yes              |
+| 3.8   | 2026-11-23 | Yes                  | Yes              |
+| 3.7   | 2026-05-05 | Ended 2026-11-23     | Yes (no end date published) |
 | 3.6   | 2025-11-07 | Ended 2026-05-07     | Ended 2026-08-16 |
 | 3.5   | 2025-07-23 | Ended 2025-11-07     | None             |
 | 3.4   | 2025-05-05 | Ended 2025-07-23     | None             |
@@ -98,7 +99,7 @@ Community support window per `deprecation/releases.md` (master, read 2026-11-25;
 | 3.0   | 2024-04-29 | Ended 2024-07-15     | None             |
 | 2.11  | 2024-02-12 | Ended 2025-04-29     | Stated end 2026-09-07; patches continue (v2.11.64) |
 
-Upstream's stated rule (as of v3.6): every minor is supported 6 months from GA; the last minor before a new major gets 2 years. The table has not been updated for 3.8, so confirm a line's coverage from the advisories endpoint, not the table.
+Upstream's stated rule (as of v3.6): every minor is supported 6 months from GA; the last minor before a new major gets 2 years. 3.7 is now security-only: for a new landing prefer **v3.8.0+**, which covers the next hops; v3.7.20 is valid but its security support will end without a further minor of runway.
 
 2.11 is past its stated community support end — flag any 2.x sighting as `✗ blocker` and route operators to v2-to-v3 migration. v3 is
 backward-compatible with v2 router syntax (`core.defaultRuleSyntax: v2`), so the

@@ -6,8 +6,8 @@
 - **Truth source type:** `release_notes`
 - **Axis type:** `single`
 - **min_tracked_version:** 18.2
-- **Last sifted:** 2026-11-25 (Umbrella 21.2.0 section added; Tentacle 20.2.5; Squid 19.2.7 EOL moved to 2026-12-02; from `doc/releases/{umbrella,tentacle,squid}.rst`, `releases.yml`, `index.rst` and `require-osd-release.rst` on `ceph/ceph` main). Previous: 2026-10-27 (Squid 19.2.7 added; Tentacle still 20.2.4); before that 2026-09-15 (point releases and EOL dates re-read from the prose release notes; k8s axis unchanged since 2026-07-21, where it was re-derived via `compat/rook.md` — Rook 1.20 adds no new Ceph-minor constraint beyond 1.19's Squid v19.2.0+ / Tentacle v20.2.1+ pairing)
-- **Last release-verified:** 2026-11-25 — Umbrella 21.2.0 (2026-10-28), Tentacle 20.2.5 (2026-11-02), Squid 19.2.7 (2026-10-12), Reef 18.2.8 (2026-03-20, final); same figures on `docs.ceph.com/en/latest/releases/` and `releases.yml`.
+- **Last sifted:** 2026-12-07 (`releases.yml` and `doc/releases/{umbrella,tentacle,squid}.rst` on main re-read: no new point release; Squid `target_eol` 2026-12-02 passed, no `actual_eol` yet). Previous: 2026-11-25 (Umbrella 21.2.0 section added; Tentacle 20.2.5; Squid 19.2.7 EOL moved to 2026-12-02; from `doc/releases/{umbrella,tentacle,squid}.rst`, `releases.yml`, `index.rst` and `require-osd-release.rst` on `ceph/ceph` main). Previous: 2026-10-27 (Squid 19.2.7 added; Tentacle still 20.2.4); before that 2026-09-15 (point releases and EOL dates re-read from the prose release notes; k8s axis unchanged since 2026-07-21, where it was re-derived via `compat/rook.md` — Rook 1.20 adds no new Ceph-minor constraint beyond 1.19's Squid v19.2.0+ / Tentacle v20.2.1+ pairing)
+- **Last release-verified:** 2026-12-07 — unchanged since 2026-11-25: Umbrella 21.2.0 (2026-10-28), Tentacle 20.2.5 (2026-11-02), Squid 19.2.7 (2026-10-12), Reef 18.2.8 (2026-03-20, final); same figures on `docs.ceph.com/en/latest/releases/` and `releases.yml`.
 
 **k8s axis collapses through Rook.** Ceph itself has no k8s version dependency
 — it is daemon software. The operator-axis is `Rook minor → Ceph minor` and
@@ -17,8 +17,8 @@ protocol changes, removed modules, and EOL. For "can I run Ceph X on k8s Y",
 read `compat/rook.md`.
 
 Three lines active as of 2026-11-25: Umbrella (21.2.x — newest, GA 2026-10-28),
-Tentacle (20.2.x — current for production) and Squid (19.2.x — EOL estimated
-2026-12-02). Reef (18.2.x) is **archived** upstream — no bug fixes, no
+Tentacle (20.2.x — current for production) and Squid (19.2.x — target EOL
+2026-12-02, passed; no further release expected). Reef (18.2.x) is **archived** upstream — no bug fixes, no
 backports. The mons now accept only `squid`, `tentacle` and `umbrella` as
 `ceph osd require-osd-release` targets.
 
@@ -137,7 +137,7 @@ and the only way out is redeploying the mgrs on the previous image. Target
 - **EOL:** **2027-06-01** (upstream estimate, stated in the releases index —
   supersedes this file's earlier ~2027-11 guess from cadence).
 
-## 19.2.7 / Squid (GA 2024-09-26, latest 19.2.7 2026-10-12; EOL est. 2026-12-02)
+## 19.2.7 / Squid (GA 2024-09-26, latest 19.2.7 2026-10-12; target EOL 2026-12-02, passed)
 
 - **19.2.7 (2026-10-12, `doc/releases/squid.rst`):** backport release, upstream recommends all users update. No new upgrade gate. RGW: `rgw_gc_max_objs` becomes startup-only (runtime changes ignored until restart); multisite now syncs bucket `obj_lock` settings. Rook pairing unchanged (Squid v19.2.0+ on Rook 1.19–1.21). The 19.2.6 multisite RGW-settings-before-upgrade caveat (`compat/rook.md`) still applies when coming from below 19.2.6.
 - **RGW SigV4 clients:** 19.2.6 / 20.2.4 reject minio-go and other clients sending an unsigned `Content-Type` or `x-amz-content-sha256` (`403 AccessDenied`); fixed in 19.2.7, 20.2.5 and 21.2.0 → `ceph-s3`. Mimir verdict → `compat/mimir.md` § Object storage.
@@ -170,9 +170,10 @@ and the only way out is redeploying the mgrs on the previous image. Target
 - **Point releases since 19.2.3:** 19.2.4 (2026-06-01), 19.2.5 (2026-07-14),
   19.2.6 (2026-08-19). **19.2.6 carries the same four-CVE hotfix as 20.2.4.**
   No avoid-this-release warning on any of the three.
-- **EOL:** **2026-12-02** (upstream estimate, `releases.yml`; moved from
-  2026-10-31). Within weeks of this sift — treat Squid as a migration source,
-  not a destination; the target is Tentacle 20.2.5.
+- **EOL:** target date **2026-12-02 has passed** (`releases.yml` `target_eol`,
+  moved from 2026-10-31). Upstream has not yet recorded an `actual_eol` and
+  published no 19.2.8 (re-read 2026-12-07). Treat Squid as end-of-life: a
+  migration source, not a destination; the target is Tentacle 20.2.5.
 
 ## 18.2.8 / Reef (GA 2023-08-07, final point release 18.2.8 2026-03-20)
 

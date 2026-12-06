@@ -5,8 +5,8 @@
 - **Truth source type:** `release_notes`
 - **Axis type:** `multi` — axis 1 = bundled stack (embedded RKE2, KubeVirt, Longhorn, SLE Micro all move together with the Harvester version); axis 2 = management plane (which Rancher community minor manages this Harvester + the pinned `harvester-ui-extension`)
 - **min_tracked_version:** 1.5.0
-- **Last sifted:** 2026-11-25 (read the v1.9.1 GA release notes and their fixed-issue list, v1.8.2 / v1.7.3 security sections, v1.10.0-rc3 notes, and the SUSE per-line matrix pages 1.5–1.9). Previous: 2026-10-27 (guest RKE2 ranges for 1.6/1.7 and the 1.9 CSI floor re-read from the SUSE per-line pages)
-- **Last release-verified:** 2026-11-25 (`gh release list/view` against `harvester/harvester`; GHSA advisories re-read via `gh api`; generated.json compat.py sync 2026-11-25)
+- **Last sifted:** 2026-12-07 (release list: v1.9.1 still newest stable, v1.10.0-rc4 new; SUSE per-line pages 1.5–1.9 unchanged; #11356 / #11615 closed with verified fixes, #11741 open). Previous: 2026-11-25 (read the v1.9.1 GA release notes and their fixed-issue list, v1.8.2 / v1.7.3 security sections, v1.10.0-rc3 notes, and the SUSE per-line matrix pages 1.5–1.9). Previous: 2026-10-27 (guest RKE2 ranges for 1.6/1.7 and the 1.9 CSI floor re-read from the SUSE per-line pages)
+- **Last release-verified:** 2026-12-07 (newest stable unchanged; Previous: 2026-11-25 — `gh release list/view` against `harvester/harvester`; GHSA advisories re-read via `gh api`; generated.json compat.py sync 2026-11-25)
 
 ## Community editions and lifecycle (load-bearing — corrected 2026-06-02)
 
@@ -75,7 +75,7 @@ The `harvester-ui-extension` is shipped *inside* the Harvester release for the e
 - **Known issue at release:** `harvester#11741` — node promotion never completes after the cluster is imported into an external Rancher.
 - **Guest-cluster floor:** unchanged from 1.9.0 (CSI driver ≥ `v0.1.31`, cloud provider `v0.2.15`, guest RKE2 ≥ `v1.34.11+rke2r1` / `v1.35.8+rke2r1` / `v1.36.4+rke2r1`; SUSE per-line page `harvester-v1-9-x`, which still lists only v1.9.0 as of 2026-11-25).
 - **Upgrade ordering:** unchanged — external Rancher on a supported v2.15 patch first; 1.8.x → 1.9.x directly; 1.9.x → 1.9.y for y greater than x (Harvester docs "Upgrade paths").
-- **Upcoming:** `v1.10.0-rc3` (2026-11-21) is a pre-release the notes say not to upgrade to or from (Longhorn v1.13.0, KubeVirt v1.9.0, RKE2 `v1.36.6+rke2r1`, embedded Rancher v2.15.3). Not in scope for verdicts.
+- **Upcoming:** `v1.10.0-rc4` (2026-11-28) is the newest pre-release; the notes say not to upgrade to or from it. rc3 (2026-11-21) bundled Longhorn v1.13.0, KubeVirt v1.9.0, RKE2 `v1.36.6+rke2r1` and embedded Rancher v2.15.3. No SUSE matrix page pairs any Harvester line with Rancher 2.16 yet. Not in scope for verdicts.
 
 ## 1.9.0 (superseded by 1.9.1)
 
