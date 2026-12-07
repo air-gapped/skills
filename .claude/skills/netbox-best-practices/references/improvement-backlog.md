@@ -69,6 +69,16 @@ claim and the v1-token-removal-at-**v5.0** schedule stand unchanged.
 
 ## Open
 
+- **Ansible writes into a netbox-branching branch** — `source-of-truth-git.md`
+  says `headers: {X-NetBox-Branch: …}` should work (the option is merged into
+  every request) but marks it unverified. Run one `netbox_device` task with the
+  header against a branch, confirm the object exists only in the branch.
+  Blocker: needs a NetBox 4.7 with netbox-branching 1.2.x installed; none is
+  available (checked 2026-12-08).
+- **netbox.netbox 4.0.0 final** — when released, re-check ansible_modules#1634
+  and move the "writes" row in `source-of-truth-git.md` from "once final" to
+  the released version. Blocker: 4.0.0 not released (rc.2 only, 2026-12-08).
+
 - **HA/replicas/media-persistence coverage** (Dim 5) — netbox-chart replicas >1
   requires RWX media storage (or S3-style media backend); chart issues track
   upgrade-path and securityContext recurrences. Needs researched, verified

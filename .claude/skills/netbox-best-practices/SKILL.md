@@ -1,24 +1,25 @@
 ---
 name: netbox-best-practices
 description: >-
-  NetBox 4.2-4.7 deployment and upgrade knowledge the official netboxlabs/skills marketplace does not cover — deploying or upgrading NetBox on Kubernetes with the netbox-community helm chart (netbox-chart), external PostgreSQL/valkey wiring, API token bootstrap on 4.5+ (nbt_ v2 tokens), plugin installation in the official image, version-migration planning across 4.2-4.7, module type profiles, front/rear port (patch panel) API changes, and OIDC/SSO group-to-role mapping. Gap-filler only: for general NetBox data modeling, IPAM design, Diode, validation, or turning an auth backend on in the first place, prefer the official netbox-administration skill.
+  NetBox 4.2-4.7 deployment and upgrade knowledge the official netboxlabs/skills marketplace does not cover — deploying or upgrading NetBox on Kubernetes with the netbox-community helm chart (netbox-chart), external PostgreSQL/valkey wiring, API token bootstrap on 4.5+ (nbt_ v2 tokens), plugin installation in the official image, version-migration planning across 4.2-4.7, module type profiles, front/rear port (patch panel) API changes, OIDC/SSO group-to-role mapping, and NetBox with git as source of truth (one owner per object type, netbox-branching, two-way sync, YAML layout, GitLab CI with Ansible netbox.netbox, safe agent edits). Gap-filler only: for general NetBox data modeling, IPAM design, Diode, validation, or turning an auth backend on in the first place, prefer the official netbox-administration skill.
 when_to_use: >-
-  Trigger on "netbox helm", "netbox chart", "netbox kubernetes", "netbox upgrade", "netbox plugin install", "netbox api token bootstrap", "netbox 4.x breaking changes", "netbox oidc/sso group mapping", "netbox sso hardening", "netbox keycloak", OIDC via the helm chart (extraConfig wiring), or seeding/automation that must survive a NetBox version bump.
+  Trigger on "netbox helm", "netbox chart", "netbox kubernetes", "netbox upgrade", "netbox plugin install", "netbox api token bootstrap", "netbox 4.x breaking changes", "netbox oidc/sso group mapping", "netbox sso hardening", "netbox keycloak", OIDC via the helm chart (extraConfig wiring), or seeding/automation that must survive a NetBox version bump. Also on "netbox git", "netbox gitops", "netbox source of truth git", "netbox yaml repo", "export netbox to git", "netbox ansible ci", "netbox.netbox collection version", "netbox branching review", "agent edits netbox", "netbox mcp server", or "cables in yaml".
 ---
 
-# NetBox Best Practices (helm + version deltas)
+# NetBox Best Practices (helm, version deltas, SSO, git source of truth)
 
 This skill COMPLEMENTS the official `netboxlabs/skills` marketplace
 (`/plugin marketplace add netboxlabs/skills`). For data modeling, IPAM design,
 API patterns, Diode ingestion, or validation, consult those skills first —
-they are maintained upstream and authoritative. This skill covers four areas
-they do not (as of 2026-10):
+they are maintained upstream and authoritative. This skill covers five areas
+they do not:
 
 1. **netbox-chart (helm) deployment gotchas** → `references/helm-chart-gotchas.md`
 2. **NetBox 4.2→4.7 version-delta cheat sheet** → `references/version-deltas.md`
    (the official `netbox` skill's version matrix covers 4.5–4.7 at API level)
 3. **Modeling gaps**: module type profiles (4.3+), port-mapping rework (4.5) → `references/modeling-gaps.md`
 4. **SSO/OIDC group→role mapping + hardening** → `references/sso-hardening.md`
+5. **NetBox + git as source of truth, agent-first** → `references/source-of-truth-git.md`
 
 Evidence labels used throughout: `[source]` = verified against chart/NetBox
 source code (file:line cited); `[docs]` =
@@ -86,6 +87,17 @@ takes several minutes before the pod goes Ready; that is normal.
 Read `references/version-deltas.md` — it lists what changed in each minor
 release 4.2→4.7 with dates and PR numbers, plus two "anti-facts" (plausible
 claims that are FALSE) to avoid repeating common misinformation.
+
+## When putting NetBox data in git, or letting an agent edit NetBox
+
+Read `references/source-of-truth-git.md`. The rule: every object type has
+exactly one owner, git or NetBox; an edit on both sides, or a delete on one
+side and an edit on the other, cannot be resolved automatically. Default to
+ownership per object type (git owns sites, racks, device types, VLANs,
+prefixes; NetBox owns interfaces, IPs, cables; everything exported to git
+nightly). It has the pattern decision table with delete handling, the YAML
+layout, GitLab CI plan/apply, safe agent write paths, MCP server choice, and
+the `netbox.netbox` / `netbox-branching` version pins.
 
 ## When wiring SSO/OIDC (after the official skill gets it turned on)
 

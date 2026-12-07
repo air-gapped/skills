@@ -79,3 +79,20 @@ version-delta claim was invalidated and the v5.0-token-removal schedule stands.
 What did change: 23 chart patches and 3 NetBox patches. Also documented the
 `netbox-chart` two-products-one-release-stream trap above — `releases/latest`
 there returns `netbox-operator`, not the chart.
+
+## source-of-truth-git.md — checked 2026-12-08
+
+| Source | What it backs | Last verified |
+|---|---|---|
+| github.com/netbox-community/ansible_modules releases | 3.24.0 latest stable (2026-11-10); 4.0.0-rc.2 pre-release (2026-12-02), no 4.0.0 final | 2026-12-08 |
+| ansible_modules issue #1634 | MAC duplicate / lower-case mac_address non-idempotent on 4.0.0-rc.2; open, no comments | 2026-12-08 |
+| ansible_modules tree @v3.24.0 (`tests/integration/targets/v4.0`…`v4.5`), `requirements.txt`, `plugins/doc_fragments/common.py` | 3.24 integration-tested on NetBox 4.0–4.5; deps pynetbox, packaging, pytz; `headers` dict option | 2026-12-08 |
+| ansible_modules @v4.0.0-rc.2: `CHANGELOG.rst`, `plugins/module_utils/netbox_client.py` (`self.headers.update(headers)`), `netbox_runtime.py` (check_mode skips writes), `plugins/modules/netbox_cable.py`, `docs/migrating-from-3.x.md` | 4.0 needs NetBox 4.6+, no pynetbox/requests, refuses unknown fields; headers merged into every request; cable `a_terminations`/`b_terminations` shape | 2026-12-08 |
+| github.com/netboxlabs/netbox-branching `COMPATIBILITY.md`, releases | 1.2.4 latest (2026-11-20); 1.2.x = NetBox 4.7.x; 1.1.x = 4.4.1–4.6.x | 2026-12-08 |
+| netbox-branching `docs/rest-api.md`, `docs/best-practices.md`, `docs/using-branches/syncing-merging.md`, `docs/configuration.md` | `X-NetBox-Branch` header; `commit: false` dry run on sync/merge/revert; edit-after-delete unmergeable; squash recovers duplicates; snapshot() needed or conflict detection skips; retention-bound sync; merge permission is a separate action; no setting confines a token to branches | 2026-12-08 |
+| github.com/netboxlabs/diode README, releases; diode-netbox-plugin README, releases | Diode GA; server 2.4.2 (2026-12-02); plugin 1.19.2, 1.17.0+ for NetBox 4.7; NetBox Limited Use License 1.0 | 2026-12-08 |
+| github.com/netboxlabs/netbox-mcp-server README, CONTRIBUTING, releases | Read-only by design; v1.5.1 (2026-12-07); `pip install netbox-mcp-server` | 2026-12-08 |
+| https://netboxlabs.com/docs/platform-mcp/ | Platform MCP Server: GA on NetBox Cloud, Enterprise "coming", not downloadable | 2026-12-08 |
+| netbox @v4.7.6 `core/api/urls.py`, `core/filtersets.py` (ObjectChangeFilterSet `time` range), `netbox/filtersets.py` (`last_updated`), `users/models/tokens.py` (`write_enabled`) | `/api/core/object-changes/?time_after=`; `last_updated` filter; read-only token flag | 2026-12-08 |
+| github.com/netboxlabs/skills @dba5394 (`netbox-branching`, `netbox-automation-patterns/references/gitops-workflows.md`) | Official coverage of branch lifecycle and pipeline shapes; this file avoids duplicating them | 2026-12-08 |
+| Not verified | Ansible `headers: {X-NetBox-Branch: …}` routing writes into a branch end to end | — |
