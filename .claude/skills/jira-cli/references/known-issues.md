@@ -18,6 +18,10 @@ Tracker for upstream `ankitpokhrel/jira-cli` bugs/quirks the skill works around.
 | #1029 | open | `issue clone -H` splits on every `:` — colon in a value → replacement skipped, clone still created (exit 0); empty search string corrupts the text | commands.md |
 | #1033 | open | Server/DC: `issue view` loops forever, unbounded memory, when the description's last line has an inline `{code}` span (`pkg/md/jirawiki/parser.go` `handleFencedCodeBlock`). `--raw` unaffected | troubleshooting.md |
 | #1020 | open | `-q` JQL containing the word `project` anywhere (even in a text search) drops the automatic `project="X"` scope → searches all projects | SKILL.md pitfall 10, jql-and-filters.md |
+| #1044 | open | `issue create -P` drops the parent without error unless `project.type` is `next-gen` or `epic.link` is set (`pkg/jira/create.go`, same on `main`); `issue edit -P` always sends the parent | SKILL.md pitfall 6, troubleshooting.md |
+| #1041 | open | no request timeout beyond TCP connect (`pkg/jira/client.go` builds `http.Client` without `Timeout`, same on `main`) → stalled connection hangs any command | troubleshooting.md |
+| #1040 | open | Markdown→wiki conversion glues first list/heading/code block onto a preceding plain paragraph; reported, not reproduced here | markdown-adf.md |
+| #1043 | open | inline code/bold next to CJK text render literally on Cloud; reported, not reproduced here | markdown-adf.md |
 
 How-to references (stable behavior, not bugs — essence inlined, kept here for provenance):
 

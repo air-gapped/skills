@@ -1,14 +1,14 @@
 # Sources
 
-Freshened: 2026-10-20 (exceptions: 1 row, noted inline)
+Freshened: 2026-12-07 (exceptions: 1 row, noted inline)
 
 External claims behind this skill. `freshen` re-verifies every row and rewrites the stamp above. For the installed build, the binary's own `jira <cmd> <subcmd> --help` outranks this file — except where the skill flags a help text as wrong.
 
 | Source | URL | Notes |
 |---|---|---|
-| jira-cli repo | https://github.com/ankitpokhrel/jira-cli | not archived; last push 2026-10-17 |
+| jira-cli repo | https://github.com/ankitpokhrel/jira-cli | not archived; last push 2026-10-17 (rechecked 2026-12-07; 187 open issues, 6.1k stars) |
 | jira-cli README (main) | https://github.com/ankitpokhrel/jira-cli/blob/main/README.md | documents unreleased `main` behaviour — see `known-issues.md` § `main` is ahead |
-| jira-cli releases | https://github.com/ankitpokhrel/jira-cli/releases | **v1.7.0 (2025-08-31) is still latest**; no tag newer. 15 commits on `main` since 2026-07-22 (PRs #971, #981, #982, #990, #1003, #1008–#1011, #1013, #1014, #1017, #1034, #1039) |
+| jira-cli releases | https://github.com/ankitpokhrel/jira-cli/releases | **v1.7.0 (2025-08-31) is still latest** (rechecked 2026-12-07); no tag newer; `main` HEAD still 9b593fd (#981, 2026-10-17). 15 commits on `main` since 2026-07-22 (PRs #971, #981, #982, #990, #1003, #1008–#1011, #1013, #1014, #1017, #1034, #1039) |
 | jira-cli v1.7.0 tag | https://github.com/ankitpokhrel/jira-cli/releases/tag/v1.7.0 | Pinned: v1.7.0 |
 | Upstream agent skill (PR #1039) | https://github.com/ankitpokhrel/jira-cli/pull/1039 | `skills/jira-cli/SKILL.md` on `main`; source for the move-lists-states and `--debug` header warnings |
 | Installation guide (wiki) | https://github.com/ankitpokhrel/jira-cli/wiki/Installation | |
@@ -31,6 +31,12 @@ External claims behind this skill. `freshen` re-verifies every row and rewrites 
 - **Source-confirmed (2026-10-20)** — `sprint add`/`sprint close` against the local clone (v1.7.0+6; `internal/cmd/sprint/{add,close}` unchanged since the v1.7.0 tag): `add` posts every key in one `POST /sprint/{id}/issue` (`pkg/jira/sprint.go` `SprintIssuesAdd`, no chunking; the 50 cap is the Agile API's, stated only in help text) and prefixes bare numbers via `cmdutil.GetJiraIssueKey`; `close` (alias `complete`) GETs the sprint, errors if already closed, then PUTs it with state closed (`EndSprint`); both prompt via `survey` for missing args and register no `--no-input`. Code-read replaces the live-test item; the commands are thin wrappers with no instance-dependent branching.
 - **Behavior live-verified against a real Jira Cloud (team-managed) instance on 2026-06-07** — full read + write round-trip on throwaway issues, all artifacts deleted afterward. Confirmed working as documented: `me`, `serverinfo`, `project list`, `board list`, `release list`, `issue list` (`--plain`/`--raw`/`--columns`/`--paginate`), `issue view --raw` field paths (`.fields.issuetype.name`/`.status.name`/`.priority.name`/`.resolution.name`, `customfield_*`), `issue create --no-input --raw`, `issue edit` `--label` append + `--label -x` removal, `assign` (self / `x` / `default`), `comment add` (+ `--internal`), `worklog add`, `watch`, `link`/`unlink` (`Blocks`), `clone -H`, `move`, `delete`, `open --no-browser`, `man`, `completion`. Two authoring errors the live run **corrected**: (1) `project list`, `board list`, and `release list` take **no output flags** — `--plain`/`--raw`/`--csv`/`--columns` error with `unknown flag`; they print a tab-separated table directly; (2) `epic create` takes **no `--raw`** flag (unlike `issue create`). **[Note: a claim here that `epic create` "prompts `Epic Key` and fails on next-gen" was retracted on 2026-06-07 after source review — `epic create` works non-interactively on next-gen; the `? Epic Key` EOF in the original run came from a downstream `epic add` with an empty key, not from create.]** Not exercised on this instance: `sprint add`/`close` (board has no sprint and the CLI can't create one) and `init` (would overwrite the config).
 
+
+## 2026-12-07 freshen — still unreleased
+
+All 15 URL rows probed (14 x 200/202, wiki-markup help 401 as before). No release since v1.7.0; no `main` commit since 2026-10-17; installed binary still 1.7.0. States of every tracked issue/PR in `known-issues.md` unchanged (#1020, #1029, #1033 open; #959/#1013 closed on `main` only).
+
+New open issues since 2026-10-20 folded in: **#1044** (confirmed in `pkg/jira/create.go` at v1.7.0 and `main`: `fields.parent` sent only for next-gen or sub-task type; else `name` is moved into `epic.link` and deleted when that is empty), **#1041** (confirmed: `pkg/jira/client.go` `http.Client{Transport: …}` has no `Timeout` at v1.7.0 and `main`), **#1040** and **#1043** (markdown conversion; reporter repro tables, not reproduced live). Open PRs not folded (unmerged): #1055 stdin fix for #948/#984, #1056 unassign payload, #1051 timeout, #1049 parent on create, #1045 `api` command, #1047 attachments.
 
 ## 2026-07-21 freshen — a verified non-event, plus one new signal
 

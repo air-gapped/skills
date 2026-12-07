@@ -35,6 +35,8 @@ jira-cli accepts **both** GFM and Jira wiki markup as input regardless of backen
 - **Some Jira panels** (`{panel}`, `{note}`, `{warning}`) have no GFM equivalent — if you need them, use Jira markup deliberately.
 - **Triple underscores** `___word___` can be mis-parsed as emphasis and mangle the text (#941). Avoid `___` in identifiers/link text; escape or reword.
 - **Code blocks containing a URL with query parameters** may not survive the conversion intact (#974). Verify on one issue if a fenced block holds parameterized URLs.
+- **Body opening with plain paragraphs: the first list, heading, rule, quote, code block or table after them is glued onto the previous paragraph** (`Intro.` + `- a` → `Intro.* a`; reported on Cloud and `main`, #1040). Open the body with a heading or a list, or check the stored text with `jira issue view KEY --raw` after writing.
+- **Inline code and bold touching CJK text or full-width punctuation render literally** (`{{…}}`, `*…*`; #1043). Put a half-width space on both sides of the span.
 - Atlassian notes that not all ADF nodes translate perfectly; complex documents may shift formatting. Test on one throwaway issue before a bulk run.
 
 ## Jira wiki markup (Server/DC)
