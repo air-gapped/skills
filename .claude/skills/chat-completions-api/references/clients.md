@@ -4,11 +4,13 @@ Wire-level behavior of CC clients — the tolerance requirements a third-party
 CC server must meet. Source: opencode v1.18.3-era source plus the EXACT pinned
 Vercel AI SDK tarballs (`@ai-sdk/openai@3.0.84`,
 `@ai-sdk/openai-compatible@2.0.41`, `@ai-sdk/provider-utils@4.0.38`).
-Examined 2026-07-19; provenance in `sources.md`.
+Provenance in `sources.md`. opencode v2 (`@opencode/ai`) adds a native
+`openai-compatible` chat protocol next to the AI SDK path and still depends
+on `@ai-sdk/openai-compatible@2.0.41`; the per-aspect detail below is v1-era.
 
 opencode has THREE distinct CC wire paths:
 1. **`@ai-sdk/openai-compatible`** — the default for ALL custom/local
-   providers (provider.ts:1216).
+   providers (provider.ts).
 2. **`@ai-sdk/openai` chat mode** — only via explicit `.chat()` routing.
    Beware: `createOpenAI()`'s DEFAULT model class is the **Responses API** —
    a plain baseURL override on the openai provider hits `/responses`, not
@@ -160,8 +162,7 @@ Distilled requirements for a third-party CC server to survive real clients:
 9. Require nothing beyond `Authorization: Bearer`; tolerate its absence.
 
 Other clients:
-- **Cline** (source-verified 2026-10-27 via gh api, repo cline/cline@main):
-  the VS Code extension now routes inference through the `@cline/llms` SDK
+- **Cline**: the VS Code extension now routes inference through the `@cline/llms` SDK
   (`apps/vscode/src/sdk/sdk-api-handler.ts`), whose OpenAI-compatible
   provider builds on `@ai-sdk/openai-compatible` with `includeUsage: true` — the same loose
   parser documented above — wrapped in a middleware that splits image parts

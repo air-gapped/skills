@@ -1,7 +1,7 @@
 # Gateways serving Chat Completions inbound
 
 How proxies/gateways handle `/v1/chat/completions` as the CLIENT-facing
-protocol. Source-examined 2026-07-19 (commits in `sources.md`). For the same
+protocol. Release/commit pins are in `sources.md`. For the same
 gateways' Anthropic-Messages and Responses front doors, see the messages-api
 and responses-api skills — this file is CC-inbound only.
 
@@ -17,7 +17,7 @@ format (see below).
 
 ## LiteLLM
 
-Everything funnels through `get_optional_params()` (litellm/utils.py:3760).
+Everything funnels through `get_optional_params()` (litellm/utils.py).
 
 - **Param filtering cascade**: params differing from OpenAI defaults are
   checked against `get_supported_openai_params(model, provider)`; unsupported
@@ -30,7 +30,7 @@ Everything funnels through `get_optional_params()` (litellm/utils.py:3760).
   `max_retries`, `n==1` always exempt.
 - Tool schema mutation happens at the shared layer: `additionalProperties:
   false` is stripped from tool parameter schemas (breaks Vertex/Gemini,
-  utils.py:3641-3652).
+  utils.py).
 - **Prefix routing changes the wire body**: `openai/<model>` passes the full
   OpenAI surface; `hosted_vllm/<model>` additionally strips
   `additionalProperties` AND `strict` from tool schemas, converts OpenAI
@@ -62,7 +62,7 @@ Everything funnels through `get_optional_params()` (litellm/utils.py:3760).
   finish_reason). Usage: the usage chunk is sent only when the client asked
   `include_usage`, but usage is ALWAYS computed and attached to hidden
   params for cost tracking. Provider `reasoning` keys are unified to
-  `reasoning_content` (types/utils.py:1293); optional
+  `reasoning_content` (types/utils.py); optional
   `merge_reasoning_content_in_choices` wraps it in `<think>` inside content.
 - Mock/fallback: `mock_response` magic strings raise typed exceptions
   (RateLimitError etc.) for client retry testing; router fallbacks can
@@ -83,8 +83,8 @@ Bifrost's INTERNAL schema is Chat Completions (`BifrostChatRequest/Response`)
 - Model string is the router: `provider/model` split on first `/`
   (`anthropic/claude-…`); non-standard **`fallbacks` accepted in the CC
   request body**; unknown JSON keys ride as `ExtraParams` to the provider.
-- Ingress normalization: `max_tokens` → `max_completion_tokens` if absent
-  (chat.go:14-16); `max_completion_tokens` **floored to 16**; `user` >64
+- Ingress normalization: `max_tokens` → `max_completion_tokens` if absent;
+  `max_completion_tokens` **floored to 16**; `user` >64
   chars dropped; tool schemas re-serialized deterministically (prompt-cache
   friendliness).
 - **openai→openai is a raw-byte fast path** (zero translation tax); all
@@ -92,7 +92,8 @@ Bifrost's INTERNAL schema is Chat Completions (`BifrostChatRequest/Response`)
   with `\n\n` — CC clients never see content-block arrays.
 - Non-OpenAI upstreams: `filterOpenAISpecificParameters` silently strips
   `prediction`, `prompt_cache_key/retention/options`, `verbosity`, `store`,
-  `web_search_options`. Fireworks: `prompt_cache_key` renamed
+  `web_search_options`; the strip is capability-driven per provider and model
+  (a per-model datasheet entry can opt a field back in). Fireworks: `prompt_cache_key` renamed
   `prompt_cache_isolation_key`. Vertex Model Garden: `reasoning_effort:
   "none"` dropped.
 - CC → Anthropic: required `max_tokens` synthesized when absent;
@@ -107,14 +108,14 @@ Bifrost's INTERNAL schema is Chat Completions (`BifrostChatRequest/Response`)
 ## Superagent Gateway
 
 CC **outbound only** (`ClientProtocol` = AnthropicMessages | OpenAiResponses;
-src/error.rs:7). Relevance to CC servers: it is a demanding CC CLIENT —
+src/error.rs). Relevance to CC servers: it is a demanding CC CLIENT —
 what it sends upstream is a good tolerance checklist:
 
 - Emits `POST {base}/chat/completions` with: system flattened to one string;
   `tool_result` → `role:"tool"` messages ordered BEFORE same-turn text;
   images from tool_results relayed as a trailing user message.
 - **Reasoning dual-write**: replayed assistant thinking is sent as BOTH
-  `reasoning_content` AND `reasoning` (translate.rs:170-177) — because Kimi
+  `reasoning_content` AND `reasoning` — because Kimi
   K2.7 errors in tool loops if prior reasoning is stripped. Downstream it
   accepts either spelling.
 - `max_completion_tokens` used only for a hardcoded model list, else
@@ -123,7 +124,10 @@ what it sends upstream is a good tolerance checklist:
 - CC responses → Anthropic: `reasoning_content`|`reasoning` → thinking block
   with EMPTY signature; missing tool ids fabricated `toolu_<uuid>`;
   unknown finish_reason → `end_turn`; cache token fields lost.
-- count_tokens on OpenAI routes = **chars/4 estimate** (http.rs:664-676).
+- count_tokens on OpenAI routes = **chars/4 estimate**.
+- Per-route `drop_message_params` strips named message-level keys before the
+  upstream call; provider `headers` are configurable; tool schemas get
+  `maxLength`/`minLength` above 1024 removed.
 
 ## The gateway tax
 

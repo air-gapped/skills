@@ -1,8 +1,8 @@
 # Official Chat Completions + Legacy Completions Spec
 
-The OpenAI-side ground truth, verified 2026-10-27 against developers.openai.com
-(platform.openai.com 301s there and 403s scripted fetches; fetch mechanics
-and the URL-per-section index are in `sources.md`).
+The OpenAI-side ground truth, from developers.openai.com (platform.openai.com
+301s there and 403s scripted fetches; fetch mechanics and the URL-per-section
+index are in `sources.md`).
 
 Status: **fully supported, not deprecated, but second-choice** — the create
 page banners "Starting a new project? We recommend trying Responses". No
@@ -38,10 +38,11 @@ page, see sources.md):
   freeform-input tools with optional `format: {type:"grammar",
   grammar:{definition, syntax:"lark"|"regex"}}`. Assistant messages can carry
   `type:"custom"` tool calls with `input` instead of `arguments`.
-- **reasoning_effort** enum: `none|minimal|low|medium|high|xhigh|max`.
-  Defaults are model-dependent: GPT-5.1+ default `none`, gpt-5.5 default
-  `medium`. `max` arrived with GPT-5.6 (2026-07), `xhigh` with GPT-5.2
-  (2025-12), `minimal` with GPT-5 (2025-08).
+- **reasoning_effort** enum: `none|minimal|low|medium|high|xhigh|max`; not
+  every model accepts every value. Defaults are model-dependent: gpt-5.5,
+  GPT-5.6, GPT-6.1 Sol, GPT-6 Sol and GPT-6 Luna default `medium`. `none`
+  returns HTTP 400 on GPT-6 Astra, GPT-6.1 Sol and GPT-6.2 Astra/Sol;
+  GPT-6.1 Sol also rejects `minimal`.
 - **moderation** (new 2026-06-04): `{model, policy:{input/output:
   {mode:"score"|"block"}}}` request param; results ride back in a
   `moderation` block on both the completion and chunk objects. Most
@@ -127,8 +128,10 @@ local implementation of this sub-surface (see backend-implementations.md).
   **all shut down 2026-09-28** (with `gpt-3.5-turbo-1106`; replacement
   `gpt-5.6-terra` for all four). The `-completions` aliases of chat models
   (`gpt-3.5-turbo-completions`, `gpt-4-completions`, `gpt-4-0613-completions`,
-  `gpt-4-turbo-completions`) shut down 2026-10-23. The endpoint survives only
-  as a third-party/local surface.
+  `gpt-4-turbo-completions`) shut down 2026-10-23, together with the base
+  chat models behind them (`gpt-3.5-turbo`, `gpt-4`, `gpt-4-turbo`, `o1`,
+  `o3-mini`, `o4-mini`). The endpoint survives only as a third-party/local
+  surface.
 - Param quirks vs chat: `prompt` accepts string | string[] | token int[] |
   token int[][]; **`logprobs` is an INTEGER 0..5** (not bool+top_logprobs);
   `suffix` (insertion) is gpt-3.5-turbo-instruct-only; `echo`; `best_of`
@@ -163,15 +166,18 @@ code interpreter, remote MCP, connectors), Conversations API, compaction
 (all three kinds), tool search, hosted shell, apply_patch, Skills, `phase`
 field, WebSocket mode, background mode/webhooks, reusable prompts
 ("not available in Chat Completions", verbatim), **Programmatic Tool
-Calling** and pro reasoning mode (GPT-5.6), persisted reasoning, and most
+Calling** and pro reasoning mode (GPT-5.6), persisted reasoning, background
+mode including the 2-hour and 8-hour discounted completion windows, and most
 codex-model launches.
 
-**Tool calling on the GPT-6 line** (GPT-6 guide, Migration → Tool calling):
-GPT-6 Astra, GPT-6.1 Sol and GPT-6.1 Terra serve CC but "tool calling
-requires Responses"; GPT-6 Sol and GPT-6 Luna call functions on CC only with
-`reasoning_effort:"none"`. With effort ≠ `none`, CC requests must also drop
-`temperature`, `top_p`, `top_logprobs` and `logprobs`. GPT-6 Astra and
-GPT-6.1 Sol do not support `reasoning_effort:"none"` (use `low`).
+**Tool calling on the GPT-6 line** (GPT-6 guides, Migration → Tool calling):
+GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra and GPT-6.2 Astra/Sol serve CC but
+"tool calling requires Responses"; GPT-6 Sol and GPT-6 Luna call functions on
+CC only with `reasoning_effort:"none"`. With effort ≠ `none`, CC requests
+must also drop `temperature`, `top_p`, `top_logprobs` and `logprobs`; on
+GPT-6.2 drop all four always. GPT-6 Astra, GPT-6.1 Sol and GPT-6.2 Astra/Sol
+do not support `reasoning_effort:"none"` (use `low`). GPT-6.2 Astra/Sol
+do not support `service_tier:"flex"`.
 
 CC-only relic: **audio output** — `modalities`/`audio` params and
 gpt-audio-1.5 live on Chat Completions. CC also got moderation scores and

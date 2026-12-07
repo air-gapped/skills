@@ -12,28 +12,30 @@ has implemented and extended it longest, it carries the MOST undocumented
 divergence of the three open protocols. OpenAI keeps it fully supported but
 second-choice ("we recommend trying Responses") — and since 2026-07-29
 OpenAI's own publications call it "our **legacy** Chat Completions API"
-(ARC-AGI-3 post; still no deprecation or sunset date); xAI, Groq, and Azure
-declare it legacy too. Legacy `/v1/completions` is now a local/third-party
+(ARC-AGI-3 post; still no deprecation or sunset date); xAI labels it
+deprecated, and Groq and Azure steer OpenAI-model traffic to Responses.
+Legacy `/v1/completions` is now a local/third-party
 surface only: OpenAI shut down its last completions models
 (`gpt-3.5-turbo-instruct`, `babbage-002`, `davinci-002` → `gpt-5.6-terra`) on
-**2026-09-28**, and the `-completions` aliases of chat models
-(`gpt-3.5-turbo-completions`, `gpt-4-completions`, `gpt-4-turbo-completions`)
-on **2026-10-23**. A client still sending OpenAI model names to
-`/v1/completions` must move to `/v1/chat/completions` or Responses.
+**2026-09-28**, and on **2026-10-23** the `gpt-3.5-turbo`, `gpt-4` and
+`gpt-4-turbo` families, `o1`, `o3-mini`, `o4-mini` and every
+`-completions` alias. Next shutdowns: `gpt-5`, `gpt-5-mini`, `gpt-5-nano`,
+`o3` on **2026-12-11**; GPT-4o and GPT-4.1 on **2027-01-14**. A client
+still sending those model names must move to a current model on
+`/v1/chat/completions` or Responses.
 
 **Fleet property: stateless.** Full history resent every turn, like
 Messages; no server-side session state to break load-balanced fleets
 (contrast responses-api's `previous_response_id`).
 
-**Last refreshed**: 2026-07-19 (source-examined at commits of 2026-07-16..18;
-provenance in `references/sources.md`).
-
 ## Critical Gotchas
 
 - **OpenAI's GPT-6 line does not run CC tool loops**: GPT-6 Astra, GPT-6.1
-  Sol and GPT-6.1 Terra accept CC but tool calling requires Responses;
-  GPT-6 Sol/Luna call functions on CC only with `reasoning_effort:"none"`.
-  Route an agent client on these models to Responses (responses-api skill).
+  Sol, GPT-6.1 Terra and GPT-6.2 Astra/Sol accept CC but tool calling
+  requires Responses; GPT-6 Sol/Luna call functions on CC only with
+  `reasoning_effort:"none"`. Route an agent client on these models to
+  Responses (responses-api skill). GPT-6.2 also rejects
+  `reasoning_effort:"none"`.
 - **The reasoning-field schism**: `reasoning_content` (SGLang, llama.cpp,
   mistral.rs, DeepSeek, xAI) vs `reasoning` (vLLM, Ollama, Together, Groq,
   OpenRouter) vs inline `<think>` — and vLLM silently RENAMES incoming
@@ -45,18 +47,20 @@ provenance in `references/sources.md`).
   loops. `references/cloud-compat.md`.
 - **Silent-drop vs hard-400 split**: Ollama silently drops `tool_choice`
   (forced tool calls no-op!) and `max_completion_tokens` (unbounded
-  generation); Groq, xAI-reasoning and LiteLLM (`UnsupportedParamsError`,
-  HTTP 400 `invalid_request_error`) hard-400 on specific params. Identify the target's
-  failure mode before debugging.
+  generation); Groq, xAI-reasoning, Anthropic's layer (`n`≠1,
+  `response_format` other than strict `json_schema`, audio/file parts) and
+  LiteLLM (`UnsupportedParamsError`, HTTP 400 `invalid_request_error`)
+  hard-400 on specific params. Identify the target's failure mode before
+  debugging.
 - **finish_reason is not a closed enum**: `abort` (vLLM, SGLang),
   `repetition`, `canceled`/`generated_image` (mistral.rs); llama.cpp
   DEFAULTS to `length`; named tool_choice returns `stop` on vLLM/OpenAI but
   `tool_calls` on SGLang/mistral.rs. Parse tolerantly, key loops on
   `tool_calls`.
-- **`seed` is a lottery**: honored (vLLM, llama.cpp), silent no-op unless
-  server flag (SGLang `--enable-deterministic-inference`), ignored
-  (mistral.rs) — and OpenAI has formally deprecated `seed` AND
-  `system_fingerprint`.
+- **`seed` is a lottery**: honored (vLLM, llama.cpp, mistral.rs, SGLang
+  v1.0.0+), silent no-op on SGLang before v1.0.0 unless the server runs
+  `--enable-deterministic-inference` — and OpenAI has formally deprecated
+  `seed` AND `system_fingerprint`.
 - **`json_object` ≠ json mode everywhere**: SGLang and mistral.rs implement
   it as schema `{"type":"object"}` — top-level arrays forbidden.
   `json_schema.strict` is ignored by ALL local servers (always fully
@@ -67,8 +71,8 @@ provenance in `references/sources.md`).
   stream; loose parsers finalize args the moment they parse as JSON.
 - **Cached-token reporting is flag-gated**: vLLM
   `--enable-prompt-tokens-details`, SGLang `--enable-cache-report`;
-  llama.cpp reports always; Ollama (v0.34.0+) only when the runner supplies
-  a cache count. OpenAI CC now has explicit
+  llama.cpp reports always, as does mistral.rs from
+  v0.9.3; Ollama (v0.34.0+) only when the runner supplies a cache count. OpenAI CC now has explicit
   caching (`prompt_cache_options` + per-block breakpoints,
   `cache_write_tokens` billed 1.25×): `references/spec.md`.
 - **`data: [DONE]` is not universal** — Llama Stack/OGX never sends it; AI
@@ -125,7 +129,7 @@ the messages-api skill, CC↔Responses mapping in the responses-api skill.
    Expect `object:"chat.completion"`, non-null `choices[0].message.content`,
    `finish_reason` of `stop` OR `length` (llama.cpp defaults to `length`).
    An error body here → check the server's error-envelope row in the matrix
-   before parsing (mistral.rs sends `{"message"}`, not `{"error":{...}}`).
+   before parsing (mistral.rs before v0.9.3 sends `{"message"}`, not `{"error":{...}}`).
 
 ### Serving CC through LiteLLM to a fleet
 1. Prefix decides fidelity: `openai/<model>` = full surface passthrough;
@@ -146,7 +150,7 @@ the messages-api skill, CC↔Responses mapping in the responses-api skill.
 3. Check the backend's streaming row in the matrix for known deviations
    (always-present null keys on SGLang, vendor `timings` on llama.cpp,
    role-on-every-chunk + whole-blob tools on Ollama, raw non-JSON error
-   lines on mistral.rs, missing [DONE] on OGX).
+   lines on mistral.rs before v0.9.3, missing [DONE] on OGX).
 4. If tool calls vanish client-side: check whether the first delta carried
    `id`+`function.name`, and whether the client requires
    `tool_calls[].index` (`references/clients.md`).
