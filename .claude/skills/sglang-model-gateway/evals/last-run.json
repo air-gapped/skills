@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-07",
+  "content_hash": "ac68a33a2b3a08b5",
+  "cases": [
+    "00-vllm-multi-replica-k8s",
+    "07-kimi-grpc-and-pvc-strip"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "00-vllm-multi-replica-k8s": "haiku",
+    "07-kimi-grpc-and-pvc-strip": "haiku"
+  },
+  "with_skill": 0.8016,
+  "without_skill": 0.4881,
+  "without_from": "this run",
+  "baselines": {
+    "00-vllm-multi-replica-k8s": {
+      "score": 0.4762,
+      "id": "1165094d4100",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "01-air-gapped-local-mirror": {
+      "score": 0.5,
+      "id": "cfb409d401e6",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "02-cache-hit-claim-explained": {
+      "score": 0.4444,
+      "id": "777c82ccc4eb",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "03-sgl-router-rename-migration": {
+      "score": 0.0667,
+      "id": "1c3a8b972c5e",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "04-responses-state-loss-multi-replica": {
+      "score": 1.0,
+      "id": "d1af9c53d059",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "05-cached-tokens-null-not-routing": {
+      "score": 0.8,
+      "id": "484b92a3e12a",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "06-vllm-dp8-internal-vs-external-lb": {
+      "score": 0.5,
+      "id": "7d1714de9576",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "07-kimi-grpc-and-pvc-strip": {
+      "score": 0.5,
+      "id": "303ae10093a1",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    }
+  }
+}
