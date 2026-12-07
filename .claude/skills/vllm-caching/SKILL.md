@@ -38,7 +38,7 @@ Latest stable: **v0.34.0** (2026-11-16); `gh release view v0.34.0`, the git tag,
 
 | Question | Answer at v0.34.0 | Action |
 |---|---|---|
-| Does the image bundle LMCache / NIXL / Mooncake? | Build flag `INSTALL_KV_CONNECTORS=true` set on `v0.14.0`+, `v0.19.0`, `v0.19.0-cu130`, `v0.20.x`–`v0.27.x`, `v0.29.0`, `v0.32.0`, `v0.32.0-cu129`, `v0.33.0`, `v0.33.0-efa`, `v0.34.0` (amd64, arm64), `v0.34.0-efa`, model tags like `glm51-cu130`. All runtime imports load on `v0.29.0`, `v0.32.0`, `v0.33.0` (lmcache 0.5.6, nixl 1.5.0) and `v0.34.0` (lmcache 0.5.7.post1, nixl 1.5.2, mooncake 0.3.14). | Run the two-step check below on the exact tag before production. The `v0.34.0` image's lmcache 0.5.7.post1 is below the 0.5.8 security floor: for `LMCacheMPConnector` install lmcache 0.5.8 over it; do not use in-process `LMCacheConnectorV1` on it (see the known-bugs row for lmcache ≥ 0.5.7). Treat `v0.28.0`, `v0.30.0` and `v0.31.0` as unknown, not known-bad. |
+| Does the image bundle LMCache / NIXL / Mooncake? | Build flag `INSTALL_KV_CONNECTORS=true` is set on every checked tag from `v0.11.0` through `v0.34.0`, including `-efa`, `-cu129`/`-cu130`, arm64 and model tags such as `glm51-cu130` (per-tag list: `references/sources.md`). Runtime imports load on `v0.29.0`, `v0.32.0`, `v0.33.0` and `v0.34.0` (lmcache 0.5.7.post1, nixl 1.5.2, mooncake 0.3.14). | Run the two-step check below on the exact tag before production. The `v0.34.0` image's lmcache 0.5.7.post1 is below the 0.5.8 security floor: for `LMCacheMPConnector` install lmcache 0.5.8 over it; do not use in-process `LMCacheConnectorV1` on it (`references/known-bugs.md`, lmcache ≥ 0.5.7 row). Treat `v0.28.0`, `v0.30.0` and `v0.31.0` as unknown, not known-bad. |
 | Is the tag safe to run? | Bundled ≠ safe. Floor **v0.22.0** (CVE-2026-48746, `--api-key` bypass via `Host:` header). **v0.14.1** (CVE-2026-22778, pre-auth RCE, video models only). | Run ≥ v0.22.0. `v0.14.0`, `v0.19.0`, `v0.19.0-cu130` bundle correctly but sit below the floor. Detail: `vllm-configuration` § Server auth. |
 | CUDA 12 (`-cu129`) tag? | None from v0.33.0 through v0.34.0: wheels and images are CUDA 13.0 only (#62575). The v0.31.0–v0.32.0 `-cu129` images pin `lmcache == 0.4.4`, `nixl == 1.4.1`. | Use the CUDA 13 tag. Never serve LMCache from a `-cu129` image: 0.4.4 is below the lmcache security floor (≥ 0.5.8 for MP, see Hybrid models) and too old for MP on a hybrid model. |
 | Installing a NIXL or LMCache wheel by hand? | At v0.34.0 `requirements/kv_connectors.txt` pins `nixl == 1.5.2` exactly (`1.5.0` at v0.33.0), `lmcache >= 0.5.6` (`>= 0.3.9` through v0.32.0), `mooncake-transfer-engine >= 0.3.14` (`>= 0.3.12` through v0.33.0), `cupy-cuda13x != 14.1.0`. From v0.33.0 NixlConnector raises `RuntimeError: NIXL >= 1.5.0 is required` on an older wheel (#61032). | Match the pin of the tag in use: read `requirements/kv_connectors.txt` at that tag (v0.30.0–v0.31.0 pin `nixl == 1.4.1`). `ImportError: libcudart.so.12` importing `nixl_ep` on a CUDA 13 image = dual-wheel build bug, fixed in v0.22.1. |
@@ -59,12 +59,14 @@ Prints `LMCache/NIXL/Mooncake: YES (built with INSTALL_KV_CONNECTORS=true)` if t
 **Step 2 — runtime-import check (pull if needed, ~30s after pull):**
 
 ```bash
-~/.claude/skills/lmcache-mp/scripts/verify-bundling.sh <tag>
+${CLAUDE_SKILL_DIR}/../lmcache-mp/scripts/verify-bundling.sh <tag>
 ```
 
-Starts a sleep-overridden container, exec's a Python probe that confirms `lmcache`, `nixl`, `mooncake` import cleanly; checks the LMCache MP adapter classes and the `ParallelStrategy` version-hazard symbol; lists all registered KV connectors; loads each connector class through the factory's own thunk. Exit 0 = the connectors are usable on that tag (bundling only; the security floor is separate). The four connectors it loads are the KV-offload set; the factory registers more (17 at v0.33.0), and its list is the only place the rest appear.
+Where the `lmcache-mp` skill is absent, `docker run --rm --entrypoint python3 vllm/vllm-openai:<tag> -c 'import lmcache, nixl, mooncake'` covers the package imports only, not the adapter and connector checks below.
 
-**lmcache version compatibility:** vLLM main imports `ParallelStrategy` from the lmcache MP adapter. The symbol was added in lmcache 0.4.4 and is absent in 0.4.3 (verified against the v0.4.3 tag), so images built around that era raise `ImportError: cannot import name 'ParallelStrategy'` when their bundled lmcache is mixed with vLLM main. The v0.29.0 image ships 0.5.4 and the symbol is present — the hazard is now confined to pinning an older image, not to the current one. Fix by pinning the pair or `pip install -U lmcache>=0.4.4` inside the container.
+The script starts a sleep-overridden container, exec's a Python probe that confirms `lmcache`, `nixl`, `mooncake` import cleanly; checks the LMCache MP adapter classes and the `ParallelStrategy` version-hazard symbol; lists all registered KV connectors; loads each connector class through the factory's own thunk. Exit 0 = the connectors are usable on that tag (bundling only; the security floor is separate). The four connectors it loads are the KV-offload set; the factory registers more (18 at v0.34.0), and its list is the only place the rest appear.
+
+**`ImportError: cannot import name 'ParallelStrategy'`** at startup means a pre-0.4.4 lmcache (images from the v0.19.x era) paired with a newer vLLM. Pin a matching image pair; images from v0.29.0 on are unaffected. Never `pip install -U lmcache` to fix it: lmcache ≥ 0.5.7 breaks in-process `LMCacheConnectorV1` (`references/known-bugs.md`). Detail: `lmcache-mp`.
 
 **Step 2 needs no GPU.** With lmcache 0.5.6+ the first MP-adapter import fails on `libcuda.so.1` where the NVIDIA driver is absent; the script retries once and prints `OK  (retried: …)`. A remaining `MP adapter classes FAIL` line is a real bundling failure.
 
@@ -75,7 +77,7 @@ For other diagnostics (LMCache logs, `gdscheck`, Prometheus metrics), see `refer
 Ask these in order:
 
 1. **Single node, CPU DRAM tier only, no disk?** → `--kv-offloading-backend native`. Zero extra deps, included since v0.11.1. Start here unless there is a concrete reason to add complexity.
-2. **Single node, want NVMe (or S3, or a peer's DRAM) as a third tier?** → **on v0.22.0+, prefer the native multi-tier framework** — `OffloadingConnector` with `spec_name: TieringOffloadingSpec` and a `secondary_tiers` list. Registered tier types are `fs` (local filesystem/NVMe), `obj` (object store), `p2p` (peer vLLM instances over NIXL), `kvcr` (v0.30.0+, see `references/connectors.md`), and `example`. Zero extra pods, no second cache implementation to keep in version-sync. A deploy that needs LMCache-specific features goes to LMCache MP (step 3). Do not start a deploy on in-process `LMCacheConnectorV1`: LMCache deprecated the mode and closes its defects unfixed (see "Known bugs").
+2. **Single node, want NVMe (or S3, or a peer's DRAM) as a third tier?** → **on v0.22.0+, prefer the native multi-tier framework** — `OffloadingConnector` with `spec_name: TieringOffloadingSpec` and a `secondary_tiers` list. Registered tier types are `fs` (local filesystem/NVMe), `obj` (object store), `p2p` (peer vLLM instances over NIXL), `kvcr` (v0.30.0+, see `references/connectors.md`), and `example`. Zero extra pods, no second cache implementation to keep in version-sync. A deploy that needs LMCache-specific features goes to LMCache MP (step 3). Do not start a deploy on in-process `LMCacheConnectorV1`: LMCache deprecated the mode and closes its defects unfixed (`references/known-bugs.md`).
 3. **Multiple vLLM pods on the same node want a SHARED KV cache, OR cache CPU work should not contend with the inference GIL, OR cache memory needs to scale independently of GPU pods?** → **LMCache MP mode** (separate-pod LMCache server, vLLM connects via ZMQ using `LMCacheMPConnector`; `--kv-offloading-backend lmcache` is its CLI shorthand on v0.23.0+). Defer to the **`lmcache-mp` skill** for the DaemonSet+Deployment pattern, image pair, ZMQ protocol, L2 adapter cascade.
 4. **Disaggregated prefill across nodes (separate prefill and decode pods)?** → NixlConnector via `--kv-transfer-config`. Tunes TTFT and ITL independently.
 5. **RDMA-backed KV transfer between nodes, high-throughput datacenter fabric?** → MooncakeConnector.
@@ -200,25 +202,7 @@ Check in order, most common first:
 
 ## Known bugs to check before recommending offload
 
-Before authoring an offload deploy, recheck each row with `gh issue view <N> --repo <repo> --json state,stateReason`.
-
-| Issue | State | Affects | Avoidance |
-|---|---|---|---|
-| [vLLM#62931](https://github.com/vllm-project/vllm/issues/62931) | **open** | `TieringOffloadingSpec`: a prefix hit that lives only in a secondary tier and is larger than the CPU tier loads nothing — full re-prefill, `vllm:kv_offload_tiering_promotion_allocation_failures` rises | Size `cpu_bytes_to_use` above the KV of the longest prompt that must come back from `fs`/`obj`/`p2p` |
-| [vLLM#62283](https://github.com/vllm-project/vllm/issues/62283) | **open** | Engines with different TP sizes sharing one `fs`/`obj`/`p2p` tier: nothing is reused (config fingerprint mismatch, recompute). On ≤ v0.33.0 with `VLLM_USE_V2_MODEL_RUNNER=0` the reader loaded the other engine's bytes and returned garbage with no error | Set `"canonical_layout": true` on every instance that shares the tier |
-| [vLLM#65938](https://github.com/vllm-project/vllm/issues/65938) | **open** (v0.31.0–v0.34.0) | `OffloadingConnector` with a GPU KV pool small against concurrent long returning sessions: the engine stalls for good — log repeats `running 0, KV fetch: … N completed waiting`, GPU KV ~90 % held by loaded-but-parked requests, `vllm:generation_tokens_total` flat | No serve flag fixes it. Restart to recover; cap concurrent long-prefix sessions at the router, or give the GPU pool more headroom (smaller `--max-model-len`, more HBM) |
-| [vLLM#65218](https://github.com/vllm-project/vllm/issues/65218) | **open** | NixlConnector P/D with `--kv-cache-dtype nvfp4` and a prefill `--block-size` smaller than decode's: decode returns garbage while NIXL reports every transfer successful | Use the same `--block-size` on prefill and decode (the v0.34.0 default is 64 on both) |
-| [vLLM#64117](https://github.com/vllm-project/vllm/issues/64117) | fixed in v0.34.0 (#63513); open upstream until then | `MooncakeStoreConnector` with `VLLM_KV_CACHE_LAYOUT=BHLNC`: each transfer covers 48× the block and overwrites neighbouring requests' KV — wrong answers, no error | Run v0.34.0+, or leave `VLLM_KV_CACHE_LAYOUT` unset with Mooncake Store on ≤ v0.33.0 |
-| [LMCache#2942](https://github.com/LMCache/LMCache/issues/2942) | closed by the stale bot — **NOT fixed** (fix PR #3006 closed unmerged) | `LocalCPUBackend.allocate()` deadlocks when the staging buffer fills; reproduced with `use_hot=False` and with `use_hot=True` | Keep `LMCACHE_LOCAL_CPU=True` (default); never `use_hot=False`. Treat the closure as live in 0.5.x |
-| [LMCache#3106](https://github.com/LMCache/LMCache/issues/3106) | **open** | `LMCacheConnectorV1` unusable on hybrid-attention models (Gemma-4, Qwen3.5/3.6, DeepSeek-V4): single-shape `MemoryObj.tensor` fails on a multi-group buffer | Use native offload or LMCache **MP** mode; never the in-process connector |
-| [LMCache#6156](https://github.com/LMCache/LMCache/issues/6156) | closed unfixed — maintainers no longer fix in-process mode | In-process `LMCacheConnectorV1` with a remote backend stores an all-zero V half (K intact) on vLLM v0.29.0: garbage output, no error, no metric | Move the deploy to native tiering or LMCache MP |
-| [LMCache#6021](https://github.com/LMCache/LMCache/issues/6021) | **open** | CacheBlend (`LMCACHE_ENABLE_BLENDING`) crashes the in-process connector at the first `store_layer` on vLLM v0.32.0's packed KV layout | No CacheBlend on v0.32.0+ |
-| [vLLM#64790](https://github.com/vllm-project/vllm/issues/64790) | **open** | `use_native: true` on `LMCacheConnectorV1`, and `LMCACHE_USE_UPSTREAM_MP=1`, fail on lmcache ≥ 0.5.6: `ImportError: cannot import name 'CudaIPCWrapper'` | Leave both unset |
-| [vLLM#62808](https://github.com/vllm-project/vllm/issues/62808) | closed; fix (#64324) first ships after v0.34.0 | Built-in `LMCacheConnectorV1` never shuts LMCache down through v0.34.0; EngineCore hangs until the shutdown timeout force-kills it | No flag avoids it; expect a forced kill at every stop |
-| lmcache ≥ 0.5.7 with vLLM's built-in `LMCacheConnectorV1` ([vLLM#69358](https://github.com/vllm-project/vllm/issues/69358), open) | live through vLLM v0.34.0 | Connector init fails: `ModuleNotFoundError: No module named 'lmcache.integration.vllm.vllm_v1_adapter'` (0.5.7 moved the in-process code to `lmcache.inprocess`; the 0.5.8 wheel has no such module either) | Pin `lmcache==0.5.6`, also on the `v0.34.0` image, which ships 0.5.7.post1. 0.5.6's critical advisories sit in the MP socket and the `lmcache_frontend` proxy, not in this connector; the one aimed at in-process mode (GHSA-xv3r-8wjc-26q5, < 0.5.7) is the legacy `lmcache_server` remote backend. On 0.5.6 never run `lmcache_server` or `lmcache_frontend` reachable from other hosts. Never `pip install -U lmcache` on one. `LMCacheMPConnector` is unaffected |
-| [LMCache#2502](https://github.com/LMCache/LMCache/issues/2502) | closed not_planned — not being fixed | `LocalDiskBackend` crashes vLLM under burst allocation pressure | Keep `LMCACHE_ENABLE_ASYNC_LOADING=False` on a disk tier; DRAM-only stays the simpler default |
-
-Fixed at or below the v0.22.0 security floor: segfault with `--decode-context-parallel-size` + offload (#40259, v0.21.0), Qwen3.5 native-offload start failure (#36463, v0.21.0), `SimpleCPUOffloadScheduler` TOCTOU `AssertionError: Expected N hit tokens` (#39702, v0.22.0). On an older tag, upgrade rather than work around them.
+Before authoring or approving an offload deploy, read `references/known-bugs.md` and recheck every row with `gh issue view <N> --repo <repo> --json state,stateReason`. It covers silent misses and stalls in native tiering (`TieringOffloadingSpec` secondary tiers, `OffloadingConnector` under long returning sessions), NVFP4 corruption over NixlConnector with mismatched block sizes, Mooncake Store under the BHLNC layout, and the in-process `LMCacheConnectorV1` defects that are no longer fixed upstream (including the lmcache ≥ 0.5.7 init failure).
 
 ## Other long-context knobs worth tuning alongside offload
 
@@ -232,50 +216,7 @@ Do not enable `--enforce-eager` as a fragmentation workaround — it disables CU
 
 ## Validating that offload is actually helping
 
-After enabling offload, the canonical workload for stressing the CPU tier is **`vllm bench serve --dataset-name prefix_repetition`** — it generates N distinct shared prefixes and cycles requests through them, forcing KV eviction once aggregate prefix footprint exceeds GPU capacity. Knobs:
-
-```bash
-vllm bench serve \
-  --backend openai-chat \
-  --base-url http://<endpoint> \
-  --endpoint /v1/chat/completions \
-  --model <served-name> \
-  --tokenizer <hf-repo> \
-  --dataset-name prefix_repetition \
-  --prefix-repetition-prefix-len 8000 \
-  --prefix-repetition-suffix-len 200 \
-  --prefix-repetition-num-prefixes 16 \
-  --prefix-repetition-output-len 64 \
-  --num-prompts 128 --max-concurrency 4 --seed 42 \
-  --save-result --result-filename /tmp/bench-prefix-repetition.json
-```
-
-Size `prefix_len × num_prefixes` so aggregate exceeds **2×** `num_gpu_blocks × block_size`. That guarantees evictions during the run. If `num_gpu_blocks=1458` and `block_size=32` (46.6 K KV slots), `8000 × 16 = 128 K` overshoots by ~2.7× — CPU hits start landing within seconds.
-
-But do NOT overshoot the CPU tier — aggregate > CPU capacity thrashes LRU and the **hit rate collapses** (verified on RTX 4060 Ti: 48 K aggregate fitting a 6 GB tier hit 9.4 %, while 160 K aggregate at 4× capacity dropped to 2.1 % despite moving 2.5× the bytes). Size the bench to the CPU tier's unique-prefix-token budget — the `kv_bytes_per_token` formula and the worked Qwen3-4B cap (~41 K tokens for 6 GB) are in `references/hardware-sizing.md`.
-
-After the run, diff metrics:
-
-```bash
-diff <(curl -s .../metrics-pre.txt | grep vllm:external_prefix_cache) \
-     <(curl -s .../metrics-post.txt | grep vllm:external_prefix_cache)
-```
-
-Must see `external_prefix_cache_hits_total` increase. Also scan the pod log for the bidirectional transfer line:
-
-```
-KV Transfer metrics: GPU_to_CPU_total_bytes=N  GPU_to_CPU_total_time=Ts
-                     CPU_to_GPU_total_bytes=M  CPU_to_GPU_total_time=Us
-```
-
-A non-zero `CPU_to_GPU_total_bytes` = offload tier served a cache hit back to GPU. That's the physical proof the offload path works end-to-end.
-
-Compare two runs on identical traffic with and without `--kv-offloading-size` set. Look at P50/P99 TTFT and GPU prefix cache hit rate. On agentic workloads with 100k+ contexts, expect TTFT P50 to drop several seconds on returning sessions.
-
-**Other built-in workloads relevant to cache:**
-- `--dataset-name random` with `--random-prefix-len N` — simpler baseline
-- LMCache repo `benchmarks/multi_round_qa/multi-round-qa.py` — stateful multi-turn chat, closer to agentic pattern
-- LMCache CLI `lmcache bench engine --workload long-doc-permutator` — 5-axis stress (blended context boundaries, eviction, vocab, prefix domination, concurrency). Requires the `lmcache` CLI on PATH (`/usr/local/bin/lmcache` in the `v0.32.0` and `v0.33.0` images).
+Prove the offload path end-to-end with `vllm bench serve --dataset-name prefix_repetition`, sized so the aggregate prefix footprint is above 2× the GPU KV slots and below the CPU tier's capacity (overshooting the CPU tier collapses the hit rate). Pass: `vllm:external_prefix_cache_hits_total` rises across the run and the pod log's `KV Transfer metrics` line shows non-zero `CPU_to_GPU_total_bytes`; then compare P50/P99 TTFT against a run without `--kv-offloading-size`. The bench command, sizing arithmetic, metrics snapshot and other cache workloads are in `references/validation.md`.
 
 ## Done when — authoring or auditing a KV-cache config
 
@@ -285,7 +226,7 @@ The recipe is finished only when every item holds for the exact tag deployed:
 2. `--kv-offloading-size` is the TP-wide total in GiB with backend `native`. `--kv-offloading-backend lmcache` appears only where an LMCache MP server is deployed (v0.23.0+); in-process LMCache is sized per rank by `LMCACHE_MAX_LOCAL_CPU_SIZE`.
 3. `--disable-hybrid-kv-cache-manager` appears only for a connector without `SupportsHMA` or MoRI-IO WRITE mode on a sliding-window hybrid.
 4. The image tag passed both bundling steps and is ≥ v0.22.0.
-5. Every row of "Known bugs" was rechecked and its avoidance applied.
+5. Every row of `references/known-bugs.md` was rechecked and its avoidance applied.
 6. A validation run shows `external_prefix_cache_hits_total` rising and a non-zero `CPU_to_GPU_total_bytes`.
 
 ## External references

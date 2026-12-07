@@ -31,6 +31,17 @@ Verified 2026-04-25 against vLLM v0.19.1 + LMCache 0.4.4 on 2× H100 SXM5 80GB s
 - `Qwen/Qwen3.6-27B-FP8` TP=1 H100 SXM5 80GB: GPU KV 174,048 tokens; 2.6× concurrency at 262K; CUDA graphs c=10 ISL=4k OSL=200 → ITL 17.9 ms p50 / 22.5 ms p99, 393 tok/s aggregate, 56 tok/s/user.
 - TP=2: GPU KV 447,664 tokens; 6.7× concurrency at 262K; ITL 14.3 ms, 2.42 req/s. Eager mode collapses ITL ~20× (358 ms vs 17.9 ms) — never `--enforce-eager` on datacenter HW.
 
+## Resolved this pass (2026-12-07)
+
+Improve pass on ff93fbd7. Blind 75 → 75 (Sonnet scorer, both ends; D2 6→7, D7 7→8, D4 9→7 on a context-dump cap the baseline scorer did not apply). A/B comparator: IMPROVED, 3 of 3 for the final text, margin slight. 6 iterations (cap set for this pass), 6 keeps, 0 discards: stopped early, ceiling not mapped.
+- Kept: the ParallelStrategy fix no longer says `pip install -U lmcache` (contradicted the lmcache ≥ 0.5.7 bug row).
+- Kept: bug table → `references/known-bugs.md`; SKILL.md keeps a summary and the recheck command.
+- Kept: metrics before/after check is a runnable `curl … /metrics` snapshot and diff.
+- Kept: step 2 calls `${CLAUDE_SKILL_DIR}/../lmcache-mp/scripts/verify-bundling.sh`, with a docker import probe when lmcache-mp is absent.
+- Kept: bundling row gives the checked tag range instead of fifteen tags.
+- Kept: validation recipe → `references/validation.md`; SKILL.md keeps the pass criteria.
+- Post-loop: registered-connector count 17 at v0.33.0 → 18 at v0.34.0 (sources.md v0.34.0 runtime-import row); sources.md pointer to the moved bug line.
+
 ## Resolved this pass (2026-10-18)
 
 Improve pass on 6a8d03c (the v0.32.0 freshen): blind baseline 74; self 74 → 80 across 5 iterations, 5 keeps, 0 discards (batch cap of 5 reached, ceiling not mapped). Final blind score and A/B comparator: run by the operator.
