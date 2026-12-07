@@ -90,7 +90,7 @@ Use `<th>` for the left (key) column so the Page Properties Report keys on it. *
 | User id | **`username` / `userKey`** | **`accountId`** (never hardcode usernames in Cloud CQL) |
 | Space categories (`team`-prefix space labels) | v1 expand / `/space/{key}/label` | read: v2 `/spaces/{id}/labels?prefix=team`; write: **v1 only** |
 | Convert wiki→storage | v1 sync convert | sync deprecated; async lacks it → generate storage |
-| Page archive | none (space-archive workaround) | native per-page |
+| Page archive | none (space-archive workaround) | native per-page; bulk `POST /wiki/rest/api/content/archive` (v1, async: poll `/longtask`; optional `suppressNotifications: true` stops one notification per page) |
 
 ## Sources
 See `references/sources.md`. Key anchors (Tier A): Atlassian DC + Cloud REST/CQL docs (content, restrictions, templates, examples; v2 page API); "Confluence Storage Format"; user-privacy (accountId) migration; CQL field reference. Tier A-tracker: v1-deprecation-timeline, async-convert, 409/OptimisticLock threads.

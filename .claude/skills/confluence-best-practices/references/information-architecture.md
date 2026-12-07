@@ -71,7 +71,7 @@ Label discipline (controlled vocabulary, singular, lowercase-no-spaces, template
 
 Confluence **Cloud** has **folders** — a lighter container than a parent page (Atlassian: *"a parent page is a container with a 'Read Me'; a folder is a container without one"*). Rule of thumb: *if you'd have created a blank parent page (or one holding only a Child Pages macro) just to group things, a folder fits better.* Folders are excluded from search results and any page can be converted to one.
 
-**Data Center has no folders** — no DC release through 11.0 documents them. On DC, group with a thin index page (a one-line purpose + Children Display macro); never recommend the convert-empty-parent move there.
+**Data Center has no folders** — no DC release through 11.1 documents them. On DC, group with a thin index page (a one-line purpose + Children Display macro); never recommend the convert-empty-parent move there.
 
 ## IA anti-patterns → lean fix
 
