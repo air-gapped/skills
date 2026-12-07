@@ -926,35 +926,48 @@ def run_git(*args: str) -> str:
     return r.stdout
 
 
-def _pathspec(skill_dirs: list[pathlib.Path]) -> list[str]:
-    """Pathspec covering the given skill dirs but excluding each
-    `.claude-plugin/` subtree, so generator runs don't self-bump."""
+def _pathspec(
+    skill_dirs: list[pathlib.Path], extra_files: list[pathlib.Path] = ()
+) -> list[str]:
+    """Pathspec covering the given skill dirs, excluding each
+    `.claude-plugin/` subtree so generator runs don't self-bump, plus the
+    plugin's other member files (its agents). Without the agent files, a
+    commit that changes only an agent never bumps the version, and
+    installed copies never update."""
     specs: list[str] = []
     for d in skill_dirs:
         rel = str(d.relative_to(REPO_ROOT))
         specs.append(rel)
         specs.append(f":(exclude){rel}/.claude-plugin")
+    for f in extra_files:
+        specs.append(str(f.relative_to(REPO_ROOT)))
     return specs
 
 
-def commit_count(skill_dirs: list[pathlib.Path]) -> int:
-    out = run_git("log", "--oneline", "--", *_pathspec(skill_dirs))
+def commit_count(
+    skill_dirs: list[pathlib.Path], extra_files: list[pathlib.Path] = ()
+) -> int:
+    out = run_git("log", "--oneline", "--", *_pathspec(skill_dirs, extra_files))
     return sum(1 for line in out.splitlines() if line.strip())
 
 
-def last_commit_date(skill_dirs: list[pathlib.Path]) -> str | None:
+def last_commit_date(
+    skill_dirs: list[pathlib.Path], extra_files: list[pathlib.Path] = ()
+) -> str | None:
     out = run_git(
         "log",
         "-1",
         "--format=%cd",
         "--date=format-local:%Y%m%d",
         "--",
-        *_pathspec(skill_dirs),
+        *_pathspec(skill_dirs, extra_files),
     ).strip()
     return out or None
 
 
-def dir_has_pending_changes(skill_dirs: list[pathlib.Path]) -> bool:
+def dir_has_pending_changes(
+    skill_dirs: list[pathlib.Path], extra_files: list[pathlib.Path] = ()
+) -> bool:
     """True if any member skill dir has changes STAGED for commit.
 
     Index-based on purpose, and this is the opposite of what it used to be.
@@ -968,7 +981,9 @@ def dir_has_pending_changes(skill_dirs: list[pathlib.Path]) -> bool:
     will contain, so it is both the stable input and the semantically
     correct one — the version this commit will carry.
     """
-    out = run_git("diff", "--cached", "--name-only", "--", *_pathspec(skill_dirs))
+    out = run_git(
+        "diff", "--cached", "--name-only", "--", *_pathspec(skill_dirs, extra_files)
+    )
     return any(line.strip() for line in out.splitlines())
 
 
@@ -976,10 +991,12 @@ def today_utc() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
 
 
-def version_for(skill_dirs: list[pathlib.Path]) -> str:
-    count = commit_count(skill_dirs)
-    date = last_commit_date(skill_dirs) or today_utc()
-    if dir_has_pending_changes(skill_dirs):
+def version_for(
+    skill_dirs: list[pathlib.Path], extra_files: list[pathlib.Path] = ()
+) -> str:
+    count = commit_count(skill_dirs, extra_files)
+    date = last_commit_date(skill_dirs, extra_files) or today_utc()
+    if dir_has_pending_changes(skill_dirs, extra_files):
         count += 1
         date = today_utc()
     if count == 0:
@@ -1003,7 +1020,9 @@ def plugin_entry(
         "name": name,
         "source": "./",
         "description": description,
-        "version": version_for(skill_dirs),
+        "version": version_for(
+            skill_dirs, [REPO_ROOT / a.removeprefix("./") for a in agents or []]
+        ),
         "author": {"name": AUTHOR_NAME},
         "license": LICENSE,
         "skills": ["./" + str(d.relative_to(REPO_ROOT)) for d in skill_dirs],
