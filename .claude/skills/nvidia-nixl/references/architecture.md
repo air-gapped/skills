@@ -122,7 +122,7 @@ initiator.fetch_remote_metadata("target", "10.0.0.5", 5555)
 initiator.send_local_metadata("10.0.0.5", 5555)
 ```
 
-The listener thread reuses the agent's progress-thread infrastructure. `enable_listen=True` sets thread sync to `NIXL_THREAD_SYNC_STRICT` (otherwise `NIXL_THREAD_SYNC_NONE`). One TCP port per agent.
+The listener thread reuses the agent's progress-thread infrastructure. `enable_listen=True` sets thread sync to `NIXL_THREAD_SYNC_STRICT` (otherwise `NIXL_THREAD_SYNC_NONE`). One TCP port per agent. `listen_port=0` (v1.2.0+) binds an OS-assigned port, logged at `NIXL_INFO`; the port fields (`listenPort` / `listen_port`) are `uint16_t` in `nixl_params.h` / `nixl_types.h`, and the Rust bindings expose `DEFAULT_COMM_PORT`.
 
 ### ETCD (central metadata service)
 

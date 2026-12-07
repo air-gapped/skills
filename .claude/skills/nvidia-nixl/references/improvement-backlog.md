@@ -14,6 +14,30 @@ restructure or author judgment. Updated by skill-improver Phase 6.
   `vllm-caching`, which had the same conflation in its known-good tag list — one
   ambiguity, two skills, worth fixing in both rather than only where it was found.
 
+## Discard guards
+
+- **Do not add a blanket "vLLM `NixlConnector` ignores ETCD/TCPStore, fix
+  the side channel instead" rule to the SKILL.md metadata section.** The
+  fact is true (vLLM `kv_connector/v1/nixl` at v0.32.0 and main handshakes
+  over its own ZMQ side channel and `add_remote_agent`; peers arrive in
+  `kv_transfer_params`), but stated as a decision it made every answer to
+  eval case 06 reject ETCD for application-created agents too: case 06 fell
+  0.67 → 0.50 against the old text (2026-12-07). A re-proposal must scope the
+  fact to vLLM-created agents and keep ETCD as the answer for agents the
+  application creates with `nixl_agent`, and must re-run case 06.
+
+## Resolved this pass (2026-12-07, improve)
+
+- Version snapshot and body release narrative moved out of SKILL.md
+  (history to `sources.md`, port-type and vLLM NIXL-EP PR detail to
+  `architecture.md` / `integrations.md`; the Infinia wheel note was a
+  duplicate of `plugins.md`).
+- `check_install.py` coverage line no longer claims gotcha #2.
+- Quick start handles `ERR` and tears down explicitly.
+- Upgrade-regression diagnostic step works for any version pair.
+- Case 06 stays weak in both arms (0.5–0.67): answers split between ETCD
+  and side-channel. See the discard guard above.
+
 ## Open
 
 _None._ Nothing here is waiting on an absent ruling, credential, release, or
@@ -146,3 +170,4 @@ in a local vLLM clone:
 |---|---|---|---|---|---|
 | 2026-04-25 | improve + freshen | 85 (blind) | 93 (blind) | +8 | 4 iterations kept, 0 discards. Stopped at ceiling. |
 | 2026-05-28 | improve + freshen | 86 (cold) | 93 (cold self) | +7 | Freshen-led: v1.1.0/1.2.0 bumps, vLLM-pin rewrite, sources re-stamp, C++/Rust trim, Dynamo-doc relocation, pyc cleanup. Backlog #1 + #2 both closed. |
+| 2026-12-07 | improve | 76 (blind, Sonnet 5.5) | 72 (blind, Sonnet 5.5) | -4 (inside scorer spread) | 6 iterations kept, 1 post-cap discard. A/B comparator 3/3 for the final text (slight margin). Cap reached (6, set for this pass). |

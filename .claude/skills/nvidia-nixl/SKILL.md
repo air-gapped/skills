@@ -30,10 +30,9 @@ NIXL is a thin abstraction over heterogeneous transport backends. A `nixlAgent` 
 
 | Item | Value | Source |
 |---|---|---|
-| Latest release | **v1.5.1** (2026-10-26) — LIBFABRIC patch, no API change; v1.5.0 2026-09-30, v1.4.1 2026-09-01 | `gh release list --repo ai-dynamo/nixl` |
-| Previous releases | **v1.5.0** (2026-09-30) — TCPStore metadata, strided descriptors, `UCX_TLS` validation, multi-process Prometheus; **v1.4.0** (2026-08-14); **v1.3.0** (2026-06-15) — AMD ROCm/HIP, C++20, DDN Infinia backend, path-based file registration; **v1.2.0** (2026-05-30) — OS-assigned listener port, libfabric `FI_MORE` batching; **v1.0.0** (2026-03-13) — first stable | release notes |
+| Latest release | **v1.5.1** (2026-10-26) | `gh release list --repo ai-dynamo/nixl` |
 | HEAD pyproject version | **1.6.0** (unreleased) | `pyproject.toml` |
-| What vLLM pins | **`nixl == 1.5.0`** (exact) at vLLM v0.32.0, `1.5.1` on `main`; was `1.4.1` at v0.30.0/v0.31.0, `1.3.2` at v0.28.0/v0.29.0 | `requirements/kv_connectors.txt` |
+| What vLLM pins | **`nixl == 1.5.0`** (exact) at vLLM v0.32.0, `1.5.1` on `main` | `requirements/kv_connectors.txt` |
 | PyPI wheels | `nixl-cu12`, `nixl-cu13` (auto-selects at runtime via PyTorch CUDA version since 1.0.1) | `pip install nixl` |
 | Torch dep pin | `torch==2.11.*`; `nixl_ep` wheels build against 2.11–2.14 and select by installed Torch at import; NIXL-EP needs PyTorch ≥ 2.10 since v1.5.0 (#2136) | `pyproject.toml`, `contrib/Dockerfile` |
 | C++ standard | **C++20** since v1.3.0 (#1571) — building NIXL or a plugin from source now needs a C++20 toolchain | release notes |
@@ -65,8 +64,6 @@ Is the transfer across nodes?
     └─ Azure Blob?                                       → azure_blob
 ```
 
-The published manylinux wheels bundle `libplugin_INFINIA.so` by default as of v1.3.1 (#1832); the proprietary DDN `libred_*` runtime libraries are deliberately not vendored and are loaded from the customer's DDN install at `/opt/ddn/red`.
-
 A single agent can instantiate multiple backends; per-transfer the agent chooses one based on the memory types involved and what the remote side advertises. Pass `backends=["UCX","GDS"]` to `nixl_agent_config` (Python) or `createBackend` calls (C++) to constrain candidates.
 
 ## Quick start (Python)
@@ -93,8 +90,15 @@ reg = agent.register_memory(tensor)
 local_descs = agent.get_xfer_descs([tensor[i, :] for i in range(10)])
 xfer = agent.initialize_xfer("READ", local_descs, target_descs, "agent-2", b"done")
 agent.transfer(xfer)
-while agent.check_xfer_state(xfer) == "PROC":
+while (state := agent.check_xfer_state(xfer)) == "PROC":
     pass  # spin or do other work
+if state == "ERR":
+    raise RuntimeError("transfer failed")
+
+# Release explicitly; handle finalizers are best-effort only
+agent.release_xfer_handle(xfer)
+agent.deregister_memory(reg)
+agent.remove_remote_agent("agent-2")
 ```
 
 End-to-end working programs in `examples/python/basic_two_peers.py`, `expanded_two_peers.py`, `partial_md_example.py`. Full surface in `references/python-api.md`.
@@ -103,7 +107,7 @@ End-to-end working programs in `examples/python/basic_two_peers.py`, `expanded_t
 
 **Side-channel (default).** Each agent runs a TCP listener (`enable_listen_thread=True`, `listen_port=N`). One agent calls `fetch_remote_metadata(remote_name, ip, port)` to pull, or `send_local_metadata(ip, port)` to push. Good for fixed-pair setups, lab environments. Defaults to port 5555.
 
-Since v1.2.0 (#1439) you can pass **`listen_port=0` to let the OS assign a free port**; the bound port is recovered via `getsockname()` and logged at `NIXL_INFO`. Use this when several agents share a host and would otherwise collide on a hard-coded port — the peer then needs the port out-of-band. The same release widened the port fields (`listenPort` / `listen_port`) from `int` to `uint16_t` in `nixl_params.h` / `nixl_types.h`, and the Rust bindings gained a `DEFAULT_COMM_PORT` constant.
+Since v1.2.0 (#1439), pass **`listen_port=0` to let the OS assign a free port**; the bound port is recovered via `getsockname()` and logged at `NIXL_INFO`. Use this when several agents share a host and would otherwise collide on a hard-coded port — the peer then needs the port out-of-band.
 
 **ETCD.** Set `NIXL_ETCD_ENDPOINTS=http://etcd:2379` (comma-separated for HA). Each agent calls `sendLocalMD()` / `fetchRemoteMD(remote_name)` (no IP/port args). Required for elastic / dynamic-scaling clusters where peers are not known upfront. ETCD is also how `nixlbench` discovers workers.
 
@@ -125,7 +129,7 @@ export NIXL_PLUGIN_DIR=/path/to/nixl/lib/x86_64-linux-gnu/plugins
 
 `examples/device/ep/csrc/` ships device-side CUDA kernels for MoE all-to-all dispatch — `nixl_ep_ll.cu` (low-latency) and `nixl_ep_ht.cu` (high-throughput). Two API surfaces, one mode per agent: mixing LL and HT calls on the same agent is a hard error (mode guards added in v1.0.1, #1538). NIXL-EP also supports elastic scale-up (new nodes joining a running deploy), with signaling-buffer fixes in v1.0.1 (#1453). GPU timeouts are configurable (#1520). NIXL-EP is the layer Dynamo's MoE plane will land on; for plain disaggregated prefill (single tensor transfer), use the regular agent API.
 
-**Breaking change in v1.3.0 (#1693):** rank/expert semantics were refactored for elastic rank handling — dispatch/combine now take an active-rank bound plus experts-per-rank parameterization, buffers/layouts moved to an active-range model, mask updates became public with host-side active-rank tracking, and **the legacy mask-clean API was removed**. Code written against 1.2.x NIXL-EP needs porting. vLLM has been consuming this: NIXL EP + DBO (#45275), elastic-EP communicator (#45013), and NVFP4 post-receive quantization skip (#45606) all landed in vLLM v0.24.0.
+**Breaking change in v1.3.0 (#1693):** rank/expert semantics were refactored for elastic rank handling — dispatch/combine now take an active-rank bound plus experts-per-rank parameterization, buffers/layouts moved to an active-range model, mask updates became public with host-side active-rank tracking, and **the legacy mask-clean API was removed**. Code written against 1.2.x NIXL-EP needs porting.
 
 ## Telemetry — two exporters, environment-driven
 
@@ -152,7 +156,7 @@ Cyclic buffer = static plugin, shared-memory ring; readers in `examples/python/t
 9. **EFA-only configs in UCX** were gated to not poison non-EFA setups in v1.0.1 (#1527). Below that, UCX with EFA-tuned defaults could degrade other systems.
 10. **Telemetry timestamps were removed** from events in v1.0.0 (#1522) — readers must derive ordering from ring-insertion order, not event timestamp fields. The **`category` field was also removed in v1.3.0** (#1649); consumers parsing telemetry events must drop it.
 11. **Path-mode `FILE_SEG` registrations need a unique `devId` each** (v1.3.1, #1790). v1.3.0 added path-based file registration — declare a file by path in `nixlBlobDesc::metaInfo` as `<modes>:<path>` (`ro`/`rw` plus `direct`/`sync`/`noatime`/`create`), and POSIX / HF3FS / CUDA_GDS / GDS_MT open it in `registerMem` and close it in `deregisterMem`. Reusing an in-use `devId` across distinct path-mode files caused a double-free on deregister and is now rejected with `NIXL_ERR_INVALID_PARAM`. The older fd-in-`devId` mode is unchanged — one fd may still back multiple descriptors at different offsets.
-12. **Building from source requires a C++20 toolchain** since v1.3.0 (#1571). Full-sweep CUDA builds are slow; pass `-Dnixl_cuda_arch_list=90,100` (or your SM list) instead of the default `sm_80,86,89,90,100,103,120`.
+12. **Building from source requires a C++20 toolchain** since v1.3.0 (#1571). Full-sweep CUDA builds are slow; pass `-Dnixl_cuda_arch_list=90,100` (the target SM list) instead of the default `sm_80,86,89,90,100,103,120`.
 
 Full debugging cookbook in `references/gotchas.md`.
 
@@ -165,14 +169,14 @@ Full debugging cookbook in `references/gotchas.md`.
 
 ## When the user is stuck — diagnostic flow
 
-**Quick first pass**: run `python ${CLAUDE_SKILL_DIR}/scripts/check_install.py --backends UCX,LIBFABRIC,GDS` (substitute backends used). Validates wheel/CUDA match, plugin discovery, UCX_TLS, ETCD reachability, cufile.json — covers gotchas #1, #2, #4, #5, #7 in `references/gotchas.md`.
+**Quick first pass**: run `python ${CLAUDE_SKILL_DIR}/scripts/check_install.py --backends UCX,LIBFABRIC,GDS` (substitute backends used). Validates wheel/CUDA match, plugin discovery, UCX_TLS, ETCD reachability, cufile.json — gotchas #1, #4, #5, #7 in `references/gotchas.md`, plus `NIXL_ETCD_ENDPOINTS` reachability. It cannot detect the first-transfer handshake race (#2).
 
 1. **`nixl_agent` raises `RuntimeError("No plugins available")`** → `NIXL_PLUGIN_DIR` is wrong, OR pip wheel mismatch (`nixl-cu13` on CUDA 12 host etc.). Confirm `pip show nixl-cu12 nixl-cu13` and which one PyTorch CUDA matches.
 2. **Hangs on `fetch_remote_metadata`** → side-channel listener didn't start. Check `enable_listen_thread=True` on the **target**, port not collided, firewall open. Add a 5 s sleep before fetching.
 3. **`NIXL_ERR_REMOTE_DISCONNECT`** → handshake race or network ACL. Retry. Check `UCX_TLS`. Confirm peer is listening with `ss -tlnp | grep <port>`.
 4. **`Posting transfer failed.` (`state == "ERR"`)** → the agent rejected the request. Common causes: descriptor not within registered region, remote agent metadata not loaded yet (call `check_remote_metadata(name)` first), or backend not available on both sides. Check `agent.query_xfer_backend(handle)` if it's prepped.
 5. **Throughput nowhere near line rate** → run `nixlbench --backend UCX --etcd-endpoints ... --initiator_seg_type=VRAM --target_seg_type=VRAM` to isolate. Compare against AWS/Mellanox-published numbers. Check `UCX_TLS`, `UCX_NET_DEVICES`, `cudaDeviceCanAccessPeer`, GDS path with `gdscheck`.
-6. **Correctness bug after upgrade** → `git log v1.0.0..v1.0.1` and search for the relevant subsystem; the libfabric / NIXL-EP subsystems had several correctness fixes in 1.0.1.
+6. **Correctness bug or new error after upgrade** → read every release between the two versions (`gh release view <tag> --repo ai-dynamo/nixl`), then `git log <old-tag>..<new-tag> -- src/plugins/<backend>` in a NIXL clone. Minors can break source or behaviour: NIXL-EP rank semantics (v1.3.0), path-mode `devId` validation (v1.3.1), `UCX_TLS` validation (v1.5.0).
 
 `references/gotchas.md` has the full diagnostic flow with commands.
 
@@ -184,7 +188,7 @@ Full debugging cookbook in `references/gotchas.md`.
 - `references/deployment.md` — pip install, source build (meson+ninja), Docker, K8s, ETCD setup, env vars, `nixlbench`, `kvbench`.
 - `references/integrations.md` — Dynamo, vLLM `NixlConnector`, SGLang, observability stack pointers.
 - `references/gotchas.md` — Debugging cookbook, error catalog, threading/sync model, build pitfalls.
-- `references/sources.md` — Verified URLs with `Last verified` dates.
+- `references/sources.md` — Verified URLs; the `Freshened:` header stamp dates the last full check.
 - `scripts/check_install.py` — Sanity-check script: wheel/CUDA match, plugin discovery, UCX_TLS, ETCD reach, cufile.json. Run before debugging deeper.
 
 ## Authoritative upstream sources
