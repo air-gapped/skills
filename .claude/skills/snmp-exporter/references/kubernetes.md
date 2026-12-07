@@ -1,6 +1,6 @@
 # Running snmp_exporter on Kubernetes
 
-Values match helm chart prometheus-snmp-exporter 9.18.1 (appVersion v0.30.1)
+Values match helm chart prometheus-snmp-exporter 9.21.1 (appVersion v0.31.0)
 and prometheus-operator ≥ v0.85.0.
 
 **Contents:** [Topology](#topology) · [Prometheus Operator wiring](#prometheus-operator-wiring) · [Secrets](#secrets) · [Network](#network) · [Alerting on the pipeline itself](#alerting-on-the-pipeline-itself)

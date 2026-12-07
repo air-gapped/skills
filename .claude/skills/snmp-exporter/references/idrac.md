@@ -11,7 +11,7 @@ MIB: **IDRAC-MIB-SMIv2**, enterprise root `1.3.6.1.4.1.674.10892.5`
 Upstream snmp_exporter ships a **`dell`** module (walks `10892.5.2` status,
 `.5.4` system details, `.5.5` storage — 512 metrics). It works for iDRAC 9 but
 walks bulky subtrees (SEL event log, FRU) and misses identity. The
-**`dell_rac` module (on main, first release after v0.30.1) is NOT for iDRAC** — it's DELL-RAC-MIB (`10892.2`), the old
+**`dell_rac` module (v0.31.0+) is NOT for iDRAC** — it's DELL-RAC-MIB (`10892.2`), the old
 CMC chassis controller (M1000e/VRTX/FX2).
 
 ## Subtree map (what to walk)
@@ -180,8 +180,8 @@ under each series' Manuals section. iDRAC9 firmware branches: 14G stays on
 ## Alternatives / complement: idrac_exporter
 
 **mrlhansen/idrac_exporter** (Redfish/HTTPS, port 9348) is the same
-multi-target `?target=&auth=` pattern as snmp_exporter — same Probe/
-ScrapeConfig wiring applies. Also covers iLO/XClarity/Supermicro. Run it
+multi-target pattern as snmp_exporter (`?target=&group=`; named `auth` before
+v3.0.0) — same Probe/ScrapeConfig wiring applies. Also covers iLO/XClarity/Supermicro. Run it
 ALONGSIDE the SNMP module for what SNMP can't see (verified against its
 metric list 2026-07): `idrac_storage_drive_life_left_percent` (SSD wear),
 storage-controller firmware label + cache health, PSU input watts/efficiency,
@@ -193,6 +193,16 @@ intrusion, and enclosure health, so it cannot replace the SNMP module.
 Caveats: on-demand Redfish collection can take minutes with all metric groups
 on — enable only needed groups and raise scrape_timeout; needs a dedicated
 read-only iDRAC user.
+
+**Upgrading from v2.x to v3.x (v3.0.0+): the config file must be migrated first.**
+`auths` is now `groups`, the query parameter `auth` is now `group` (update
+Probe/ScrapeConfig params), the whole `metrics` section is restructured (see
+the release's sample-config.yml), and `allow_legacy_rsa_kex` moved under a
+per-host/group `http` block. Per-host and per-group `metrics` overrides exist.
+The optional `sensors.unified` switch exports a different sensor metric set
+(`idrac_sensor_*`) from a newer Redfish endpoint that fails or is slow on some
+machines — test per model and raise timeouts before enabling. TLS certificate
+verification is off by default (`insecure_skip_verify: true`).
 
 **Known idrac_exporter issues:**
 - **iDRAC 10 / 17G needs v2.6.2 or later.** On R470-R7725-class boxes
@@ -207,10 +217,12 @@ read-only iDRAC user.
 
 Deployment conveniences (from the repo): every config option has a
 CONFIG_* env var — in k8s, set CONFIG_DEFAULT_USERNAME/PASSWORD from a Secret
-and skip config-file mounting entirely; config group keys are exactly
-`processors system sensors power events storage memory network manager extra`
-(never `all: true` in production); the `events` group has severity/maxage
-filters (`severity: warning, maxage: 7d`) — use them for the SEL layer;
+and skip config-file mounting entirely; metric groups are exactly
+`processors system sensors power events storage memory network manager extra`,
+each enabled as `metrics.<group>.enabled: true` (env
+`CONFIG_METRICS_<GROUP>_ENABLED`; never `metrics.all.enabled` in production);
+the `events` group has severity/maxage
+filters (`severity: warning`, `maxage: 7d`) — use them for the SEL layer;
 in-repo Helm chart (charts/idrac-exporter) plus ready-made Grafana dashboards
 AND alert rules (grafana/idrac.json, idrac_overview.json, alerts.yaml) —
 start from those instead of writing alerts from scratch.

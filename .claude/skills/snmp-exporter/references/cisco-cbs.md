@@ -77,8 +77,8 @@ CISCOSBstack.mib → `CISCOSB-STACK-MIB`, CISCOSBpoe.mib → `CISCOSB-POE-MIB`.
   VLAN/routing MIBs missing IETF imports). Fetch the missing IETF base MIBs
   (SNMP-FRAMEWORK, INET-ADDRESS, IP-MIB, BRIDGE-MIB — cisco/cisco-mibs `v2/`
   has them all), then `--no-fail-on-parse-errors` for the rest.
-- Some rl* tables use InetAddress-without-type indexes; post-v0.30.1 the
-  generator rejects them automatically — none are worth walking anyway.
+- Some rl* tables use InetAddress-without-type indexes; the v0.31.0+
+  generator drops them automatically — none are worth walking anyway.
 - MIB source: NOT in cisco/cisco-mibs. Official = per-firmware bundle on
   software.cisco.com (login). Best mirror: **librenms/librenms
   `mibs/cisco/CISCOSB-*`** (~60 curated files); netdisco-mibs `ciscosb/` too.

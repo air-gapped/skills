@@ -1,7 +1,7 @@
 ---
 name: snmp-exporter
 description: >-
-  Best practices for Prometheus snmp_exporter (v0.30.x): writing generator.yml
+  Best practices for Prometheus snmp_exporter (v0.31.x): writing generator.yml
   modules, curating MIB walks, SNMPv2c/v3 auth, timeout tuning, Kubernetes
   deployment (Probe/ScrapeConfig CRDs, secrets, UDP egress), local docker
   testing, and debugging failed scrapes. Includes worked device references for
@@ -20,7 +20,7 @@ when_to_use: >-
 snmp_exporter is a **multi-target proxy**: one central instance walks SNMP on
 many devices; Prometheus tells it what to scrape per request via URL params
 (`/snmp?target=<ip>&module=<m1,m2>&auth=<name>`). Everything below assumes
-v0.30.x. The generator and exporter versions **must match** — a config generated
+v0.31.x. The generator and exporter versions **must match** — a config generated
 by a different version can fail to load. Pin both in CI.
 
 This skill ends where the metrics land in Prometheus. Querying them, writing
@@ -63,8 +63,9 @@ them to long-term storage is **`mimir-upgrade`** territory.
    (repeatable + glob since v0.24; duplicate auth/module names across files are
    rejected — never reuse the stock names like `public_v2`). The flag expands
    those fields in every loaded file: a literal `$` in a password is read as a
-   variable (v0.30.1 silently drops an unset one) — put such secrets in the
-   env var, never inline.
+   variable, and since v0.31.0 any unset variable (also one embedded in a longer
+   value) fails config load; a set-but-empty variable is accepted. Put such
+   secrets in the env var, never inline.
 6. **Protect port 9116.** Anyone who can reach `/snmp` can walk arbitrary
    targets *with the configured credentials* (SSRF + credential relay).
    Firewall/NetworkPolicy it to Prometheus, optionally add exporter-toolkit TLS
@@ -108,13 +109,21 @@ modules:
   low-cardinality alertable states (it emits one series per possible value).
 - Strings render as `gauge=1` with the value in a label; use `regex_extracts`
   to turn status strings into real 0/1 gauges.
-- Tables indexed by non-renderable types (DateAndTime, Bits) are rejected after
-  v0.30.1 (#1653) — override the index `type: OctetString` to keep such a table.
+- Tables indexed by non-renderable types (DateAndTime, Bits) are dropped by the
+  v0.31.0+ generator with a warning (a chained lookup that promotes such a type
+  to an index fails generation); v0.30.1 and older emit configs that crash on
+  scrape. Override the index `type: OctetString` to keep such a table; read the
+  generator warnings for missing metrics.
+- Generator v0.31.0+ renders enum lookup columns as string labels
+  (`"ioMemory"`, not `"2"`): after regenerating, update alerts, recording rules
+  and relabel rules that match the numeric label value, or set `type: gauge` on
+  that lookup. `display_hint` on a lookup or `type: ParseFloatString` turns
+  hex-rendered or numeric-string values into readable labels or floats.
 - Generate with `--fail-on-parse-errors` first; inspect `generator parse_errors`.
   Using `--no-fail-on-parse-errors` is fine when the remaining errors are all in
   MIB files the walks never touch (common with large vendor MIB dumps).
 - No net-snmp headers locally? Use the container:
-  `docker run --rm -v "$PWD:/opt/" quay.io/prometheus/snmp-generator:v0.30.1
+  `docker run --rm -v "$PWD:/opt/" quay.io/prometheus/snmp-generator:v0.31.0
   generate -m /opt/mibs -g /opt/generator.yml -o /opt/snmp.yml`
 
 **A module is done when**, for every device model it targets: each expected
@@ -172,7 +181,7 @@ Failure-mode table — check these before blaming the exporter:
 | "OID not increasing" | Buggy agent — set `allow_nonincreasing_oids: true`. |
 | Replies ignored on multi-homed device | Device answers from a different source IP — `use_unconnected_udp_socket: true`. |
 | `up=0` only under Prometheus, curl works | scrape_timeout too low — walk cancelled mid-flight; check `snmp_scrape_walk_duration_seconds` via curl timing. |
-| Config load: "invalid index type" | Post-v0.30.1 rejection of non-renderable index types — override to OctetString or drop the table. |
+| Expected metrics missing after regenerating, or a v0.30.1-generated config crashes on scrape | Non-renderable index type (DateAndTime, Bits): v0.31.0+ generator drops the table with a warning — override the index to OctetString or drop the table, then regenerate with the exporter's version. |
 | Auths/modules parse error on upgrade | v0.23 auth split / version mismatch — regenerate with the matching generator. |
 
 Debug tracing: `--log.level=debug` logs per-subtree walk durations (find the
@@ -216,11 +225,7 @@ background narrative (not needed to apply the skill): [references/research-repor
    pethMainPseTable + etherStats* answer, and does etherStatsIndex == ifIndex;
    EtherLike dot3Stats? iDRAC 10 — v2c gets work once enabled? AES256 vs
    AES256C pairing? Walk bugs (virtualDiskTable skip) on current firmware?
-2. **Next snmp_exporter release** (>0.30.1) ships the non-renderable-index
-   rejection (#1653), a load error for an unset `$var` inside a password
-   (#1500), and the `dell_rac` module — re-validate hand-written configs on
-   upgrade; regenerate with the matching generator.
-3. **prometheus-operator ScrapeConfig v1beta1 graduation** — update
+2. **prometheus-operator ScrapeConfig v1beta1 graduation** — update
    references/kubernetes.md examples when it ships.
 
 ## When NOT to use snmp_exporter
