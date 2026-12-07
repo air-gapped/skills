@@ -103,7 +103,7 @@ If `AIPERF_METRICS_USAGE_PCT_DIFF_THRESHOLD` (default 10%) is exceeded, AIPerf l
 
 ## "Run exits 1 with `RequiredServiceReaped` after it finished"
 
-**Cause (v0.13.0):** the heartbeat watchdog keeps running after services are stopped for the post-run raw export. An export longer than ~20 s (large `--export-level raw` runs) gets required services reaped. Results are valid.
+**Cause (v0.13.0 through v0.14.0):** the heartbeat watchdog keeps running after services are stopped for the post-run raw export. An export longer than ~20 s (large `--export-level raw` runs) gets required services reaped. Results are valid.
 
 **Fix:** `AIPERF_SERVICE_HEARTBEAT_MISSED_THRESHOLD=24` (default 3). Or drop to `--export-level records`.
 

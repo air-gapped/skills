@@ -33,8 +33,10 @@ Multimodal:
 | Coding | `instruct_coder`, `spec_bench`, `blazedit_5k`, `blazedit_10k` |
 | Speculative-decoding acceptance length | `spec_al_gsm8k`, `spec_al_math500`, `spec_al_humaneval`, `spec_al_mbpp`, `spec_al_mtbench` (v0.11.0) |
 | Speech / ASR | `librispeech`, `voxpopuli`, `gigaspeech`, `ami`, `spgispeech` |
+| Traces from Hugging Face | `mooncake_hf` (v0.14.0; `--hf-mooncake-dataset`), `h_cua_perf` (v0.14.0; computer-use agent traces) |
+| SPEED-Bench (v0.14.0+) | `speed_bench_qualitative`, one per category (`speed_bench_{coding,humanities,math,multilingual,qa,rag,reasoning,roleplay,stem,summarization,writing}`), `speed_bench_throughput_{1k,2k,8k,16k,32k,100k}` each with `_low_entropy` / `_mixed` / `_high_entropy` variants |
 
-**SPEED-Bench is NOT a `--public-dataset` value.** The `speed_bench_*` names are `--custom-dataset-type` choices; `--public-dataset speed_bench_math` is rejected. See the custom-format section below.
+On v0.13.0 and earlier SPEED-Bench is **not** a `--public-dataset` value (`speed_bench_*` were `--custom-dataset-type` only and `--public-dataset speed_bench_math` is rejected). From v0.14.0 the per-category and entropy-tier names are public-only; `--custom-dataset-type` keeps `speed_bench_qualitative` and `speed_bench_throughput_{1k,2k,8k,16k,32k,100k}`. Benchmark suites default to one full pass; per-category runs combine with `aiperf speed-bench-report`.
 
 `aiperf plugins public_dataset_loader` lists what's installed (the registry is plugin-driven since v0.7.0 — see `plugins.md`).
 
@@ -115,7 +117,8 @@ When using `random_pool`, `--conversation-num` defaults to 100 if not specified.
 | `raw_payload` | ≤v0.11.0 | Send the file's payloads through unmodified — bypasses AIPerf's request construction. |
 | `inputs_json` | ≤v0.11.0 | Consume an `inputs.json` artifact (the genai-perf-style pre-materialised input file). |
 | `sagemaker_data_capture` | ≤v0.11.0 | Replay AWS SageMaker Data Capture records. |
-| `speed_bench_*` | ≤v0.11.0 | The full SPEED-Bench family — 12 by category (`_qualitative`, `_coding`, `_humanities`, `_math`, `_multilingual`, `_qa`, `_rag`, `_reasoning`, `_roleplay`, `_stem`, `_summarization`, `_writing`) and by length `speed_bench_throughput_{1k,2k,8k,16k,32k}` each with `_low_entropy` / `_mixed` / `_high_entropy` variants. **These are custom-dataset-type values, not public datasets.** |
+| `speed_bench_*` | ≤v0.11.0 | At v0.14.0 only `speed_bench_qualitative` and `speed_bench_throughput_{1k,2k,8k,16k,32k,100k}` remain custom types; the category and entropy-tier names are `--public-dataset` values (see Public datasets). |
+| `h_cua_perf` | v0.14.0 | Computer-use agent traces from a local build (`<name>.jsonl.zst` beside `<name>.meta.json`): `--input-file ./build/h_cua.jsonl.zst --custom-dataset-type h_cua_perf`. The public `h_cua_perf` dataset adds `--dataset-filter` knobs. |
 
 ### Agentic and trace replay (v0.12.0+)
 

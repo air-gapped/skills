@@ -19,7 +19,7 @@ AIPerf is a plugin host. Every endpoint, dataset loader, exporter, accuracy grad
 |---|---|
 | Timing | `timing_strategy`, `arrival_pattern`, `ramp` |
 | Datasets | `dataset_backing_store`, `dataset_client_store`, `dataset_sampler`, `dataset_composer`, `custom_dataset_loader`, `public_dataset_loader` (v0.7.0+) |
-| Endpoints / transport | `endpoint`, `transport` |
+| Endpoints / transport | `endpoint`, `transport` (`http`, `sagemaker` at v0.14.0), `request_signer` (`sigv4`, v0.14.0) |
 | Processing | `record_processor`, `results_processor`, `data_exporter`, `console_exporter` |
 | Accuracy | `accuracy_benchmark`, `accuracy_grader` |
 | UI / selection | `ui`, `url_selection_strategy` |

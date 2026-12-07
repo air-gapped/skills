@@ -27,6 +27,9 @@ These metrics require `--streaming` and an SSE-capable endpoint.
 | `time_to_second_token` (TTST) | Gap between chunk 1 and chunk 2. | ms |
 | `time_to_first_output_token` (TTFO) | First **non-reasoning** output token. Equivalent to genai-perf TTFT for reasoning models. | ms |
 | `inter_token_latency` (ITL) | `(request_latency − TTFT) / (OSL − 1)`. The `− 1` assumes one token in the first chunk; a server that bundles several (TRT-LLM `stream-interval`) inflates per-user TPS. v0.13.0+: `--per-chunk-usage` (needs `chat`, `--streaming`, `--use-server-token-count`, a server honouring `continuous_usage_stats`) divides by `OSL − first-chunk tokens` instead. | ms |
+| `full_decode_duration` | First qualifying response to HTTP completion (includes time after the last parsed chunk, e.g. parser-suppressed generation). v0.14.0+. | ms |
+| `full_response_inter_token_latency` | `full_decode_duration / (OSL − 1)`; use instead of ITL when the server reports tokens its parser suppresses. v0.14.0+. | ms |
+| `e2e_normalized_interactivity_p90` / `_p75` | `1 / percentile(request_latency / OSL)` including TTFT; tokens/sec/user. v0.14.0+. | tokens/sec |
 | `inter_chunk_latency` (ICL) | Distribution of inter-chunk gaps (per-request list). | ms |
 | `output_token_throughput_per_user` | `1 / ITL`. | tokens/sec/user |
 | `prefill_throughput_per_user` | `ISL / TTFT`. | tokens/sec/user |

@@ -9,6 +9,7 @@ artifacts/
 ├── profile_export_aiperf.json                     # Aggregated stats + user config
 ├── profile_export.jsonl                           # Per-request records (one line per request)
 ├── profile_export_raw.jsonl                       # Raw payloads (--export-level raw only)
+├── outputs.json                                   # Generated text (--export-level raw, v0.14.0+; --no-export-outputs-json opts out)
 ├── profile_export_aiperf_timeslices.csv           # --slice-duration enabled
 ├── profile_export_aiperf_timeslices.json
 ├── profile_export_aiperf_gpu_telemetry.jsonl      # GPU metrics over time

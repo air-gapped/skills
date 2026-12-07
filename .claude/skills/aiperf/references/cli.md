@@ -1,6 +1,6 @@
 # AIPerf CLI Reference
 
-Comprehensive reference for `aiperf` subcommands and `aiperf profile` flags. Aiperf v0.13.0 (stable). Trust `aiperf <subcommand> --help` if anything here disagrees.
+Comprehensive reference for `aiperf` subcommands and `aiperf profile` flags. Aiperf v0.14.0 (stable). Trust `aiperf <subcommand> --help` if anything here disagrees.
 
 ## Table of Contents
 
@@ -55,12 +55,15 @@ Comprehensive reference for `aiperf` subcommands and `aiperf profile` flags. Aip
 | `--streaming` | flag | off | Enable SSE streaming. Required for TTFT/ITL/ICL metrics. Auto-disabled on non-streaming endpoints. |
 | `--api-key` | str | none | `Authorization: Bearer <key>`. v0.7.0 added centralized credential redaction in logs. |
 | `--request-timeout-seconds` | float | 21600 | 6 h default. |
-| `--transport`, `--transport-type` | enum | auto | Currently only `http` (aiohttp). |
+| `--transport`, `--transport-type` | enum | auto | `http` (aiohttp) or `sagemaker` (v0.14.0+; derived from `--sagemaker-endpoint-name`, never from the URL). |
+| `--auth-type sigv4` | enum | none | v0.14.0+. SigV4-sign every request (replaces `--api-key`). Needs `--aws-region`, and `--aws-service` (signing name: `sagemaker`, `bedrock`, `execute-api`) unless the transport implies it. `--aws-profile` picks a credentials profile; default is botocore's chain. Install `aiperf[aws]`. |
+| `--sagemaker-endpoint-name` | str | none | v0.14.0+. Invoke a SageMaker endpoint (every `--endpoint-type` goes through `/endpoints/<name>/invocations`). Also `--sagemaker-target-model` (multi-model endpoints only), `--sagemaker-inference-component-name`, `--sagemaker-target-variant`. |
+| `--allow-empty-content` | flag | off | v0.14.0+. Count explicit empty `content`/`reasoning` strings in streaming chat chunks as responses; shifts TTFT, ITL and decode metrics. TTFO still needs non-empty output. |
 | `--use-legacy-max-tokens` | flag | off | Use `max_tokens` instead of `max_completion_tokens`. For older OpenAI-compat servers. |
 | `--use-server-token-count` | flag | off | Trust server's `usage` field instead of client tokenizing. Auto-sets `stream_options.include_usage=true`. |
 | `--per-chunk-usage` | flag | off | v0.13.0+. Sets `stream_options.continuous_usage_stats` so ITL subtracts the real first-chunk token count. Use when the server bundles tokens into the first chunk (e.g. TRT-LLM `stream-interval`). Requires `chat`, `--streaming` and `--use-server-token-count`; vLLM / TRT-LLM accept it, strict OpenAI rejects it. |
 | `--reset-kv-cache` | flag | off | v0.13.0+. POST a KV-cache reset once per cell. `--reset-kv-cache-path` (default `/reset_prefix_cache`), `--reset-kv-cache-timeout-seconds`. |
-| `--server-profiler` | flag | off | v0.13.0+. Start/stop the server profiler around profiling phases. `--server-profiler-start-path` (default `/start_profile`), `--server-profiler-stop-path` (default `/stop_profile`). |
+| `--server-profiler` | flag | off | v0.13.0+. Start/stop the server profiler around profiling phases. `--server-profiler-start-path` (default `/start_profile`), `--server-profiler-stop-path` (default `/stop_profile`). v0.14.0+: `--server-profiler-url` (control server separate from the inference URL) and `--server-profiler-start-body` (JSON body for the start request). |
 | `--session-header` | str | `X-Correlation-ID` | Renames the per-session correlation header. v0.13.0+ also sends `X-Session-Affinity` with the same value by default (see SKILL.md). |
 | `--connection-reuse-strategy` | enum | `pooled` | `pooled` / `never` / `sticky-user-sessions` (last keeps a user's connection across turns — enables sticky LB). |
 | `--download-video-content` | flag | off | For `video_generation`: download bytes after job completes; latency includes download time. |
@@ -70,9 +73,11 @@ Comprehensive reference for `aiperf` subcommands and `aiperf profile` flags. Aip
 
 | Flag | Notes |
 |---|---|
-| `--input-file <path>` | File or directory; required with `--custom-dataset-type`. |
-| `--custom-dataset-type` | 13 formats: `single_turn`, `multi_turn`, `mooncake_trace`, `bailian_trace`, `burst_gpt_trace`, `baseten_trace`, `weka_trace`, `tracelab`, `random_pool`, `dag_jsonl`, `raw_payload`, `inputs_json`, `sagemaker_data_capture` — plus the `speed_bench_*` family. See `datasets.md`. |
-| `--public-dataset` | 42 values: `sharegpt`, `aimo*`, vision (`mmstar`, `mmvu`, `vision_arena`, `llava_onevision`), coding (`instruct_coder`, `spec_bench`, `blazedit_*`), `spec_al_*`, speech (`librispeech`, `voxpopuli`, `gigaspeech`, `ami`, `spgispeech`), agentic (`exgentic`, `exgentic_v2`, `weka_hf`, `semianalysis_cc_traces_weka*`). `speed_bench_*` is NOT a public dataset — it is a `--custom-dataset-type` value. Mutually exclusive with `--custom-dataset-type`. |
+| `--input-file <path>` | File or directory; required with `--custom-dataset-type`. v0.14.0+: also `hf://<org>/<repo>[@rev][/path]`, `s3://<bucket>/<key>`, `https://…`, downloaded to a local cache first (`AIPERF_DATASET_REMOTE_CACHE_DIR`, `AIPERF_DATASET_REMOTE_OFFLINE`). |
+| `--custom-dataset-type` | 14 formats (`h_cua_perf` added at v0.14.0): `single_turn`, `multi_turn`, `mooncake_trace`, `bailian_trace`, `burst_gpt_trace`, `baseten_trace`, `weka_trace`, `tracelab`, `random_pool`, `dag_jsonl`, `raw_payload`, `inputs_json`, `sagemaker_data_capture`, `h_cua_perf` — plus `speed_bench_qualitative` and `speed_bench_throughput_{1k,2k,8k,16k,32k,100k}`. See `datasets.md`. |
+| `--public-dataset` | 80 values (v0.14.0; 42 before the SPEED-Bench family, `mooncake_hf` and `h_cua_perf` were added): `sharegpt`, `aimo*`, vision (`mmstar`, `mmvu`, `vision_arena`, `llava_onevision`), coding (`instruct_coder`, `spec_bench`, `blazedit_*`), `spec_al_*`, speech (`librispeech`, `voxpopuli`, `gigaspeech`, `ami`, `spgispeech`), agentic (`exgentic`, `exgentic_v2`, `weka_hf`, `semianalysis_cc_traces_weka*`, `mooncake_hf`, `h_cua_perf`), SPEED-Bench (v0.14.0+: `speed_bench_qualitative`, per-category `speed_bench_<category>`, `speed_bench_throughput_{1k..100k}[_low_entropy|_mixed|_high_entropy]`). Before v0.14.0 `speed_bench_*` was `--custom-dataset-type` only. Mutually exclusive with `--custom-dataset-type`. |
+| `--hf-mooncake-dataset <repo>` | v0.14.0+. HF repo for `--public-dataset mooncake_hf` (auto-selects it). `--hf-mooncake-split` (default `test`), `--mooncake-trace-to-hf-mapping MOONCAKE_FIELD=HF_COLUMN` (repeatable). |
+| `--weka-nested-timestamp-basis` | `auto` (default) / `absolute` / `relative`. v0.14.0+. How `weka_trace` subagent timestamps are read; set it explicitly when the producer convention is known. |
 | `--hf-subset <name>` | Override the HF subset for HF-backed loaders (e.g. `sharegpt4o`). |
 | `--dataset-sampling-strategy` | `sequential` / `random` / `shuffle`. Default depends on dataset; not compatible with `--fixed-schedule`. |
 | `--fixed-schedule` | Replay timestamps from dataset metadata. Auto-enabled for trace types. |
@@ -105,7 +110,7 @@ See `timing-modes.md` for the full compatibility matrix. Pick exactly one schedu
 | `--arrival-smoothness <float>` | Gamma shape: `<1` bursty, `=1` Poisson, `>1` smooth. Only with `--arrival-pattern gamma`. |
 | `--user-centric-rate <qps>` | Per-user QPS. Each user's turn-gap = `num_users / qps`. Requires `--num-users`, `--session-turns-mean ≥2`. |
 | `--num-users <int>` | Active concurrent users (user-centric mode only). |
-| `--request-count <int>` | Stop after N requests. Mutex with `--num-sessions`. |
+| `--request-count <int>` | Stop after N requests. Mutex with `--num-sessions`. With no stop flag: traces replay every record, benchmark suites (SPEED-Bench, `spec_al_*`, `spec_bench`) make one full pass (v0.14.0+), concurrency runs send `max(10, 2×concurrency)`, rate and user-centric runs send 10. |
 | `--num-sessions`, `--conversation-num <int>` | Stop after N sessions. |
 | `--benchmark-duration <sec>` | Stop after wall-clock seconds. |
 | `--benchmark-grace-period <sec\|inf>` | Wait for in-flight after duration. Default 30 (∞ for user-centric duration mode). |
@@ -212,7 +217,7 @@ Video:
 |---|---|
 | `--artifact-dir <path>` | Output dir. Default `artifacts`. |
 | `--profile-export-prefix <str>` | File-name prefix. v0.7.0 fixed absolute-path support (PR #801). |
-| `--export-level` | `summary` (csv+json) / `records` (default; adds `.jsonl`) / `raw` (adds `_raw.jsonl` with full payloads). |
+| `--export-level` | `summary` (csv+json) / `records` (default; adds `.jsonl`) / `raw` (adds `_raw.jsonl` with full payloads; v0.14.0+ also `outputs.json`, opt out with `--no-export-outputs-json`). |
 | `--slice-duration <sec>` | Time-windowed metrics. Generates `*_timeslices.{csv,json}`. |
 | `--export-http-trace` | Include HTTP trace timings in the export. |
 | `--show-trace-timing` | Print HTTP timing breakdown to console. |
