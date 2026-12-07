@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-07",
+  "content_hash": "9fb1347895e11490",
+  "cases": [
+    "00-ci-bulk-automation-non-interactive",
+    "02-create-with-markdown-and-edit-semantics",
+    "04-comment-hangs-only-under-systemd"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "00-ci-bulk-automation-non-interactive": "haiku",
+    "02-create-with-markdown-and-edit-semantics": "sonnet",
+    "04-comment-hangs-only-under-systemd": "haiku"
+  },
+  "with_skill": 0.837,
+  "without_skill": 0.7778,
+  "without_from": "this run",
+  "baselines": {
+    "00-ci-bulk-automation-non-interactive": {
+      "score": 0.8333,
+      "id": "41a56be4a409",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "02-create-with-markdown-and-edit-semantics": {
+      "score": 0.8333,
+      "id": "332e7ea717a1",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "04-comment-hangs-only-under-systemd": {
+      "score": 0.6667,
+      "id": "c18a8c0201c1",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    }
+  }
+}

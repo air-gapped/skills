@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-07",
+  "content_hash": "f0a93104d14889fd",
+  "cases": [
+    "00-applicationset-helm-oci-per-dir",
+    "03-appproject-multitenant-with-impersonation",
+    "04-upgrade-3.1-to-3.3-app-author-perspective",
+    "05-multisource-oci-chart-git-values",
+    "07-mutation-webhook-compare-option-cve"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "00-applicationset-helm-oci-per-dir": "haiku",
+    "03-appproject-multitenant-with-impersonation": "haiku",
+    "04-upgrade-3.1-to-3.3-app-author-perspective": "haiku",
+    "05-multisource-oci-chart-git-values": "sonnet",
+    "07-mutation-webhook-compare-option-cve": "haiku"
+  },
+  "with_skill": 0.8492,
+  "without_skill": 0.6048,
+  "without_from": "this run",
+  "baselines": {
+    "00-applicationset-helm-oci-per-dir": {
+      "score": 0.9048,
+      "id": "58ca8451a61a",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "03-appproject-multitenant-with-impersonation": {
+      "score": 0.8095,
+      "id": "4e2a9c7b1aec",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "04-upgrade-3.1-to-3.3-app-author-perspective": {
+      "score": 0.1429,
+      "id": "24c6e274db6d",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "05-multisource-oci-chart-git-values": {
+      "score": 1.0,
+      "id": "935da2da4a6b",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "07-mutation-webhook-compare-option-cve": {
+      "score": 0.1667,
+      "id": "4b02e025b309",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    }
+  }
+}

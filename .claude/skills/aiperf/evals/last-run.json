@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-07",
+  "content_hash": "aaef65f23d5f8bf2",
+  "cases": [
+    "01-mooncake-trace-replay-with-goodput",
+    "05-mooncake-replay-isl-collapse"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "01-mooncake-trace-replay-with-goodput": "haiku",
+    "05-mooncake-replay-isl-collapse": "haiku"
+  },
+  "with_skill": 0.8889,
+  "without_skill": 0.6667,
+  "without_from": "this run",
+  "baselines": {
+    "01-mooncake-trace-replay-with-goodput": {
+      "score": 0.7222,
+      "id": "e359984d7e03",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "05-mooncake-replay-isl-collapse": {
+      "score": 0.6111,
+      "id": "283ca794d72a",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    }
+  }
+}

@@ -1,11 +1,41 @@
 {
-  "date": "2026-11-19",
-  "content_hash": "15928e648c771142",
+  "date": "2026-12-07",
+  "content_hash": "a9d36512ff6b229a",
   "cases": [
-    "00-gha-nightly-three-target-matrix"
+    "00-gha-nightly-three-target-matrix",
+    "05-edit-scenario-tool-allowlist"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
-  "with_skill": 0.9444,
-  "without_skill": 0.4444
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "00-gha-nightly-three-target-matrix": "haiku",
+    "05-edit-scenario-tool-allowlist": "haiku"
+  },
+  "with_skill": 0.9333,
+  "without_skill": 0.6778,
+  "without_from": "this run",
+  "baselines": {
+    "00-gha-nightly-three-target-matrix": {
+      "score": 0.5556,
+      "id": "f38c2e1b6424",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "05-edit-scenario-tool-allowlist": {
+      "score": 0.8,
+      "id": "cffbee0baf96",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    }
+  }
 }
