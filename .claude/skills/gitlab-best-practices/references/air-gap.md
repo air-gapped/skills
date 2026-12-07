@@ -58,6 +58,10 @@ A `grep image:` over a render of *site* values finds none of these.
 defaults — plus an explicit extraction from the runner config, plus the derived
 helper tag.
 
+**Re-derive, never prune, a carried-forward list at chart 10.6.0:** every pod except
+registry lost its `configure` init container and no longer pulls
+`global.gitlabBase.image`; registry still does, so the image stays on the list.
+
 **From chart 10.0 the stock-defaults render fails outright** unless scaffolded
 with placeholder external-dependency values. The all-features image sweep dies
 with it. Scaffold: `references/upgrade-campaign.md` § the chart-10 wall.

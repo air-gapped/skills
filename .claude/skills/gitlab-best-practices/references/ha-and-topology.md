@@ -69,7 +69,8 @@ single-replica Gitaly on RWO is the documented, expected shape.
 Epic 8903 (Raft-based Gitaly Cluster — remove Praefect, remove its Postgres) is
 **closed as "won't do"**. GitLab's stated direction is now a new Gitaly storage
 backend — MVCC on object storage, epic 21711 — whose design document is *"a
-proposal and not yet a committed design"*. Any plan that waits on Praefect's
+proposal and not yet a committed design"*, although a local prototype now runs
+and is being integrated with object storage. Any plan that waits on Praefect's
 Postgres disappearing, or on Raft, waits on nothing.
 
 ### Planning rule: Praefect-on-Kubernetes GA is not planned
@@ -122,10 +123,14 @@ Its stated requirements:
   might be run in the wrong sequence and leave the database schema in a broken
   state."* A hop between required stops (18.2 → 18.5) is therefore not a
   zero-downtime hop; budget downtime for it.
+- `helm upgrade` run in order by hand or script. A GitOps controller (Argo CD,
+  Flux) applies every chart change in one sync, and GitLab does not provide or
+  test a way to run the pause/resume steps through one.
 - Explicit rollout settings, which are **not chart defaults**:
-  `RollingUpdate`, `maxSurge: 10%`, `maxUnavailable: 0`, and tuned
-  `terminationGracePeriodSeconds` for webservice, sidekiq, gitlab-shell and
-  registry.
+  `global.extraEnv.BYPASS_SCHEMA_VERSION: true`, `RollingUpdate`,
+  `maxSurge: 10%`, `maxUnavailable: 0`, and tuned
+  `terminationGracePeriodSeconds` for webservice, sidekiq, gitlab-shell,
+  registry and the bundled NGINX controller.
 - *"Gitaly on Kubernetes supports zero-downtime upgrades through client
   retries."*
 

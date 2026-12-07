@@ -36,7 +36,7 @@ release that breaks the *tooling* before it breaks the deployment.
 Facts here were verified **2026-08-29** against machine-readable upstream
 sources, the unpacked chart, and hands-on upgrade tests. Re-verify anything version-bearing.
 
-**Version anchor (2026-10-27):** latest chart **10.5.1** / app **19.5.1**.
+**Version anchor (2026-12-07):** latest chart **10.6.3** / app **19.6.2**.
 Chart major = app major − 9. Required stops through 19.x: **18.2 · 18.5 ·
 18.8 · 18.11 · 19.2 · 19.5 · 19.8 · 19.11** — enumerate them fresh, never
 from memory.
@@ -49,6 +49,7 @@ from memory.
 | Ingress objects gone after a chart bump; instance off the network | `references/upgrade-campaign.md` § the chart-10 wall |
 | Default render fails: "external PostgreSQL became required" | `references/upgrade-campaign.md` § chart 10.0 makes external deps mandatory |
 | Background migrations stuck, finalizing forever, `PG::UndefinedTable` | `references/failure-modes.md` |
+| `PG::DependentObjectsStillExist` on `ai_events_counts` upgrading to 19.6.0 or 19.6.1 | `references/failure-modes.md` § Others worth recognising |
 | `deduplicated: dropped` in Sidekiq logs; migrations never run, install looks green | `references/failure-modes.md` § Sidekiq |
 | Sidekiq rescaling constantly; jobs SIGKILLed mid-flight | `references/failure-modes.md` § the HPA flaps by construction |
 | PostgreSQL version, extensions, `amcheck`, scaling down for a DB cutover | `references/external-deps.md` |
@@ -165,7 +166,7 @@ nothing says so until restore. Drop `--skip repositories`.
   that is unreachable and unoverridden it costs **20 seconds per request** —
   presenting as "the AI is slow", not as an egress error.
 - **The MCP server is free** (`Tier: Free, Premium, Ultimate`) and was
-  decoupled from Duo in **19.2** — no add-on, no AI Gateway, no egress. On
+  decoupled from Duo in **19.2** and GA since **19.5** — no add-on, no AI Gateway, no egress. On
   ≥19.2 that is the zero-licence answer; below it, the REST/GraphQL API.
 
 → `references/duo-ai.md`

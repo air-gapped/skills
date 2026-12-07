@@ -215,7 +215,10 @@ An earlier comment on the same issue states the mechanism plainly: *"MCP server
 itself does not require the cloud AI Gateway to function; it only needs to be
 reachable from clients on the same secured network as your GitLab instance."*
 
-The MCP server docs page carries `Tier: Free, Premium, Ultimate`.
+The MCP server docs page carries `Tier: Free, Premium, Ultimate` and status
+generally available since 19.5. From 19.5 clients select toolsets; the
+`duo_agent_platform` toolset is listed only where Duo Agent Platform is
+available to the user.
 
 **Consequences:**
 

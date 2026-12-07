@@ -23,6 +23,11 @@ re-verified — re-check before acting.
 - Components skip individually, one flag each:
   `backup-utility --skip db --skip lfs`. **[A]**
 - **Restore requires the same GitLab version as the backup.** **[A]**
+- **From 19.4 a restore that excludes paths with `SKIP_REPOSITORIES_PATHS` keeps
+  the repositories already on the instance** (the paths are also read from the
+  backup manifest). Earlier versions deleted them first. A full restore still
+  removes repositories absent from the backup; to clear repositories, run a full
+  restore or delete them beforehand.
 - **Never back up or restore through PgBouncer** → `references/external-deps.md`.
 
 ## Secrets are not in the backup, and without them the backup is useless
@@ -241,7 +246,7 @@ a deliberate target, so `endpoint` is a supported query parameter. But:
 present** and the parameter is not already specified.
 
 **That is exactly the setting that breaks S3 Object Lock (WORM), which needs
-`when_supported`.** Hardening a backup bucket with Object Lock on
+`request_checksum_calculation=when_supported`.** Hardening a backup bucket with Object Lock on
 S3-compatible storage requires overriding it explicitly in the URL — the
 compatibility default silently defeats the immutability control.
 

@@ -145,7 +145,8 @@ diffs clean**. Confirm which one the template actually reads.
 The most reusable finding of a four-hop campaign.
 
 Chart 10.3 ships a manual step Helm cannot do: apply the Envoy Gateway 1.9.x
-CRDs **and** the Gateway API 1.6 CRDs *before* upgrading, or the upgrade "fails
+CRDs **and** the Gateway API 1.6 CRDs *before* upgrading (every chart release that
+bundles a newer Envoy Gateway repeats it: 10.6.0 bundles 1.10.0), or the upgrade "fails
 on the GitLab Shell TCPRoute". That reads as mandatory for everyone. It is not — the named
 failure is on a **Gateway API object**, and with `global.gatewayApi.enabled:
 false` the chart renders none, so there is nothing for the API server to
@@ -168,9 +169,9 @@ was deprecated for `orbit` with removal planned for 19.5 — itself the next
 required stop. Sites are forced through stops, so that is where removals are
 aimed. After finishing a campaign, grep the new stock values for `Deprecated`
 and note anything whose removal milestone equals the next stop. **A planned
-removal milestone is a target, not an event:** chart 10.5.1 (GitLab 19.5.1)
+removal milestone is a target, not an event:** chart 10.6.3 (GitLab 19.6.2)
 still accepts `knowledgeGraph` with the same "planned for removal in 19.5"
-comment. Migrate the key anyway, and re-grep at every hop rather than assuming
+comment, a milestone that has passed. Migrate the key anyway, and re-grep at every hop rather than assuming
 the removal happened.
 
 **The chart enforces its own sequencing.** The upgrade-check hook carries
@@ -233,6 +234,8 @@ Nothing in a values delta predicts it.
 - **NGINX Ingress replaced by Gateway API with Envoy Gateway** as the chart
   default; NGINX stays opt-in until removal in GitLab 20.0. Sites on a
   third-party ingress with the chart's nginx disabled are largely insulated.
+  Sites on the bundled NGINX move to chart 10.4.13, 10.5.11 or 10.6.3 or later
+  for the controller image with security fixes (NGINX 1.27.1).
 - **Redis 6 support removed** — 7.0+ or Valkey 7.2+; 7.2 recommended.
 - **Spamcheck removed** from Linux package and chart.
 - **OAuth Resource Owner Password Credentials grant removed.** **[A]**
@@ -250,7 +253,27 @@ minor too. **Budget review time from the diff, not from the version number.**
 provider, chart 10.4.0 advertises KAS as `grpcs://` (was `wss://`), and under
 NGINX renders a new KAS gRPC Ingress — only the render layers (`stock-diff`,
 `template-diff`) show them; no values diff does. Opt out with `global.appConfig.gitlab_kas.externalUrl`
-/ `global.kas.ingress.grpc.enabled: false`.
+/ `global.kas.ingress.grpc.enabled: false` (the chart-local
+`gitlab.kas.ingress.grpc.enabled` is deprecated; do not use it). From 19.5 the
+Linux package advertises `grpcs://` too. New agents need HTTP/2 end to end and
+fail like a network fault behind an HTTP/1.1 proxy or WAF: set `externalUrl` to
+keep `wss://`.
+
+**Chart 10.6.0 render changes** (no values flip; read the stock render):
+
+- The `configure` init container is gone from every pod except registry; those
+  pods read the Secrets directly, still need the `fsGroup` default, and no
+  longer pull `global.gitlabBase.image`. Restart pods after changing a Secret.
+- `preStop` hooks use the Kubernetes `sleep` action: Kubernetes 1.30+ or
+  `helm upgrade` fails validation on the webservice and registry Deployments.
+- Registry `config.yml` renders with `gomplate`: a replaced
+  `registry.init.image` or `global.gitlabBase.image` must provide it, and
+  `delete.enabled` in the storage Secret is now always honoured.
+- Replaced certificates or self-sign images must provide `/scripts/bundle-certificates`
+  and `/scripts/generate-certificates`; a replaced webservice image needs PID 1
+  to forward `SIGINT` to Puma.
+- Praefect Service: Prometheus scrape annotations dropped (scrape the Pods or
+  enable the ServiceMonitor) and the port renamed `tcp-praefect`.
 
 ## Diffs that look like damage and are not
 
