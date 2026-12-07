@@ -91,20 +91,24 @@ bound. Do NOT introduce a "hold at" or "do not take" version from an open
 upstream issue. A source-confirmed breakage on a specific release is written
 as a known failure: symptom, affected versions, fix or mitigation.
 
-## Resolved this pass (2026-10-18, improve)
+## Discard guards
 
-Blind baseline 63 (snapshot of 68dca10); self 63 → 71 over 5 kept iterations,
-72 after post-cap fixes; final blind score and A/B comparator are run by the
-operator. Stop: cap reached (5), zero discards — no ceiling mapped.
-- Kept: chat-template drift detail moved to `references/chat-template-drift.md`
-  (fact #3 now an 11-line directive with re-vet procedure in the reference).
-- Kept: `<turn|>` leak pitfall condensed to status table, mechanism, test.
-- Kept: unreachable external memo paths, reproduction-artifacts tree and
-  site-specific hardware/tool names removed (SKILL.md, bench-numbers.md) —
-  closes former Open #4.
-- Kept: unmeasured gemma-3-vs-gemma-4 mechanisms and bench questions moved to
-  `references/open-questions.md` — closes former Open #2.
-- Kept: second-person phrasing converted to imperative.
-- Post-cap: parser section decision-first; H200 start point with a
-  v0.32.0-checked sweep command; contents lists on references over 100 lines.
-  SKILL.md 503 → 385 lines.
+- Recipe-level note "on v0.34.0+ delete `--gpu-memory-utilization`" above
+  the recipes (2026-12-07): repeats the v0.34.0 row of the version-gate table,
+  +4 lines, +1 that did not reproduce. Do not re-propose without removing the
+  gate-table row.
+- Rewording fact #2's H200 knee (~128) as an estimate (2026-12-07): the
+  plateau is observed data (`hbm-saturation.md` "operator's empirical data",
+  bandwidth table); only the H200 *recipe* is unmeasured. Keep it as a fact.
+
+## Resolved this pass (2026-12-07, improve)
+
+Blind 65 → 77; comparator IMPROVED 3/3 (slight, medium confidence); self
+71 → 77. Stop: cap reached (6 iterations), 2 discards.
+- Kept: pitfall bodies moved to `references/pitfalls.md` behind a
+  symptom / affected / action index (SKILL.md 443 → 262).
+- Kept: PUSH short-context headline corrected to 729 tok/s / ~144 ms TPOT.
+- Kept: version-floor blockquote → engine version-gate table; MRv2 OOM moved
+  to the pitfall index (SKILL.md 262 → 239).
+- Kept: `--trust-request-chat-template` dropped from both recipes; fact #3
+  says not to add it.
