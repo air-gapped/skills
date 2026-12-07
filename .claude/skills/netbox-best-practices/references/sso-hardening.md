@@ -21,7 +21,7 @@ misconfiguration.
 Why: those `REMOTE_AUTH_SUPERUSER_GROUPS` (and ≤4.4 `_STAFF`) settings are consumed inside
 `RemoteUserBackend._is_superuser()` / `._is_staff()` / `.configure_groups()`,
 which only the header backend calls. The social-auth login path never touches
-them. [source: netbox/netbox/authentication/__init__.py:170-265 @v4.7.3]
+them. [source: netbox/netbox/authentication/__init__.py `RemoteUserBackend` @v4.7.6]
 
 ### What native OIDC/SAML actually does out of the box
 
@@ -31,6 +31,7 @@ The default pipeline is:
 SOCIAL_AUTH_PIPELINE = (
     'social_core.pipeline.social_auth.social_details',
     'social_core.pipeline.social_auth.social_uid',
+    'social_core.pipeline.social_auth.auth_allowed',   # 4.7.5+; enforces *WHITELISTED_DOMAINS/EMAILS
     'social_core.pipeline.social_auth.social_user',
     'social_core.pipeline.user.get_username',
     'social_core.pipeline.user.create_user',
@@ -40,13 +41,18 @@ SOCIAL_AUTH_PIPELINE = (
     'social_core.pipeline.user.user_details',
 )
 ```
-[source: netbox/netbox/settings.py:739-749 @v4.7.3]
+On NetBox ≤4.7.4 the default has no `auth_allowed` step; drop that line when
+writing a pipeline for those versions. From 4.7.5 a custom pipeline without it
+logs a startup warning and silently ignores the allowlist settings
+(`WHITELISTED_DOMAINS`, `WHITELISTED_EMAILS`). Copy the default and insert
+the custom step, never write the list from memory.
+[source: netbox/netbox/settings.py `SOCIAL_AUTH_PIPELINE` @v4.7.6]
 
 `user_default_groups_handler` assigns **one flat list** —
 `REMOTE_AUTH_DEFAULT_GROUPS` — to *every* SSO user, regardless of their IdP
 groups, and never sets `is_staff`/`is_superuser`. It looks groups up by name
 and logs an error if a named group doesn't exist (so pre-create them).
-[source: authentication/__init__.py:385-403 @v4.7.3]
+[source: authentication/__init__.py `user_default_groups_handler` @v4.7.6]
 
 So with stock config, **every OIDC user lands in the same groups with the same
 (non-admin) privileges**. Dynamic per-user role mapping from IdP claims does
@@ -85,6 +91,7 @@ def map_groups(backend, user, response, *args, **kwargs):
 SOCIAL_AUTH_PIPELINE = (
     'social_core.pipeline.social_auth.social_details',
     'social_core.pipeline.social_auth.social_uid',
+    'social_core.pipeline.social_auth.auth_allowed',   # 4.7.5+; enforces *WHITELISTED_DOMAINS/EMAILS
     'social_core.pipeline.social_auth.social_user',
     'social_core.pipeline.user.get_username',
     'social_core.pipeline.user.create_user',
@@ -115,10 +122,10 @@ Notes:
   but an already-issued NetBox **API token keeps working**; SSO never expires
   tokens (see below).
 
-## OIDC backend gotchas (social-core `OpenIdConnectAuth`; NetBox 4.6 pins social-auth-core 4.8.7, 4.7.3 pins 5.2.0 — same defaults, anchors below @4.8.7)
+## OIDC backend gotchas (social-core `OpenIdConnectAuth`; NetBox 4.6 pins social-auth-core 4.8.7, 4.7.3–4.7.6 pin 5.2.0 — same defaults, anchors below @4.8.7)
 
 - **Redirect URI must match exactly**: `https://<host>/oauth/complete/oidc/` —
-  social_django is mounted under `/oauth/` [source: netbox/netbox/urls.py:24 @v4.7.3],
+  social_django is mounted under `/oauth/` [source: netbox/netbox/urls.py `oauth/` include @v4.7.6],
   the last segment is the backend's `name` attribute (`oidc`; `keycloak` for
   KeycloakOAuth2), trailing slash required. Wrong scheme (http behind a TLS
   proxy — see rule 3) and missing slash are the two common IdP rejections.
@@ -151,7 +158,7 @@ REMOTE_AUTH_GROUP_SEPARATOR = '|'
 REMOTE_AUTH_SUPERUSER_GROUPS = ['netbox-admins']
 REMOTE_AUTH_STAFF_GROUPS     = ['netbox-staff']   # 4.4 and earlier only; gone in 4.5
 ```
-[source: authentication/__init__.py:209-265 @v4.7.3]
+[source: authentication/__init__.py `RemoteUserBackend.authenticate`, `_is_superuser`, `_is_staff` @v4.7.6]
 
 But this backend trusts HTTP headers blindly — see hardening rule 2.
 
@@ -245,6 +252,7 @@ extraConfig:
       SOCIAL_AUTH_PIPELINE:
         - social_core.pipeline.social_auth.social_details
         - social_core.pipeline.social_auth.social_uid
+        - social_core.pipeline.social_auth.auth_allowed
         - social_core.pipeline.social_auth.social_user
         - social_core.pipeline.user.get_username
         - social_core.pipeline.user.create_user

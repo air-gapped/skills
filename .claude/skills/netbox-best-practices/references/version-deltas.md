@@ -72,10 +72,10 @@ before upgrading NetBox or writing automation that must span versions.
   with it — move unauthenticated consumers to tokens before 5.0. Every start
   logs a `FutureWarning` while the setting is present; the helm chart always
   renders it (`loginRequired`, default `false`), so the warning is expected
-  there. [source: settings.py @v4.6.0, @v4.7.3]
+  there. [source: settings.py @v4.6.0, @v4.7.6]
 - **`housekeeping` command deprecated** (netbox-community/netbox#21304); removed in 4.7.
 
-## 4.7 (2026-09-02; 4.7.3 2026-10-13) — ltree hierarchies, target 4.7.2+
+## 4.7 (2026-09-02; 4.7.6 2026-11-24) — ltree hierarchies, target 4.7.6
 
 Upgrade gates and the chart pin map: `SKILL.md` §"Upgrading to 4.7".
 
@@ -99,7 +99,8 @@ The image entrypoint runs `migrate` and its usual cleanup, not the extra steps
 NetBox's own `upgrade.sh` adds. Run these in the web pod:
 
 1. `manage.py rebuild_config_context_cache` — fills the new config-context
-   cache (one `UPDATE` per device/VM; safe to interrupt and re-run). Until it
+   cache (NetBox 4.7.6 added it to the package install's `netbox upgrade`; the
+   container entrypoint still does not run it) (one `UPDATE` per device/VM; safe to interrupt and re-run). Until it
    runs, objects render config context on demand.
 2. Turn the `housekeeping` CronJob off: the command is gone. Chart ≥8.3.77
    defaults `housekeeping.enabled: false`; a values file that pins `true`
@@ -108,6 +109,8 @@ NetBox's own `upgrade.sh` adds. Run these in the web pod:
    report OK.
 4. Check the SSO login start with a POST (`helm-chart-gotchas.md` §9.5): a GET
    returns 405 on 4.7.
+5. Arriving at 4.7.6 from 4.7.5 or earlier: `manage.py trace_paths --force`
+   (see §4.7.4–4.7.6).
 
 ### Moving or restoring a 4.7 database
 
@@ -141,12 +144,33 @@ copying 4.7.3 between two PostgreSQL operators.
   skips loading it.
 - REST token plaintexts are server-generated only; running custom scripts
   needs a write-enabled token.
-- social-auth-core 4.8.7 → 5.1.0 (4.7.0) → **5.2.0** (4.7.3);
+- social-auth-core 4.8.7 → 5.1.0 (4.7.0) → **5.2.0** (4.7.3–4.7.6);
   social-auth-app-django 5.9.0 → 6.0.1 → **6.1.0**. app-django 6 makes the
   login start POST-only: `GET /oauth/login/<backend>/` returns **405**. The
   OIDC backend defaults are unchanged (PKCE off, RS256 only,
   `preferred_username`, uid from `sub`), so existing `social_auth` rows stay
   valid [source @5.2.0; live 2026-10-27: login start only].
+
+### 4.7.4–4.7.6 — changes an agent acts on [docs]
+
+| Release | Change | Do |
+|---|---|---|
+| 4.7.4 | GraphQL circuit and virtual-circuit status enum is `CircuitStatusEnum` and its values carry the `STATUS_` prefix (netbox-community/netbox#23469) | Rewrite filters such as `{exact: ACTIVE}` to `{exact: STATUS_ACTIVE}` |
+| 4.7.4 | sorl-thumbnail 13.4.0 (13.5.0 by 4.7.6): thumbnails resolve their storage backend correctly | With S3 media whose `STORAGES` `OPTIONS` sit on a backend path that re-exports a class (`storages.backends.s3boto3.S3Boto3Storage`), run `manage.py thumbnail clear` once after the upgrade; no image file is deleted |
+| 4.7.4 | A PATCH racing another write to the same object no longer reverts the fields it did not send (netbox-community/netbox#23445) | Before 4.7.4, serialise writers that PATCH the same object |
+| 4.7.4 | System jobs (housekeeping) dropped from the task queue, for example by a database restore, are rescheduled (netbox-community/netbox#22714) | After restoring a database, check Jobs for the system-job schedule instead of re-creating it |
+| 4.7.5 | `auth_allowed` joins the default `SOCIAL_AUTH_PIPELINE`, so `WHITELISTED_DOMAINS`/`WHITELISTED_EMAILS` are enforced (netbox-community/netbox#23584) | A custom pipeline must include it: `sso-hardening.md`. Before 4.7.5 those allowlists were silently ignored on a default install |
+| 4.7.5 | Migration `dcim.0245_consolidate_unique_constraints` no longer raises on location, region or site-group unique constraints with auto-generated names (netbox-community/netbox#23260) | An upgrade that fails on that migration needs 4.7.5+ |
+| 4.7.6 | Cable tracing through multi-position front ports and partially connected profiled cables (`1C4P:4C1P` with fewer than four legs) no longer reports a split path; paths already recorded stay split (netbox-community/netbox#21960, netbox-community/netbox#23490) | After the roll: `manage.py trace_paths --force`; on a large install delete only the split paths in `nbshell` (`CablePath.objects.filter(is_split=True).delete()`) and run `manage.py trace_paths` |
+| 4.7.6 | `MAINTENANCE_MODE` now blocks database writes on every path (netbox-community/netbox#23552) | Jobs, webhooks and API writers fail during a restore window; plan for it |
+| 4.7.6 | New `netbox.graphql.query` logger (INFO) records user, client IP, operation, query, duration and error count (netbox-community/netbox#23656) | Enable it to audit agent GraphQL reads |
+
+4.7.4–4.7.6 also close object-permission gaps: bulk-created components,
+component and template adds, virtual-chassis member adds, the jobs and images
+tabs, the scripts API's latest job, and the dependent-object list in delete
+409 responses now check the user's view or change permission, and a
+protocol-relative `return_url` no longer redirects off site. Scoped agent
+tokens (`source-of-truth-git.md`) hold only on 4.7.6.
 
 ## Anti-facts (plausible, verified FALSE — do not repeat)
 

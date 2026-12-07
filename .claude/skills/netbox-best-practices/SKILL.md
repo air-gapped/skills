@@ -27,11 +27,11 @@ official docs/release notes (4.2–4.6: adversarially verified, 3-vote panel).
 
 ## Upgrading to 4.7 — gates [docs + live 2026-10-27]
 
-From the 4.7.0–4.7.3 release notes, plus one live 4.6.10 → 4.7.3 hop.
+From the 4.7.0–4.7.6 release notes, plus one live 4.6.10 → 4.7.3 hop.
 
 | Gate | What it means for a Kubernetes install |
 |---|---|
-| **Target 4.7.2 or later** | 4.7.0 breaks the SSO button under a restrictive `form-action` CSP ([#23112](https://github.com/netbox-community/netbox/issues/23112)) and its `pg_dump` restores without the hierarchy cascade triggers ([#23130](https://github.com/netbox-community/netbox/issues/23130)). 4.7.0–4.7.1 write the plaintext of tokens created by background bulk API requests into job results, readable by anyone who can view jobs ([#23196](https://github.com/netbox-community/netbox/issues/23196)) — replace any token created that way. Chart pins: **8.3.66 = 4.6.10** (last 4.6), 8.3.67–8.3.77 = 4.7.0, 8.3.78–8.3.90 = 4.7.1, 8.3.91 = 4.7.2, **8.3.92+ = 4.7.3** (latest 8.3.97, 2026-10-27). 8.3.66 → 8.3.96 in one hop works. |
+| **Target 4.7.6 (floor 4.7.2)** | 4.7.0 breaks the SSO button under a restrictive `form-action` CSP ([#23112](https://github.com/netbox-community/netbox/issues/23112)) and its `pg_dump` restores without the hierarchy cascade triggers ([#23130](https://github.com/netbox-community/netbox/issues/23130)). 4.7.0–4.7.1 write the plaintext of tokens created by background bulk API requests into job results, readable by anyone who can view jobs ([#23196](https://github.com/netbox-community/netbox/issues/23196)) — replace any token created that way. Chart pins: **8.3.66 = 4.6.10** (last 4.6), 8.3.67–8.3.77 = 4.7.0, 8.3.78–8.3.90 = 4.7.1, 8.3.91 = 4.7.2, 8.3.92–8.3.97 = 4.7.3, 8.3.98–8.3.102 = 4.7.4, 8.3.103–8.3.115 = 4.7.5, **8.3.116+ and 8.4.x = 4.7.6** (latest 8.4.4). 8.3.66 → 8.3.96 in one hop works. Chart 8.4.0 changed the default to one Granian worker per pod ([helm-chart-gotchas.md](references/helm-chart-gotchas.md) §6). 4.7.4–4.7.6 behaviour changes (GraphQL circuit status enum, `auth_allowed` in the default SSO pipeline, cable-path retrace, permission fixes): `references/version-deltas.md` §4.7.4–4.7.6. |
 | **PostgreSQL 15+ required; 14 dropped** | The upgrade script **aborts** on 14 — 4.6 only warned, so a cluster that upgraded cleanly to 4.6 can hard-fail here. Check the external DB's major version before bumping the image tag. |
 | **The `ltree` extension must be available** | Trusted: the migration creates it as the NetBox DB user, which needs `CREATE` on the database (owning it is enough) — no superuser. A managed DB that restricts extension creation blocks it. |
 | **Redis 6.0+ required; 5.x dropped** | Applies to the external valkey/Redis wiring. Valkey is 7.x-derived and unaffected; a pinned legacy Redis 5 sidecar is not. |
@@ -68,7 +68,7 @@ moving or restoring a 4.7 database, read §4.7 "Moving or restoring".
 4. **Plugins need a custom image.** `plugins:`/`pluginsConfig:` values are
    config-only (rendered into PLUGINS json); the official image ships zero
    plugin code. Build `FROM ghcr.io/netbox-community/netbox:<tag>` +
-   `RUN /opt/netbox/venv/bin/pip install <plugin>`. [source: configmap.yaml]
+   `RUN uv pip install <plugin>` (the image venv has no `pip`). [source: configmap.yaml]
 
 5. **Check the version-delta sheet before writing API automation.** The REST
    API broke meaningfully at 4.3 (services), 4.5 (tokens, port mappings) —
@@ -108,7 +108,7 @@ header/proxy backend — native OIDC/SAML ignores them and needs a custom
 `SOCIAL_AUTH_PIPELINE` function to map IdP groups to NetBox roles — plus OIDC
 backend gotchas (redirect URI shape, RS256-only default, PKCE off by default) and the
 break-glass / header-spoofing / SSO≠API-token / associate_by_email hardening
-rules. [source-verified against netbox 4.6 and 4.7.3 authentication code]
+rules. [source-verified against netbox 4.6 and 4.7.6 authentication code]
 
 **Deploying SSO on the helm chart** (Keycloak etc.): start from the **worked
 example at the end of `references/sso-hardening.md`** — the complete Keycloak

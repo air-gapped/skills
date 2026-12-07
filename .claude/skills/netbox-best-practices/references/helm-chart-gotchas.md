@@ -1,6 +1,6 @@
 # netbox-chart (helm) deployment gotchas
 
-Verified against netbox-chart 8.3.x source (`charts/netbox/templates/`). Chart repo:
+Verified against netbox-chart 8.3.x–8.4.x source (`charts/netbox/templates/`). Chart repo:
 `netbox-community/netbox-chart`; chart museum: `charts.netbox.oss.netboxlabs.com`.
 
 Ordered as a pre-flight checklist for a fresh install.
@@ -73,7 +73,7 @@ every render, real upgrades included, and the worker's `checksum/secret`
 hashes that Secret — so every `helm upgrade` rolls the worker, even a no-op.
 Pin `superuser.apiToken` to any fixed UUID (4.5+ never seeds it, §4) or set
 `superuser.existingSecret`. [source: templates/secret.yaml,
-templates/worker/deployment.yaml @netbox-8.3.97]
+templates/worker/deployment.yaml @netbox-8.4.4]
 
 Consequences:
 
@@ -115,7 +115,7 @@ kubectl -n <ns> create secret generic netbox-api-token --from-literal=token="$CR
 - Failure signature worth knowing: a bare 40-char token WITHOUT the `nbt_`
   prefix is parsed as a v1 token and rejected with `Invalid v1 token` — the
   prefix, not the auth keyword, selects the version.
-  [source: netbox/netbox/api/authentication.py @v4.7.3]
+  [source: netbox/netbox/api/authentication.py @v4.7.6]
 - Read-only tokens for MCP/automation: authenticated
   `POST /api/users/tokens/` with `"write_enabled": false`.
 
@@ -166,8 +166,9 @@ not its compose mechanics.
 Build a thin image FROM the exact base tag, pinned per plugin:
 
 ```dockerfile
-FROM ghcr.io/netbox-community/netbox:v4.6.2
-RUN /opt/netbox/venv/bin/pip install \
+FROM ghcr.io/netbox-community/netbox:v4.7.6
+# the image venv is created by `uv venv`: it has no pip; `uv` is on PATH and VIRTUAL_ENV is set
+RUN uv pip install \
       netbox-topology-views==<ver> \
       <other-plugin>==<ver>
 ```
@@ -180,16 +181,19 @@ it AND list the plugins:
 image:
   registry: harbor.example.com
   repository: netbox/netbox-plugins
-  tag: v4.6.2-plugins-1          # rev the suffix on every plugin/base change
+  tag: v4.7.6-plugins-1          # rev the suffix on every plugin/base change
 plugins:
   - netbox_topology_views        # the PYTHON module name, not the PyPI dist name
 pluginsConfig:
   netbox_topology_views: {}      # plugin-specific settings
 ```
 
+A plugin that ships static files needs one more build step after the install:
+`RUN DEBUG=true SECRET_KEY=<any 50+ character dummy> /opt/netbox/venv/bin/python /opt/netbox/netbox/manage.py collectstatic --no-input`.
+
 Then `make diff` → `make upgrade`. Note `plugins:` wants the importable **module
 name** (underscores, e.g. `netbox_topology_views`), which often differs from the
-PyPI distribution name passed to `pip install` (hyphens, e.g. `netbox-topology-views`);
+PyPI distribution name passed to `uv pip install` (hyphens, e.g. `netbox-topology-views`);
 each plugin's README states its `PLUGINS` entry — use that verbatim.
 
 ### 5.4 Version pinning and migrations
@@ -220,6 +224,7 @@ pull-once.
 - `metrics.enabled: true` + `metrics.serviceMonitor.enabled: true` for
   prometheus-operator stacks; note there is a SECOND ServiceMonitor block
   under `metrics.granian.*` for the app-server's own metrics. [source]
+- Chart ≥8.4.0 runs **one** Granian worker per pod (`granian.workers: 1`; 8.3.x ran 4). Memory per pod drops and per-pod request concurrency with it: scale with `replicaCount` (RWX media storage, §8) or set `granian.workers` back up. Sizing carried over from 8.3.x needs a recheck.
 - First boot runs every Django migration before readiness — expect several
   minutes and startup-probe noise on a fresh install; it is not a crashloop.
 - The release's image set includes `docker.io/rancher/kubectl` (hook) — it is
@@ -312,7 +317,7 @@ wiring is:
   every extraConfig mount's `*.yaml` files into the config module's globals
   [source: files/configuration.py `_load_yaml`], and NetBox imports every
   `SOCIAL_AUTH_*` name from the configuration module
-  [source: netbox/netbox/settings.py:759-761 @v4.7.3].
+  [source: netbox/netbox/settings.py `SOCIAL_AUTH_*` import loop @v4.7.6].
 - Secrets/ConfigMaps referenced by `extraConfig` must expose their data under
   keys ending in `.yaml` (the loader globs `*/*.yaml`); the filename itself is
   arbitrary. The `values:` entry renders into the release's
@@ -351,7 +356,7 @@ stringData:
 ```
 
 Redirect URI registered at the IdP: `https://<host>/oauth/complete/oidc/` —
-social_django is mounted under `/oauth/` [source: netbox/netbox/urls.py:24 @v4.7.3],
+social_django is mounted under `/oauth/` [source: netbox/netbox/urls.py `oauth/` include @v4.7.6],
 the last path segment is the backend's `name` (`oidc` for OpenIdConnectAuth,
 `keycloak` for KeycloakOAuth2), and the trailing slash is required.
 
@@ -375,12 +380,12 @@ netbox-community/netbox-chart#661) is dated in four ways:
   prefix from the version: fetch `<candidate>/.well-known/openid-configuration`
   and copy its `issuer` into `SOCIAL_AUTH_OIDC_OIDC_ENDPOINT` verbatim.
 - It sets `SOCIAL_AUTH_JSONFIELD_ENABLED: true` — redundant; NetBox always
-  sets it [source: netbox/netbox/settings.py:764 @v4.7.3].
+  sets it [source: netbox/netbox/settings.py `SOCIAL_AUTH_JSONFIELD_ENABLED` @v4.7.6].
 - Its pipeline inserts `social_core.pipeline.social_auth.associate_by_email` —
   an account-linking risk; see sso-hardening.md hardening rule 7.
 
 PKCE and JWT algorithms both need explicit opt-in on social-auth-core 4.8.7
-(NetBox 4.6) and 5.2.0 (NetBox 4.7.3) [source: requirements.txt:39 @v4.7.3] — set
+(NetBox 4.6) and 5.2.0 (NetBox 4.7.3–4.7.6) [source: requirements.txt @v4.7.6] — set
 `SOCIAL_AUTH_OIDC_USE_PKCE: true` and, for an IdP signing with ES256/EdDSA,
 `SOCIAL_AUTH_OIDC_JWT_ALGORITHMS: ["RS256", "ES256"]`. Both defaults, the
 source lines behind them, and why "no PKCE support" and "PKCE out of the box"
@@ -419,7 +424,7 @@ string does not evaluate — `SOCIAL_AUTH_BACKEND_ATTRS: '{"keycloak": ("Name",
 "login")}'` arrives as a *string* where a dict is expected and crashes the pod
 [source: netbox-community/netbox-chart#945, closed 2026-01]. Express it as plain YAML; a
 two-element list unpacks the same as the tuple NetBox expects
-[source: netbox/netbox/authentication/__init__.py:56,65 @v4.7.3]:
+[source: netbox/netbox/authentication/__init__.py `AUTH_BACKEND_ATTRS`, `get_auth_backend_display` @v4.7.6]:
 
 ```yaml
 extraConfig:

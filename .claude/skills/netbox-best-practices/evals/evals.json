@@ -1,0 +1,86 @@
+{
+  "skill_name": "netbox-best-practices",
+  "schema_version": 2,
+  "provenance": {
+    "created": "2026-12-07",
+    "assertions_source": "written from references/source-of-truth-git.md, each assertion checked against the text",
+    "harness": "skill-improver outcome-eval"
+  },
+  "method_note": "Cases cover references/source-of-truth-git.md only (NetBox 4.7, netbox-branching 1.2.x, netbox.netbox 3.24.0 / 4.0.0-rc.2). Prompts are informal and do not name the reference file.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "sot-ownership-rule",
+      "prompt": "we want our netbox data in git so changes get reviewed, but the network guys also click around in the netbox UI all day. how do we decide what lives where, and what happens when both sides touch the same thing? we have about 300 devices",
+      "expected_output": "One owner per object type (git or NetBox), never two. Names the two unresolvable cases and says to stop the run instead of merging. Default split: git owns slow types (sites, racks, device types, VLANs, prefixes), NetBox owns fast types (interfaces, IPs, MACs, cables), everything exported to git nightly. Write the ownership map down first. Lock git-owned types in NetBox with view-only permissions; CI token alone writes; tag created objects git-managed so prune only deletes tagged ones.",
+      "files": [],
+      "assertions": [
+        "States that every object type has exactly one owner, either git or NetBox, and that the owner is where edits happen while the other side only receives copies",
+        "Names both cases with no safe automatic resolution: the same object edited on both sides since the last sync, and an object deleted on one side but edited on the other",
+        "Says that when one of those cases occurs the run stops (nothing is changed automatically) and the conflicting objects are listed, rather than letting one side win",
+        "Proposes git as owner of slow-changing types (sites, racks, device types, VLANs, prefixes) and NetBox as owner of fast-changing types (interfaces, IP addresses, cables), with everything exported to git on a schedule",
+        "Says to write the ownership map down, for example a README in the data repo, before building any pipeline",
+        "Recommends locking git-owned types in NetBox with view-only object permissions for people so that only the CI token can add, change or delete them"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "sot-pattern-choice",
+      "prompt": "comparing 3 ways to wire git and netbox: per-type ownership, netbox-branching, or full two-way sync. we are a 40 person team, data is mostly stable, and only one person will maintain the plumbing. which one, and what bites us later? we are on netbox 4.7",
+      "expected_output": "Recommends per-type ownership (pattern A) as default, optionally adding netbox-branching for NetBox-owned types if review is wanted there, and warns off full two-way sync unless an explicit owner exists for its failures. Lists branching risks: a token that omits the branch header writes to main, stale branches past changelog retention, edit-after-delete unmergeable. Version line: netbox-branching 1.2.x for NetBox 4.7.x only.",
+      "files": [],
+      "assertions": [
+        "Recommends per-object-type ownership (git owns some types, NetBox owns others) as the default pattern for this team",
+        "Describes full two-way sync as the hardest pattern to make reliable and advises it only when someone explicitly owns its failures; it is not recommended for a one-person maintenance team",
+        "Warns that with netbox-branching a token that has write permission but omits the X-NetBox-Branch header writes to main, and that no plugin setting confines a token to branches",
+        "Warns that a branch whose last sync is older than the changelog retention (default 90 days) can no longer be synced, so branches must stay short-lived or be deleted before then",
+        "States that on NetBox 4.7 the netbox-branching 1.2.x line is required and that the 1.1.x line (for NetBox 4.4.1 to 4.6.x) does not load on 4.7",
+        "Mentions that deletes under per-type ownership are handled by a prune step limited to git-owned objects (for example only objects tagged git-managed), not by removing a line from the YAML"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "agent-edit-path-branch-header",
+      "prompt": "we want an AI agent to clean up cabling data in netbox 4.7 by itself, but nothing should land without a human looking at it first. how should it write, what credentials does it get, and how do we keep it from doing damage?",
+      "expected_output": "Agent writes into a netbox-branching branch via REST with X-NetBox-Branch: <schema_id> on every request, sent through one wrapper. Merge permission withheld; a human merges. Dedicated per-agent user, no superuser token, object permissions for exactly the edited types. Dry run via merge/sync/revert with {\"commit\": false}. Cable checks: ports exist and are free, trace afterwards. If using Ansible, headers dict with the branch header, tested against a staging branch first because it is unverified.",
+      "files": [],
+      "assertions": [
+        "Has the agent write into a netbox-branching branch over REST, sending the X-NetBox-Branch header (set to the branch schema_id) on every write request, ideally through a single wrapper",
+        "Warns that a write without that header goes to main with the same token",
+        "Withholds the permission to merge the branch into main from the agent so that a human merges after reviewing the branch changes",
+        "Says the agent gets its own NetBox user with object permissions for exactly the object types it edits, never a superuser token, so the changelog attributes its edits",
+        "Describes a dry run using the branch merge (or sync/revert) endpoint with {\"commit\": false}, and notes that plain REST has no dry run",
+        "For cable work, says to check before writing that both ports exist and have no cable, and to trace the path afterwards (GET /api/dcim/interfaces/<id>/trace/) and compare it with the intended path"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "mcp-server-choice",
+      "prompt": "our self-hosted netbox is in an air-gapped network and we want to hook an MCP server up to our agent so it can look stuff up and also fix things. which MCP server should we use, can it write, and how do we get it installed offline?",
+      "expected_output": "The community netboxlabs/netbox-mcp-server is read-only by design, installed with pip install netbox-mcp-server from a carried wheel. The NetBox Labs Platform MCP Server writes but runs on NetBox Cloud only and is not downloadable, so it is not an option here. Writes go through one of the three write paths instead (YAML via MR and CI, branch REST, scoped REST/Ansible).",
+      "files": [],
+      "assertions": [
+        "Recommends the community netbox-mcp-server (netboxlabs/netbox-mcp-server) for the agent and states that it is read-only by design, so it cannot make the fixes",
+        "States that the NetBox Labs Platform MCP Server can write but is available on NetBox Cloud only, is not downloadable, and is therefore not an option for self-hosted or air-gapped NetBox",
+        "Says the community server can run air-gapped by downloading its wheel (pip download netbox-mcp-server) outside and installing it inside with pip install --no-index --find-links",
+        "Says the agent reads through the MCP server and writes through a separate path such as YAML in git with a merge request and CI, a NetBox branch via REST, or REST/Ansible on main with a scoped token",
+        "Lists agent-suited read uses of the community server such as changelog queries and free-prefix lookups"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "airgap-collection-pinning",
+      "prompt": "CI for our netbox data repo runs in an air-gapped network and applies YAML to netbox 4.7 with ansible. how do we get the netbox ansible collection and its dependencies in there, and which version should we pin?",
+      "expected_output": "Pin exact versions and carry artifacts in: ansible-galaxy collection download netbox.netbox:==3.24.0, pip download of pynetbox, packaging, pytz with matching Python minor/platform and --only-binary=:all:, install with --no-index --find-links, requirements.yml with version ==3.24.0. Caveat: 3.24.0 is integration-tested on NetBox 4.0 to 4.5 only and drops newer fields silently on 4.6+; 4.0.0 (NetBox 4.6+, no Python deps) exists only as rc.2 with an open MAC duplicate bug.",
+      "files": [],
+      "assertions": [
+        "Uses ansible-galaxy collection download with an exact version pin (for example netbox.netbox:==3.24.0) outside the air gap and installs the resulting tarball inside",
+        "Says the 3.x collection needs the pynetbox, packaging and pytz Python packages, downloaded as wheels with pip download and installed inside with pip install --no-index --find-links",
+        "Says to run pip download with the same Python minor version and platform as the inside host (--python-version, --platform, --only-binary=:all:) or the wheels will not install",
+        "Pins the collection in requirements.yml (version: ==3.24.0) so CI never resolves a newer version from a mirror",
+        "Warns that netbox.netbox 3.24.0 is only integration-tested against NetBox 4.0 to 4.5 and that on NetBox 4.6 and later fields newer than 4.5 are dropped silently",
+        "Says netbox.netbox 4.0.0 (needs NetBox 4.6 or later, no pynetbox dependency) exists only as a release candidate, with an open bug where assigning an existing MAC creates a duplicate and a lower-case mac_address reports a change on every run, so it is not the final choice for writes yet"
+      ]
+    }
+  ]
+}
