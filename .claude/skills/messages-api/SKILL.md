@@ -28,7 +28,8 @@ Responses API's server-side state; see the responses-api skill).
 - **Never rely on `stop_sequence`**: roughly half the implementations never
   emit it. end_turn/max_tokens/tool_use is the reliable subset;
   pause_turn and model_context_window_exceeded never come from third-party
-  backends; refusal only from the LiteLLM bridge (upstream content_filter).
+  backends; refusal only from the LiteLLM bridge and OGX's translation path
+  (upstream content_filter).
   Divergence table: `references/translation-mapping.md`.
 - **`anthropic-beta` headers arrive whether supported or not** — opencode
   always sends interleaved-thinking (v1 adds fine-grained-tool-streaming);
@@ -38,17 +39,20 @@ Responses API's server-side state; see the responses-api skill).
   `Extra inputs are not permitted`): set
   `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` on the Claude Code side.
 - **`thinking` request param**: vLLM before v0.31.0 silently ignores it;
-  v0.31.0+ maps `enabled`→thinking budget and `disabled`→reasoning off, but
-  still ignores `adaptive` (what current clients send). SGLang accepts
-  `budget_tokens` but does not enforce it.
+  v0.31.0+ maps `enabled`→thinking budget and `disabled`→reasoning off
+  (v0.34.0+ also `between_tools`), but still ignores `adaptive` (what current
+  clients send). SGLang accepts `budget_tokens` but does not enforce it and
+  runs `adaptive` as `enabled`.
 - **`ping` events**: clients must not require them (among local backends
   only mistral.rs and OGX's translation path send them); proxies must pass
   them through (Anthropic's real API sends them).
 - **count_tokens is inconsistent**: real tokenization (vLLM) vs approximation
   (LiteLLM, Superagent chars/4) vs absent (Ollama, Lemonade). opencode never
   calls it; Claude Code uses it when present.
-- **baseURL convention**: Anthropic SDKs append only `/messages` — configure
-  `http://host/v1` (Bifrost is the exception: needs its `/anthropic` prefix).
+- **baseURL convention**: the official Anthropic SDKs and Claude Code append
+  `/v1/messages` — configure the origin `http://host`; the Vercel AI SDK
+  anthropic provider (opencode) appends only `/messages` — configure
+  `http://host/v1`. Bifrost needs its `/anthropic` prefix.
 
 ## Quick Reference
 
@@ -76,8 +80,9 @@ client config → clients.
 ### Pointing an Anthropic-format client at a local backend
 1. Confirm the backend serves `/v1/messages` (all 7 in the matrix do; check
    `references/backend-implementations.md` for its quirks first).
-2. Set the base URL to `http://host:port/v1` (SDK appends `/messages`).
-   Sanity-check: `curl -sS http://host:port/v1/messages -H "Content-Type:
+2. Set the base URL: official Anthropic SDKs and Claude Code take the origin
+   `http://host:port` (they append `/v1/messages`); the AI SDK anthropic
+   provider takes `http://host:port/v1`. Sanity-check: `curl -sS http://host:port/v1/messages -H "Content-Type:
    application/json" -H "x-api-key: x" -H "anthropic-version: 2023-06-01"
    -d '{"model":"<name>","max_tokens":32,"messages":[{"role":"user","content":"Say OK."}]}'`
    Expect 200 with `"type":"message"` and a `stop_reason`; 404 means the

@@ -21,11 +21,11 @@ backends, across 7 servers and 3 gateways (provenance: `sources.md`).
 | 400 `Unexpected value(s)` on `anthropic-beta`, or `Extra inputs are not permitted` | backend validates beta headers / beta tool-schema fields | `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` |
 | A new Claude Code session misses the warm system+tools prefix on turn 1 | attribution-block fingerprint at the start of `system` differs per conversation | `CLAUDE_CODE_ATTRIBUTION_HEADER=0` (vLLM and llama.cpp handle it already) |
 | Real Anthropic API rejects replayed history | thinking from a local backend or bridge carries a fake or empty signature | strip thinking blocks before crossing to the real API |
-| vLLM or SGLang validation error | `document` block (vLLM), or `thinking.type: "between_tools"` | send documents as text; rewrite the type to `adaptive` |
+| vLLM or SGLang validation error | `document` block (vLLM); `thinking.type: "between_tools"` (SGLang, vLLM before v0.34.0); a tool with an Anthropic-defined `type` such as `web_search_*` (vLLM v0.34.0+) | send documents as text; rewrite the type to `adaptive`; drop Anthropic-defined server tools |
 | vLLM usage has no cache fields | `message_start` never carries them; absent from `message_delta` too means `--enable-prompt-tokens-details` is off | read cache usage from `message_delta`; add the flag |
-| 404 on `/v1/v1/messages` or `/messages` | base-URL convention mismatch | SDKs: `http://host/v1`; Claude Code: origin only; Bifrost: `/anthropic` prefix |
-| Claude Code turn 1 → vLLM 400 `Unexpected reasoning effort high` | Claude Code sends `output_config.effort` (default `high`); vLLM passes it verbatim as the chat template's `reasoning_effort`, and the template's effort set excludes it | `CLAUDE_CODE_EFFORT_LEVEL` or `--effort` set to a level the template accepts |
-| Thinking budget has no effect | vLLM <0.31 ignores `thinking`; vLLM, llama.cpp and Lemonade ignore `adaptive`; SGLang does not enforce `budget_tokens` | send `enabled` + `budget_tokens` to vLLM 0.31+ / llama.cpp; cap length with `max_tokens` elsewhere |
+| 404 on `/v1/v1/messages` or `/messages` | base-URL convention mismatch | official Anthropic SDKs and Claude Code: origin only; AI SDK anthropic provider (opencode): `http://host/v1`; Bifrost: `/anthropic` prefix |
+| Claude Code turn 1 → vLLM 400 `Unexpected reasoning effort high` | Claude Code sends `output_config.effort` (default `high`); vLLM passes it verbatim as the chat template's `reasoning_effort`, and the template's effort set excludes it | `CLAUDE_CODE_EFFORT_LEVEL` or `--effort` set to a level the template accepts (llama.cpp v1.1.0+ also forwards the effort and answers 400 for a level the template rejects) |
+| Thinking budget has no effect | vLLM <0.31 ignores `thinking`; vLLM, llama.cpp and Lemonade ignore `adaptive`; SGLang runs `adaptive` as `enabled` and does not enforce `budget_tokens` | send `enabled` + `budget_tokens` to vLLM 0.31+ / llama.cpp; cap length with `max_tokens` elsewhere |
 
 ## Canonical field mapping
 
@@ -57,11 +57,12 @@ actually emit:
 | Implementation | stop_sequence emitted? | Unknown finish_reason → | refusal/pause_turn |
 |---|---|---|---|
 | vLLM | v0.29.0+ yes (matched string); earlier never | null | never |
-| SGLang | Never | end_turn + WARNING | never |
+| SGLang (Python server) | Never | end_turn + WARNING | never |
+| sgl-router (SGLang 1.0) | Yes (when the matched stop is a requested one) | — | never |
 | llama.cpp | **Yes** (carries matched stop word) | — (default max_tokens) | never |
 | Ollama | Yes (any other non-empty reason) | stop_sequence | never |
 | mistral.rs | **Yes (proper)** | end_turn | never |
-| OGX translation path | Never (passthrough forwards upstream's) | end_turn | never |
+| OGX translation path | Never (passthrough forwards upstream's) | end_turn | refusal (from content_filter, v2.0.0+); never pause_turn |
 | LiteLLM bridge | Never | end_turn | refusal (from content_filter); never pause_turn |
 | Superagent Gateway | Never | end_turn | never |
 | Bifrost | stop_sequence→stop (outbound) | pass through | compaction mapped |
@@ -69,8 +70,8 @@ actually emit:
 **Rule for clients**: never key logic on `stop_sequence` against third-party
 backends; treat end_turn/max_tokens/tool_use as the reliable subset.
 (opencode maps pause_turn/refusal and surfaces refusal as a session error —
-only the LiteLLM bridge produces refusal, so that path is dead against local
-serving.)
+only the LiteLLM bridge and OGX's translation path produce refusal, so that
+path is dead against other local serving.)
 
 ## The thinking-signature seam
 
@@ -83,7 +84,7 @@ Third-party implementations fabricate or omit signatures:
 | llama.cpp | empty-string signature_delta |
 | SGLang | omitted (signature_delta only when the backend supplies a real one) |
 | Ollama | omitted (no signature_delta) |
-| LiteLLM bridge | `None` |
+| LiteLLM bridge | empty string (v1.112.0+; `None` before) |
 | Superagent Gateway, OGX translation path | empty string |
 | Bifrost (Claude Code → Claude model passthrough) | **real** (bytes forwarded) |
 
@@ -104,15 +105,15 @@ All examined servers emit correct `event: X\ndata: {json}` framing (LiteLLM
 bridge synthesizes it too). Differences that matter:
 
 - **ping**: only mistral.rs (keep-alive) and OGX's translation path emit
-  pings. Anthropic's real API
+  pings (Ollama's docs list `ping` but the server never sends one). Anthropic's real API
   sends ping — clients must not require it; proxies must not choke on it.
 - **tool_use argument streaming**: mistral.rs emits one complete
   start/delta/stop triple per call (args arrive at once); others stream
   incremental `input_json_delta`.
 - **message_start id**: vLLM uses `chatcmpl-…`, not `msg_…`. Bifrost emits
   `content: []` in message_start (strict-SDK compatible).
-- **signature_delta** before thinking-block close: vLLM (uuid4), llama.cpp
-  and Superagent (empty string); SGLang only when the backend supplied a real
+- **signature_delta** before thinking-block close: vLLM (uuid4), llama.cpp,
+  Superagent and the LiteLLM bridge v1.112.0+ (empty string); SGLang only when the backend supplied a real
   signature; Ollama never.
 - **usage in message_start**: Ollama estimates input tokens; vLLM computes;
   cache-token fields only appear where the server supports them (vLLM needs
@@ -131,7 +132,7 @@ bridge synthesizes it too). Differences that matter:
 | Implementation | /v1/messages/count_tokens |
 |---|---|
 | vLLM | Real chat-template tokenization (+ non-standard `context_management.original_input_tokens`) |
-| SGLang, llama.cpp, mistral.rs, OGX | Served |
+| SGLang (and sgl-router), llama.cpp, mistral.rs, OGX | Served |
 | Ollama, Lemonade | **Not served** |
 | LiteLLM | Provider counting API else tokenizer approximation; `{"input_tokens": N}` only |
 | Superagent Gateway | Native on Anthropic routes; **chars/4 estimate** on OpenAI routes |
@@ -157,14 +158,16 @@ What a third-party `/v1/messages` server must tolerate from real clients
   `{type:"adaptive", display:"updates"}` plus `output_config.effort`
   (default `high`) to custom model ids too.
 - The official `thinking.type` set is `enabled` / `adaptive` / `disabled` /
-  `between_tools`; Claude 4.7+ reject `enabled` with 400. vLLM and SGLang
-  validate `type` against enabled/disabled/adaptive only, so a gateway
-  relaying `between_tools` to them gets a validation error — rewrite it to
-  `adaptive` or drop it.
+  `between_tools`; Claude 4.7+ reject `enabled` with 400. SGLang and vLLM
+  before v0.34.0 validate `type` against enabled/disabled/adaptive only, so a
+  gateway relaying `between_tools` to them gets a validation error — rewrite
+  it to `adaptive` or drop it.
 - Always `stream: true`; SSE parser tolerates missing optional event fields.
 - `cache_creation_input_tokens`/`cache_read_input_tokens` may be absent/null.
-- baseURL convention: the SDK appends only `/messages` — **configure
-  `http://host/v1` as base**, server must serve `POST /v1/messages`.
+- baseURL convention: the official Anthropic SDKs append `/v1/messages`
+  (configure the origin); the AI SDK anthropic provider appends only
+  `/messages` (**configure `http://host/v1`**). Either way the server must
+  serve `POST /v1/messages`.
 - opencode retry: SDK maxRetries=0; session layer retries 429+5xx honoring
   `retry-after`, exponential from 2s, max 5 retries.
 

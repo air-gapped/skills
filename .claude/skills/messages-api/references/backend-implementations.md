@@ -17,15 +17,15 @@ pipeline (except OGX, which passes through to Messages-native providers).
 | Feature | vLLM | SGLang | llama.cpp | Ollama | mistral.rs | OGX (Llama Stack) | Lemonade |
 |---|---|---|---|---|---|---|---|
 | Commit examined | 9243e0124e | 99f5a6f46b | 571d0d5 | 573386c | 0ae0476 | f05b98f | b09a0e9 |
-| Re-checked at | v0.32.0 | v0.5.22 | b11742 | v0.40.6 | v0.9.5 | v1.5.0 | v2026.42.1 |
+| Re-checked at | v0.34.0 | v1.0.0 | v1.1.1 | v0.40.21 | v0.9.5 | v2.0.0 | v2026.50.7 |
 | `/v1/messages` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | `count_tokens` | Yes (real tokenization) | Yes | Yes | **No** | Yes | Yes | **No** |
 | Message Batches | No | No | No | No | No | **Yes (full)** | No |
-| `thinking` request param | v0.31.0+: enabled→`thinking_token_budget`, disabled→reasoning off, adaptive ignored; earlier: **silently ignored** | Yes (adaptive+display; budget unenforced) | Yes (enabled→`thinking_budget_tokens`, default 10000; adaptive ignored) | Yes | Yes | Passthrough: native; translation: enabled→`reasoning_effort` by budget, adaptive→none, errors on non-reasoning models | enabled/disabled→`enable_thinking`; other types warned + ignored |
+| `thinking` request param | v0.31.0+: enabled→`thinking_token_budget`, disabled→reasoning off (v0.34.0+: between_tools too), adaptive ignored; earlier: **silently ignored** | Yes (adaptive runs as enabled; budget unenforced) | Yes (enabled→`thinking_budget_tokens`, default 10000; adaptive ignored; v1.1.0+: `output_config.effort`→`reasoning_effort`) | Yes (disabled on a model that cannot turn thinking off → its lowest level) | Yes | Passthrough: native; translation: enabled→`reasoning_effort` by budget, adaptive→none, errors on non-reasoning models | enabled/disabled→`enable_thinking`; other types warned + ignored |
 | thinking blocks out | Yes (uuid4 fake signature) | Yes (unsigned) | Yes (thinking first, empty signature_delta) | Yes (no signature_delta) | Yes (v0.9.3+ replays assistant thinking; earlier drops it) | Passthrough: provider's; translation: empty signature | No (shim); verbatim on cloud relay |
 | `stop_sequence` stop_reason | v0.29.0+: Yes (carries matched string); earlier **never** | **Never** | Yes (carries matched word) | Yes (other→stop_sequence) | Yes (proper) | Passthrough only; translation never | **Never** (always null) |
 | `ping` events | Never | Never (defined unused) | Never | Never | **Yes (keep-alive)** | Forwards on passthrough; **generates** on translation | Never |
-| Server tools (web_search etc.) | No | Filtered out (400 if tool_choice names one) | No | **Executes web_search + re-invokes** | Maps to agentic options | Via provider | No |
+| Server tools (web_search etc.) | No (v0.34.0+: Anthropic-defined tool types rejected) | Filtered out (400 if tool_choice names one) | No | **Executes web_search + re-invokes** | Maps to agentic options | Via provider | No |
 | Claude Code affordance | billing-header strip | — | billing-header strip | `relax_thinking` + launch cmd | container skills → shell refs | CC-CLI integration tests | launcher sets ANTHROPIC_BASE_URL |
 
 ## vLLM
@@ -33,18 +33,24 @@ pipeline (except OGX, which passes through to Messages-native providers).
 `vllm/entrypoints/anthropic/` — `AnthropicServingMessages extends
 OpenAIServingChat`; full translation to ChatCompletionRequest and back.
 `count_tokens` does **real chat-template tokenization** (adds non-standard
-`context_management.original_input_tokens`).
+`context_management.original_input_tokens`); v0.34.0+ counts prompts longer
+than `max_model_len` instead of rejecting them.
 
 - `thinking` request param: **silently ignored before v0.31.0** (not in the
   pydantic model). v0.31.0+: `enabled` → `thinking_token_budget` (rejects
-  `budget_tokens >= max_tokens`), `disabled` → reasoning off, `adaptive`
-  accepted and ignored, `display` ignored; count_tokens applies `thinking` and
-  `output_config` too.
+  `budget_tokens >= max_tokens`), `disabled` → reasoning off (chat-template
+  `reasoning_effort` `none`; a template that cannot turn thinking off gets a
+  low effort instead), `adaptive` accepted and ignored, `display` ignored;
+  v0.34.0+ accepts `between_tools` and treats it as `disabled`;
+  count_tokens applies `thinking` and `output_config` too.
 - `output_config.effort` → chat-template `reasoning_effort`, verbatim (any of
   low/medium/high/xhigh/max). A template that validates its own effort set
   raises on the rest → HTTP 400 `Unexpected reasoning effort …`.
 - `metadata` accepted but never read; `document` blocks → pydantic 422;
-  `tool_reference` / `tool_addition` / `tool_removal` blocks accepted.
+  `tool_reference` / `tool_addition` / `tool_removal` blocks accepted;
+  v0.34.0+ rejects tools with an Anthropic-defined `type` (web_search_*,
+  bash_*, …) by name — only custom tools with an `input_schema` pass;
+  `min_tokens` extension accepted.
 - Output thinking blocks carry **fabricated uuid4 signatures**; input
   `redacted_thinking` accepted-and-dropped.
 - Streaming: correct `event:`+`data:` wire format; message_start /
@@ -77,19 +83,29 @@ effort/task_budget, `betas`).
   still emits reasoning; `betas` no-op; `redacted_thinking` in history → 400.
 - Anthropic server tools filtered from forwarded list; `tool_choice` naming
   one → 400. Assistant-side tool_result flattened to text.
+- `thinking`: `enabled` without `budget_tokens` accepted; `adaptive` runs as
+  `enabled`; `display` `omitted`/`updates` accepted but reasoning still
+  emitted; thinking history on a model without a reasoning detector is dropped
+  with a warning.
+- v1.0.0: the experimental Rust frontend (`SGLANG_RUST_SERVER=1`) also serves
+  the Messages API. `sgl-model-gateway` is removed; its replacement
+  `sgl-router` (0.1.0) serves `/v1/messages` and `count_tokens` by converting
+  to chat completions (`stop_sequence` emitted when the matched stop is one
+  requested; `redacted_thinking` history rejected; server tools skipped).
 - Strong test suite (unit + server + tool-use + vision).
-- Note: `sgl-model-gateway` (Rust) does NOT serve /v1/messages — Anthropic is
-  upstream-provider-only there.
 
 ## llama.cpp
 
-`tools/server/` — routes at server.cpp:242/:259; translate→OpenAI→shared
-pipeline→`TASK_RESPONSE_TYPE_ANTHROPIC`.
+`tools/server/` — translate→OpenAI→shared pipeline→
+`TASK_RESPONSE_TYPE_ANTHROPIC`.
 
 - Also normalizes the Claude Code `x-anthropic-billing-header` prefix.
 - `thinking` request param: `type:"enabled"` maps `budget_tokens` (default
-  10000) → `thinking_budget_tokens`; `adaptive` not handled. `metadata.user_id`
-  forwarded as `__metadata_user_id` (server-chat.cpp:577-594).
+  10000) → `thinking_budget_tokens`; `adaptive` not handled.
+  `output_config.effort` → `reasoning_effort` from v1.1.0 (dropped before); a
+  level the chat template rejects → HTTP 400 listing the supported levels.
+  `metadata.user_id` forwarded as `__metadata_user_id`; `extra_params` object
+  forwards llama.cpp sampling params (seed, min_p).
 - Full SSE set; thinking block emitted first; empty-string signature_delta
   before closing.
 - stop_reason: default max_tokens; natural stop → tool_use if tool calls else
@@ -98,8 +114,12 @@ pipeline→`TASK_RESPONSE_TYPE_ANTHROPIC`.
 
 ## Ollama
 
-`server/routes.go:1922` → `AnthropicMessagesMiddleware` over native
-ChatHandler. Sets `relax_thinking` "to connect to tools like claude code".
+`AnthropicMessagesMiddleware` over the native ChatHandler. Sets
+`relax_thinking` "to connect to tools like claude code". `thinking.type`
+`enabled`/`disabled` are explicit on/off; `disabled` on a model that cannot
+turn thinking off uses its lowest supported level; `output_config.effort`
+names resolve against the model's advertised levels (unsupported → model
+default).
 
 - **No count_tokens route.**
 - **Actually executes `web_search` server-tool calls** (WebSearchAnthropicWriter
@@ -137,19 +157,21 @@ ChatHandler. Sets `relax_thinking` "to connect to tools like claude code".
 **Rebranded "OGX"** (`src/ogx*`; repo `ogx-ai/ogx` — `llamastack/llama-stack`
 redirects there). Deepest Anthropic surface of any backend:
 `/v1/messages`, `count_tokens`, **full Message Batches** (create/list/get/
-cancel/results), `anthropic-version` response header, Anthropic-format error
+cancel/results; v2.0.0 persists batch metadata in a SQL store, scoped to the
+creating user — hand-written configs for the messages provider need a SQL
+backend), `anthropic-version` response header, Anthropic-format error
 bodies.
 
 - Generic path translates via `OpenAIMixin.anthropic_messages`; **providers
   whose backends natively serve /v1/messages get direct passthrough** via
-  `AnthropicMixin` (vllm, ollama, meta, anthropic, deepseek, fireworks) —
+  `AnthropicMixin` (vllm, sglang, ollama, meta, anthropic, deepseek, fireworks) —
   the only path that keeps extended thinking, cache_control and tool search.
   On deepseek/fireworks count_tokens falls back to a `max_tokens=1` call.
 - Translation path: `thinking.enabled` → `reasoning_effort` (budget ≤2048
   low, ≤8192 medium, else high), `adaptive` → no effort, any thinking on a
   non-reasoning model → error; reasoning returned as a leading thinking block
-  with empty signature; stop→end_turn, content_filter→end_turn, **never
-  stop_sequence**; emits `ping` after message_start and every block stop.
+  with empty signature; stop→end_turn, content_filter→refusal (v2.0.0+;
+  earlier end_turn), **never stop_sequence**; emits `ping` after message_start and every block stop.
 - Conformance: `scripts/anthropic_coverage.py` diffs OGX's OpenAPI against
   Anthropic's Stainless spec; **integration tests drive the real Claude Code
   CLI and Claude Agent SDK**.
@@ -158,7 +180,7 @@ bodies.
 
 ## Lemonade (AMD)
 
-`src/cpp/server/anthropic_api.cpp` — Anthropic→OpenAI chat shim for local
+`src/cpp/server/routes/anthropic/messages.cpp` — Anthropic→OpenAI chat shim for local
 models; **Anthropic-wire cloud providers are relayed verbatim** (thinking
 blocks, tool use, cache_control preserved).
 
@@ -171,5 +193,5 @@ blocks, tool use, cache_control preserved).
   blocks and `stop_sequence` is always null.
 - **No count_tokens.** `/v1/messages` exempt from its quad-prefix rule (bare
   path only).
-- Claude Code launcher (`agent_launcher.cpp`) sets `ANTHROPIC_BASE_URL`
+- Claude Code launcher (`src/cpp/cli/agent_launcher.cpp`) sets `ANTHROPIC_BASE_URL`
   origin-only.

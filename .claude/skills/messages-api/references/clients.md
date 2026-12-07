@@ -10,7 +10,8 @@
 - SDK (v1 line): `@ai-sdk/anthropic`; optional native runtime
   (`packages/llm/src/protocols/anthropic-messages.ts`) behind
   `OPENCODE_EXPERIMENTAL_NATIVE_LLM` (or `OPENCODE_EXPERIMENTAL=true`).
-  v2 line (`@opencode/cli`): `@ai-sdk/anthropic` is aliased to its own
+  v2 line (`@opencode/cli`, the line the install docs and the GitHub latest
+  release now point to): `@ai-sdk/anthropic` is aliased to its own
   `@opencode/ai` Messages client.
 - **Loader is fully static — fails fast, never hangs**: model resolution is
   an in-memory lookup; unknown IDs → `ModelNotFoundError` with fuzzy
@@ -24,7 +25,8 @@
 - Sends: `anthropic-version: 2023-06-01`, `x-api-key`, always-on
   `anthropic-beta` — v1: interleaved-thinking + fine-grained-tool-streaming;
   v2: interleaved-thinking plus conditional betas (`compact-2026-01-12`,
-  `mid-conversation-output-config-2026-07-01`, thinking-binding),
+  `mid-conversation-output-config-2026-07-01`, `inline-tools-2026-09-15`,
+  `fast-mode-2026-02-01`, thinking-binding),
   `cache_control` ephemeral blocks, `thinking` param chosen by a version
   regex on the `claude-*` id: ≥4.7 (and any unparseable `claude-*` id) →
   `adaptive` + `display:"summarized"` + effort; 4.6 → `adaptive` without
@@ -63,11 +65,12 @@ servers/gateways specifically accommodate (from their source):
 - **Ollama**: `ollama launch claude` (cmd/launch/claude.go) configures Claude
   Code against local Ollama; `relax_thinking` set for Claude Code
   compatibility; docs page `anthropic-compatibility.mdx`.
-- **Lemonade**: `agent_launcher.cpp` launches Claude Code with
+- **Lemonade**: `src/cpp/cli/agent_launcher.cpp` launches Claude Code with
   `ANTHROPIC_BASE_URL` pointed at itself.
-- **OGX (Llama Stack)**: integration tests drive the real Claude Code CLI and
-  Claude Agent SDK against its `/v1/messages`
-  (tests/integration/messages/test_claude_code_cli.py); conformance script
+- **OGX (Llama Stack)**: `ogx connect --url <server>/v1 claude` launches Claude
+  Code against it; integration tests drive the real Claude Code CLI
+  (tests/integration/connect_cli/test_claude_code_cli.py) and Claude Agent SDK
+  (tests/integration/messages/test_claude_agent_sdk.py); conformance script
   diffs its OpenAPI against Anthropic's Stainless spec.
 - **Superagent Gateway**: purpose-built Claude Code + Codex compatibility
   layer (see `gateways.md`).

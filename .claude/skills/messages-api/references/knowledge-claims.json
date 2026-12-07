@@ -33,27 +33,27 @@
     {
       "id": 5,
       "question": "Which local inference server emits SSE ping events on /v1/messages?",
-      "skill_answer": "Only mistral.rs"
+      "skill_answer": "mistral.rs, and OGX's translation path (among local backends)"
     },
     {
       "id": 6,
       "question": "How does vLLM handle the `thinking` request parameter on /v1/messages?",
-      "skill_answer": "Silently ignored before v0.31.0; v0.31.0+ maps enabled to thinking_token_budget and disabled to reasoning off, but ignores adaptive"
+      "skill_answer": "Silently ignored before v0.31.0; v0.31.0+ maps enabled to thinking_token_budget and disabled to reasoning off (v0.34.0+ also between_tools), but ignores adaptive"
     },
     {
       "id": 7,
       "question": "Does SGLang enforce the thinking `budget_tokens` value?",
-      "skill_answer": "No \u2014 it accepts the field but does not enforce it"
+      "skill_answer": "No \u2014 it accepts the field but does not enforce it (and runs adaptive as enabled)"
     },
     {
       "id": 8,
       "question": "Which stop_reason values never come from third-party Messages backends?",
-      "skill_answer": "pause_turn and model_context_window_exceeded never; refusal only from the LiteLLM bridge (upstream content_filter); stop_sequence is unreliable (~half never emit it)"
+      "skill_answer": "pause_turn and model_context_window_exceeded never; refusal only from the LiteLLM bridge and OGX translation path (upstream content_filter); stop_sequence is unreliable (~half never emit it)"
     },
     {
       "id": 9,
       "question": "What base URL suffix should be configured for Anthropic SDKs, and which gateway is the exception?",
-      "skill_answer": "http://host/v1; Bifrost needs an /anthropic prefix"
+      "skill_answer": "Official Anthropic SDKs and Claude Code: origin only (they append /v1/messages); Vercel AI SDK anthropic provider (opencode): http://host/v1; Bifrost needs an /anthropic prefix"
     },
     {
       "id": 10,
