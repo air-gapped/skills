@@ -102,11 +102,14 @@ spec:
   buffering:
     maxRequestBodyBytes: 2000000      # ~2 MB → 413 if exceeded
     memRequestBodyBytes: 1048576
-    maxResponseBodyBytes: 0           # 0 = unlimited — MUST stay 0 on streaming paths
+    # disableResponseBuffer: true     # v3.8+ only — required on SSE/streaming routes
 ```
 
 - Stops giant-body amplification. `maxRequestBodyBytes` exceeded → 413.
-- **Never set `maxResponseBodyBytes` on a streaming/SSE route** — buffering the response breaks streaming. Apply Buffering to the request side only.
+- **The middleware always buffers the whole response** and sends it only after the backend finishes — `maxResponseBodyBytes: 0` removes the size limit, not the buffering. On an SSE/streaming route this shows as "spinner, then the whole answer at once"; a set `maxResponseBodyBytes` adds truncation of long answers.
+  - **v3.8+:** set `disableResponseBuffer: true` on streaming routes; `maxRequestBodyBytes` stays enforced, `maxResponseBodyBytes` is ignored.
+  - **Before v3.8 (all 2.x, 3.0–3.7):** the option exists only in code, not in file/CRD config. Never attach `Buffering` to a streaming route. Cap request bodies there at the app or an upstream proxy, or match the streaming path in its own router without `Buffering`.
+- `retryExpression` needs both buffers (it replays the buffered request after reading the buffered response), so it cannot be combined with `disableRequestBuffer`/`disableResponseBuffer` and has no place on a streaming route. WebSocket upgrades are unaffected (the middleware steps aside on a hijacked connection).
 
 ## ForwardAuth — delegate an allow/deny to a sidecar
 
@@ -143,7 +146,7 @@ spec:
       - name: intranet-only     # cheapest reject first
       - name: chat-inflight
       - name: chat-ratelimit
-      - name: body-cap
+      - name: body-cap          # streaming route: only with disableResponseBuffer (v3.8+)
 ```
 
 - Executes in declared order, and a later middleware **sees header mutations made by earlier ones** — so a claim→header decode (identity-keying.md) must come *before* the `InFlightReq`/`RateLimit` that key on that header.
@@ -157,6 +160,7 @@ spec:
 | Distributed rate limit | none (in-memory only) | `RateLimit.redis` (v3.4+) |
 | Retry triggers | network failure only | + HTTP `status`, non-idempotent opt-in (v3.7) |
 | CircuitBreaker open code | 503 fixed | configurable `responseCode` |
+| Buffering on a streaming route | always buffers the response | same through 3.7; `disableResponseBuffer` (v3.8+) |
 | CRD API group | `traefik.containo.us/v1alpha1` | `traefik.io/v1alpha1` (old group removed at 3.0) |
 | Rule syntax (routers) | v2 (`Headers`, regexp `PathPrefix`) | v3 (`Header`, `!`-negation, wildcard `Host`); `core.defaultRuleSyntax: v2` shim for migration |
 

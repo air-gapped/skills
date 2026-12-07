@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "13122234b09265ef",
+  "cases": [
+    "05-sse-chat-stops-streaming-after-hardening"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "05-sse-chat-stops-streaming-after-hardening": "haiku"
+  },
+  "with_skill": 0.7222,
+  "without_skill": 0.4444,
+  "without_from": "this run",
+  "baselines": {
+    "05-sse-chat-stops-streaming-after-hardening": {
+      "score": 0.4444,
+      "id": "bf0b8c1f5c95",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}

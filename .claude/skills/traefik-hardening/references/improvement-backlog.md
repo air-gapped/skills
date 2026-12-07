@@ -38,6 +38,19 @@
 
 _None._
 
+## Resolved this pass (2026-12-07)
+
+Blind 79 → 79; comparators 3/3 IMPROVED (all three cite the Buffering correction); stopped at the 6-iteration cap, 2 discards.
+- Buffering on SSE routes: the middleware always buffers the response; `disableResponseBuffer` (v3.8+) is the only opt-out. SKILL.md step 5, quick map, middleware-primitives, known-products, eval case 5 assertions corrected.
+- Patch-first section: narration and tallies cut; floor, criticals and advisory classes kept.
+- sources.md: one `Freshened:` stamp; the 2026-09-15 paragraph relabelled as the previous pass.
+- Outcome evals of this skill need scratch copies of both versions with `disable-model-invocation` removed: with the flag set, the eval harness cannot load the skill and the with arm answers from the bare model.
+
+## Discard guards
+
+- Discard (2026-12-07): replacing "How to use this skill" with an exhaustive "Done when" checklist (version read, per-path router, key/period/topology per limit, verify probes, named owners). Cases 00 and 06 scored 1.00 with both texts; the checklist added 8 lines for no measured gain. Re-propose only with an eval case that the old text fails on completeness.
+- Discard (2026-12-07): switching the identity-keying.md JWT-plugin install example from catalog `experimental.plugins` to `localPlugins`. Case 01 moved 0.89 → 0.94 on one vote with no answer moment: old-text answers already used `localPlugins` for the JWT plugin via air-gapped-plugins.md. Re-propose only if an answer installs a plugin in catalog mode on an air-gapped prompt.
+
 ## Decided — 2026-10-27
 
 - **Dim 6 topology-caveat repetition across 4 files — KEEP, not a duplicate.**

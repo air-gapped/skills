@@ -14,7 +14,7 @@ Verified live (2026-07-22) against a real instance: a bare `curl` with the lifte
 
 | Layer | Control | Generic ref |
 |---|---|---|
-| Traefik ingress | `InFlightReq` (concurrency) + `RateLimit` (rate), keyed on `Authorization` or a decoded `X-User-Id`, **scoped to `/api/chat/completions`** via a separate Ingress; `Buffering` req-body cap; existing `IPAllowList` perimeter | `middleware-primitives.md`, `deployment.md`, `identity-keying.md` |
+| Traefik ingress | `InFlightReq` (concurrency) + `RateLimit` (rate), keyed on `Authorization` or a decoded `X-User-Id`, **scoped to `/api/chat/completions`** via a separate Ingress; `Buffering` req-body cap only with `disableResponseBuffer: true` (v3.8+), since the completions path streams; existing `IPAllowList` perimeter | `middleware-primitives.md`, `deployment.md`, `identity-keying.md` |
 | Open WebUI app | shrink replay window (`JWT_EXPIRES_IN` 4w→8h–1d, `OAUTH_MAX_SESSIONS_PER_USER` 10→2-3); `ENABLE_OAUTH_BACKCHANNEL_LOGOUT`+Redis for real revocation; reduce per-turn fan-out; a native **inlet Filter** that caps per-user rate/concurrency seeing the real `__user__["id"]` (covers browser AND replay, since both traverse the pipeline) | app config (below) |
 | LiteLLM backend | global/per-model `max_parallel_requests` + `rpm`/`tpm`; per-user attribution via forwarded headers | below |
 | Keycloak (IdP) | short session lifespans; **suspend user** = the hard stop | — |

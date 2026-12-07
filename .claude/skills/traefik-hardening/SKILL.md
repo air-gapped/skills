@@ -22,30 +22,28 @@ Every instinct to *detect* the abuser fails on inspection:
 
 So the durable controls are the ones that apply **per identity, regardless of client**: cap how much of the scarce resource any one identity may consume, on the *expensive* paths only. Detection (§ below) then exists to decide *whom to throttle or ban*, not to gate requests in real time.
 
-## Patch first, tune second (verified 2026-10-27)
+## Patch first, tune second
 
-**Latest stable is v3.7.16 (2026-10-20); v2.11.60 is the legacy line's patch.**
-v3.6 has had no release since v3.6.25 (2026-07-31) while later advisories still
-cover it — move v3.6 to v3.7. Traefik published **62 security advisories in
-2026, 14 of them since 2026-09-15**, and two are **critical**:
+**Patch floor: v3.7.16, or v2.11.60 on the legacy line.** v3.6 gets no more
+releases while later advisories still cover it — move v3.6 to v3.7. Several
+2026 advisories are auth bypasses in the middlewares this skill configures, so
+**check the running version before recommending any middleware change.** The
+two criticals:
 
-| Advisory | Severity | Published | What it is |
-|---|---|---|---|
-| GHSA-5w68-77r2-r64c | **critical** | 2026-08-21 | **Complete authentication bypass in the `digestAuth` middleware** |
-| GHSA-qqjf-53cj-pwvv | **critical** | 2026-09-07 | HTTP/3 backend NTLM connection reuse |
+| Advisory | Severity | What it is |
+|---|---|---|
+| GHSA-5w68-77r2-r64c | **critical** | **Complete authentication bypass in the `digestAuth` middleware** |
+| GHSA-qqjf-53cj-pwvv | **critical** | HTTP/3 backend NTLM connection reuse |
 
-A middleware-tuning exercise on an unpatched build is wasted effort: several of
-this year's advisories are **auth bypasses in the very middlewares this skill
-configures**. Beyond the two criticals, the recurring classes are path
-normalization defeating route-scoped auth (`StripPrefix` GHSA-xf64-8mw2-4gr2,
+Recurring advisory classes to check a plan against: path normalization
+defeating route-scoped auth (`StripPrefix` GHSA-xf64-8mw2-4gr2,
 `ReplacePathRegex` GHSA-cxjq-mrr5-89rv), TLS-option confusion bypassing mTLS
 (GHSA-g55h-rg46-x9c5, GHSA-5r4w-85f3-pw66, GHSA-9cr8-q42q-g8m7), Kubernetes
 cross-namespace reference checks failing open (GHSA-m6wx-622r-48r9,
 GHSA-62fc-8686-hfmq, GHSA-42cj-m3vj-89wv), and NTLM/Negotiate-authenticated
 connections reused across clients — in `ForwardAuth` an unauthenticated client
-could inherit another user's identity until v3.7.16 / v2.11.60
-(GHSA-hrpp-p4fc-wwf8). **Check the running version before recommending any
-middleware change.**
+inherits another user's identity below v3.7.16 / v2.11.60
+(GHSA-hrpp-p4fc-wwf8).
 
 ### Header aliasing is now a first-class control — configure it explicitly
 
@@ -53,7 +51,7 @@ v3.7.12 / v2.11.56 added the entry-point option **`aliasHeadersStrategy`**,
 deprecating `underscoreHeadersStrategy` (v3.6.22 / v3.7.6 / v2.11.51); v3.6 only
 has the underscore option. Underscores were only one case: HTTP
 permits `!  #  $  %  &  '  *  +  .  ^  _  \`  |  ~` in header names, and every
-one of them can build an alias for a header your middleware trusts. That is the
+one of them can build an alias for a header a middleware trusts. That is the
 mechanism behind GHSA-rf44-j88r-hh8c (ForwardAuth dot-form spoofing) and
 GHSA-x677-9fxg-v5c5 (underscore variants in BasicAuth/DigestAuth/ForwardAuth).
 
@@ -77,7 +75,7 @@ routing, so they never reach the access log — only `DEBUG` logs show them.
 2. **Pick the identity key**, cheapest-to-most-accurate: source IP (blunt — shared NAT/egress makes it collateral-heavy) → a request header/cookie value → a **verified JWT claim** (best: the one thing an attacker can't forge without invalidating their token). Traefik's `sourceCriterion` keys on IP, a *header*, or host — **not a cookie directly**; keying per-user means decoding the token's claim into a header first (`references/identity-keying.md`).
 3. **Cap concurrency first, then rate.** `InFlightReq` (concurrent requests per key) is *the* lever against resource starvation — a streaming response counts as one in-flight request for its whole duration, so `amount` literally bounds how many generations one identity runs at once. `RateLimit` (requests per period) handles floods. Budget for legitimate fan-out (one user action can fire several concurrent backend calls).
 4. **Check the topology.** In-memory counters (`InFlightReq`, non-Redis `RateLimit`) are per-Traefik-pod. If one node receives all ingress traffic (single LoadBalancer leader, `externalTrafficPolicy: Local` + L2), counters are effectively global and accurate. If traffic fans across replicas, use **Redis-backed `RateLimit`** (v3.4+) or push the cap into the app/backend — `InFlightReq` has no Redis backend.
-5. **Add the perimeter:** `IPAllowList` for intranet CIDRs (blunt but cheap), `Buffering` to cap request-body size against amplification. Never cap the *response* body on a streaming path — it breaks SSE.
+5. **Add the perimeter:** `IPAllowList` for intranet CIDRs (blunt but cheap), `Buffering` to cap request-body size against amplification. Keep `Buffering` off streaming (SSE) routes before v3.8: it holds every response until complete, whatever `maxResponseBodyBytes` says. On v3.8+ set `disableResponseBuffer: true` on those routes.
 6. **Wire detection for response, not gating:** access logs + `429`/`413` metrics identify who to act on; the hard stop is banning/suspending them at the identity provider. Triangulate proxy logs (status codes) + app audit (identity + client) + backend (cost/tokens) — each covers the others' blind spots.
 7. **Know where Traefik stops.** Per-user concurrency across a fan-out LB, cryptographic session validation, and reshaping app behavior (e.g. reducing a chat's fan-out) live in the **app or backend**, not the proxy. A hardening plan that's proxy-only is incomplete; say so.
 
@@ -86,9 +84,9 @@ routing, so they never reach the access log — only `DEBUG` logs show them.
 | Middleware | Buys | Key gotcha |
 |---|---|---|
 | `InFlightReq` | per-identity **concurrency** cap (streaming = 1 slot for its duration) | no Redis backend → per-pod; accurate only single-leader |
-| `RateLimit` | per-identity **request rate** (± Redis in v3.4+) | **default `period` is 1s** — omit it and "30" means 30/sec. Redis backing is open-source: `pkg/middlewares/ratelimiter/redis_limiter.go` exists at v3.4.0 and not at v3.3.0 (checked 2026-10-27). Do **not** confuse it with Traefik Hub's separate commercial "Distributed RateLimit" middleware |
+| `RateLimit` | per-identity **request rate** (± Redis in v3.4+) | **default `period` is 1s** — omit it and "30" means 30/sec. Redis backing is open-source (v3.4+); do **not** confuse it with Traefik Hub's separate commercial "Distributed RateLimit" middleware |
 | `IPAllowList` (v3; was `IPWhiteList` in v2) | perimeter CIDR gate | blunt behind shared NAT; set `ipStrategy.depth` if behind another proxy |
-| `Buffering` | request-body size cap (413) | **never** set `maxResponseBodyBytes` on a streaming/SSE path |
+| `Buffering` | request-body size cap (413) | **buffers the whole response** — breaks SSE unless `disableResponseBuffer: true` (v3.8+; not settable earlier) |
 | `ForwardAuth` | delegate an allow/deny to a sidecar | one real round-trip **per request**, no caching; `maxBodySize` unbounded by default in v3 |
 | `Chain` | compose the above in order | later middleware sees earlier ones' header mutations; reject-cheap-first |
 
