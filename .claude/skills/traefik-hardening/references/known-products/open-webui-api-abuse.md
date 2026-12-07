@@ -1,6 +1,6 @@
 # Known product: Open WebUI — chat-API abuse (worked example)
 
-*Dated log, verified 2026-06-29 (base guide) + 2026-07-22 (LiteLLM re-verify). Product-specific; the generic Traefik mechanics live in the sibling reference files. Re-verify against the running Open WebUI / LiteLLM / Traefik versions before applying — env-var names and LiteLLM keys drift.*
+*Dated log, verified 2026-06-29 (base guide) + 2026-07-22 (LiteLLM re-verify) + 2026-12-07 (Open WebUI env defaults). Product-specific; the generic Traefik mechanics live in the sibling reference files. Re-verify against the running Open WebUI / LiteLLM / Traefik versions before applying — env-var names and LiteLLM keys drift.*
 
 A full-stack instance of the generic pattern: a scarce GPU-backed chat service, abused by authorized users driving it programmatically instead of via the browser, starving everyone else. It's the canonical case for why **classification fails and per-identity capping wins**.
 
@@ -32,7 +32,7 @@ A human dragging the mouse across the chat list fires hundreds of GETs on `/api/
 
 Two-sided, no per-user provisioning needed:
 
-1. **Open WebUI side:** `ENABLE_FORWARD_USER_INFO_HEADERS=True` → OWUI attaches `X-OpenWebUI-User-{Id,Email,Name,Role}` to every upstream call on the chat path (`utils/headers.py:include_user_info_headers`, called from `routers/openai.py`; header names default in `env.py` `FORWARD_USER_INFO_HEADER_USER_*`). Identity goes as **HTTP headers**, not the body `user` field. `user.id` is an OWUI-internal **uuid4** (NOT the OIDC `sub`), so prefer `X-OpenWebUI-User-Email` for legible records.
+1. **Open WebUI side:** `ENABLE_FORWARD_USER_INFO_HEADERS=True` → OWUI attaches `X-OpenWebUI-User-{Id,Email,Name,Role}` to every upstream call on the chat path (`utils/headers.py:include_user_info_headers`, called from `routers/openai.py`; header names default in `env.py` `FORWARD_USER_INFO_HEADER_USER_*`). Identity goes as **HTTP headers**, not the body `user` field. Setting `FORWARD_USER_INFO_HEADER_JWT_SECRET` swaps them for one signed HS256 JWT in `X-OpenWebUI-User-Jwt` (lifetime `FORWARD_USER_INFO_HEADER_JWT_EXPIRES_SECONDS`, default 300) that the receiver can verify. `user.id` is an OWUI-internal **uuid4** (NOT the OIDC `sub`), so prefer `X-OpenWebUI-User-Email` for legible records.
 2. **LiteLLM side (required, else nothing shows):** set `general_settings.user_header_name: "X-OpenWebUI-User-Email"`. The email then populates the **End User** column in Request Logs + `LiteLLM_SpendLogs.end_user`, aggregated into `LiteLLM_EndUserTable` (keyed by email). *This attributes; it does not enforce until a per-end-user budget is added.*
 
 > **Ledger correction:** the base guide (2026-06-29) reported the `user_header_mappings → end_user` path as broken with OWUI (LiteLLM #12893, #14667) and recommended `extra_spend_tag_headers` (spend *tags*) instead. Re-verified 2026-07-22 on **LiteLLM v1.92.1**: `user_header_name: X-OpenWebUI-User-Email` DID populate the `end_user` column. Either fixed since, or `user_header_name` (deprecated) works where `user_header_mappings` (newer) didn't. Prefer `user_header_name` on v1.92.1+; keep spend-tag headers as the fallback if the column stays empty on the running version.

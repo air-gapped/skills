@@ -32,6 +32,7 @@ experimental:
 
 - `.traefik.yml` is **not** skipped in local mode — startup hard-fails if `displayName`/`summary`/`testData` (and, for Yaegi, `import`) are missing/mismatched.
 - **How to obtain the source for transfer:** there is no `traefik plugin download` CLI. On an internet-connected machine either `git clone` the plugin repo into the layout above (the officially documented method), or fetch the catalog archive `plugins.traefik.io/public/download/<module>/<version>` (a versioned zip), then carry it across the air gap.
+- **WASM mounts (v3.7.21 / v3.8.1+):** a WASM plugin reads only directories listed in `settings.mounts`; symlinks with an absolute target or a target outside the mount are not followed, and the plugin cannot create symlinks. Relative links inside the mount (Kubernetes ConfigMap/Secret volumes mounted at their root) still work; mount the directory holding any other link target.
 - **WASM artifact:** plugins that ship a prebuilt `.wasm` as a GitHub Release zip asset are the easiest — download once, carry over, no build. Otherwise compile with TinyGo yourself.
 
 ## Yaegi gotchas (why WASM is safer for non-trivial plugins offline)
@@ -40,9 +41,10 @@ experimental:
 - No cgo, no assembly, no `//go:embed`, no compiler directives.
 - Third-party imports resolve only if **vendored** under the plugin's own tree.
 - `unsafe`/`syscall` excluded by default (they run inside Traefik's trust boundary).
+- **Yaegi v2 (Traefik v3.8.0+, opt-in):** `experimental.defaultRuntimeVersion: v2`, or `runtimeVersion: v2` in the plugin's `.traefik.yml`. It loads only plugins the Go compiler accepts and caps a plugin's CPU time, memory and goroutines; a plugin it cannot load is a load failure. Default stays v1.
 - Practical implication: anything beyond header-mangling is more robust as a **precompiled WASM** module (TinyGo, outside Traefik) — but that requires Traefik 3.x.
 
-## Catalog maturity census (as of 2026-10; re-verify before adopting)
+## Catalog maturity census (as of 2026-12; re-verify before adopting)
 
 No editorial "verified" tier exists — any repo with a valid `.traefik.yml` auto-indexes. All plugin middlewares work identically via file provider **and** the Kubernetes `Middleware` CRD's `plugin:` stanza.
 

@@ -132,7 +132,7 @@ spec:
 ## CircuitBreaker / Retry — 2.x↔3.x deltas
 
 - **CircuitBreaker:** expression (`NetworkErrorRatio()`, `ResponseCodeRatio(...)`, `LatencyAtQuantileMS(...)`), `checkPeriod`, `fallbackDuration`, `recoveryDuration`. v3 adds a configurable open-state `responseCode` (v2 hard-coded 503). Not an abuse control itself, but pairs with rate limiting to shed load once the upstream degrades under attack.
-- **Retry — biggest 2.x→3.x change:** v2 retries only on network failure (`attempts` + `initialInterval`). v3 (through 3.7) adds `status` (retry on specific HTTP codes), `retryNonIdempotentMethod` (opt-in POST retry — an *amplification risk* if misused), `maxRequestBodyBytes`. Be deliberate: retrying POSTs against a scarce backend can worsen a flood.
+- **Retry — biggest 2.x→3.x change:** v2 retries only on network failure (`attempts` + `initialInterval`). v3 (through 3.8) adds `status` (retry on specific HTTP codes), `retryNonIdempotentMethod` (opt-in POST retry — an *amplification risk* if misused), `maxRequestBodyBytes`. Be deliberate: retrying POSTs against a scarce backend can worsen a flood.
 
 ## Chain — composition and order
 

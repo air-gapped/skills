@@ -24,8 +24,11 @@ So the durable controls are the ones that apply **per identity, regardless of cl
 
 ## Patch first, tune second
 
-**Patch floor: v3.7.16, or v2.11.60 on the legacy line.** v3.6 gets no more
-releases while later advisories still cover it — move v3.6 to v3.7. Several
+**Patch floor: v3.7.20, v3.8.0 on the 3.8 line, or v2.11.64 on the legacy
+line**; current patches are v3.8.1, v3.7.21 and v2.11.65. Prefer v3.8: v3.7
+is out of active support (security fixes continue), v2.11 is past its
+documented security-support end, and v3.6 gets no more releases while later
+advisories still cover it — move v3.6 to v3.7 or v3.8. Several
 2026 advisories are auth bypasses in the middlewares this skill configures, so
 **check the running version before recommending any middleware change.** The
 two criticals:
@@ -42,8 +45,12 @@ defeating route-scoped auth (`StripPrefix` GHSA-xf64-8mw2-4gr2,
 cross-namespace reference checks failing open (GHSA-m6wx-622r-48r9,
 GHSA-62fc-8686-hfmq, GHSA-42cj-m3vj-89wv), and NTLM/Negotiate-authenticated
 connections reused across clients — in `ForwardAuth` an unauthenticated client
-inherits another user's identity below v3.7.16 / v2.11.60
-(GHSA-hrpp-p4fc-wwf8).
+inherits another user's identity below v3.7.18 / v2.11.62 (GHSA-hrpp-p4fc-wwf8,
+then its `Proxy-Authorization` bypass GHSA-p956-6gvv-mxqp). The same release
+trains fixed path-parameter dot-segments (`/..;x/`) defeating route-scoped auth
+(GHSA-cp28-5662-543f, v3.7.18 / v2.11.62), unauthenticated memory exhaustion in
+`Compress` (zstd GHSA-x5pf-cqh3-2gv8 v3.7.18; Brotli GHSA-3rh5-223h-cpwr
+v3.7.20), and BasicAuth CPU amplification (GHSA-rr42-h8r2-f28g).
 
 ### Header aliasing is now a first-class control — configure it explicitly
 
@@ -60,14 +67,22 @@ for every entry point that leaves it unset**, because the header-managing
 middlewares depend on it to not be spoofed. Treat an unset entry point as an
 open identity-spoofing path, not a default. Set it per entry point:
 `entryPoints.<ep>.http.aliasHeadersStrategy`, or `ports.<ep>.http.aliasHeadersStrategy`
-in the Helm chart (v41.6.0+).
+in the Helm chart (v41.6.0+). From v3.7.17, `global.aliasHeadersStrategy`
+(Helm: `global.aliasHeadersStrategy`) sets the default for every entry point
+that does not set its own; v2.11 has only the per-entry-point option.
 
 **Breaking changes on the way to the floor**: v3.7.13 stops forwarding `Upgrade:
 h2c` and `HTTP2-Settings` request headers (declare the backend with the `h2c`
 scheme instead) and rejects a rootless request target with 400, **not
 configurable**; v3.7.15 / v2.11.59 answer every `CONNECT` with 501 over any HTTP
-version (tunnel through a TCP router instead). These rejections happen before
+version (tunnel through a TCP router instead); v3.7.17 / v2.11.61 answer a
+request with more than 500 header values with 431 (raise it with the
+`maxHeaderValueCount` entry-point option). These rejections happen before
 routing, so they never reach the access log — only `DEBUG` logs show them.
+v3.7.18 / v2.11.62 answer a BasicAuth password over 1024 bytes with 401 (not
+configurable) and resolve `/..;x/`-style segments before routing; v3.7.21 /
+v3.8.1 / v2.11.65 stop ignoring an unreadable `clientAuth.caFiles` entry — the
+TLS option then fails and its routers refuse TLS.
 
 ## Decision flow
 
@@ -118,7 +133,7 @@ Beyond the per-middleware traps in the quick map above:
 
 - **Disabling one auth path ≠ blocking another.** Turning off API keys doesn't stop session-JWT replay — different code path in most apps.
 - **`period`/keying/topology interact.** A per-header limit without a claim→header decode is per-*token*, not per-user; pair with short token lifetimes or add the JWT plugin.
-- **Cross-namespace middleware refs** need Traefik `allowCrossNamespace` for the CRD path — but the plain-Ingress annotation path bypasses that flag entirely; only `providers.kubernetesIngress.crossProviderNamespaces` restricts it, and it is unset (all namespaces allowed) by default. See `references/deployment.md`.
+- **Cross-namespace middleware refs** need Traefik `allowCrossNamespace` for the CRD path — but the plain-Ingress annotation path bypasses that flag entirely; only `providers.kubernetesIngress.crossProviderNamespaces` restricts it, and it is unset (all namespaces allowed) by default; an explicit `[]` rejects all from v3.7.21 / v3.8.1 / v2.11.65. See `references/deployment.md`.
 
 ## How to use this skill
 
