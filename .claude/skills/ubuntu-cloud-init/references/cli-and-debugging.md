@@ -106,6 +106,9 @@ deprecations); "24.04" marks the ones its build reverts:
 
 | Version | Change | Action |
 |---|---|---|
+| 26.2 | Jinja user-data renders in a sandbox; an unsafe template is ignored with a warning | keep templates to instance-data lookups and plain filters |
+| 26.2 | `users:` entry for the default user overrides the distro default config (before: distro defaults won) | none on 26.2; on older builds use `chpasswd.users` for that user's password |
+| 26.2 | `mounts` paths with spaces, tabs or backslashes are octal-escaped in `/etc/fstab` | none |
 | 26.1 | ntp client package `ntp` → `ntpsec`; Python 3.8 dropped | none for `ntp_client: auto`/`chrony` |
 | 26.1 | OpenStack bond names come from `network_data.json`, not `bond0`/`bond1` (24.04: reverted) | cloud-only |
 | 25.3 | systemd socket protocol changed; build moved to meson | update any custom `ExecStart=` for cloud-init units |

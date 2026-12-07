@@ -25,7 +25,7 @@ correct cloud-config from a description) with a strong validation/debug path, ai
 at **on-prem / air-gapped Ubuntu Server LTS** using the **NoCloud** datasource.
 
 Versions: Ubuntu SRUs new upstream releases to every supported LTS, so an
-updated 24.04 and an updated 26.04 run the same cloud-init (26.1 in `-updates`).
+updated 24.04 and an updated 26.04 run the same cloud-init (26.2 in `-updates`; a host still on 26.1 lacks the 26.2 changes below).
 24.04's package patches out several upstream breaking changes; 26.04's carries
 none. Check the host before assuming behaviour: `dpkg -s cloud-init | grep Version`
 (`~24.04` suffix = patched noble build).
@@ -61,7 +61,7 @@ First line determines the format:
 | `#cloud-boothook` | Runs very early, **every boot** (guard with `cloud-init-per`). |
 | `#include` | List of URLs, each fetched as user-data. |
 | `Content-Type: multipart/mixed` | MIME — combine cloud-config + scripts. Build with `cloud-init devel make-mime`. |
-| `## template: jinja` | Jinja template (line 1); real header on line 2. Variables = instance-data keys, e.g. `{{ v1.instance_id }}`. |
+| `## template: jinja` | Jinja template (line 1); real header on line 2. Variables = instance-data keys, e.g. `{{ v1.instance_id }}`. From 26.2 it renders in a Jinja sandbox: unsafe attribute access (`__class__` and similar) raises a security error and the payload is ignored with a warning. |
 
 Any of these may be gzipped.
 
@@ -84,6 +84,7 @@ users:
 ```
 `passwd` (a hash) applies only to *new* users; `hashed_passwd` applies even to
 existing ones. Generate a hash with `mkpasswd --method=SHA-512 --rounds=4096`.
+A password hash does not unlock the account: set `lock_passwd: false` on that user. Before 26.2, a `users:` entry that redefines the distro default user (`ubuntu`) lost its own keys to the distro defaults (so `lock_passwd: false` was ignored); on a host older than 26.2 set that user's password through `chpasswd.users` instead.
 
 **write_files:**
 ```yaml
