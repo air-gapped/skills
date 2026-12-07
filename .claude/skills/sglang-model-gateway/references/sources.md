@@ -21,6 +21,9 @@ Dated index of every external claim in this skill. `Last verified` is when the s
 | https://lightseek.org/smg/getting-started/service-discovery | `smg.ai/worker-ports`, `smg.ai/kv-connector` annotations, pods-only RBAC, auto-probed connection mode, IGW on automatically, `--model-id-from`, drain and auto-recovery. | 2026-12-07 | v1.15.0 |
 | https://lightseek.org/smg/concepts/security/authentication | Data-plane vs control-plane keys; `SMG_API_KEY` and related env vars; gateway key not forwarded upstream since v1.14; `POST /workers` spec (`models[]`, `runtime_type`, `labels`, `api_key`). | 2026-12-07 | v1.15.0 |
 | `smg-project/smg` release notes v1.13.0 to v1.15.0 | consistent_hashing no longer keys on `Authorization` (v1.13); Postgres/Oracle history stores need schema migration (v1.13+); gRPC no longer requires an HF tokenizer (v1.1.0); PD/EPD with vLLM over NIXL/Mooncake. | 2026-12-07 | v1.15.0 |
+| `sgl-project/sglang@v1.0.0` `python/sglang/srt/arg_groups/serving_hook.py` | `--grpc-mode` without `--encoder-only` raises "--grpc-mode serves the encoder over gRPC and requires --encoder-only; use --grpc-port for the native gRPC server". | 2026-12-07 | v1.0.0 |
+| `smg-project/smg@v1.15.0` `grpc_servicer/README.md`, `pyproject.toml`; v1.15.0 release notes | SGLang servicer: `pip install smg-grpc-servicer[sglang]` (`sglang>=0.5.21`), `sglang serve --model-path <m> --grpc-mode`; engine image `1.15.0-sglang-v0.5.21`. | 2026-12-07 | v1.15.0 |
+| `smg-project/smg@v1.15.0` `model_gateway/src/workflow/steps/local/{discover_metadata,create_worker}.rs`, `endpoints/models.rs` | vLLM HTTP metadata from `/v1/models` (`id` -> served_model_name -> model_id, `root` -> model_path, `max_model_len`) and `/version`; an unknown model gets 404. | 2026-12-07 | v1.15.0 |
 
 ## SGLang-side rows
 
