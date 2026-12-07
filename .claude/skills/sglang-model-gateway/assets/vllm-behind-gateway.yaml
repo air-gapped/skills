@@ -1,16 +1,20 @@
-# sgl-model-gateway in front of vLLM workers — HTTP transparent-proxy mode.
+# SMG (Shepherd Model Gateway) in front of vLLM workers, HTTP mode.
 #
 # Why this differs from the SGLang variant:
-#   * vLLM does NOT expose /server_info or /model_info, so the gateway's HTTP
-#     service-discovery probe gets 404. We bypass discovery and use static
-#     --worker-urls. For dynamic membership, run a sidecar that POSTs to
-#     /workers REST when Endpoints change.
+#   * vLLM does NOT expose /server_info or /model_info, so discovered workers
+#     register with only a model name taken from /v1/models. Use
+#     --model-id-from to choose another model_id; pass --tokenizer-path only
+#     if you need a tokenizer.
 #   * vLLM uses port 8000 by default (vs SGLang's 30000).
-#   * Set --enable-prompt-tokens-details on vLLM so the gateway gets per-request
-#     cache-hit feedback in OpenAI-standard `usage.prompt_tokens_details.cached_tokens`.
+#   * Set --enable-prompt-tokens-details on vLLM so responses carry
+#     usage.prompt_tokens_details.cached_tokens.
+#   * A static --worker-urls entry naming the headless Service would register
+#     ONE worker. Use discovery (below) or list every pod URL.
+#   * Native gRPC (vllm serve --grpc plus smg-grpc-servicer) gives the full
+#     SMG pipeline; see the skill's Path A.
 #
-# Pattern: one vLLM Deployment (N replicas, headless Service) + one gateway
-# Deployment in front. Replace <...> placeholders.
+# Pattern: one vLLM Deployment (N replicas) + one gateway Deployment in
+# front. Replace <...> placeholders.
 ---
 apiVersion: v1
 kind: Namespace
@@ -68,7 +72,6 @@ spec:
             - --tensor-parallel-size=1
             - --port=8000
             - --enable-prompt-tokens-details   # Surface cached_tokens to gateway
-            - --disable-log-requests
             - --gpu-memory-utilization=0.90
             - --max-model-len=<MAX_MODEL_LEN>
           env:
@@ -124,9 +127,8 @@ spec:
           emptyDir: {}
       terminationGracePeriodSeconds: 60
 ---
-# Headless Service so the gateway can resolve Pod IPs directly.
-# The gateway's --worker-urls can use http://<MODEL_ID>-vllm-N.<MODEL_ID>-vllm.<NS>.svc:8000
-# format if you switch to a StatefulSet, OR you list pod IPs/DNS names explicitly.
+# Headless Service for metrics scraping and per-pod DNS. The gateway finds
+# the pods through discovery, not through this Service.
 apiVersion: v1
 kind: Service
 metadata:
@@ -145,11 +147,9 @@ spec:
     model_id: <MODEL_ID>
 ---
 ##############################################################################
-# Gateway — fronts the vLLM workers via static --worker-urls (service
-# discovery would 404 on /server_info, so we don't enable it).
+# Gateway — fronts the vLLM workers through Kubernetes service discovery.
 #
-# For dynamic membership (autoscaling vLLM replicas): run a sidecar or operator
-# that watches Endpoints for <MODEL_ID>-vllm and POSTs to gateway /workers.
+# Autoscaled vLLM replicas join and leave through discovery; no sidecar needed.
 ##############################################################################
 apiVersion: v1
 kind: ServiceAccount
@@ -159,25 +159,47 @@ metadata:
   labels:
     model_id: <MODEL_ID>
 ---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: <MODEL_ID>-gateway
+  namespace: <NS>
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: <MODEL_ID>-gateway
+  namespace: <NS>
+subjects:
+  - {kind: ServiceAccount, name: <MODEL_ID>-gateway, namespace: <NS>}
+roleRef:
+  kind: Role
+  name: <MODEL_ID>-gateway
+  apiGroup: rbac.authorization.k8s.io
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: <MODEL_ID>-gateway
   namespace: <NS>
   labels:
-    app.kubernetes.io/name: sglang-gateway
+    app.kubernetes.io/name: smg-gateway
     app.kubernetes.io/component: router
     model_id: <MODEL_ID>
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: sglang-gateway
+      app.kubernetes.io/name: smg-gateway
       model_id: <MODEL_ID>
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: sglang-gateway
+        app.kubernetes.io/name: smg-gateway
         app.kubernetes.io/component: router
         model_id: <MODEL_ID>
       annotations:
@@ -195,19 +217,20 @@ spec:
           type: RuntimeDefault
       containers:
         - name: gateway
-          image: lmsysorg/sgl-model-gateway:<GATEWAY_TAG>   # e.g. v0.3.2
+          image: lightseekorg/smg:<GATEWAY_TAG>   # exact version, no "v" prefix, e.g. 1.15.0
           imagePullPolicy: IfNotPresent
           args:
-            # Static worker list. Use full DNS so DNS round-robins among
-            # the headless Service's Pod IPs at resolve time.
-            # For finer control, list each pod-DNS or rely on a sidecar
-            # to manage workers via /workers REST.
-            - --worker-urls
-            - http://<MODEL_ID>-vllm.<NS>.svc.cluster.local:8000
-            # No --tokenizer-path: cache_aware operates on raw text
-            # (src/policies/cache_aware.rs:22), no tokenizer needed.
+            # Discovery: every Ready pod matching the selector becomes a worker.
+            - --service-discovery
+            - --selector
+            - model_id=<MODEL_ID>
+            - --service-discovery-namespace
+            - <NS>
+            - --service-discovery-port
+            - "8000"     # MUST match the vLLM container port
+            # No --tokenizer-path: cache_aware over HTTP matches raw text.
             # Add --tokenizer-path <SNAPSHOT_PATH> only if you switch to
-            # --policy prefix_hash, expose /v1/tokenize, or use gRPC mode.
+            # --policy prefix_hash, expose /v1/tokenize, or use gRPC workers.
             - --policy
             - cache_aware
             - --cache-threshold
@@ -233,9 +256,9 @@ spec:
             - {name: metrics, containerPort: 29000, protocol: TCP}
           env:
             # No HF_* env vars are needed for cache_aware deployments — the
-            # gateway never reads HF cache or hits HF Hub when no
-            # --tokenizer-path is passed. Add HF_HOME / HF_HUB_OFFLINE only
-            # if you re-introduce --tokenizer-path for prefix_hash etc.
+            # gateway never reads HF cache or hits HF Hub when no tokenizer
+            # path is passed. Add HF_HOME (and HF_ENDPOINT for a mirror)
+            # only if you pass a repo ID as the tokenizer.
             - {name: HF_HUB_DISABLE_TELEMETRY, value: "1"}
           securityContext:
             allowPrivilegeEscalation: false
@@ -256,7 +279,7 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
           readinessProbe:
-            httpGet: {path: /health, port: http}
+            httpGet: {path: /readiness, port: http}
             initialDelaySeconds: 10
             periodSeconds: 5
             timeoutSeconds: 3
@@ -274,7 +297,7 @@ metadata:
   name: <MODEL_ID>-gateway
   namespace: <NS>
   labels:
-    app.kubernetes.io/name: sglang-gateway
+    app.kubernetes.io/name: smg-gateway
     model_id: <MODEL_ID>
 spec:
   type: ClusterIP
@@ -282,7 +305,7 @@ spec:
     - {name: http, port: 8080, targetPort: http, protocol: TCP}
     - {name: metrics, port: 29000, targetPort: metrics, protocol: TCP}
   selector:
-    app.kubernetes.io/name: sglang-gateway
+    app.kubernetes.io/name: smg-gateway
     model_id: <MODEL_ID>
 ---
 apiVersion: policy/v1
@@ -294,7 +317,7 @@ spec:
   maxUnavailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: sglang-gateway
+      app.kubernetes.io/name: smg-gateway
       model_id: <MODEL_ID>
 ---
 apiVersion: monitoring.coreos.com/v1
@@ -305,7 +328,7 @@ metadata:
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: sglang-gateway
+      app.kubernetes.io/name: smg-gateway
       model_id: <MODEL_ID>
   endpoints:
     - port: metrics

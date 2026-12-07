@@ -1,4 +1,4 @@
-# Extended pitfalls — sgl-model-gateway
+# Extended pitfalls — SMG
 
 Beyond the top-10 in SKILL.md. Each entry: symptom → diagnosis → fix.
 
@@ -8,7 +8,7 @@ Beyond the top-10 in SKILL.md. Each entry: symptom → diagnosis → fix.
 
 **Diagnosis:** Service discovery probes `/server_info` + `/model_info` (model path, tokenizer path, TP/DP size). vLLM 404s both, so the gateway falls back to `/v1/models` and registers the worker with `model_id` = the first model `id` and no other labels.
 
-**Fix:** Pass `--tokenizer-path` explicitly when a tokenizer is needed. If `model_id` must differ from vLLM's `--served-model-name`, register with `POST /workers` and an explicit `model_id`.
+**Fix:** Pass `--tokenizer-path` explicitly when a tokenizer is needed. If `model_id` must differ from vLLM's `--served-model-name`, set `--model-id-from namespace|label:<key>|annotation:<key>` under discovery, or register with `POST /workers` and a `models` card.
 
 ## 2. Service discovery picks up workers from other models
 
@@ -34,13 +34,13 @@ Beyond the top-10 in SKILL.md. Each entry: symptom → diagnosis → fix.
 
 See `sgl-project/sglang#17623` for an operator's reproduction.
 
-## 4. Gateway ignores `HF_ENDPOINT`, breaks in air-gapped clusters
+## 4. Repo-ID tokenizer fetch fails in an air-gapped cluster
 
-**Symptom:** Gateway pod fails to start with DNS resolution errors for `huggingface.co`, despite `HF_ENDPOINT=https://internal-mirror.example.com` set.
+**Symptom:** Gateway logs DNS or connection errors for `huggingface.co` at startup or worker registration.
 
-**Diagnosis:** The Rust gateway has two network paths and neither honours `HF_ENDPOINT` (as of v0.3.x) — service discovery uses raw `reqwest`, tokenizer fetches use `llm-tokenizer`'s `hf-hub` path. Only Python `huggingface_hub` reads `HF_ENDPOINT`.
+**Diagnosis:** `--model-path` / `--tokenizer-path` is an HF repo ID, and the `hf-hub` client has no reachable endpoint. It reads `HF_ENDPOINT`, `HF_TOKEN` and `HF_HOME`; it does not read `HF_HUB_OFFLINE` and always requests revision `main`.
 
-**Fix:** Pass a local snapshot directory to `--model-path` / `--tokenizer-path`. Mount the snapshot via PVC. `HF_ENDPOINT` is irrelevant — the resolver should never need to touch the network.
+**Fix:** Pass a local snapshot directory to `--model-path` / `--tokenizer-path` (mount via PVC). A repo ID with `HF_ENDPOINT` on the gateway pod is the fallback.
 
 ## 5. gRPC liveness probe fails with "named ports not supported"
 
@@ -75,6 +75,7 @@ Named ports work fine for `httpGet` probes.
 **Fix:** Two options:
 - Run **single-replica with PDB** — accept brief unavailability during restarts. Best cache hit rate.
 - Run **N replicas with `sessionAffinity: ClientIP`** on the gateway Service — clients pin to one gateway, so same-prefix requests stay on the same gateway. Trades hot-spot risk for cache hit rate.
+- Run **N replicas with `--enable-mesh`** — cache-tree updates replicate between replicas (best effort); see `references/kubernetes.md`.
 
 The "10-20%" doc claim refers to multi-replica *gateway* — not multi-replica *worker*. Don't conflate.
 
@@ -82,36 +83,36 @@ The "10-20%" doc claim refers to multi-replica *gateway* — not multi-replica *
 
 **Symptom:** Dynamic worker registration via `/workers` REST returns 401 Unauthorized.
 
-**Diagnosis:** When `--api-key` is set on the gateway, dynamic registration requests must include the key. The CLI `--worker-urls` flag bypasses auth (initial registration), but the REST endpoint is auth'd like any client request.
+**Diagnosis:** `/workers` is a control-plane route. With `--control-plane-api-keys` or JWT configured it needs a control-plane credential (admin role to write); otherwise only the shared `--api-key` is accepted, and a gateway with tenant keys but no `--api-key` answers 401 to everything. `--worker-urls` at startup bypasses auth. The `api_key` field in the body is the key the gateway uses toward that worker, not a gateway credential.
 
-**Fix:** Pass `api_key` in the body or `Authorization: Bearer <key>` header:
+**Fix:** Send `Authorization: Bearer <control-plane-key>`:
 
 ```bash
 curl -X POST http://gateway:8080/workers \
-  -H "Authorization: Bearer <gateway-api-key>" \
+  -H "Authorization: Bearer <control-plane-key>" \
   -H "Content-Type: application/json" \
-  -d '{"url":"http://vllm-3:8000","model_id":"llama-3-8b"}'
+  -d '{"url":"http://vllm-3:8000","models":[{"id":"llama-3-8b"}]}'
 ```
 
-## 8. Grafana dashboard goes silent after Dec 2025 upgrade
+## 8. Grafana dashboard goes silent after a gateway swap or upgrade
 
-**Symptom:** Upgraded to `lmsysorg/sgl-model-gateway:v0.3.x`. Old Grafana dashboards show "no data".
+**Symptom:** After moving from the old `sgl_router_*` metrics to SMG, or from a 0.3.x gateway to SMG 1.x, dashboards and alerts show "no data" or never fire.
 
-**Diagnosis:** Metric prefix renamed from `sgl_router_*` to `smg_*`. Dashboards targeting old prefix see nothing.
+**Diagnosis:** The prefix changed `sgl_router_*` → `smg_*` (Dec 2025), and many `smg_*` families were renamed again in 1.x (for example `smg_http_*` request metrics, `smg_worker_*` gauges, the circuit-breaker state gauge `smg_worker_cb_state`). SGLang's separate slim `sgl-router` emits `sgl_router_*`, so a dashboard on that prefix works only with that router.
 
-**Fix:** Search-and-replace `sgl_router_` → `smg_` in dashboard JSON and alert rules. Some metric names also changed slightly (e.g. `_ttft_` was previously `_time_to_first_token_`). Dump current metric list:
+**Fix:** Rebuild panels from the live list; do not search-and-replace. Dump current metric list:
 
 ```bash
 kubectl exec -n sglang gateway-pod -- curl -s http://localhost:29000/metrics | grep '^# TYPE smg_'
 ```
 
-## 9. PD-disagg worker pools mix vLLM and SGLang
+## 9. PD-disagg pools: connector and bootstrap mismatches
 
-**Symptom:** Gateway in PD mode with `--prefill-selector app=vllm-prefill --decode-selector app=sglang-decode`. Requests fail with cryptic gRPC errors.
+**Symptom:** Gateway in PD mode (`--pd-disaggregation`) with `--prefill-selector` / `--decode-selector`. Requests fail with KV-transfer or bootstrap errors.
 
-**Diagnosis:** PD-disaggregation requires SGLang's bootstrap-port mechanism (`sglang.ai/bootstrap-port` annotation) and SGLang-specific RPCs between prefill and decode. vLLM does not implement this. PR #13120 explicitly calls out **no PD with vLLM**.
+**Diagnosis:** Prefill and decode pools must use one KV connector. SGLang pools use the bootstrap port (`sglang.ai/bootstrap-port` pod annotation, `--bootstrap-port-annotation`). vLLM pools work with NIXL or Mooncake connectors; HTTP vLLM pods cannot report their connector, so annotate them with `smg.ai/kv-connector`, while gRPC vLLM workers report it themselves. Mixing connectors across the two pools fails.
 
-**Fix:** Both prefill and decode pools must be SGLang workers. Or run a non-PD gateway and let workers handle full pipeline.
+**Fix:** Run one engine and one connector per PD pair; set the connector annotation on HTTP vLLM pods. Or run a non-PD gateway and let workers handle the full pipeline. The bootstrap service of SGLang PD workers is unauthenticated: restrict it with a NetworkPolicy.
 
 ## 10. Gateway eats memory because tokenizer cache is unbounded
 
@@ -144,7 +145,7 @@ Watch `container_memory_working_set_bytes` for the gateway pod and confirm it pl
 
 **Diagnosis:** Default body size limit. Each layer in the path (gateway, optional Ingress, vLLM) has a body cap.
 
-**Fix:** Bump on all hops. Gateway typically inherits a sensible default but check `--max-request-body-bytes` if present. For Nginx Ingress: `nginx.ingress.kubernetes.io/proxy-body-size: "100m"`. For vLLM: `--max-model-len` must accommodate the request, no separate body limit.
+**Fix:** Bump on all hops. The gateway caps bodies at `--max-payload-size` (default 512 MiB). For Nginx Ingress: `nginx.ingress.kubernetes.io/proxy-body-size: "100m"`. For vLLM: `--max-model-len` must accommodate the request, no separate body limit.
 
 ## 13. Streaming response stalls when worker is slow
 
@@ -165,14 +166,14 @@ Watch `container_memory_working_set_bytes` for the gateway pod and confirm it pl
 **Diagnosis:** With service discovery, gateway has to wait for kube-apiserver `watch` to deliver Pod events and complete probing.
 
 **Fix:**
-- Set `readinessProbe` on the gateway with `--health-success-threshold 2` plus a custom check that requires at least 1 healthy worker. The default `/health` returns 200 even with no workers — clients can hit the gateway too early.
+- Point the gateway `readinessProbe` at `/readiness`, which answers 200 only while every role has enough healthy workers. `/health` returns 200 regardless of workers.
 - Or accept the brief startup window and rely on client retries.
 
 ## 15. Mixing different `--served-model-name` values across replicas
 
 **Symptom:** `/v1/models` flickers between two model IDs every few seconds.
 
-**Diagnosis:** vLLM workers behind the gateway have different `--served-model-name` values. The gateway reports whichever it last queried. From `vllm/config/model.py:1841-1851`, `get_served_model_name` falls back to `--model` value when `--served-model-name` is absent.
+**Diagnosis:** vLLM workers behind the gateway have different `--served-model-name` values. The gateway reports whichever it last queried. vLLM falls back to the `--model` value when `--served-model-name` is absent.
 
 **Fix:** Ensure all replicas pass the same `--served-model-name`. Even in dev: pin it explicitly.
 
@@ -180,7 +181,7 @@ Watch `container_memory_working_set_bytes` for the gateway pod and confirm it pl
 
 **Symptom:** Some chat completion responses come back with empty content; only the chain-of-thought is visible (or vice versa).
 
-**Diagnosis:** `--reasoning-parser deepseek-r1` (etc.) splits the response into `reasoning` and `content` fields. If the model didn't emit the expected delimiter (e.g., `</think>`), the parser fails open or shut depending on the model and may keep the entire response in one field.
+**Diagnosis:** `--reasoning-parser deepseek_r1` (etc.; the gateway auto-detects when unset) splits the response into `reasoning` and `content` fields. If the model didn't emit the expected delimiter (e.g., `</think>`), the parser fails open or shut depending on the model and may keep the entire response in one field.
 
 **Fix:** Either match the parser to the exact model variant (DeepSeek-R1 vs distilled vs non-reasoning fine-tunes), or omit `--reasoning-parser` and pass the raw text to the client.
 
@@ -192,7 +193,7 @@ For the parser × model matrix, see the `vllm-reasoning-parsers` skill.
 
 **Diagnosis:** `--tool-call-parser json` (etc.) tries to extract structured tool calls. If the model emits a slightly different format than the parser expects (e.g., trailing commas, different escape conventions), parsing degrades.
 
-**Fix:** Match parser to model exactly. For Qwen-Coder, use `pythonic`. For DeepSeek-R1, omit (no native tool calling). See `vllm-tool-parsers` skill for the matrix.
+**Fix:** Match parser to model exactly (`smg launch --help` lists the names; `qwen_coder`, `pythonic`, `llama`, `deepseek_v4` and others exist), or leave it unset for auto-detection. `--parser legacy` selects the per-model parsers instead of the default Symphony registry. See `vllm-tool-parsers` skill for the matrix.
 
 ## 18. mTLS handshake fails with "unknown CA"
 
@@ -206,7 +207,7 @@ For the parser × model matrix, see the `vllm-reasoning-parsers` skill.
 
 **Symptom:** Gateway pod has an init container fetching `tokenizer.json` / `tiktoken.model` / `tokenizer_config.json` from S3 onto an emptyDir, then `--tokenizer-path /shared/tokenizer/` on the main container. Pod boots in 30–60 seconds because the init container runs first; intermittent pod failures whenever S3 latency spikes or IRSA tokens expire.
 
-**Diagnosis:** The deployment uses `--policy cache_aware` (default), no `prefix_hash`, no `/v1/tokenize` clients, no gRPC mode. The cache_aware policy operates on **raw text** in the request body (`src/policies/cache_aware.rs:22` comment: *"the tree stores raw text characters"*). The loaded tokenizer is parked in the registry and never queried by the routing path. The entire init-container → emptyDir → `--tokenizer-path` chain is functionally a no-op.
+**Diagnosis:** The deployment uses `--policy cache_aware` (default) over HTTP workers, no `prefix_hash`, no `/v1/tokenize` clients, no gRPC workers. The HTTP cache_aware string tree matches **raw text** in the request body. The loaded tokenizer is parked in the registry and never queried by the routing path. The entire init-container → emptyDir → `--tokenizer-path` chain is functionally a no-op.
 
 This pattern usually arrives by analogy from the worker pod, where the snapshot really is required (the worker reads weights, tokenizer, chat template). Operators copy the worker's mount setup into the gateway pod manifest and don't realise it's unnecessary.
 
@@ -216,26 +217,23 @@ This pattern usually arrives by analogy from the worker pod, where the snapshot 
 2. Remove the volume + volumeMount that backed `/shared/tokenizer/`.
 3. Remove `--tokenizer-path` from the gateway args.
 
-Verify the gateway still routes correctly by checking `smg_router_request_total{policy="cache_aware"}` increments and inspecting `/v1/models` / `/v1/chat/completions` works. Boot log will no longer show *"Successfully loaded tokenizer 'X' (id: Y) with vocab_size: Some(Z)"* — that's expected.
+Verify the gateway still routes correctly: `smg_worker_selection_total` increments and `/v1/models` / `/v1/chat/completions` work. Boot log will no longer show *"Successfully loaded tokenizer 'X' (id: Y) with vocab_size: Some(Z)"* — that's expected.
 
 **Keep the pipeline only if any of the following is true:**
 - You run `--policy prefix_hash`.
 - Clients call `/v1/tokenize` or `/v1/detokenize`.
-- You run gRPC mode (and the model has a `tokenizer.json` — tiktoken-only models cannot use gRPC anyway, see pitfall #20).
-- You want `vocab_size` reported in gateway boot logs / `smg_*` metrics for observability.
+- You run gRPC or ZMQ workers (the tokenizer is loaded from the path, or from the first worker when the host holds the model; see pitfall #20).
 
 For the full tokenizer-vs-policy matrix, see `references/tokenizers.md`.
 
-## 20. gRPC mode rejects tiktoken-only models (Kimi K2/K2.6, DeepSeek-V3-style)
+## 20. Tiktoken-only models (Kimi K2/K2.6, DeepSeek-V3-style) over gRPC
 
-**Symptom:** Gateway boots fine, tokenizer loads (via `tiktoken.model`), `/v1/models` lists the model, but `/v1/chat/completions` over the gRPC path fails with *"gRPC router requires HuggingFace tokenizer with chat template support"*. HTTP mode works fine for the same model.
+**Symptom:** gRPC worker for a tiktoken-only model registers but chat requests fail, or the tokenizer is missing at registration.
 
-**Diagnosis:** `src/routers/grpc/utils.rs:407` does `tokenizer.as_any().downcast_ref::<HuggingFaceTokenizer>()` and bails when the downcast returns `None`. For tiktoken-loaded models the runtime type is `TiktokenTokenizer`, so the downcast fails and the gRPC request path errors before sending anything to the worker. The check is hard-required because the gRPC path applies the chat template gateway-side, and the chat template logic in v0.3.x only knows how to talk to the HuggingFace `tokenizers` crate.
+**Diagnosis:** The gateway applies the chat template and tokenizes on the gRPC path. Tiktoken-format directories load through the tiktoken path and no longer need an HF tokenizer. The tokenizer must still be resolvable: `--model-path` / `--tokenizer-path` pointing at a directory with `tiktoken.model`, `tokenizer_config.json` and `chat_template.jinja`, or the worker host holding the model so the gateway loads from the first registered gRPC worker. A local path that does not exist and cannot fall back to a gRPC worker fails config validation.
 
-**Fix:** For tiktoken-only models — Kimi K2 / K2.6, DeepSeek-V3 family that ships `tiktoken.model` and not `tokenizer.json`, GPT-OSS-style models — **use HTTP mode**. The worker still receives properly-formatted requests (worker-side chat template application via vLLM/SGLang), and you give up the gRPC-specific perf advantages (mostly: lower request-side overhead, structured streaming).
+**Fix:** Point `--tokenizer-path` at the complete snapshot directory. HTTP + `cache_aware` needs no tokenizer at all and stays the simplest shape for these models. If a directory ships both `tokenizer.json` and `tiktoken.model`, the loader picks `tokenizer.json` first.
 
-If your model ships **both** `tokenizer.json` and `tiktoken.model`, pass `--tokenizer-path` pointing at a directory containing only `tokenizer.json` (the loader picks `tokenizer.json` first when both exist in the same dir, but if you want to be defensive, isolate it). Or split the model dir: one mount with just the HF files, one mount with the full snapshot for the worker.
-
-**Verify which path you're on**: a gateway running `--worker-urls http://...` with vLLM HTTP workers is on HTTP mode. A gateway with `--service-discovery --selector ...` against SGLang workers can negotiate gRPC; pin with `--runtime sglang --connection grpc` to be explicit. For vLLM-gRPC native (PR #13120) the same restriction applies — the gateway-side chat template still requires HF tokenizer.
+**Verify which path you're on:** `--worker-urls http://...` is HTTP mode; `grpc://` is gRPC. Connection mode under discovery is probed automatically and HTTP wins when both answer; pin the URL scheme to be explicit.
 
 For full format dispatch and the cl100k_base regex caveat for Chinese-script models, see `references/tokenizers.md`.

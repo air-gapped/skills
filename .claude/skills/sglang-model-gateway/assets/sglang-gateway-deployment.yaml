@@ -1,6 +1,7 @@
-# sgl-model-gateway in front of SGLang workers (HTTP service discovery works)
+# SMG (Shepherd Model Gateway) in front of SGLang workers, Kubernetes service discovery.
 # Pattern: one Deployment+Service+RBAC per model, keyed by `model_id` label.
 # Replace <MODEL_ID>, <NS>, <SNAPSHOT_PATH>, <IMAGE_TAG>, <REPLICAS> as needed.
+# Alternative: the project's Helm chart, oci://ghcr.io/smg-project/charts/smg.
 ---
 apiVersion: v1
 kind: Namespace
@@ -24,10 +25,9 @@ metadata:
   name: <MODEL_ID>-gateway
   namespace: <NS>
 rules:
-  # Service discovery watches Pods directly (not Endpoints/Services), but we
-  # add endpoints/services defensively in case the gateway grows to consult them.
+  # Service discovery watches Pods directly; nothing else is read.
   - apiGroups: [""]
-    resources: ["pods", "endpoints", "services"]
+    resources: ["pods"]
     verbs: ["get", "list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -50,7 +50,7 @@ metadata:
   name: <MODEL_ID>-gateway
   namespace: <NS>
   labels:
-    app.kubernetes.io/name: sglang-gateway
+    app.kubernetes.io/name: smg-gateway
     app.kubernetes.io/component: router
     model_id: <MODEL_ID>
 spec:
@@ -59,12 +59,12 @@ spec:
                 # Service below to keep prefix locality.
   selector:
     matchLabels:
-      app.kubernetes.io/name: sglang-gateway
+      app.kubernetes.io/name: smg-gateway
       model_id: <MODEL_ID>
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: sglang-gateway
+        app.kubernetes.io/name: smg-gateway
         app.kubernetes.io/component: router
         model_id: <MODEL_ID>
       annotations:
@@ -82,12 +82,12 @@ spec:
           type: RuntimeDefault
       containers:
         - name: gateway
-          image: lmsysorg/sgl-model-gateway:<IMAGE_TAG>   # e.g. v0.3.2
+          image: lightseekorg/smg:<IMAGE_TAG>   # exact version, no "v" prefix, e.g. 1.15.0
           imagePullPolicy: IfNotPresent
           args:
-            # Service discovery — works because SGLang workers expose
-            # /server_info and /model_info. For vLLM workers, use the
-            # vllm-behind-gateway.yaml pattern (--worker-urls instead).
+            # Service discovery watches Pods matching the selector and
+            # registers each Ready one. The vLLM variant is in
+            # vllm-behind-gateway.yaml.
             - --service-discovery
             - --selector
             - model_id=<MODEL_ID>
@@ -95,13 +95,12 @@ spec:
             - <NS>
             - --service-discovery-port
             - "30000"     # MUST match worker container port
-            # No --model-path / --tokenizer-path: cache_aware operates on
-            # raw text (src/policies/cache_aware.rs:22), no tokenizer
-            # needed. If you switch to --policy prefix_hash, expose
-            # /v1/tokenize, or use gRPC mode against an HF-tokenized
-            # model, add:
+            # No --model-path / --tokenizer-path: cache_aware over HTTP
+            # matches raw text, no tokenizer needed. If you switch to
+            # --policy prefix_hash, expose /v1/tokenize, or use gRPC
+            # workers, add:
             #   - --tokenizer-path
-            #   - <SNAPSHOT_PATH>   # local path; gateway ignores HF_ENDPOINT
+            #   - <SNAPSHOT_PATH>   # local path: no network fetch
             # Routing
             - --policy
             - cache_aware
@@ -133,9 +132,8 @@ spec:
           env:
             # No HF_* env vars are needed for cache_aware deployments —
             # the gateway never reads HF cache or hits HF Hub when no
-            # --tokenizer-path is passed. Add HF_HOME / HF_HUB_OFFLINE
-            # only if you re-introduce --tokenizer-path for prefix_hash
-            # etc.
+            # tokenizer path is passed. Add HF_HOME (and HF_ENDPOINT for
+            # a mirror) only if you pass a repo ID as the tokenizer.
             - {name: HF_HUB_DISABLE_TELEMETRY, value: "1"}
           securityContext:
             allowPrivilegeEscalation: false
@@ -156,7 +154,7 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
           readinessProbe:
-            httpGet: {path: /health, port: http}
+            httpGet: {path: /readiness, port: http}
             initialDelaySeconds: 10
             periodSeconds: 5
             timeoutSeconds: 3
@@ -178,7 +176,7 @@ metadata:
   name: <MODEL_ID>-gateway
   namespace: <NS>
   labels:
-    app.kubernetes.io/name: sglang-gateway
+    app.kubernetes.io/name: smg-gateway
     app.kubernetes.io/component: router
     model_id: <MODEL_ID>
 spec:
@@ -192,7 +190,7 @@ spec:
     - {name: http, port: 8080, targetPort: http, protocol: TCP}
     - {name: metrics, port: 29000, targetPort: metrics, protocol: TCP}
   selector:
-    app.kubernetes.io/name: sglang-gateway
+    app.kubernetes.io/name: smg-gateway
     model_id: <MODEL_ID>
 ---
 apiVersion: policy/v1
@@ -204,7 +202,7 @@ spec:
   maxUnavailable: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: sglang-gateway
+      app.kubernetes.io/name: smg-gateway
       model_id: <MODEL_ID>
 ---
 # ServiceMonitor for Prometheus Operator. Relabel kubernetes metadata
@@ -219,7 +217,7 @@ metadata:
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: sglang-gateway
+      app.kubernetes.io/name: smg-gateway
       model_id: <MODEL_ID>
   endpoints:
     - port: metrics

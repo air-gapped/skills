@@ -7,33 +7,33 @@
   "claims": [
     {
       "id": 0,
-      "question": "What is the default `--policy` value for sgl-model-gateway?",
+      "question": "What is the default `--policy` value for SMG (Shepherd Model Gateway)?",
       "skill_answer": "`cache_aware`"
     },
     {
       "id": 1,
-      "question": "What was `sgl-router` renamed to, and when?",
-      "skill_answer": "`sgl-model-gateway`, in December 2025"
+      "question": "What happened to SGLang's `sgl-model-gateway` and where does the gateway live now?",
+      "skill_answer": "SGLang v1.0.0 removed it from the repository; the gateway is the standalone SMG (`smg-project/smg`, image `lightseekorg/smg`, `pip install smg`). SGLang's `sgl-router` 0.1.0 is a separate, SGLang-only router."
     },
     {
       "id": 2,
-      "question": "What Prometheus metric prefix replaced `sgl_router_*` in the SGLang gateway?",
-      "skill_answer": "`smg_*`"
+      "question": "What Prometheus metric prefix does SMG emit?",
+      "skill_answer": "`smg_*`, on the separate Prometheus port"
     },
     {
       "id": 3,
-      "question": "What is the default `--prometheus-port` for sgl-model-gateway?",
+      "question": "What is the default `--prometheus-port` for SMG?",
       "skill_answer": "29000"
     },
     {
       "id": 4,
-      "question": "Which tokenizer type does the sgl-model-gateway gRPC path hard-require?",
-      "skill_answer": "A HuggingFace tokenizer; tiktoken-only models cannot use gRPC."
+      "question": "Does the SMG gRPC path require a HuggingFace tokenizer?",
+      "skill_answer": "No. Tiktoken-format and tekken tokenizers load; the tokenizer comes from `--model-path` / `--tokenizer-path` or the first registered gRPC worker."
     },
     {
       "id": 5,
-      "question": "How many values does the sgl-model-gateway `--policy` flag accept, and what are they?",
-      "skill_answer": "Six: cache_aware, random, round_robin, power_of_two, prefix_hash, manual"
+      "question": "How many values does the SMG `--policy` flag accept?",
+      "skill_answer": "Ten: random, round_robin, passthrough, cache_aware, power_of_two, least_load, prefix_hash, consistent_hashing, manual, bucket (the Python launcher accepts bucket only for `--prefill-policy`)"
     },
     {
       "id": 6,
@@ -42,13 +42,13 @@
     },
     {
       "id": 7,
-      "question": "Does the sgl-model-gateway Rust binary honor the `HF_ENDPOINT` environment variable?",
-      "skill_answer": "No \u2014 zero source hits; always pass a local path."
+      "question": "Does the SMG tokenizer fetch honor the `HF_ENDPOINT` environment variable?",
+      "skill_answer": "Yes, for repo-ID fetches (hf-hub client); `HF_HUB_OFFLINE` is not read. A local path avoids the network entirely."
     },
     {
       "id": 8,
       "question": "How are peers wired for `--enable-mesh`, and on which default port?",
-      "skill_answer": "Port 39527; static `--mesh-peer-urls IP:port` only (no `--router-selector` flag), and only in the Rust binary built from source, not the published image's Python launcher"
+      "skill_answer": "Port 39527; static `--mesh-peer-urls IP:port` or Kubernetes discovery with `--router-selector` (peer mesh port from the `sglang.ai/mesh-port` annotation); available in the Python launcher and the image"
     },
     {
       "id": 9,

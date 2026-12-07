@@ -1,28 +1,29 @@
-# sgl-model-gateway CLI flag reference
+# SMG CLI flag reference
 
-Grouped by category. Defaults sourced from `sgl-model-gateway/src/main.rs` and `src/config/types.rs` on `main` (April 2026, gateway v0.3.x). For canonical answers, run:
+Grouped by category. Defaults are those of SMG 1.15 (`smg launch`). For canonical answers, run:
 
 ```bash
-docker run --rm lmsysorg/sgl-model-gateway:v0.3.2 --help
+smg launch --help
+# or
+docker run --rm lightseekorg/smg:<x.y.z> --help
 ```
 
-If `--help` and this document disagree, trust `--help`.
+If `--help` and this document disagree, trust `--help`. The Python launcher (`smg launch`, image entrypoint) and the Rust binary differ in a few flags; the `smg` command from `pip install smg` needs the `launch` or `serve` subcommand. Flags with a trailing bootstrap port (`--prefill URL [PORT]`, `--encode URL [PORT]`) take the space form, never `--prefill=URL`. List flags (`--worker-urls`, `--selector`, `--router-selector`, `--mesh-peer-urls`, `--ca-cert-paths`) take space-separated values after one flag; `--prefill`, `--decode`, `--model-alias`, `--control-plane-api-keys` repeat the flag per value.
 
 ## HA / mesh sync (gateway-replica state sharing)
 
-Rust binary built from source only — the published image's Python launcher has none of these.
+Present in the Python launcher and the image.
 
 | Flag | Default | Notes |
 |---|---|---|
-| `--enable-mesh` | `false` | Enable CRDT-based gRPC sync of worker registry + policy registry (radix tree, etc.) across gateway replicas. Eliminates the multi-replica 10-20% cache-hit penalty. |
-| `--mesh-peer-urls IP:PORT [...]` | empty | Literal `IP:port` only; only the first entry is used as bootstrap peer. |
-| `--mesh-port` | `39527` | Port the gateway listens on for mesh sync. Numeric port for K8s probes if you also probe gRPC here. |
-| `--mesh-host` | `0.0.0.0` | Mesh listener bind address. |
-| `--mesh-server-name` | random `Mesh_xxxx` | Set per pod for a stable identity. |
-
-No `--router-selector` / `--router-mesh-port-annotation` flag exists; K8s-native peer discovery is not reachable from the CLI.
-
-`MeshSyncManager` lives in `src/server.rs:744-981`. Uses the `crdts = "7.3"` crate for eventual-consistency sync.
+| `--enable-mesh` | `false` | SWIM gossip plus CRDT sync of the worker registry and cache-tree updates across gateway replicas. Rate limits, sticky state and circuit-breaker state stay per replica. |
+| `--mesh-peer-urls IP:PORT [...]` | empty | Literal `IP:port` only; later routers join through the first. |
+| `--router-selector key=value [...]` | empty | Kubernetes discovery of sibling router pods (needs `--service-discovery`). Each peer's mesh port is read from its `sglang.ai/mesh-port` annotation, else this router's `--mesh-port`. |
+| `--mesh-port` | `39527` | Mesh listener port. |
+| `--mesh-host` | `0.0.0.0` | Bind IP (an IP literal, never a hostname). |
+| `--mesh-advertise-host` | unset | Routable IP peers dial; required when `--mesh-host` is `0.0.0.0`. |
+| `--mesh-server-name` | random `Mesh_xxxx` | Unique per pod, non-empty, no `:`. |
+| `--mesh-tls-ca-cert`, `--mesh-tls-cert`, `--mesh-tls-key` | unset | Mesh mTLS; all three or startup fails. |
 
 ## Network / binding
 
@@ -30,6 +31,7 @@ No `--router-selector` / `--router-mesh-port-annotation` flag exists; K8s-native
 |---|---|---|
 | `--host` | `0.0.0.0` | Bind address. |
 | `--port` | `30000` | HTTP/gRPC port. |
+| `--health-check-port` | unset | Dedicated probe listener (`/liveness`, `/readiness`, `/health`) that a saturated gateway cannot starve. |
 | `--prometheus-host` | `0.0.0.0` | Metrics bind. |
 | `--prometheus-port` | `29000` | Metrics port. |
 
@@ -38,16 +40,19 @@ No `--router-selector` / `--router-mesh-port-annotation` flag exists; K8s-native
 | Flag | Default | Notes |
 |---|---|---|
 | `--worker-urls URL [URL ...]` | empty | Static worker list. |
-| `--service-discovery` | `false` | Enable K8s pod-watch discovery. |
+| `--service-discovery` | `false` | Legacy spelling of `--discovery-provider kubernetes`; give one. Turns IGW mode on automatically. |
+| `--discovery-provider` | none | `kubernetes`, `file`, `slurm`, `consul`. |
+| `--model-id-from` | unset | Set each discovered worker's model id from `namespace`, `label:<key>` or `annotation:<key>`. |
+| `--backend` | auto-detect | `sglang`, `vllm`, `trtllm`, `tokenspeed`, `openai`, `anthropic`, `gemini`. `--runtime` is an alias. |
 | `--selector key=value` | empty | Repeatable. AND semantics. |
-| `--service-discovery-port` | `80` | Port to probe on each pod IP. Set this to your worker's container port. |
+| `--service-discovery-port` | `80` | Port for pods without a `smg.ai/worker-ports` annotation. Set this to your worker's container port. |
 | `--service-discovery-namespace` | unset = all namespaces | Unset watches cluster-wide and needs a ClusterRole; set it for a namespaced Role. |
 
 ## Routing policy
 
 | Flag | Default | Notes |
 |---|---|---|
-| `--policy` | `cache_aware` | One of: `random`, `round_robin`, `power_of_two`, `cache_aware`, `prefix_hash`, `manual`. Plus `consistent_hashing` and `bucket`: accepted by the image's Python launcher, factory-only on the Rust binary. See `src/policies/factory.rs:77-91`. |
+| `--policy` | `cache_aware` | One of: `random`, `round_robin`, `passthrough`, `cache_aware`, `power_of_two`, `least_load`, `prefix_hash`, `consistent_hashing`, `manual`, `bucket`. The Python launcher accepts `bucket` only for `--prefill-policy`. |
 | `--cache-threshold` | `0.3` | Min match rate to count as cache hit (0.0-1.0). |
 | `--balance-abs-threshold` | `64` | Load-balance absolute threshold for cache_aware fall-through. |
 
@@ -77,7 +82,7 @@ No `--router-selector` / `--router-mesh-port-annotation` flag exists; K8s-native
 | `--cb-failure-threshold` | `10` | Open after N consecutive failures. |
 | `--cb-success-threshold` | `3` | Close after N consecutive successes. |
 | `--cb-timeout-duration-secs` | `60` | Half-open delay. |
-| `--cb-window-duration-secs` | `120` | Failure-counting window. |
+| `--cb-window-duration-secs` | `120` | Accepted, currently unused. |
 | `--disable-circuit-breaker` | `false` | Disable entirely. |
 | `--health-failure-threshold` | `3` | Mark unhealthy after N. |
 | `--health-success-threshold` | `2` | Mark healthy after N. |
@@ -90,15 +95,17 @@ No `--router-selector` / `--router-mesh-port-annotation` flag exists; K8s-native
 
 | Flag | Default | Notes |
 |---|---|---|
-| `--max-concurrent-requests` | `-1` (unlimited) | Cap concurrent in-flight requests. |
-| `--queue-size` | `100` | Bound the request queue. |
+| `--max-concurrent-requests` | `-1` | `-1` derives 1024 per core (at least 4096); `0` is unbounded. |
+| `--queue-size` | `100` | Requests that may wait for a permit; overflow gets 429 `admission_queue_full`. |
 | `--rate-limit-tokens-per-second` | `--max-concurrent-requests` | Token-bucket refill rate. |
 
 ## Security
 
 | Flag | Default | Notes |
 |---|---|---|
-| `--api-key STR` | empty | Required header for clients. |
+| `--api-key STR` (env `SMG_API_KEY`) | empty | Data-plane key for clients; also the control-plane credential when no control-plane auth is configured. Not forwarded to workers. |
+| `--control-plane-api-keys id:name:role:key` | none | Repeatable; guards `/workers` and other admin routes. JWT is the alternative. |
+| `--max-payload-size` | `536870912` | Request body cap in bytes. |
 | `--tls-cert-path PATH` | empty | Server certificate. |
 | `--tls-key-path PATH` | empty | Server key. |
 | `--client-cert-path PATH` | empty | mTLS — client cert for upstream calls. |
@@ -109,8 +116,10 @@ No `--router-selector` / `--router-mesh-port-annotation` flag exists; K8s-native
 
 | Flag | Default | Notes |
 |---|---|---|
-| `--model-path STR` | none | HF repo ID **or** local directory. Local directory recommended for air-gapped. |
+| `--model-path STR` | none | HF repo ID (fetched lazily) **or** local directory (alias `--model`). A local path must hold a tokenizer layout. Local directory recommended for air-gapped. |
 | `--tokenizer-path STR` | derived from `--model-path` | Override. |
+| `--chat-template PATH` | none | Non-empty template file. |
+| `--disable-tokenizer-autoload` | `false` | No tokenizer load at startup or worker registration. |
 | `--tokenizer-cache-enable-l0` | `false` | In-memory tokenizer cache. |
 | `--tokenizer-cache-l0-max-entries` | `10000` | L0 cap. |
 | `--tokenizer-cache-enable-l1` | `false` | Larger memory cache. |
@@ -120,7 +129,7 @@ No `--router-selector` / `--router-mesh-port-annotation` flag exists; K8s-native
 
 | Flag | Default | Notes |
 |---|---|---|
-| `--log-level` | `info` | `debug`, `info`, `warn`, `error`. |
+| `--log-level` | `info` | `debug`, `info`, `warn`, `error`. `--log-json` for JSON lines. |
 | `--enable-trace` | `false` | OTel tracing. |
 | `--otlp-traces-endpoint` | empty | OTLP endpoint, e.g. `localhost:4317`. |
 
@@ -128,17 +137,18 @@ No `--router-selector` / `--router-mesh-port-annotation` flag exists; K8s-native
 
 | Flag | Default | Notes |
 |---|---|---|
-| `--reasoning-parser` | none | One of: `deepseek-r1`, `qwen3`, `glm45`, etc. |
-| `--tool-call-parser` | none | One of: `json`, `python`, `xml`. |
+| `--parser` | `symphony` | `symphony` (registry-driven) or `legacy` (per-model parsers). |
+| `--reasoning-parser` | auto-detect | Underscore names: `deepseek_r1`, `qwen3`, `glm45`, `kimi_k25`, ... |
+| `--tool-call-parser` | auto-detect | Names such as `json`, `pythonic`, `qwen_coder`, `llama`, `deepseek_v4`, `glm47_moe`; `smg launch --help` lists them. |
 
 ## History / storage
 
 | Flag | Default | Notes |
 |---|---|---|
 | `--history-backend` | `memory` | One of: `memory`, `none`, `oracle`, `postgres`, `redis`. |
-| (env) `POSTGRES_DB_URL` | — | For `postgres`. |
-| (env) `ATP_DSN` | — | For `oracle`. |
-| (env) `REDIS_URL` | — | For `redis`. |
+| (env) `SMG_POSTGRES_DB_URL` | — | For `postgres`. |
+| (env) `ATP_DSN` | — | For `oracle` (with `ATP_USER`, `ATP_PASSWORD`, or wallet path plus TNS alias). |
+| (env) `SMG_REDIS_URL` | — | For `redis`. |
 
 ## MCP
 
@@ -150,14 +160,14 @@ No `--router-selector` / `--router-mesh-port-annotation` flag exists; K8s-native
 
 | Flag | Default | Notes |
 |---|---|---|
-| `--enable-igw` | `false` | Inference Gateway mode (multi-model). |
+| `--enable-igw` | `false` | Inference Gateway mode (multi-model); service discovery turns it on. |
 
 ## Common multi-flag recipes
 
 ### Cache-aware HTTP gateway in front of static vLLM workers
 
 ```bash
-sgl-model-gateway \
+smg launch \
   --worker-urls http://vllm-0:8000 http://vllm-1:8000 http://vllm-2:8000 \
   --policy cache_aware \
   --cache-threshold 0.3 \
@@ -173,7 +183,7 @@ sgl-model-gateway \
 ### K8s service discovery for SGLang workers
 
 ```bash
-sgl-model-gateway \
+smg launch \
   --service-discovery \
   --selector model_id=gemma-3-4b \
   --service-discovery-namespace sglang \
@@ -190,7 +200,7 @@ sgl-model-gateway \
 ### PD disaggregation with selectors
 
 ```bash
-sgl-model-gateway \
+smg launch \
   --pd-disaggregation \
   --service-discovery \
   --prefill-selector model_id=llama-3-405b,role=prefill \
@@ -206,7 +216,7 @@ sgl-model-gateway \
 ### gRPC mode with mTLS
 
 ```bash
-sgl-model-gateway \
+smg launch \
   --worker-urls grpc://worker-0:50051 grpc://worker-1:50051 \
   --policy cache_aware \
   --tokenizer-path /models/.../snapshots/<sha>/ \
@@ -218,21 +228,22 @@ sgl-model-gateway \
   --ca-cert-paths /etc/tls/ca.crt
 ```
 
-## Python launcher equivalence
+## Entrypoints
 
 ```bash
-python3 -m sglang_router.launch_router --worker-urls http://worker:8000 --policy cache_aware
+smg launch --worker-urls http://worker:8000 --policy cache_aware
+python3 -m smg.launch_router --worker-urls http://worker:8000 --policy cache_aware   # image entrypoint
 ```
 
-is the published image's entrypoint. It runs the Rust router through Python bindings, not the `sgl-model-gateway` binary, and its flag set differs: no mesh flags, and `--policy` also accepts `bucket` and `consistent_hashing`. Trust `--help` of the entrypoint you deploy. The Python module name `sglang_router` was **not renamed** in the Dec 2025 refactor — only the Rust crate, directory, and Docker image were.
+`smg launch` and `smg.launch_router` are the Python launcher over the Rust core. `smg serve` starts backend workers plus the router. The Rust binary (`cargo install smg`; `smg` and `amg` are the same source) takes the flags without a subcommand and differs in a few places; trust `--help` of the entrypoint you deploy.
 
 ## Env vars
 
 The gateway reads:
 
-- `RUST_LOG` — overrides `--log-level` for finer control (e.g. `RUST_LOG=info,sgl_model_gateway::policies=debug`).
-- `POSTGRES_DB_URL`, `ATP_DSN`, `REDIS_URL` — for the matching `--history-backend`.
-- `OTEL_*` standard env vars when `--enable-trace` is set.
-- `HF_HOME`, `HF_HUB_CACHE` — used by the underlying `hf-hub` Rust crate (does **not** honour `HF_ENDPOINT`).
-
-The gateway does **not** read `HF_HUB_OFFLINE` or `TRANSFORMERS_OFFLINE` directly — set them anyway as belt-and-suspenders.
+- `RUST_LOG` — replaces the `--log-level` filter when valid.
+- `SMG_API_KEY`, `SMG_TENANT_API_KEYS`, `CONTROL_PLANE_API_KEYS` (each with a `*_FILE` companion) — keys.
+- `SMG_POSTGRES_DB_URL`, `SMG_REDIS_URL` (with `*_FILE`), `ATP_*` — the matching `--history-backend`. The Python launcher also reads `POSTGRES_DB_URL` and `REDIS_URL`.
+- `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_JWKS_URI` — JWT control-plane auth.
+- `CONSUL_HTTP_ADDR` — for `--consul-address`.
+- `HF_ENDPOINT`, `HF_TOKEN`, `HF_HOME` — read by the `hf-hub` client when `--model-path` / `--tokenizer-path` is a repo ID. `HF_HUB_OFFLINE` and `TRANSFORMERS_OFFLINE` are not read; set them on workers.

@@ -6,7 +6,7 @@ This is the operator-side reference for the gateway's `--history-backend` flag a
 
 The gateway routes three kinds of stateful traffic through the configured `--history-backend`:
 
-| Endpoint group | Routes (`src/server.rs:549-574`) | What lives in the backend |
+| Endpoint group | Routes | What lives in the backend |
 |---|---|---|
 | **Responses API** | `POST /v1/responses`, `GET /v1/responses/{id}`, `POST /v1/responses/{id}/cancel`, `DELETE /v1/responses/{id}`, `GET /v1/responses/{id}/input_items` | Background-response objects, their input items, status (`queued`/`in_progress`/`completed`/`failed`/`cancelled`), output payloads |
 | **Conversations API** | `POST /v1/conversations`, `GET/POST/DELETE /v1/conversations/{id}`, `GET/POST /v1/conversations/{id}/items`, `GET/DELETE /v1/conversations/{id}/items/{item_id}` | Conversation metadata + ordered item lists (messages, tool calls, results) |
@@ -64,17 +64,17 @@ This is the common case. Don't pay for Redis you don't need.
 
 ## Backend catalog
 
-From `src/main.rs` (`history_backend`): `value_parser = ["memory", "none", "oracle", "postgres", "redis"]`.
+`--history-backend` accepts `memory`, `none`, `oracle`, `postgres`, `redis`.
 
 | Backend | When to pick it | Notes |
 |---|---|---|
-| `memory` (default) | Single-replica gateway, dev/test, latency-sensitive prototyping | Lost on restart. **Not shared across replicas.** |
+| `memory` (default) | Single-replica gateway, dev/test, latency-sensitive prototyping | Lost on restart. **Not shared across replicas.** Bounded by `--history-memory-max-responses` (10000), `--history-memory-max-items` (100000) and `--history-memory-retention-secs` (86400; 0 = no age limit). |
 | `none` | You don't use stateful endpoints | Calls to `/v1/responses` / `/v1/conversations` will return errors or empty results — verify with your clients before flipping to `none`. |
-| `redis` | Default choice for a multi-replica gateway that needs shared history. Fast, simple ops, retention is configurable. | Env vars: `REDIS_URL`, `REDIS_POOL_MAX`, `REDIS_RETENTION_DAYS` (or CLI: `--redis-url`, `--redis-pool-max-size`, `--redis-retention-days`). Default retention 30 days; `-1` for persistent. |
-| `postgres` | You already run Postgres in the cluster and want one persistence layer for everything. Survives restarts. | Env: `POSTGRES_DB_URL`. |
+| `redis` | Default choice for a multi-replica gateway that needs shared history. Fast, simple ops, retention is configurable. | `--redis-url` (env `SMG_REDIS_URL` or `SMG_REDIS_URL_FILE`; the Python launcher also reads `REDIS_URL`), `--redis-pool-max-size` (16), `--redis-retention-days` (30; exactly `-1` for persistent). `rediss://` URLs fail at startup: the build has no Redis TLS. |
+| `postgres` | You already run Postgres in the cluster and want one persistence layer for everything. Survives restarts. | `--postgres-db-url` (env `SMG_POSTGRES_DB_URL` or `SMG_POSTGRES_DB_URL_FILE`; the Python launcher also reads `POSTGRES_DB_URL`), `--postgres-pool-max-size` (16). A store call past `--postgres-op-timeout-secs` (5) answers 503 `storage_unavailable`. |
 | `oracle` | Enterprise / Oracle Autonomous Database shop. The gateway has first-class ATP wallet + TNS support. | Env: `ATP_DSN` *or* `ATP_TNS_ALIAS` + `ATP_WALLET_PATH`; `ATP_USER`, `ATP_PASSWORD`, `ATP_POOL_MIN`, `ATP_POOL_MAX`. |
 
-For full env-var details and connection-string formats, see the upstream docs (`docs/advanced_features/sgl_model_gateway.md` "History and Data Connectors") rather than duplicating them here.
+Postgres and Oracle track schema versions and apply pending migrations at startup only when `auto_migrate: true` is set in the `--schema-config` YAML (or `DB_AUTO_MIGRATE=true`); otherwise a store at an older schema refuses to start and prints the SQL to apply by hand. For full env-var details see the upstream configuration reference (Storage Configuration).
 
 ## Mesh vs history — they are NOT the same
 
@@ -82,7 +82,7 @@ A common confusion when planning multi-replica deployments:
 
 | Concern | Mechanism | Storage layer |
 |---|---|---|
-| Worker registry, cache_aware tree, rate-limit window shared across gateway replicas | `--enable-mesh` | CRDT gossip between gateway pods. No external service. |
+| Worker registry and cache_aware tree updates shared across gateway replicas | `--enable-mesh` | Gossip and CRDT sync between gateway pods. No external service. Rate limits and circuit-breaker state stay per replica. |
 | `/v1/responses` / `/v1/conversations` shared across gateway replicas | `--history-backend redis|postgres|oracle` | External database. |
 
 You typically want **both** when running N gateway replicas with stateful endpoints. Mesh handles routing-locality state; history backend handles client-visible persistence. Don't try to make one cover the other — they're different consistency models (eventual gossip vs transactional DB).
@@ -95,7 +95,7 @@ Minimal K8s wiring:
 # Redis (use Bitnami chart, KubeBlocks, or a managed service in production)
 # Then on the gateway:
 env:
-  - name: REDIS_URL
+  - name: SMG_REDIS_URL
     valueFrom:
       secretKeyRef: {name: gateway-redis, key: url}     # redis://user:pass@redis-master:6379/0
 args:
@@ -114,14 +114,14 @@ Considerations:
 
 ```yaml
 env:
-  - name: POSTGRES_DB_URL
+  - name: SMG_POSTGRES_DB_URL
     valueFrom:
       secretKeyRef: {name: gateway-postgres, key: url}  # postgres://user:pass@host:5432/gateway_history
 args:
   - --history-backend=postgres
 ```
 
-Schema is created on first connect. No migration tooling needed from the operator side — verify by checking the gateway log for "history backend ready" on startup.
+Set `auto_migrate: true` in the schema config (or `DB_AUTO_MIGRATE=true`) so the gateway creates and upgrades the schema at startup. With it off, startup fails on a missing or older schema and prints the SQL.
 
 ## Oracle recipe
 
@@ -158,7 +158,6 @@ env:
     valueFrom: {secretKeyRef: {name: atp-creds, key: password}}
 args:
   - --history-backend=oracle
-  - --oracle-dsn=$(ATP_DSN)
 ```
 
 `ATP_POOL_MIN` and `ATP_POOL_MAX` tune the connection pool — defaults are usually fine.
@@ -184,6 +183,4 @@ Are clients using /v1/responses or /v1/conversations? Or is the gateway proxying
 
 ## Sources
 
-- Endpoint registration: `sgl-model-gateway/src/server.rs:549-574`.
-- Backend enum and CLI: `sgl-model-gateway/src/main.rs:437`, `src/main.rs:486-497`, `src/main.rs:846-870`, `src/main.rs:945-965`.
-- Upstream docs (env-var reference): `docs/advanced_features/sgl_model_gateway.md` "History and Data Connectors" section.
+- Upstream configuration reference: Storage Configuration and Schema Migrations; Data Connections guide.
