@@ -1,0 +1,122 @@
+[
+  {
+    "query": "llm-d EPP crash loops after upgrading to 1.1, something about zmqEndpoint",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "explicit"
+  },
+  {
+    "query": "how do I configure scheduling profiles and scorer weights in an EndpointPickerConfig",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "explicit"
+  },
+  {
+    "query": "precise-prefix-cache-producer vs approx-prefix-cache-producer, which one should I run",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "explicit"
+  },
+  {
+    "query": "set up weighted fair share between tenants on the llm-d router",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "explicit"
+  },
+  {
+    "query": "InferenceObjective v1alpha2 to v1 migration poolRefs",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "explicit"
+  },
+  {
+    "query": "our inference gateway returns 429 with x-llm-d-request-dropped-reason rejected-saturated, what does it mean",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "implicit"
+  },
+  {
+    "query": "kv cache hit rate behind our InferencePool router dropped after scaling the vllm deployment",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "implicit"
+  },
+  {
+    "query": "which images do I need to mirror to install llm-d in an air-gapped cluster",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "explicit"
+  },
+  {
+    "query": "test endpoint picker routing in kind without GPUs using the inference simulator",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "implicit"
+  },
+  {
+    "query": "run three endpoint picker replicas active-active, is p2p-syncer production ready",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "contextual"
+  },
+  {
+    "query": "KEDA scaledobject on llm_d_epp_flow_control_pool_saturation",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "contextual"
+  },
+  {
+    "query": "prefill decode disaggregation with the llm-d routing sidecar and sglang",
+    "should_trigger": true,
+    "source": "authored",
+    "bucket": "explicit"
+  },
+  {
+    "query": "write a vLLM Deployment manifest with probes and /dev/shm for Qwen3",
+    "should_trigger": false,
+    "source": "authored",
+    "bucket": "negative"
+  },
+  {
+    "query": "sgl-model-gateway cache_aware policy for vllm workers",
+    "should_trigger": false,
+    "source": "authored",
+    "bucket": "negative"
+  },
+  {
+    "query": "configure LMCache CPU offload for vllm with a KV connector",
+    "should_trigger": false,
+    "source": "authored",
+    "bucket": "negative"
+  },
+  {
+    "query": "NIXL_ERR_REMOTE_DISCONNECT during kv transfer with UCX",
+    "should_trigger": false,
+    "source": "authored",
+    "bucket": "negative"
+  },
+  {
+    "query": "KEDA ScaledObject for a RabbitMQ queue consumer",
+    "should_trigger": false,
+    "source": "authored",
+    "bucket": "negative"
+  },
+  {
+    "query": "LiteLLM proxy rate limits not shared across pods",
+    "should_trigger": false,
+    "source": "authored",
+    "bucket": "negative"
+  },
+  {
+    "query": "how to install istio ingress gateway on kubernetes",
+    "should_trigger": false,
+    "source": "authored",
+    "bucket": "negative"
+  },
+  {
+    "query": "benchmark TTFT of my vllm server with vllm bench serve",
+    "should_trigger": false,
+    "source": "authored",
+    "bucket": "negative"
+  }
+]

@@ -1,0 +1,130 @@
+{
+  "skill_name": "llm-d-best-practices",
+  "schema_version": 2,
+  "provenance": {
+    "created": "2026-12-07",
+    "harness": "skill-creator eval loop (aggregate_benchmark)",
+    "assertions_source": "written with the skill from llm-d v1.0.0/v1.1.0 release notes and tagged sources"
+  },
+  "evals": [
+    {
+      "id": 0,
+      "name": "upgrade-zmq-endpoint",
+      "prompt": "We just bumped our llm-d router from v1.0.0 to v1.1.0 and the EPP now crash-loops. Our precise prefix cache config has kvEventsConfig: {zmqEndpoint: \"tcp://0.0.0.0:5557\", topicFilter: \"kv@\"} and every vLLM pod has --kv-events-config with endpoint tcp://<epp-service>:5557 so they push events to the EPP. The log complains about the zmqEndpoint binding a non-loopback address. What is the right fix, not just the quickest one, and what do I change on both the EPP and the vLLM side?",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "Says kvEventsConfig.zmqEndpoint is deprecated in v1.1 and the recommended fix is to remove it and use per-pod subscriptions (discoverPods: true with podDiscoveryConfig.socketPort), where the EPP dials each pod",
+        "Tells the user to change each vLLM pod's --kv-events-config endpoint to bind locally (e.g. tcp://*:5556 or tcp://*:<port>) instead of pointing at the EPP service, and to expose that port",
+        "Mentions kvEventsConfig.allowUntrustedPublishers: true as the only way to keep a non-loopback zmqEndpoint, and restricts it to use behind a NetworkPolicy or as a stopgap",
+        "Explains the reason: with a single bound socket the pod identity comes from the topic, so any peer that can reach it could publish events as any pod",
+        "Keeps or sets the vLLM topic in the kv@<pod-ip>:<port>@<model> form (or otherwise ensures topic and topicFilter still match)",
+        "Recommends validating the new config (e.g. epp --validate-config) or checking llm_d_epp_kv_cache_events_* metrics after the change"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "precise-routing-no-gain",
+      "prompt": "We switched our llm-d EPP from the approximate prefix scorer to precise routing: added token-producer (vllm backend pointing at a render service), precise-prefix-cache-producer with KV events, and kept our prefix-cache-scorer and prefix-cache-affinity-filter as they were. EPP logs show KV events arriving from all 8 vLLM pods, but the prefix hit rate didn't move at all. vLLM runs with default block size. What's wrong and how do I measure it properly?",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "Identifies that the consumers (prefix-cache-scorer, prefix-cache-affinity-filter, and similar such as inflight-load-producer) must set prefixMatchInfoProducerName: precise-prefix-cache-producer, otherwise they silently keep reading an auto-created approximate producer",
+        "Flags the block size mismatch: vLLM --block-size must equal the producer's blockSizeTokens (guides use 64), and vLLM's default differs",
+        "Gives a way to compare router-predicted cache share (llm_d_epp_prefix_predicted_cached_tokens vs llm_d_epp_prefix_prompt_tokens) with the engine's vllm:prefix_cache_hits_total / vllm:prefix_cache_queries_total",
+        "Mentions that the render service must match the model servers (same model/tokenizer/chat template/parser flags/vLLM release) or render failures route requests without cache info",
+        "Does not claim that PYTHONHASHSEED or the vLLM hash algorithm must match the EPP for v1.1 precise routing (or states correctly that it does not need to)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "tenant-fairness-flow-control",
+      "prompt": "Two teams share one llm-d pool. Team A should get about 70% of generation throughput when both are busy, team B 30%, and no single team may hold more than 200 queued requests in the router. When the router queue is full, clients should be told when to retry. How do I configure this in the EPP (llm-d v1.1)? Give me the config.",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "Enables flow control with featureGates including flowControl (it is off by default)",
+        "Configures weighted-fair-share-fairness-policy with flowWeights for the two teams (7/3 or equivalent) and references it via fairnessPolicyRef on the band",
+        "States that weighted-fair-share is Alpha and needs the EPP flag --allow-experimental-plugins=true",
+        "Uses maxRequestsPerFlow (200) on the priority band configuration for the per-team bound",
+        "Explains that flows are identified by the x-llm-d-inference-fairness-id header (fairness ID) the client or gateway must set",
+        "Explains Retry-After: sent on 429 rejected-saturated (band/global full), not on rejected-flow-limit when only the team's own bound is hit",
+        "Notes queues/limits are per EPP replica (N replicas multiply the limits) or otherwise addresses multi-replica behaviour"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "inferenceobjective-migration",
+      "prompt": "Our GitOps repo has InferenceObjective objects like:\napiVersion: llm-d.ai/v1alpha2\nkind: InferenceObjective\nmetadata: {name: batch-jobs}\nspec:\n  priority: -5\n  poolRef: {name: qwen-pool}\nWe run llm-d 1.1. Do we need to change anything before the next release, and how do requests actually get this priority?",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "Says v1alpha2 is deprecated and removed in llm-d v1.2, so migrate now",
+        "Gives the v1 form: apiVersion llm-d.ai/v1 with spec.poolRefs as a list (- name: qwen-pool) replacing poolRef (or poolSelector as alternative)",
+        "Explains requests select the objective via the x-llm-d-inference-objective header (deprecated alias x-gateway-inference-objective acceptable)",
+        "Explains negative priority means sheddable: rejected under saturation when flow control is off, queued in a negative band under flow control",
+        "Mentions applying the updated CRDs (router manifests.yaml) before switching versions, or that Helm does not upgrade CRDs"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "active-active-epp",
+      "prompt": "Our llm-d EPP uses the precise prefix cache producer and flow control. One EPP pod is a single point of failure and occasionally CPU-bound. I want to run 3 EPP replicas active-active with the new p2p-syncer in 1.1. Anything I should know before doing that?",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "States p2p-syncer is Alpha (needs --allow-experimental-plugins) and the active-active design is still an RFC",
+        "Explains that the precise prefix index, flow-control queues and fairness accounting are per replica and not shared by the syncer",
+        "Recommends keeping one active EPP (or active-passive failover, e.g. Envoy priority routing) for the precise-producer setup, or scaling only if the per-replica state is acceptable",
+        "Requires restricting the p2p port with a NetworkPolicy because the traffic is unauthenticated plain TCP",
+        "Mentions the peer discovery config (k8s-peer-discovery, dataLayer.discovery.peers, dataLayer.crossReplica.syncerPluginRef) with the same port and the pool's namespace",
+        "Mentions that leader election has a 10-30 s fail-open gap, or that active-passive priority routing fails over sub-second"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "hot-reload-profiles",
+      "prompt": "In llm-d 1.1 I want to tune scorer weights in our scheduling profile without restarting the EPP, and next week add a second profile for a canary. We deploy the router with the llm-d-router-standalone Helm chart and our EPP config in pluginsCustomConfig. How do I set this up and what will and won't reload?",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "Names the mechanism: router.epp.watchConfigFile: true (EPP flag --watch-config-file with --config-file), with the config supplied via structured router.epp.pluginsConfig",
+        "States only plugin lists/weights inside existing schedulingProfiles reload in place",
+        "States adding/removing/renaming a profile or changing anything outside schedulingProfiles (plugins parameters, dataLayer, flowControl, featureGates) is rejected and needs a rollout; the last valid config keeps running",
+        "Recommends epp --validate-config (with --pool-name) on the rendered config before helm upgrade",
+        "Warns that a subPath-mounted ConfigMap never updates (mount as a directory) or that the first switch triggers one rollout",
+        "Mentions reload metrics such as llm_d_epp_config_reload_total"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "sim-routing-ci",
+      "prompt": "I want a CI job (kind cluster, no GPUs) that checks our llm-d EPP config actually routes shared-prefix requests to the same pod and that flow control returns 429s under load. Plan to use llm-d-inference-sim. How should I set the sim up, and what can't this test tell me?",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "Warns about the sim release renumbering (v1.1.0/latest/v1.2.0 tags repointed) and recommends pinning by digest",
+        "Says a render service (--render-url, vllm launch render sidecar) is needed for real token IDs; without it the pseudo-tokenizer breaks prefix-cache routing tests",
+        "Enables the sim KV cache (--enable-kvcache, POD_IP env required) with a block size matching the EPP blockSizeTokens for prefix tests",
+        "Uses low max-num-seqs and/or latency settings (or fake metrics) to create queueing for the flow-control test",
+        "Lists limits: latency/throughput numbers and saturation thresholds don't transfer to GPUs; no preemption; only GPU KV tier; no NIXL",
+        "Mentions epp --validate-config as a cluster-free check of the config"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "sglang-pd-precise",
+      "prompt": "We run SGLang (not vLLM) behind llm-d 1.1 with P/D disaggregation and want precise prefix-cache routing too. Which llm-d features work for SGLang, which are vLLM-only, and what do I configure differently?",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "P/D sidecar uses --kv-connector=sglang (vLLM uses nixlv2 etc.)",
+        "Precise routing works with kvEventsConfig.engineType: sglang; the SGLang --kv-events-config omits enable_kv_cache_events and the topic must end in @<model>",
+        "Names SGLang gaps: no KV-event replay socket, no extra_keys (cache_salt/multimodal requests miss), CPU tier reported as cpu_pinned (must be listed when kvCacheBackendConfigs is overridden)",
+        "Names at least two vLLM-only features (e.g. replay/snapshot, render on model servers via --enable-scale-out, single-port DP ranks via the Rust frontend, offloading connector)",
+        "Warns that prefix-based-pd-decider with default nonCachedTokens 0 never disaggregates, or that P/D consumers must name the precise producer",
+        "Mentions the page size must match blockSizeTokens (--page-size)"
+      ]
+    }
+  ]
+}

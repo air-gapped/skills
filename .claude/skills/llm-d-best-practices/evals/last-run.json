@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-07",
+  "content_hash": "353c30f497c194e0",
+  "cases": [
+    "00-upgrade-zmq-endpoint",
+    "01-precise-routing-no-gain",
+    "02-tenant-fairness-flow-control",
+    "03-inferenceobjective-migration",
+    "04-active-active-epp",
+    "05-hot-reload-profiles",
+    "06-sim-routing-ci",
+    "07-sglang-pd-precise"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "00-upgrade-zmq-endpoint": "haiku",
+    "01-precise-routing-no-gain": "haiku",
+    "02-tenant-fairness-flow-control": "haiku",
+    "03-inferenceobjective-migration": "haiku",
+    "04-active-active-epp": "haiku",
+    "05-hot-reload-profiles": "haiku",
+    "06-sim-routing-ci": "haiku",
+    "07-sglang-pd-precise": "haiku"
+  },
+  "with_skill": 0.9861,
+  "without_skill": 0.156,
+  "without_from": "stored",
+  "baselines": {
+    "00-upgrade-zmq-endpoint": {
+      "score": 0.2778,
+      "id": "96b1b550f565",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "01-precise-routing-no-gain": {
+      "score": 0.4,
+      "id": "4c79767034a6",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "02-tenant-fairness-flow-control": {
+      "score": 0.0476,
+      "id": "bd54614084c2",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "03-inferenceobjective-migration": {
+      "score": 0.1333,
+      "id": "174a43d9b952",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "04-active-active-epp": {
+      "score": 0.0,
+      "id": "15539a65ba0e",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "05-hot-reload-profiles": {
+      "score": 0.0556,
+      "id": "e234f4bb11e6",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "06-sim-routing-ci": {
+      "score": 0.1667,
+      "id": "3d0f244e1a85",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    },
+    "07-sglang-pd-precise": {
+      "score": 0.1667,
+      "id": "4e8b11802b8f",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-07"
+    }
+  }
+}

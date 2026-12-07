@@ -1,10 +1,7 @@
 {
-  "date": "2026-11-24",
-  "content_hash": "db4712707e18eef8",
+  "date": "2026-12-07",
+  "content_hash": "31e7e9f61f1b0118",
   "cases": [
-    "01-openshift-root-and-route",
-    "03-moe-cold-boot-cache-manifest",
-    "04-podman-lab-two-gpu-run",
     "06-control-plane-choice-12-node"
   ],
   "runs_per_case": 3,
@@ -14,13 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-openshift-root-and-route": "haiku",
-    "03-moe-cold-boot-cache-manifest": "haiku",
-    "04-podman-lab-two-gpu-run": "haiku",
-    "06-control-plane-choice-12-node": "sonnet"
+    "06-control-plane-choice-12-node": "haiku"
   },
-  "with_skill": 0.9444,
-  "without_skill": 0.8528,
+  "with_skill": 0.8889,
+  "without_skill": 0.7222,
   "without_from": "this run",
   "baselines": {
     "01-openshift-root-and-route": {
@@ -51,13 +45,13 @@
       "date": "2026-11-24"
     },
     "06-control-plane-choice-12-node": {
-      "score": 0.8333,
-      "id": "8022179bdcee",
-      "judge": "sonnet",
+      "score": 0.7222,
+      "id": "252291ca80a0",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-07"
     }
   }
 }

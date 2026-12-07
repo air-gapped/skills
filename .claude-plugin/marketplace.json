@@ -584,7 +584,7 @@
       "name": "vllm",
       "source": "./",
       "description": "vLLM operator reference suite — deployment, configuration, quantization, caching, KV, tool parsers, reasoning parsers, chat templates, benchmarking, performance tuning, observability, omni, input modalities, speculative decoding, NVIDIA hardware, a Gemma 4 31B operating-point serve recipe, and HuggingFace transformers config/tokenizer preflight.",
-      "version": "0.20261124.738",
+      "version": "0.20261207.739",
       "author": {
         "name": "Jörgen"
       },
@@ -746,6 +746,34 @@
         "./.claude/skills/jira-confluence-mcp"
       ],
       "strict": false
+    },
+    {
+      "name": "llm-d-best-practices",
+      "source": "./",
+      "description": "llm-d operations — deploy, configure, operate and upgrade the Kubernetes inference stack whose router (EPP) fronts vLLM and SGLang pods: scheduling profiles, approximate and precise prefix-cache routing with KV events, flow control (priority bands, fairness, per-flow bounds, Retry-After, admitters), P/D disaggregation, active-active EPP, hot reload, KEDA autoscaling, observability, air-gapped install, 1.0→1.1 upgrade, and routing tests on llm-d-inference-sim.",
+      "version": "0.20261207.1",
+      "author": {
+        "name": "Jörgen"
+      },
+      "license": "MIT",
+      "skills": [
+        "./.claude/skills/llm-d-best-practices"
+      ],
+      "strict": false,
+      "category": "inference",
+      "tags": [
+        "llm-d",
+        "inference-gateway",
+        "epp",
+        "kubernetes",
+        "vllm",
+        "sglang",
+        "prefix-cache",
+        "kv-cache",
+        "flow-control",
+        "disaggregation",
+        "keda"
+      ]
     },
     {
       "name": "netbox-best-practices",

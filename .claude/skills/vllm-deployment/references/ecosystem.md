@@ -64,7 +64,7 @@ A pointer map to the control-plane and data-plane projects that deploy, route, a
 - **CNCF status**: Sandbox as of Mar 2026 (https://www.cncf.io/blog/2026/03/24/welcome-llm-d-to-the-cncf-evolving-kubernetes-into-sota-ai-infrastructure/)
 - **Role**: K8s-native distributed vLLM orchestrator. Inference scheduler (P/D-aware, KV-aware, SLA-aware, load-aware). "The orchestrator to vLLM's engine."
 - **Architecture**: https://llm-d.ai/docs/architecture
-- **Current shape**: Helm chart (https://github.com/llm-d-incubation/llm-d-modelservice). The old CRD-operator `llm-d/llm-d-model-service` is **deprecated** (consolidation mid-2025).
+- **Current shape**: router Helm charts `oci://ghcr.io/llm-d/charts/llm-d-router-{standalone,gateway}` (EPP + proxy) plus kustomize model-server overlays from `guides/`. The `llm-d-incubation/llm-d-modelservice` chart is not the guides' install path; the CRD operator `llm-d/llm-d-model-service` is deprecated. Router config, prefix-cache routing, flow control and upgrades: `llm-d-best-practices` skill.
 - **Install path**: the `guides/` tree in `llm-d/llm-d` (`llm-d/llm-d-deployer` and `llm-d-incubation/llm-d-infra` are archived — do not start from them)
 - **GAIE integration**: Native. Uses upstream `InferencePool`; the full-featured Endpoint Picker (EPP) now lives in llm-d (moved from GAIE in v1.6.0) and plugs into Envoy/Istio/kgateway.
 - **Pick when**: Disagg P/D is first-class; KV-aware routing, HA, and GAIE-native gateway needed without assembling three projects.
@@ -170,7 +170,7 @@ Not strictly a K8s project, but Ray Serve on KubeRay is a sibling deployment pat
 
 ## Consolidation / breaking-change notes
 
-1. **llm-d**: `llm-d-model-service` operator **deprecated**; functionality moved to `llm-d-incubation/llm-d-modelservice` Helm chart (mid-2025).
+1. **llm-d**: `llm-d-model-service` operator **deprecated**; v1.x installs through the `llm-d-router-*` charts and `guides/` kustomize overlays (`llm-d-best-practices`).
 2. **LWS**: **v1.0.0 GA** (2026-10-16). v1.0.0 drops slice-less LWS for DisaggregatedSets created on v0.9.x — roll those once on v0.10.x/v0.11.x before upgrading.
 3. **Dynamo**: `vllm-runtime` container is versioned independently of vLLM upstream (v1.7.x bundles vLLM v0.33.0, v1.6.x v0.31.0, v1.5.x v0.28.0); pin carefully. v1.5.0 removed the `DynamoCheckpoint` CRD and the Go EPP.
 4. **GAIE**: v1 `InferencePool` is GA; pre-v1 (`v1alpha1`, `v1alpha2`) manifests break, and v1.6.0 removed the alpha `InferenceObjective`/`InferenceModelRewrite`/`EndpointPickerConfig`.

@@ -818,6 +818,32 @@ GROUPS: dict[str, dict] = {
 # tagline() of the SKILL.md description — set this when the auto-tagline
 # truncates badly, e.g. cuts at the first " — "), `category`, `tags`.
 STANDALONE_META: dict[str, dict] = {
+    "llm-d-best-practices": {
+        "description": (
+            "llm-d operations — deploy, configure, operate and upgrade the "
+            "Kubernetes inference stack whose router (EPP) fronts vLLM and "
+            "SGLang pods: scheduling profiles, approximate and precise "
+            "prefix-cache routing with KV events, flow control (priority "
+            "bands, fairness, per-flow bounds, Retry-After, admitters), P/D "
+            "disaggregation, active-active EPP, hot reload, KEDA autoscaling, "
+            "observability, air-gapped install, 1.0→1.1 upgrade, and routing "
+            "tests on llm-d-inference-sim."
+        ),
+        "category": "inference",
+        "tags": [
+            "llm-d",
+            "inference-gateway",
+            "epp",
+            "kubernetes",
+            "vllm",
+            "sglang",
+            "prefix-cache",
+            "kv-cache",
+            "flow-control",
+            "disaggregation",
+            "keda",
+        ],
+    },
     "aiperf": {
         "description": (
             "NVIDIA AIPerf — vendor-neutral generative-AI inference "

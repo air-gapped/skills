@@ -22,7 +22,7 @@ This skill is a **pointer map**. It points to the canonical sources — in the v
 | k8s, single model fits 1 pod | `references/pod-shape.md` + in-tree helm chart |
 | k8s, model needs multi-node TP/PP | `references/multi-node.md` (LWS; multiprocessing default, Ray alternative) |
 | k8s fleet, router + LMCache + observability bundled | `vllm-production-stack` (Helm) — see `references/ecosystem.md` |
-| k8s fleet, disagg P/D + KV-aware + GAIE + SLA scheduler | `llm-d` — see `references/ecosystem.md` |
+| k8s fleet, disagg P/D + KV-aware + GAIE + SLA scheduler | `llm-d` — `llm-d-best-practices` skill; landscape in `references/ecosystem.md` |
 | k8s fleet, ByteDance-scale multi-tenant LoRA + heterogenous GPU | `AIBrix` — see `references/ecosystem.md` |
 | NVIDIA reference stack on prem / EKS / AKS with NIXL | `NVIDIA Dynamo` — see `references/ecosystem.md` |
 | OpenShift / RHOAI | `references/openshift.md` + RHAIIS images |
