@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "d40e9b629a748f4e",
+  "cases": [
+    "00-sot-ownership-rule",
+    "01-sot-pattern-choice",
+    "02-agent-edit-path-branch-header",
+    "03-mcp-server-choice",
+    "04-airgap-collection-pinning"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "00-sot-ownership-rule": "haiku",
+    "01-sot-pattern-choice": "haiku",
+    "02-agent-edit-path-branch-header": "haiku",
+    "03-mcp-server-choice": "haiku",
+    "04-airgap-collection-pinning": "sonnet"
+  },
+  "with_skill": 0.8733,
+  "without_skill": 0.2467,
+  "without_from": "this run",
+  "baselines": {
+    "00-sot-ownership-rule": {
+      "score": 0.2222,
+      "id": "d95ee3f57d32",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "01-sot-pattern-choice": {
+      "score": 0.1667,
+      "id": "1eebd1f55590",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "02-agent-edit-path-branch-header": {
+      "score": 0.2778,
+      "id": "70aa0786d5af",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "03-mcp-server-choice": {
+      "score": 0.4,
+      "id": "c72dc9b82607",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "04-airgap-collection-pinning": {
+      "score": 0.1667,
+      "id": "19afc9097118",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}
