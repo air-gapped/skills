@@ -748,20 +748,6 @@
       "strict": false
     },
     {
-      "name": "llm-d-best-practices",
-      "source": "./",
-      "description": "Deploy, configure, operate and upgrade llm-d, the Kubernetes inference stack whose router (the EPP in llm-d-router, formerly llm-d-inference-scheduler) routes requests to vLLM or SGLang pods",
-      "version": "0.20261207.1",
-      "author": {
-        "name": "Jörgen"
-      },
-      "license": "MIT",
-      "skills": [
-        "./.claude/skills/llm-d-best-practices"
-      ],
-      "strict": false
-    },
-    {
       "name": "netbox-best-practices",
       "source": "./",
       "description": "NetBox 4.2-4.7 deployment and upgrade knowledge the official netboxlabs/skills marketplace does not cover",
