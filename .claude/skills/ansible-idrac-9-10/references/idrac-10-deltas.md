@@ -223,6 +223,9 @@ Both ACME and SCEP cert-enrollment surfaces fold into a single new
 
 `idrac_bios` recipes that set these three values must migrate the
 declaration into `idrac_attributes` targeting `System.ServerPwr.*`.
+On 1.30.30.x a `ServerPwr.1.AcPwrRcvryDelay` write through
+`idrac_attributes` can return `PropertyUnknown`. GET the DellAttributes URI and confirm the key is listed before
+writing; treat `PropertyUnknown` as "key not on this build", not a typo.
 
 ## 5. Attribute registry — Changed values, enums, defaults (iDRAC 10)
 
@@ -279,26 +282,18 @@ These persist through 10.0.2:
 
 ## 8. PowerEdge 17G platform map (iDRAC 10 hardware)
 
-Rack:
-- R170, R270, R370, R470, R570
-- R670 (+xs variants)
-- R770 (+xs, +xa variants)
-- R870, R970
+Listed as 17G / iDRAC 10 in KB 000137343:
+- Rack: R470, R570, R670, R770, R770AP, R6715, R6725, R7715, R7725, R7725xd
+- Modular: M7725
+- Accelerator XE (separate firmware branches that lead the mainline):
+  XE9780 (branch 1.20.55.x), XE9785 (branch 1.20.95.x), XE7740, XE7745,
+  XE8712, XE9785L; XR8720t
 
-Multi-node / dense:
-- R6715, R6725, R7715, R7725
+R670 and R770 can ship with Open Server Manager instead of iDRAC 10
+(Redfish manager ID `bmc`); the iDRAC modules need iDRAC 10.
 
-HPC:
-- C6715, C7715
-
-Modular:
-- M7725
-
-Accelerator XE (these ship with separate firmware branches that lead
-the mainline):
-- XE9780 (firmware branch 1.20.55.x)
-- XE9785 (firmware branch 1.20.95.x)
-- XE7740
+Not on that KB's table, so do not assume iDRAC 10 from the name alone
+(read `Info.1.HWModel`): R170/R270/R370, R870/R970, C6715/C7715.
 
 Everything 16G and below stays on iDRAC 9 (7.x series).
 Identifying gen: KB 000137343 (`/etc/dell-server-info` on RHEL/SLES;

@@ -3,7 +3,7 @@ name: ansible-idrac-9-10
 description: >-
   Run and debug `dellemc.openmanage` Ansible playbooks against Dell
   PowerEdge **iDRAC 9** (14G–16G) and **iDRAC 10** (17G — R670, R770,
-  R870, R970, XE9780, XE9785). Covers the iDRAC 10 / iDRAC 9 ≥
+  R6715, R7715, XE9780, XE9785). Covers the iDRAC 10 / iDRAC 9 ≥
   7.30.10.50 `BasicAuthState: Unadvertised` default that silently 401s
   `ansible.builtin.uri` (Dell KB 000437501), the `idrac_session` +
   `x_auth_token` lifecycle with `block:/always:`, `force_basic_auth:
@@ -41,7 +41,7 @@ Load only the file the question needs:
 |---|---|
 | 401s, BasicAuthState, session/token lifecycle, which modules reject `x_auth_token`, `force_basic_auth`, raw-Redfish token minting, secret hygiene | `references/auth-and-session.md` |
 | Attribute renamed / deprecated / changed default on iDRAC 10, module support matrix, Jobs URI, WS-MAN, 17G platform list | `references/idrac-10-deltas.md` |
-| A specific error or misbehaviour (17 catalogued upstream bugs with symptom → cause → fix) | `references/troubleshooting.md` |
+| A specific error or misbehaviour (18 catalogued upstream bugs with symptom → cause → fix) | `references/troubleshooting.md` |
 | Where a claim comes from, when it was verified | `references/sources.md` |
 | Static check of a playbook/role against everything below | `scripts/lint-playbook.py` (`--selfcheck` verifies it) |
 
@@ -49,10 +49,10 @@ Load only the file the question needs:
 
 ```
    Is the target an iDRAC 10 / 17G box?  ──┐
-   (R670/R770/R870/R970, R6715/R7715,      │ yes → token-only mindset:
-    C6715/C7715, M7725, XE9780/XE9785,     │       always use idrac_session +
-    XE7740 — also any server identifying   │       x_auth_token where the module
-    as ServerGen=6 or HWModel="iDRAC 10")  │       accepts it (list below)
+   (R470/R570/R670/R770, R6715/R6725/      │ yes → token-only mindset:
+    R7715/R7725, M7725, XE7740/XE7745,     │       always use idrac_session +
+    XE9780/XE9785 — or any server that     │       x_auth_token where the module
+    reports HWModel="iDRAC 10")             │       accepts it (list below)
                                            │
    no → iDRAC 9 (14G-16G)?                 │
    ┌───────────────────────────────────────┘

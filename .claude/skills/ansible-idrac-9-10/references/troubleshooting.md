@@ -24,6 +24,7 @@ that maintainers accepted) recommend.
 15. `validate_certs: true` requires a CA push first
 16. The `gen17` term — don't grep for it
 17. `redfish_powerstate` `oem_reset_type` refuses to run on iDRAC 10
+18. Defects in 11.0.0 with fixes not yet released
 
 ## 1. "Unable to communicate with iDRAC … TLS/SSL handshake" on writes
 
@@ -386,3 +387,18 @@ Because the module *skips* rather than errors, a playbook that assumes the
 power-cycle happened will march on against a still-running host. Assert the
 post-state (`redfish_powerstate` read or a Redfish GET) rather than trusting
 the task result.
+
+## 18. Defects in 11.0.0 with fixes not yet released
+
+Open, or fixed only on the collections branch after the 11.0.0 tag; no
+later release exists.
+
+- `idrac_bios` with `apply_time: Immediate` and `job_wait: true` returns
+  while the job is still pending (upstream #1146, fix PR #1151). Re-read the
+  BIOS value after the run instead of trusting the task result.
+- `idrac_redfish_storage_controller` `ConvertToRAID` raises `KeyError` on an
+  iDRAC 10 drive whose `RaidStatus` sits under `Oem.Dell` (#1149, fix PR
+  #1150). Expect the failure on 17G until a release ships the fix.
+- `idrac_lifecycle_controller_logs` with a filter and a network `share_name`
+  fails with `got multiple values for keyword argument 'lc_logs'` (#1156,
+  open). Export to a local path.
