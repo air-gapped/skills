@@ -2,11 +2,11 @@
 
 Beyond the top-10 in SKILL.md. Each entry: symptom → diagnosis → fix.
 
-## 1. HTTP service discovery registers vLLM workers with only a model name
+## 1. HTTP service discovery gives vLLM workers no gateway tokenizer
 
-**Symptom:** `--service-discovery --selector app=vllm` enabled. Workers register and route, but `prefix_hash`, `/v1/tokenize` or gRPC fail for lack of a tokenizer, and `/workers` shows no TP size or tokenizer path.
+**Symptom:** `--service-discovery --selector app=vllm` enabled. Workers register and route, but `prefix_hash`, `/v1/tokenize` or gRPC fail for lack of a tokenizer, and `/workers` shows no TP size.
 
-**Diagnosis:** Service discovery probes `/server_info` + `/model_info` (model path, tokenizer path, TP/DP size). vLLM 404s both, so the gateway falls back to `/v1/models` and registers the worker with `model_id` = the first model `id` and no other labels.
+**Diagnosis:** vLLM serves no `/server_info` or `/model_info`. For a vLLM worker the gateway reads `/v1/models` (first card: `id` as `model_id`, `root` as `model_path`, `max_model_len`) and `/version`; TP/DP size stays unknown. The gateway loads a tokenizer from a worker only for gRPC/ZMQ workers, never for HTTP ones.
 
 **Fix:** Pass `--tokenizer-path` explicitly when a tokenizer is needed. If `model_id` must differ from vLLM's `--served-model-name`, set `--model-id-from namespace|label:<key>|annotation:<key>` under discovery, or register with `POST /workers` and a `models` card.
 

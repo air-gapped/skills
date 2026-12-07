@@ -2,9 +2,10 @@
 #
 # Why this differs from the SGLang variant:
 #   * vLLM does NOT expose /server_info or /model_info, so discovered workers
-#     register with only a model name taken from /v1/models. Use
-#     --model-id-from to choose another model_id; pass --tokenizer-path only
-#     if you need a tokenizer.
+#     register from /v1/models (model_id, model_path, max_model_len) and
+#     the gateway loads no tokenizer for HTTP workers. Use --model-id-from to
+#     choose another model_id; pass --tokenizer-path only if you need a
+#     tokenizer.
 #   * vLLM uses port 8000 by default (vs SGLang's 30000).
 #   * Set --enable-prompt-tokens-details on vLLM so responses carry
 #     usage.prompt_tokens_details.cached_tokens.

@@ -90,7 +90,7 @@ On gRPC the gateway tokenizes, applies the chat template and parses tool calls a
 
 ### Path B — HTTP via `--worker-urls` or service discovery
 
-Vanilla vLLM speaks OpenAI-compatible HTTP (`/v1/chat/completions`, `/v1/completions`, `/v1/models`, `/health`, `/metrics`). It does not expose `/server_info` unless `VLLM_SERVER_DEV_MODE=1` (dev endpoints; do not enable in production). SMG detects the engine from `/v1/models` (`owned_by`), registers the worker with the first model `id` as its `model_id`, and routes. Both `--worker-urls` and `--service-discovery --selector ...` work. The worker carries no discovered tokenizer path, TP size or max-context. To choose the `model_id` yourself, use `--model-id-from namespace|label:<key>|annotation:<key>` under discovery, or `POST /workers` with a `models` card. For Kubernetes, prefer service discovery so worker autoscaling adds/removes Pods without gateway restarts:
+Vanilla vLLM speaks OpenAI-compatible HTTP (`/v1/chat/completions`, `/v1/completions`, `/v1/models`, `/health`, `/metrics`). It does not expose `/server_info` unless `VLLM_SERVER_DEV_MODE=1` (dev endpoints; do not enable in production). SMG detects the engine from `/v1/models` (`owned_by`), registers the worker with the first model `id` as its `model_id`, and routes. Both `--worker-urls` and `--service-discovery --selector ...` work. It also records `model_path` (the card's `root`) and `max_model_len`, no TP size; an HTTP worker never triggers a gateway tokenizer load. To choose the `model_id` yourself, use `--model-id-from namespace|label:<key>|annotation:<key>` under discovery, or `POST /workers` with a `models` card. For Kubernetes, prefer service discovery so worker autoscaling adds/removes Pods without gateway restarts:
 
 ```bash
 smg launch \
@@ -228,7 +228,7 @@ Both look like an infrastructure fault rather than a gateway bug.
 
 ## Critical pitfalls
 
-1. **HTTP discovery registers vLLM workers with only a model name.** The `model_id` comes from `/v1/models`; no tokenizer path or other worker labels are discovered. For `prefix_hash` or `/v1/tokenize` pass `--tokenizer-path` explicitly. Static `--worker-urls` is also fine.
+1. **HTTP discovery gives vLLM workers no gateway tokenizer.** `model_id`, `model_path` and `max_model_len` come from `/v1/models`; an HTTP worker never triggers a tokenizer load. For `prefix_hash` or `/v1/tokenize` pass `--tokenizer-path` explicitly. Static `--worker-urls` is also fine.
 
 2. **gRPC liveness/readiness probes need numeric ports**, not named (Kubernetes API constraint, not gateway-specific). For HTTP gateways probing `/health`, named ports work fine.
 
