@@ -9,10 +9,12 @@ Two independent checks, because the annotation alone does not decide it:
   CVE-2026-45737 needs NO annotation — it fires on `argocd app diff
   --server-side-diff` for any Secret previously written by client-side apply,
   whose `kubectl.kubernetes.io/last-applied-configuration` still carries the
-  plaintext. Only the version closes this one.
+  plaintext. Only the version closes this one. GHSA-jj8j-82j2-7ph7 is the same
+  surface when that annotation is not valid JSON (masking was skipped); its
+  fixes are 3.5.1 / 3.4.7 / 3.3.14 and 3.2 never got one.
 
 So a manifest scan that comes back clean proves nothing about the second, and a
-version at or below 3.4.1 / 3.3.9 / 3.2.11 is exposed regardless of manifests.
+version below 3.5.1 / 3.4.7 / 3.3.14 is exposed regardless of manifests.
 Pass --version to check both.
 
 Manifests are scanned as TEXT, not parsed as YAML, deliberately: the annotation
@@ -29,19 +31,20 @@ import re
 import sys
 from pathlib import Path
 
-# Per-minor floors. CVE-2026-42880 was fixed at 3.3.9 / 3.2.11, but
-# CVE-2026-45737 lists 3.2.0-3.2.11, 3.3.9 and 3.4.1 as affected, so the real
-# floors are one patch higher. Verified 2026-09-15 against the advisories and
-# the "apply HideSecretData to server-side diff results" commit in each release.
-# minor -> (floor for CVE-2026-45737, floor for CVE-2026-42880 or None if the
-# line shipped already carrying that fix).
+# Per-minor floors for the Secret-leak series. CVE-2026-42880 was fixed at
+# 3.3.9, but CVE-2026-45737 (fixed 3.4.2 / 3.3.10) and GHSA-jj8j-82j2-7ph7 (an
+# unparseable last-applied-configuration skipped masking; fixed 3.5.1 / 3.4.7 /
+# 3.3.14) each reopened it, so the real floor is the last of the three. 3.2
+# never got the third fix and is EOL.
+# minor -> (floor for the series, floor for CVE-2026-42880 or None if the line
+# shipped already carrying that fix).
 FLOORS = {
-    (3, 2): ((3, 2, 12), (3, 2, 11)),
-    (3, 3): ((3, 3, 10), (3, 3, 9)),
-    (3, 4): ((3, 4, 2), None),  # 3.4 was patched for -42880 before v3.4.1 shipped
+    (3, 3): ((3, 3, 14), (3, 3, 9)),
+    (3, 4): ((3, 4, 7), None),  # 3.4 was patched for -42880 before v3.4.1 shipped
+    (3, 5): ((3, 5, 1), None),
 }
-# 3.5 shipped after both fixes; nothing on that line or later is affected.
-FIRST_CLEAN_MINOR = (3, 5)
+# 3.6.0 shipped with every fix; nothing on that line or later is affected.
+FIRST_CLEAN_MINOR = (3, 6)
 
 ANNOTATION = re.compile(r"IncludeMutationWebhook\s*=\s*true", re.I)
 VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)")
@@ -64,7 +67,7 @@ def version_exposed(v: tuple[int, int, int]) -> str | None:
     if entry is None:
         # Older than the tracked lines (<= 3.1) — those are EOL and never got
         # the fix. Saying "unknown" here would read as "probably fine".
-        if minor < (3, 2):
+        if minor < (3, 3):
             return (
                 f"v{v[0]}.{v[1]}.{v[2]} predates the patched lines and is EOL upstream "
                 f"— exposed, and no patch exists for it. Move to a supported minor."
@@ -75,7 +78,8 @@ def version_exposed(v: tuple[int, int, int]) -> str | None:
         return None
     msg = (
         f"v{v[0]}.{v[1]}.{v[2]} is below the {minor[0]}.{minor[1]} floor "
-        f"v{floor[0]}.{floor[1]}.{floor[2]} — exposed to CVE-2026-45737"
+        f"v{floor[0]}.{floor[1]}.{floor[2]} — exposed to the Secret-leak series "
+        f"(CVE-2026-45737 / GHSA-jj8j-82j2-7ph7)"
     )
     if crit_floor is not None and v < crit_floor:
         msg += (
@@ -107,12 +111,17 @@ def scan(paths: list[Path]) -> list[tuple[Path, int, str]]:
 
 def selfcheck() -> int:
     assert version_exposed((3, 4, 1)) is not None, "3.4.1 is affected"
-    assert version_exposed((3, 4, 2)) is None, "3.4.2 is the 3.4 floor"
+    assert version_exposed((3, 4, 2)) is not None, (
+        "3.4.2 still skips masking on bad JSON"
+    )
+    assert version_exposed((3, 4, 7)) is None, "3.4.7 is the 3.4 floor"
     assert version_exposed((3, 3, 9)) is not None, "3.3.9 is affected by the follow-up"
-    assert version_exposed((3, 3, 10)) is None, "3.3.10 is the 3.3 floor"
-    assert version_exposed((3, 2, 11)) is not None, "3.2.11 is affected"
-    assert version_exposed((3, 2, 12)) is None, "3.2.12 is the 3.2 floor"
-    assert version_exposed((3, 5, 0)) is None, "3.5 postdates both fixes"
+    assert version_exposed((3, 3, 13)) is not None, "3.3.13 is below the 3.3 floor"
+    assert version_exposed((3, 3, 14)) is None, "3.3.14 is the 3.3 floor"
+    assert version_exposed((3, 2, 12)) is not None, "3.2 is EOL and unpatched"
+    assert version_exposed((3, 5, 0)) is not None, "3.5.0 is affected"
+    assert version_exposed((3, 5, 1)) is None, "3.5.1 is the 3.5 floor"
+    assert version_exposed((3, 6, 0)) is None, "3.6.0 ships every fix"
     assert version_exposed((3, 1, 16)) is not None, "3.1 is EOL and unpatched"
     # 3.4.1 is inside the follow-up only: the 3.4 line shipped with -42880 fixed.
     assert "42880" not in (version_exposed((3, 4, 1)) or ""), "no -42880 claim on 3.4"

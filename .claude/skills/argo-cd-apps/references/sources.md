@@ -1,6 +1,6 @@
 # Sources — Argo CD application authoring
 
-Freshened: 2026-10-27 — every row probed; eight 2026-10-07 advisories raised the security floor to v3.5.4 / v3.4.10 / v3.3.15, and v3.6 is in RC.
+Freshened: 2026-12-07 — every row probed; v3.6 went GA (2026-11-03), v3.3 is out of support, and the 2026-11-24 advisories raise the security floor to v3.6.3 / v3.5.9 / v3.4.15.
 
 Dated index of authoritative URLs and the local clone the skill cites. Freshen
 Mode reads this file, probes each row, and stamps `Last verified` (and
@@ -12,6 +12,76 @@ quality rubric.
 Each row has `Source`, `URL`, `What it contains`, `Last verified` (YYYY-MM-DD),
 `Pinned` (version, git ref, or commit SHA — optional). Rows the author wants
 freshen to skip get `<!-- ignore-freshen -->` at the end.
+
+## Freshen pass: 2026-12-07
+
+Every row re-probed. Read the unfiltered `gh release list`, the advisory list,
+the docs at tags v3.6.4 / v3.5.10 / v3.4.16 in a local clone, and the closing
+evidence of each cited issue.
+
+- **v3.6 GA.** v3.6.0 2026-11-03, latest **v3.6.4** (2026-12-02, isLatest);
+  v3.5.10 and v3.4.16 (both 2026-12-01); v3.3.19 (2026-11-02) is the last 3.3.
+  Docs say only the three newest minors get patch releases
+  (`developer-guide/release-process-and-cadence`), so v3.3 is EOL. `stable`
+  now resolves to v3.6.x; `/en/stable/.../upgrading/3.5-3.6/` returns 200 and
+  the row was moved off `/en/latest/`.
+- **Security: two new batches.** 2026-11-24, seven advisories, patched only in
+  3.6.3 / 3.5.9 / 3.4.15 (3.3 listed affected, no patch): GHSA-w7rw-fg89-2cjf
+  (high, unauthenticated API-server crash), GHSA-rxm8-qc6h-3c8h (high, Helm chart
+  `home` XSS), GHSA-mfgm-4p7x-3ccr (high, repository upsert overwrite),
+  GHSA-rvmf-gjc9-wjgq (high, ApplicationSet delete ignores namespaces),
+  GHSA-v2hj-322q-6cg4 (medium, `helm.releaseName` templated; workarounds read from
+  the advisory), GHSA-q4f6-wc8m-r246 (medium, Bitbucket webhook credential
+  forward), GHSA-8cfq-7w4v-ggm3 (medium, world-readable Dex config). 2026-11-20
+  backfill: GHSA-jj8j-82j2-7ph7 (incomplete CVE-2026-45737 fix; fixed 3.6.0 /
+  3.5.1 / 3.4.7 / 3.3.14), GHSA-hr74-g9pw-j38m (Cluster generator credentials via
+  `last-applied-configuration`; fixed 3.6.0 / 3.5.7 / 3.4.13 / 3.3.19),
+  GHSA-rq7v-q562-vwcq (tar symlink escape; fixed 3.6.0 / 3.5.5 / 3.4.11 /
+  3.3.16), GHSA-h67h-99w8-xf8r (fixed 3.1.0), and four 2.x-only entries.
+- **Maturity claims that were wrong, corrected.** The skill said impersonation
+  was Beta in v3.4 and ApplicationSet-in-any-namespace Stable in v3.4.
+  `feature-maturity.md` at v3.4.16 lists impersonation Alpha and AppSets in any
+  Namespace Beta; at v3.5.0 both are promoted (the docs commits `3c233ccda` and
+  `04fa70c4a` and the server-operations change #26898 are first contained in
+  v3.5.0). Source Hydrator reads Beta in the v3.5.0+ docs; two reference files
+  still said Alpha. Impersonation, Hydrator, Progressive Sync, Proxy Extensions
+  remain Beta on v3.6.4; ApplicationSet Web UI is Alpha (v3.5.0).
+- **Issue states.** #29644 still OPEN, fix PR #29646 open; #27136 is contained in
+  v3.6.0-rc1 and was cherry-picked to 3.3 / 3.4 / 3.5 (#28505–#28507), so all
+  four lines carry the regression. #29068 still OPEN: a maintainer found two Helm
+  changes (4.2.0 drops a `null` chart default; 4.1.3, backported to Helm 3.20.1,
+  keeps a `null` set over a `null` default) and that Argo CD drops explicit
+  `null`s of known kinds before diffing, so the effect is an OutOfSync that one
+  sync clears; the 3.4-3.5 upgrade guide at v3.6.4 says the same. #29058
+  CLOSED 2026-11-03 "Fixed by #28518"; #28518 is contained in v3.6.0 and in no
+  3.5.x release (3.5.2 carried the sibling #28904). #29069 still OPEN with one
+  reporter and no repro; `reposerver/repository/repository.go` at v3.5.10 expands
+  glob `valueFiles` for local and ref-source paths via doublestar, so the
+  "stopped matching" claim was softened to an unconfirmed report.
+- **New in v3.6.** OCI ApplicationSet generator (`Generators-OCI.md` at v3.6.4;
+  the intro there still says "nine generators" while listing ten); `resource.selectors`
+  exclusion (v3.6.4, `fix(controller)!`); `application.sync.impersonation.enforced`;
+  hydrated-commit GPG signing (Alpha, `source-hydrator.md` line 690); bundled
+  Helm 4.3.2 / Kustomize 5.8.3 (`hack/tool-versions.sh` at v3.6.4; v3.5.10 stays
+  Helm 4.2.1 / Kustomize 5.8.1). `SyncWindow` → `InlineSyncWindow` (#29152) is a Go
+  type rename, no manifest change.
+- **Fixed behavior worth knowing.** v3.6.2 / v3.5.8 / v3.4.14: an AppProject
+  `destinations` entry denying one identifier while allowing the other was
+  permitted (#30884); v3.5.7 / v3.4.13 / v3.3.19: Cluster generator no longer
+  exposes reserved cluster annotations.
+- **Blog.** `blog.argoproj.io` still 403 to curl and WebFetch; WebSearch surfaces
+  the v3.6 RC1 post (2026-09-16) and no GA post. Left unreachable by tool; not
+  re-tested in a browser.
+- **Script floors.** `scripts/check-serversidediff-exposure.py` floors moved to
+  the GHSA-jj8j fix versions (3.5.1 / 3.4.7 / 3.3.14; 3.2 unpatched; 3.6.0
+  clean); selfcheck, a planted annotation and a bad version string all behave.
+
+## Prior freshen pass: 2026-10-27
+
+Re-baselined to v3.5.6 / v3.4.12 / v3.3.18 with v3.6.0-rc4, raised the security
+floor to v3.5.4 / v3.4.10 / v3.3.15 after the 2026-10-07 batch, recorded that
+Server-Side Diff went Stable in v3.2.0, moved the gitops-engine citation into the
+argo-cd repo, and repointed the hooks page to sync-waves.
 
 ## Prior freshen pass: 2026-09-15
 
@@ -83,55 +153,55 @@ stamp.
 
 | Source | URL | What it contains | Last verified | Pinned |
 |--------|-----|------------------|---------------|--------|
-| argoproj/argo-cd | https://github.com/argoproj/argo-cd | Full Argo CD source + docs/ tree (user-guide, operator-manual, applicationset/) — primary source for every cited file path in references/. Cited paths are relative to repo root (e.g. `docs/user-guide/best_practices.md`); access via local clone or `gh api repos/argoproj/argo-cd/contents/<path>`. | 2026-10-27 | default branch is `master` (@ 106fee9bc, 2026-10-27); claims read at tags v3.5.6 / v3.6.0-rc4 |
+| argoproj/argo-cd | https://github.com/argoproj/argo-cd | Full Argo CD source + docs/ tree (user-guide, operator-manual, applicationset/) — primary source for every cited file path in references/. Cited paths are relative to repo root (e.g. `docs/user-guide/best_practices.md`); access via local clone or `gh api repos/argoproj/argo-cd/contents/<path>`. | 2026-12-07 | default branch is `master` (@ 0467aaf43, 2026-12-07); claims read at tags v3.6.4 / v3.5.10 / v3.4.16 |
 
 ## Official documentation
 
 | Source | URL | What it contains | Last verified | Pinned |
 |--------|-----|------------------|---------------|--------|
-| Argo CD docs (stable) | https://argo-cd.readthedocs.io/en/stable/ | User guide, operator manual, upgrading guides — same content as local clone's docs/ tree | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Application spec | https://argo-cd.readthedocs.io/en/stable/operator-manual/application.yaml | Canonical Application CR YAML — every spec field with comments | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| ApplicationSet spec | https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset.yaml | Canonical ApplicationSet CR YAML | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| AppProject spec | https://argo-cd.readthedocs.io/en/stable/operator-manual/project.yaml | Canonical AppProject CR YAML | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Best practices | https://argo-cd.readthedocs.io/en/stable/user-guide/best_practices/ | Argo's own 5-reason config-vs-source repo split, immutable-revision rule, replicas/HPA pattern | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Sync options | https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/ | Every `syncPolicy.syncOptions` value | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Sync waves | https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/ | Wave annotation, phase ordering | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Resource hooks | https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/ | All 7 hook types, all 3 delete policies | 2026-10-27 | v3.5.3 — **URL repointed: the old `resource_hooks/` page still returns 200 but its whole body is now "This page has moved". The content merged into the sync-waves page**, which this table already cites separately. A status check alone would have called this row healthy. |
-| Cluster bootstrapping | https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/ | App-of-apps pattern; line 7 explicitly recommends ApplicationSets first | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| ApplicationSet generators | https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Generators-Git/ | Git generator (and siblings: List, Cluster, Matrix, Merge, SCMProvider, PullRequest, ClusterDecisionResource, Plugin) | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Progressive Sync | https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/ | RollingSync strategy, formal Beta in v3.3 | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Source Hydrator | https://argo-cd.readthedocs.io/en/stable/user-guide/source-hydrator/ | DRY/HYDRATED source flow — **Beta, not Alpha, and only on the v3.5 line.** Promoted by PR #28229 (merged 2026-06-11); `compare <tag>...08e959d` is `behind` for v3.5.0 and v3.5.3 but `diverged` for v3.4.9 and v3.3.14, so the promotion was never backported. "Alpha as of v3.4" was wrong twice over — wrong level, and v3.4 never carried it at all. | 2026-10-27 | v3.5.6 (feature-maturity.md at tag: Beta) |
-| AppProject specification | https://argo-cd.readthedocs.io/en/stable/operator-manual/project-specification/ | AppProject field-level reference | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Sync impersonation | https://argo-cd.readthedocs.io/en/stable/operator-manual/app-sync-using-impersonation/ | `destinationServiceAccounts` — Beta in v3.4 | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Application in any namespace | https://argo-cd.readthedocs.io/en/stable/operator-manual/app-any-namespace/ | Tenant-namespace Applications | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Feature maturity | https://argo-cd.readthedocs.io/en/stable/operator-manual/feature-maturity/ | Alpha / Beta / Stable status per feature | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Upgrading 3.2 → 3.3 | https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/3.2-3.3/ | Breaking changes in v3.3 | 2026-10-27 | stable (moving alias; v3.5.6 on 2026-10-27) |
-| Upgrading 3.3 → 3.4 | https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/3.3-3.4/ | Breaking changes in v3.4 (now GA). Confirmed 2026-07-21 at tag v3.4.5: **does not mention impersonation** | 2026-10-27 | v3.4.5 |
-| Upgrading 3.4 → 3.5 | https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/3.4-3.5/ | Breaking changes in v3.5 (GA). Helm 4.2.x + plain-HTTP OCI, React 19 UI extensions, `EventList` gRPC type, impersonation on all server operations, SSH known_hosts from ConfigMap. Re-read at tag v3.5.6 on 2026-10-27: same sections as rc2; its Breaking heading still says Helm `4.2.0`, its "Helm Upgraded" section says `4.2.1` (the bundled version) | 2026-10-27 | v3.5.6 |
-| Upgrading 3.5 → 3.6 | https://argo-cd.readthedocs.io/en/latest/operator-manual/upgrading/3.5-3.6/ | v3.6 changes (RC). Read at tag v3.6.0-rc4 on 2026-10-27: SSA implies Server-Side Diff and Structured-Merge Diff removed; `--local-include` default adds `*.tpl` / `Chart.lock` and an explicit list replaces it; Progressive Sync refresh-and-wait; deletion health + `deletionMessage`; health events `(Caused by …)`; Promoter health; CNPG `Database` health. Bundled Helm 4.3.1 / Kustomize 5.8.3 per `hack/tool-versions.sh` at rc4. Blog RC post "Argo CD v3.6 Less Memory, Faster UI, Better Rollout Visibility" (2026-09-16) | 2026-10-27 | v3.6.0-rc4 |
+| Argo CD docs (stable) | https://argo-cd.readthedocs.io/en/stable/ | User guide, operator manual, upgrading guides — same content as local clone's docs/ tree | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Application spec | https://argo-cd.readthedocs.io/en/stable/operator-manual/application.yaml | Canonical Application CR YAML — every spec field with comments | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| ApplicationSet spec | https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset.yaml | Canonical ApplicationSet CR YAML | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| AppProject spec | https://argo-cd.readthedocs.io/en/stable/operator-manual/project.yaml | Canonical AppProject CR YAML | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Best practices | https://argo-cd.readthedocs.io/en/stable/user-guide/best_practices/ | Argo's own 5-reason config-vs-source repo split, immutable-revision rule, replicas/HPA pattern | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Sync options | https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/ | Every `syncPolicy.syncOptions` value | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Sync waves | https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/ | Wave annotation, phase ordering | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Resource hooks | https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/ | All 7 hook types, all 3 delete policies | 2026-12-07 | v3.5.3 — **URL repointed: the old `resource_hooks/` page still returns 200 but its whole body is now "This page has moved". The content merged into the sync-waves page**, which this table already cites separately (re-checked 2026-12-07: the old URL still returns 200 and still says "This page has moved"). A status check alone would have called this row healthy. |
+| Cluster bootstrapping | https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/ | App-of-apps pattern; line 7 explicitly recommends ApplicationSets first | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| ApplicationSet generators | https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Generators-Git/ | Git generator (and siblings: List, Cluster, Matrix, Merge, SCMProvider, PullRequest, ClusterDecisionResource, Plugin) | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Progressive Sync | https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Progressive-Syncs/ | RollingSync strategy, formal Beta in v3.3 | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Source Hydrator | https://argo-cd.readthedocs.io/en/stable/user-guide/source-hydrator/ | DRY/HYDRATED source flow — **Beta since v3.5.0** (Alpha through v3.4: feature-maturity.md at v3.4.16 and v3.3.19 lists it Alpha since v2.14.0). Promoted by PR #28229 (merged 2026-06-11), not backported. v3.5+: DRY-source verification via project `sourceIntegrity` (Alpha); v3.6: GPG signing of hydrated commits via `commitserver.signing.key.path` (Alpha, line 690) | 2026-12-07 | v3.6.4 (feature-maturity.md at tag: Beta) |
+| AppProject specification | https://argo-cd.readthedocs.io/en/stable/operator-manual/project-specification/ | AppProject field-level reference | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Sync impersonation | https://argo-cd.readthedocs.io/en/stable/operator-manual/app-sync-using-impersonation/ | `destinationServiceAccounts` — Alpha through v3.4 (feature-maturity.md at v3.4.16), Beta from v3.5.0 (#27576, #26898 first contained in v3.5.0); v3.6 adds `application.sync.impersonation.enforced` | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Application in any namespace | https://argo-cd.readthedocs.io/en/stable/operator-manual/app-any-namespace/ | Tenant-namespace Applications | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Feature maturity | https://argo-cd.readthedocs.io/en/stable/operator-manual/feature-maturity/ | Alpha / Beta / Stable status per feature. At v3.6.4: Beta — Progressive Sync, Proxy Extensions, Impersonation, Source Hydrator; Alpha — Skip Reconcile, sharding, Dynamic Cluster Distribution, ApplicationSet Web UI (v3.5.0). AppSets in any Namespace is Beta at v3.4.16 and absent (stable) from v3.5.0 | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Upgrading 3.2 → 3.3 | https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/3.2-3.3/ | Breaking changes in v3.3 | 2026-12-07 | stable (moving alias; v3.6.4 on 2026-12-07) |
+| Upgrading 3.3 → 3.4 | https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/3.3-3.4/ | Breaking changes in v3.4 (now GA). Confirmed 2026-07-21 at tag v3.4.5: **does not mention impersonation** | 2026-12-07 | v3.4.5 |
+| Upgrading 3.4 → 3.5 | https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/3.4-3.5/ | Breaking changes in v3.5 (GA). Helm 4.2.x + plain-HTTP OCI, React 19 UI extensions, `EventList` gRPC type, impersonation on all server operations, SSH known_hosts from ConfigMap. Re-read at tag v3.6.4 on 2026-12-07: same sections; its Breaking heading still says Helm `4.2.0`, its "Helm Upgraded" section says `4.2.1` (the bundled version); still says the Helm 4 rendering diff clears on first sync and that `helm.version` is ignored | 2026-12-07 | v3.6.4 |
+| Upgrading 3.5 → 3.6 | https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/3.5-3.6/ | v3.6 changes (GA). Read at tag v3.6.4 on 2026-12-07: SSA implies Server-Side Diff and Structured-Merge Diff removed; `--local-include` default adds `*.tpl` / `Chart.lock` and an explicit list replaces it; Progressive Sync refresh-and-wait; deletion health + `deletionMessage`; health events `(Caused by …)`; Promoter health; CNPG `Database` health. Also `resource.selectors` exclusion (v3.6.4), OTLP header rename / sampler / TLS, Progressive Sync annotations. Bundled Helm 4.3.2 / Kustomize 5.8.3 per `hack/tool-versions.sh` at v3.6.4. Blog RC post "Argo CD v3.6 Less Memory, Faster UI, Better Rollout Visibility" (2026-09-16) | 2026-12-07 | v3.6.4 |
 
 ## GitHub
 
 | Source | URL | What it contains | Last verified | Pinned |
 |--------|-----|------------------|---------------|--------|
-| argoproj/argo-cd | https://github.com/argoproj/argo-cd | Source repo (not archived; pushed 2026-10-27) | 2026-10-27 | master |
-| Releases | https://github.com/argoproj/argo-cd/releases | Canonical changelog (the in-repo `CHANGELOG.md` is stale, last entry v2.4.8 from 2022). Read 2026-10-27 via unfiltered `gh release list --limit 40`: **v3.5.6** (2026-10-20, isLatest), **v3.4.12** (2026-10-20), **v3.3.18** (2026-10-22); v3.6.0-rc1 2026-09-16, rc2 10-06, rc3 10-15, **rc4 10-22**. No 3.2/3.1 release since v3.2.12 (2026-05-13) / v3.1.16 (2026-05-05). A `v3.4.0` git tag exists (f082e49f6, 2026-05-05) with no Release object; v3.4.1's notes call itself the first 3.4 release. v3.5.6 bundles Helm 4.2.1 / Kustomize 5.8.1 (`hack/tool-versions.sh` at tag) | 2026-10-27 | v3.5.6 |
-| Security advisories | https://github.com/argoproj/argo-cd/security/advisories | CVE-2026-42880 Secret leak patched v3.3.9/v3.2.11 (GHSA-3v3m-wc6v-x4x3, 2026-05-01); CVE-2026-45737 medium SSD Secret extraction (GHSA-rg3g-4rw9-gqrp, 2026-05-13); CVE-2026-45738 high stored XSS dev→admin (GHSA-h98r-wv3h-fr38, 2026-05-13); CVE-2025-55190; CVE-2024-31990. **2026-10-07 batch (8 advisories, read 2026-10-27):** GHSA-fmxq-cgp8-87wp / CVE-2026-77459, GHSA-9v9p-x54c-58gc / CVE-2026-113708, GHSA-fw5c-w8rc-j7fx / CVE-2026-113709, GHSA-m3vr-7329-44ww / CVE-2026-113672 (all critical); GHSA-j6cw-g6p4-7hch / CVE-2026-55797 and GHSA-4439-h7jw-5cjj / CVE-2025-61560 (high); GHSA-w996-f2wq-x9c6 and GHSA-g3ff-q88g-chrj (medium, no CVE). All eight: v3 affected `<3.3.15`, `3.4.0–<3.4.10`, `3.5.0–<3.5.4`, `=3.6.0-rc1`; patched 3.3.15 / 3.4.10 / 3.5.4 / 3.6.0-rc2; v2 ranges list no patched version, and the advisory text says 2.x and 3.0–3.2 are out of support. Containment workarounds taken from each advisory's Workarounds section | 2026-10-27 | — |
-| gitops-engine | https://github.com/argoproj/argo-cd/tree/master/gitops-engine | Sync engine library, now living in the argo-cd repo under `gitops-engine/` (tags `gitops-engine/v3.6.0-rc*`); the standalone `argoproj/gitops-engine` repo is **archived** (last push 2026-05-12). `gitops-engine/pkg/sync/sync_tasks.go` (276 lines at v3.5.6) carries the canonical kind-ordering for sync waves — the path references/sync.md cites resolves in an argo-cd clone. Old gitops-engine PR links in version-changes.md still resolve on the archived repo | 2026-10-27 | v3.5.6 |
+| argoproj/argo-cd | https://github.com/argoproj/argo-cd | Source repo (not archived; pushed 2026-12-07) | 2026-12-07 | master @ 0467aaf43 |
+| Releases | https://github.com/argoproj/argo-cd/releases | Canonical changelog (the in-repo `CHANGELOG.md` is stale, last entry v2.4.8 from 2022). Read 2026-12-07 via unfiltered `gh release list --limit 60`: **v3.6.4** (2026-12-02, isLatest), v3.6.3 11-24, v3.6.2 11-18, v3.6.1 11-04, **v3.6.0** (2026-11-03); **v3.5.10** (2026-12-01), v3.5.9 11-24, v3.5.8 11-18, v3.5.7 11-02; **v3.4.16** (2026-12-01), v3.4.15 11-24, v3.4.14 11-18, v3.4.13 11-02; **v3.3.19** (2026-11-02, last 3.3). No 3.2/3.1 release since v3.2.12 (2026-05-13) / v3.1.16 (2026-05-05). A `v3.4.0` git tag exists (f082e49f6, 2026-05-05) with no Release object; v3.4.1's notes call itself the first 3.4 release. `hack/tool-versions.sh`: v3.6.4 Helm 4.3.2 / Kustomize 5.8.3; v3.5.10 Helm 4.2.1 / Kustomize 5.8.1 | 2026-12-07 | v3.6.4 |
+| Security advisories | https://github.com/argoproj/argo-cd/security/advisories | CVE-2026-42880 Secret leak patched v3.3.9/v3.2.11 (GHSA-3v3m-wc6v-x4x3, 2026-05-01); CVE-2026-45737 medium SSD Secret extraction (GHSA-rg3g-4rw9-gqrp, 2026-05-13); CVE-2026-45738 high stored XSS dev→admin (GHSA-h98r-wv3h-fr38, 2026-05-13); CVE-2025-55190; CVE-2024-31990. **2026-10-07 batch (8 advisories, read 2026-10-27):** GHSA-fmxq-cgp8-87wp / CVE-2026-77459, GHSA-9v9p-x54c-58gc / CVE-2026-113708, GHSA-fw5c-w8rc-j7fx / CVE-2026-113709, GHSA-m3vr-7329-44ww / CVE-2026-113672 (all critical); GHSA-j6cw-g6p4-7hch / CVE-2026-55797 and GHSA-4439-h7jw-5cjj / CVE-2025-61560 (high); GHSA-w996-f2wq-x9c6 and GHSA-g3ff-q88g-chrj (medium, no CVE). All eight: v3 affected `<3.3.15`, `3.4.0–<3.4.10`, `3.5.0–<3.5.4`, `=3.6.0-rc1`; patched 3.3.15 / 3.4.10 / 3.5.4 / 3.6.0-rc2; v2 ranges list no patched version, and the advisory text says 2.x and 3.0–3.2 are out of support. Containment workarounds taken from each advisory's Workarounds section. **2026-11-24 batch (7, read 2026-12-07):** GHSA-w7rw-fg89-2cjf, GHSA-rxm8-qc6h-3c8h, GHSA-mfgm-4p7x-3ccr, GHSA-rvmf-gjc9-wjgq (high); GHSA-v2hj-322q-6cg4, GHSA-q4f6-wc8m-r246, GHSA-8cfq-7w4v-ggm3 (medium); none has a CVE id; v3 affected `<3.4.15`, `3.5.0–<3.5.9`, `3.6.0–<3.6.3`, patched 3.4.15 / 3.5.9 / 3.6.3, 3.3 listed affected with no patch. **2026-11-20 backfill:** GHSA-jj8j-82j2-7ph7 (fixed 3.3.14 / 3.4.7 / 3.5.1 / 3.6.0), GHSA-hr74-g9pw-j38m (fixed 3.3.19 / 3.4.13 / 3.5.7 / 3.6.0), GHSA-rq7v-q562-vwcq (fixed 3.3.16 / 3.4.11 / 3.5.5 / 3.6.0-rc3), GHSA-h67h-99w8-xf8r (fixed 3.1.0), plus 2.x-only GHSA-9mrf-wvv5-62p9, GHSA-8f76-vwjj-hxgq, GHSA-94mc-2ch7-r5r5, GHSA-v9xr-fwqf-mgq4, GHSA-86m4-q4hw-93p2 | 2026-12-07 | — |
+| gitops-engine | https://github.com/argoproj/argo-cd/tree/master/gitops-engine | Sync engine library, now living in the argo-cd repo under `gitops-engine/` (tags `gitops-engine/v3.6.0-rc*`); the standalone `argoproj/gitops-engine` repo is **archived** (last push 2026-05-12, re-checked 2026-12-07). `gitops-engine/pkg/sync/sync_tasks.go` (276 lines at v3.5.10, 272 at v3.6.4) carries the canonical kind-ordering for sync waves — the path references/sync.md cites resolves in an argo-cd clone. Old gitops-engine PR links in version-changes.md still resolve on the archived repo | 2026-12-07 | v3.6.4 |
 
 ## Blog & community
 
 | Source | URL | What it contains | Last verified | Pinned |
 |--------|-----|------------------|---------------|--------|
-| blog.argoproj.io | https://blog.argoproj.io/ | Official Argo project blog (a Medium publication; medium.com/argo-project redirects here) with release announcements. **403 to curl** — a bot block, not a TLS problem. Loads in a logged-in browser; `site:blog.argoproj.io` WebSearch does **not** surface its posts, so use the browser. Latest Argo CD posts on 2026-10-27: "Argo CD v3.6 Less Memory, Faster UI, Better Rollout Visibility" (3.6 RC, 2026-09-16) and "Argo CD v3.5 Release Candidate" (2026-06-16); no 3.5 GA post | 2026-10-27 | — |
+| blog.argoproj.io | https://blog.argoproj.io/ | Official Argo project blog (a Medium publication; medium.com/argo-project redirects here) with release announcements. **403 to curl and to WebFetch** (2026-12-07) — a bot block, not a TLS problem. Loads in a logged-in browser (not re-tested this pass, no browser tool). A plain WebSearch query (no `site:`) surfaces the RC post. Latest Argo CD posts on 2026-12-07: "Argo CD v3.6 Less Memory, Faster UI, Better Rollout Visibility" (3.6 RC, 2026-09-16) and "Argo CD v3.5 Release Candidate" (2026-06-16); no 3.5 or 3.6 GA post | 2026-12-07 | — |
 
 ## Adjacent skills referenced
 
 | Source | What it contains | Last verified |
 |--------|------------------|---------------|
-| `helm` skill | Helm chart authoring (Helm 4 SSA, OCI digest, helpers) — this skill assumes Helm authoring competence. Ships in this marketplace (`.claude/skills/helm`) | 2026-10-27 |
-| `kubefwd` | Bulk Kubernetes service port-forwarding for Argo CD UI/API access. **Not a skill in this marketplace** (checked 2026-10-27) — SKILL.md names the CLI and says "if installed" | 2026-10-27 |
-| `gh` / `gh-cli` | GitHub CLI for fetching argo-cd releases, security advisories, PRs (canonical changelog source). **No `gh-cli` skill in this marketplace** (checked 2026-10-27) — SKILL.md names the CLI and says "if installed" | 2026-10-27 |
+| `helm` skill | Helm chart authoring (Helm 4 SSA, OCI digest, helpers) — this skill assumes Helm authoring competence. Ships in this marketplace (`.claude/skills/helm`) | 2026-12-07 |
+| `kubefwd` | Bulk Kubernetes service port-forwarding for Argo CD UI/API access. **Not a skill in this marketplace** (checked 2026-12-07) — SKILL.md names the CLI and says "if installed" | 2026-12-07 |
+| `gh` / `gh-cli` | GitHub CLI for fetching argo-cd releases, security advisories, PRs (canonical changelog source). **No `gh-cli` skill in this marketplace** (checked 2026-12-07) — SKILL.md names the CLI and says "if installed" | 2026-12-07 |
 
 ## Search queries for future research
 

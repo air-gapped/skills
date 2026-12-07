@@ -478,9 +478,9 @@ sources:
 
 ---
 
-## 11. `spec.sourceHydrator` — Alpha
+## 11. `spec.sourceHydrator` — Beta (v3.5+)
 
-**STATUS: Alpha as of v3.3.x.** Disabled by default. Enable via
+**STATUS: Beta since v3.5.0** (Alpha through v3.4). Disabled by default. Enable via
 `argocd-cmd-params-cm` `hydrator.enabled: "true"` (requires "commit server"
 component) or use `*-install-with-hydrator.yaml` install manifests.
 Source: `docs/user-guide/source-hydrator.md`.
@@ -549,8 +549,7 @@ in `argocd-cm` (Sprig + Go text/template).
 - Rendering is non-deterministic (`randAlphaNum`, `lookup`, unpinned chart
   deps, unpinned remote Kustomize bases, plugin reads of external state) —
   every reconcile produces a new commit forever.
-- DRY-source signature verification needed — not currently supported. Hydrator
-  commits are also not signed by Argo.
+- Signature verification is needed and you cannot run the commit server with a GPG key: DRY-source verification (project `sourceIntegrity`, Alpha since v3.5) works, but hydrated commits are unsigned unless `commitserver.signing.key.path` is set (Alpha since v3.6).
 - You depend on `manifest-generate-paths` annotations — incompatible.
 
 ### 11.5 Best-practice rules

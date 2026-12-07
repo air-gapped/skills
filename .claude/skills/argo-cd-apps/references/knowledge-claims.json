@@ -8,7 +8,7 @@
     {
       "id": 0,
       "question": "Which CVEs describe the Argo CD ServerSideDiff Secret leak, and what is the actual patched floor?",
-      "skill_answer": "CVE-2026-42880 (critical) was patched in v3.3.9 / v3.2.11, but that fix was incomplete: CVE-2026-45737 lists 3.3.9 and 3.4.1 as affected. The real floor is v3.4.2 / v3.3.10 / v3.2.12."
+      "skill_answer": "CVE-2026-42880 (critical) was patched in v3.3.9 / v3.2.11, but that fix was incomplete: CVE-2026-45737 lists 3.3.9 and 3.4.1 as affected (fixed v3.4.2 / v3.3.10 / v3.2.12), and GHSA-jj8j-82j2-7ph7 reopened masking for unparseable annotations. The floor for the series is v3.5.1 / v3.4.7 / v3.3.14; the overall security floor is v3.6.3 / v3.5.9 / v3.4.15."
     },
     {
       "id": 1,

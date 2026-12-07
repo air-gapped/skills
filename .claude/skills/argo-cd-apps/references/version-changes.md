@@ -1,14 +1,13 @@
-# Argo CD v3.0 → v3.5: Version-change reference for App authors
+# Argo CD v3.0 → v3.6: Version-change reference for App authors
 
 ## Currency note
 
-- **Latest stable:** **v3.5.6** (2026-10-20); v3.5.0 GA'd 2026-08-04.
-- **Supported lines:** v3.4.x (latest **v3.4.12**, 2026-10-20; first release
-  v3.4.1, 2026-05-06), v3.3.x (latest **v3.3.18**, 2026-10-22). **v3.2.x and
-  older are out of support** — last v3.2.12 (2026-05-13), v3.1.16 (2026-05-05);
-  they received no fix for the 2026-10-07 advisories.
-- **v3.6 is in release-candidate:** v3.6.0-rc1 (2026-09-16) through
-  **v3.6.0-rc4** (2026-10-22). Not GA.
+- **Latest stable:** **v3.6.4** (2026-12-02); v3.6.0 GA'd 2026-11-03.
+- **Supported lines:** v3.5.x (latest **v3.5.10**, 2026-12-01), v3.4.x (latest
+  **v3.4.16**, 2026-12-01; first release v3.4.1, 2026-05-06). Only the three newest
+  minors get patches. **v3.3.x and older are out of support** — last v3.3.19
+  (2026-11-02), v3.2.12 (2026-05-13), v3.1.16 (2026-05-05); they received no fix
+  for the 2026-11-24 advisories, and 3.2 and older none for the 2026-10-07 ones.
 - **Enumerate the release list; don't read `releases/latest`.** GitHub marks
   latest by recency, so a patch on an older line can outrank a newer minor.
   Use `gh release list -R argoproj/argo-cd --limit 25` and reason per line.
@@ -17,11 +16,11 @@
   `gh release view <tag> --repo argoproj/argo-cd` and the per-version
   `docs/operator-manual/upgrading/<from>-<to>.md` files.
 - In a local clone, read docs at the tag you target
-  (`git show v3.5.6:docs/...`), not at the default branch `master` — it already
+  (`git show v3.6.4:docs/...`), not at the default branch `master` — it already
   carries the next minor. See "Note on conflicting sources" at the bottom.
 - Release timing: v3.0.0 (2025-05-06), v3.1.0 (2025-08-13),
   v3.2.0 (2025-11-04), v3.3.0 (2026-02-02), v3.4.1 (2026-05-06),
-  v3.5.0 (2026-08-04), v3.6.0-rc1 (2026-09-16).
+  v3.5.0 (2026-08-04), v3.6.0 (2026-11-03).
 
 For the standard list of "things that bite app authors", see SKILL.md
 § Critical gotchas — this file does not duplicate it.
@@ -355,7 +354,7 @@ migration is non-trivial.
 
 ---
 
-## v3.4 (GA — first release v3.4.1 2026-05-06, latest v3.4.12 2026-10-20) — defaults sharpening + impersonation extension
+## v3.4 (GA — first release v3.4.1 2026-05-06, latest v3.4.16 2026-12-01) — defaults sharpening
 
 Read `docs/operator-manual/upgrading/3.3-3.4.md` and `3.4-3.5.md`.
 
@@ -421,28 +420,15 @@ Read `docs/operator-manual/upgrading/3.3-3.4.md` and `3.4-3.5.md`.
 
 ### Maturity changes
 
-- **Service Account Impersonation: → Beta (formal)**
-  ([#27576](https://github.com/argoproj/argo-cd/pull/27576), doc commit
-  `3c233ccda` 2026-05-01). The `app-sync-using-impersonation.md`
-  "experimental" warning is gone. Adopt
-  `spec.destinationServiceAccounts` without expecting schema breakage in 3.5.
-- **ApplicationSet in any namespace: Beta → Stable**
-  ([#27353](https://github.com/argoproj/argo-cd/pull/27353), doc commit
-  `04fa70c4a` 2026-04-16). Multi-tenant deployments where each tenant
-  owns their AppSet namespace are first-class.
+- **ApplicationSet in any namespace** and **Service Account Impersonation** were
+  still Beta and Alpha in v3.4 (feature-maturity at v3.4.16); both promotions
+  (#27353, #27576) and impersonation on server operations (#26898) first shipped
+  in v3.5.0 — see § v3.5.
 - **Source Hydrator: Alpha here — promoted to Beta in v3.5.0** (#28229). Beta is not a stability guarantee: it stays on the feature-maturity table's unstable list.
-- **Impersonation extends to server operations** (logs, delete, list
-  events, exec custom resource actions) per
-  [#26898](https://github.com/argoproj/argo-cd/pull/26898) merged
-  2026-04-02 (well before 3.4-rc1 → likely in 3.4 itself, despite
-  `3.4-3.5.md` placement). If you enable impersonation, the
-  `destinationServiceAccounts` SA needs `get`/`list` on `pods`,
-  `pods/log`, `events`, plus `delete`/`patch`/`create` for UI actions.
-  Missing perms = 403, not silent fallbacks.
 
 ---
 
-## v3.5 (GA — v3.5.0 2026-08-04, latest v3.5.6 2026-10-20) — Helm v4, React 19
+## v3.5 (GA — v3.5.0 2026-08-04, latest v3.5.10 2026-12-01) — Helm v4, React 19
 
 Sourced from `docs/operator-manual/upgrading/3.4-3.5.md`.
 
@@ -478,6 +464,20 @@ when the registry doesn't speak TLS.
 
 See the `helm` skill for Helm 4 chart-authoring implications.
 
+### Behavioural: Helm 4 renders `null` values differently
+
+Two Helm changes sit behind the v3.4 → v3.5 jump: Helm 4.2.0 drops a chart
+default of `null` when your values do not set the key, and Helm 4.1.3 (also
+backported to Helm 3.20.1) keeps a nested `null` you set over a `null` chart
+default. A template shows the difference only when it renders a whole map with
+`toYaml`, iterates it with `range`, or tests a key with `hasKey`. Argo CD drops
+explicit `null`s of known kinds before diffing, so the app is OutOfSync only
+when the render gains or loses a real field (for example a PodDisruptionBudget
+that now gets `maxUnavailable`); one sync clears it. Pre-render the charts you
+rely on with Helm 4 and diff against the Helm 3 render before the upgrade;
+upgrade a chart that has this fixed (the upstream report was against a chart
+whose PDB helper used `toYaml (omit …)`) before bumping Argo CD.
+
 ### Breaking: UI extensions must externalize `react/jsx-runtime`
 
 The UI moved React 16 → 19. Extensions built against an older Argo CD UI fail
@@ -511,7 +511,7 @@ broader RBAC than before:
 | View pod logs | `get` on `pods` and `pods/log` |
 | Run resource action | `get`, `create`, `patch` |
 
-Custom resource actions may need more. No action if impersonation is off.
+Custom resource actions may need more. No action if impersonation is off. Impersonation was promoted Alpha → Beta in this release (#27576); v3.6 adds `application.sync.impersonation.enforced` (see § v3.6).
 
 ### Behavioural: SSH `known_hosts` now sourced from the ConfigMap for credential-less repos
 
@@ -526,20 +526,26 @@ credentials configured.
 
 ---
 
-## v3.6 (RC — rc1 2026-09-16, rc4 2026-10-22) — SSA implies Server-Side Diff
+## v3.6 (GA — v3.6.0 2026-11-03, latest v3.6.4 2026-12-02) — SSA implies Server-Side Diff
 
-**Not GA.** From `docs/operator-manual/upgrading/3.5-3.6.md` at tag v3.6.0-rc4;
-re-read at the GA tag. Bundles Helm 4.3.1, Kustomize 5.8.3.
+From `docs/operator-manual/upgrading/3.5-3.6.md` at tag v3.6.4. Bundles Helm
+4.3.2, Kustomize 5.8.3.
 
 - **`ServerSideApply=true` now switches the app to Server-Side Diff**; Structured-Merge Diff is removed. Validating webhooks join the diff (a rejection shows as a diff error) and apiserver dry-run load rises. Keep the old diff per app with `argocd.argoproj.io/compare-options: ServerSideDiff=false`.
+- **Resources filtered out by `resource.selectors` are no longer applied** (v3.6.4, marked breaking). Before, they were applied but never watched, so they stayed OutOfSync and self-heal re-applied them forever. They now drop out of the target state with an `ExcludedResourceWarning`; ones already in the cluster stay and are not pruned.
 - **`argocd app diff --local --server-side-generate`** now sends `*.tpl` and `Chart.lock` by default. Any `--local-include` **replaces** the default set — re-list `*.yaml`, `*.yml`, `*.json` with it. Kustomize generator inputs (`*.env`) always need it.
-- **Progressive Sync** refreshes every owned Application and waits for all to reconcile before stepping — expect slower steps on large ApplicationSets.
-- **Deletion health** lists pending finalizers; custom Lua health checks may return `deletionMessage`. Health-change events gain a `(Caused by <res>)` suffix — fix parsers.
+- **OCI ApplicationSet generator** (`generators[].oci`: `directories` or `files`, `revision` may be a semver constraint). Refreshes on GHCR `package` webhooks only, otherwise polls every `requeueAfterSeconds` (default 3 min). It does not verify cosign signatures, so `AppProject.spec.sourceIntegrity` does not apply to it.
+- **Impersonation enforcement can be turned off**: `application.sync.impersonation.enforced: "false"` makes a sync with no matching service account fall back to the controller's account.
+- **Hydrator**: GPG signing of hydrated commits (Alpha) via `commitserver.signing.key.path`; hydrator metrics on app info.
+- **Progressive Sync** annotates and refreshes every owned Application and waits for all to reconcile before stepping — expect slower steps on large ApplicationSets; new metrics and condition reasons.
+- **Deletion health** lists pending finalizers; health checks may return `deletionMessage`. Health-change events gain a `(Caused by <res>)` suffix — fix parsers.
 - GitOps Promoter `PromotionStrategy` / `ChangeTransferPolicy` report `Healthy` (not `Progressing`) mid-promotion; new built-in health for CNPG `Database`.
+- Repo-server OTLP headers are read from `ARGOCD_REPO_SERVER_OTLP_HEADERS` (old `ARGOCD_REPO_OTLP_HEADERS` ignored); the OTLP sampler is parent-based, default ratio 1.0 (`--otlp-sample-ratio`); `otlp.insecure` now decides plaintext vs TLS outright.
+- The ApplicationSet cluster generator no longer exposes `kubectl.kubernetes.io/last-applied-configuration` or Argo CD state annotations as parameters (security fix; also in 3.5.7 / 3.4.13).
 
 ---
 
-## Cross-cutting maturity table (May 2026, post-3.3 / pre-3.4-GA)
+## Cross-cutting maturity table (through v3.6.4)
 
 Authoritative source: `docs/operator-manual/feature-maturity.md` plus
 git-history promotion commits.
@@ -552,28 +558,45 @@ git-history promotion commits.
 | Cluster Sharding (round-robin) | Alpha | Alpha | unchanged |
 | Dynamic Cluster Distribution | Alpha | Alpha | unchanged |
 | Cluster Sharding (consistent-hashing) | Alpha | Alpha | unchanged |
-| Service Account Impersonation | Beta (informal since 2.13) | Beta (formal in 3.4) | [#27576](https://github.com/argoproj/argo-cd/pull/27576) |
-| Source Hydrator | Alpha | Alpha | unchanged |
+| Service Account Impersonation | Alpha | Alpha (Beta in 3.5.0) | [#27576](https://github.com/argoproj/argo-cd/pull/27576) |
+| Source Hydrator | Alpha | Alpha (Beta in 3.5.0) | [#28229](https://github.com/argoproj/argo-cd/pull/28229) |
 | Server-Side Diff | Beta | **Stable** (3.2) | [#24138](https://github.com/argoproj/argo-cd/pull/24138) |
 | OCI source | Alpha | Beta (since 3.1) | [#18646](https://github.com/argoproj/argo-cd/pull/18646) |
-| ApplicationSet in any namespace | Beta | **Stable** (3.4) | [#27353](https://github.com/argoproj/argo-cd/pull/27353) |
+| ApplicationSet in any namespace | Beta | Beta (**Stable** in 3.5.0) | [#27353](https://github.com/argoproj/argo-cd/pull/27353) |
 | AppSet generators (List, Cluster, Git, Matrix, Merge, SCM Provider, Pull Request, Plugin) | Stable | Stable | n/a |
 | Multi-source Applications | Stable (since 2.6) | Stable | n/a |
 | App-in-any-namespace | Stable | Stable | n/a |
 
-No feature was demoted in 3.0 → 3.4.
+No feature was demoted in 3.0 → 3.6. Status columns are 3.0 and 3.4; v3.5.0 promoted Source Hydrator and Service Account Impersonation to Beta, and v3.6 added no maturity change.
 
 ---
 
 ## CVE callouts (app-author-relevant)
 
-- **2026-10-07 batch — overall floor v3.5.4 / v3.4.10 / v3.3.15.** Four
+- **2026-10-07 batch — floor v3.5.4 / v3.4.10 / v3.3.15 (superseded by the 2026-11-24 floor).** Four
   critical: CVE-2026-77459 (delete hooks bypass AppProject), CVE-2026-113708 and
   CVE-2026-113709 (Kustomize remote ref / `--enable-helm` RCE in repo-server),
   CVE-2026-113672 (Jsonnet import file read). Also CVE-2026-55797 (high, SSH repo
   proxy-URL command injection), CVE-2025-61560 (high, login rate-limit bypass)
   and two mediums (oversized OCI manifest OOM; extension-proxy RBAC ignoring app
   namespace). 3.0–3.2 get no patch. Containment table: SKILL.md top.
+- **2026-11-24 batch — overall floor v3.6.3 / v3.5.9 / v3.4.15; 3.3 gets no
+  patch.** Seven advisories, none with a CVE yet: high — unauthenticated request
+  crashes the API server (GHSA-w7rw-fg89-2cjf), Helm chart `home` link stored XSS
+  (GHSA-rxm8-qc6h-3c8h), repository create-with-upsert overwrites a repository
+  without `update` permission (GHSA-mfgm-4p7x-3ccr), ApplicationSet delete API
+  ignores the allowed namespaces (GHSA-rvmf-gjc9-wjgq); medium — `helm.releaseName`
+  evaluated as a template, disclosing repo-server environment variables
+  (GHSA-v2hj-322q-6cg4), Bitbucket Cloud webhook sends stored credentials to a
+  host from the payload (GHSA-q4f6-wc8m-r246), generated Dex config written
+  world-readable (GHSA-8cfq-7w4v-ggm3). Containment table: SKILL.md top.
+- **2026-11-20 backfill** (GHSAs published late for older fixes): ApplicationSet
+  Cluster generator exposes cluster credentials through the
+  `last-applied-configuration` annotation (GHSA-hr74-g9pw-j38m, high, fixed
+  v3.6.0 / v3.5.7 / v3.4.13 / v3.3.19); tar symlink escape in repo-server and CMP
+  extraction (GHSA-rq7v-q562-vwcq, high, fixed v3.6.0 / v3.5.5 / v3.4.11 /
+  v3.3.16); unauthenticated webhook with an empty repository path crashes the API
+  server (GHSA-h67h-99w8-xf8r, fixed v3.1.0); the rest affect 2.x only.
 - **CVE-2026-42880** (critical, advisory published 2026-05-01). `ServerSideDiff`
   combined with `IncludeMutationWebhook=true` leaks Secrets in the rendered diff.
   Patched in v3.3.9 / v3.2.11 (GHSA-3v3m-wc6v-x4x3), but **those builds are
@@ -582,6 +605,9 @@ No feature was demoted in 3.0 → 3.4.
   GHSA-rg3g-4rw9-gqrp). `argocd app diff --server-side-diff` returns Secret
   values from `last-applied-configuration`, no compare-option needed. Fixed
   **v3.4.2 / v3.3.10 / v3.2.12**.
+- **GHSA-jj8j-82j2-7ph7** (medium, 2026-11-20, no CVE). Incomplete fix for
+  CVE-2026-45737: Secret masking was skipped when `last-applied-configuration`
+  is not valid JSON. Fixed **v3.5.1 / v3.4.7 / v3.3.14 / v3.6.0**; 3.2 unpatched.
 - **CVE-2026-45738** (high, advisory published 2026-05-13,
   GHSA-h98r-wv3h-fr38). Stored XSS via application link annotations
   (the `info[].value` / link annotations rendered in the UI) enables a
@@ -649,7 +675,7 @@ Idiomatic in 2.x or early 3.x, but obsolete or actively bad in 3.4.
     `sync.status == OutOfSync` + per-resource health introspection.
 18. **AppSet `applyNestedSelectors: false`.** 3.0 ignores the field —
     no-op now.
-19. **Argo CD 3.3.0 / 3.3.1.** SSA-migration regression. Skip to 3.3.2+.
+19. **Argo CD 3.3.0 / 3.3.1.** SSA-migration regression. 3.3 is EOL: move to 3.4+.
 20. **Argo CD 3.2.0 on monorepos.** Repo-server lock contention bug
     ([#25127](https://github.com/argoproj/argo-cd/pull/25127)); use 3.2.1+.
 21. **`--self-heal-backoff-cooldown-seconds` controller flag.**
@@ -678,11 +704,11 @@ For pasting into team docs:
 - `feat: Enable SkipDryRunOnMissingResource sync option on Application level` — [#22679](https://github.com/argoproj/argo-cd/pull/22679), v3.1.
 - `feat: add enable field for automatedSync` — [#21999](https://github.com/argoproj/argo-cd/pull/21999), v3.1.
 - `feat: add ability to use shallow clone for repositories` — [#24931](https://github.com/argoproj/argo-cd/pull/24931), v3.3.
-- `feat: use impersonation for server operations` — [#26898](https://github.com/argoproj/argo-cd/pull/26898), v3.4.
+- `feat: use impersonation for server operations` — [#26898](https://github.com/argoproj/argo-cd/pull/26898), v3.5.
 - `feat: ApplicationSet watch API` — [#26409](https://github.com/argoproj/argo-cd/pull/26409), v3.4.
 - `feat(hydrator): don't push commits if manifests don't change` — [#25056](https://github.com/argoproj/argo-cd/pull/25056), v3.3.
-- `docs: Promote ApplicationSet in any namespace to stable` — [#27353](https://github.com/argoproj/argo-cd/pull/27353), v3.4.
-- `docs(impersonation): promote feature to beta` — [#27576](https://github.com/argoproj/argo-cd/pull/27576), v3.4.
+- `docs: Promote ApplicationSet in any namespace to stable` — [#27353](https://github.com/argoproj/argo-cd/pull/27353), v3.5.
+- `docs(impersonation): promote feature to beta` — [#27576](https://github.com/argoproj/argo-cd/pull/27576), v3.5.
 - `docs: promote ApplicationSet's Progressive Sync to beta` — [#25122](https://github.com/argoproj/argo-cd/pull/25122), v3.3.
 - `docs: promote server-side diff stable` — [#24138](https://github.com/argoproj/argo-cd/pull/24138), v3.2.
 
@@ -690,21 +716,11 @@ For pasting into team docs:
 
 ## Note on conflicting sources
 
-- ~~The **`3.4-3.5.md` upgrade doc** says impersonation extends to server
-  operations *between* 3.4 and 3.5 … Treat as 3.4 unless GA notes say
-  otherwise.~~ **RESOLVED 2026-07-21 — it is a 3.5 change.** Checked both
-  shipped docs rather than inferring from PR dates: `3.3-3.4.md` at tag
-  **v3.4.5** does not mention impersonation *at all*, while `3.4-3.5.md` at
-  **v3.5.0-rc2** documents it with a full RBAC-verb table. The GA notes did
-  "say otherwise" by staying silent. Note also the prior arithmetic was off —
-  PR #26898 landed 2026-04-02, which is *after* v3.4.0-rc1 (2026-03-16), not
-  four weeks before it.
-- **`feature-maturity.md` lists Source Hydrator as Alpha.** Despite
-  heavy 3.2/3.3/3.4 feature work, no Beta promotion. Plan as Alpha.
+- Impersonation on server operations (#26898) and the Beta promotion (#27576)
+  are **v3.5.0** changes: `3.3-3.4.md` does not mention impersonation, and the
+  feature-maturity table at v3.4.16 still says Alpha.
 - **`CHANGELOG.md` in the repo root is stale** (last entry v2.4.8, July
   2022). Use release notes via `gh release view` and per-version
   upgrade docs.
-- `argo-cd.readthedocs.io` may lag the local clone by hours-to-days.
-  The local clone (last commit 2026-05-05) is the freshest source for
-  v3.4 details. When `master`-branch docs disagree with v3.3.9 release
-  docs, default to the local clone unless you're explicitly on stable.
+- `argo-cd.readthedocs.io/en/stable` is the newest minor, not the one you run.
+  For another line read `/en/release-3.x/` or `git show <tag>:docs/...`.

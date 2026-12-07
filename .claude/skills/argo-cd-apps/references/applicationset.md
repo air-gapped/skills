@@ -1,6 +1,6 @@
 # ApplicationSet reference
 
-Argo CD v3.4 / v3.5 (Sept 2026). Citations under
+Argo CD v3.4 / v3.5 / v3.6. Citations under
 `docs/operator-manual/applicationset/` of the `argoproj/argo-cd` repo.
 
 ## Contents
@@ -27,8 +27,9 @@ Argo CD v3.4 / v3.5 (Sept 2026). Citations under
 | One App per open PR (preview envs)                | `pullRequest`              | Spin up `preview-<N>` namespaces; tear down on PR close.      |
 | Data from a custom CR                             | `clusterDecisionResource`  | OCM / Karmada placement decisions.                            |
 | Data from external HTTP service                   | `plugin`                   | RPC to your service when no built-in generator fits.          |
+| One App per directory/file in an OCI artifact (v3.6+) | `oci`                      | Distribute pre-rendered manifests as versioned artifacts.     |
 
-Source list: `Generators.md` lines 9–18.
+Source list: `Generators.md`.
 
 ## Top-level structure
 
@@ -268,6 +269,9 @@ Pitfalls: cluster Secrets MUST carry `argocd.argoproj.io/secret-type: cluster`
 plus selector labels — without it, Argo CD doesn't recognize the Secret as
 cluster credentials. Default in-cluster secret is auto-included unless
 filtered on the secret-type label.
+
+Cluster Secret annotations reach the template as `metadata.annotations.<key>`;
+from v3.6.0 / v3.5.7 / v3.4.13 the generator withholds `kubectl.kubernetes.io/last-applied-configuration` and Argo CD's own state annotations. On older builds that annotation carries the cluster credentials when the Secret was written by client-side `kubectl apply`: strip it, and never template `metadata.annotations` into a generated Application.
 
 ### Git (directories)
 
@@ -578,10 +582,42 @@ controller**, with a Secret holding the token referenced by the
 behave like other generator failures — AppSet reconcile fails and managed
 Apps don't update. Plan for the plugin's availability to gate App creation.
 
+### OCI (v3.6+)
+
+`Generators-OCI.md`. Git-generator semantics over an OCI artifact: `directories`
+or `files` globs, same `path.*` parameters, `pathParamPrefix`.
+
+```yaml
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - oci:
+        repoURL: oci://registry.example.com/platform
+        revision: ^1.0.0              # tag or semver constraint
+        directories:
+          - path: platform/*
+  template:
+    metadata: { name: '{{.path.basename}}' }
+    spec:
+      project: team-platform
+      source: { repoURL: oci://registry.example.com/platform, targetRevision: ^1.0.0, path: '{{.path.path}}' }
+      destination: { name: prod-eu-1, namespace: '{{.path.basename}}' }
+```
+
+Pitfalls: the generator polls every `requeueAfterSeconds` (default 3 min); only
+GHCR `package` webhooks refresh it early, and a webhook matches a fixed tag
+only when the pushed tag equals `revision` (a semver constraint matches any
+satisfying tag). It does **not** verify cosign signatures, so
+`AppProject.spec.sourceIntegrity` does not cover it. Credentials are the
+repository Secrets used by OCI Applications (`enableOCI: true`).
+
 ## Progressive Sync (`spec.strategy.rollingSync`)
 
 `Progressive-Syncs.md`. **Beta** as of v3.3.0 (formal promotion in release
 notes). Pre-v3.3 docs labeled it Alpha.
+
+**v3.6:** the controller annotates and refreshes every owned Application and waits for all to reconcile before stepping, so steps are slower on large sets; progressive-sync metrics and condition reasons are new.
 
 ### Still must be enabled at the controller
 

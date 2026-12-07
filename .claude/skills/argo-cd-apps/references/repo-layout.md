@@ -1,6 +1,6 @@
 # Repo layout, tool selection, bootstrap
 
-GitOps-repo design choices for an Argo CD v3.4 / v3.5 consumer. Citations
+GitOps-repo design choices for an Argo CD v3.4 / v3.5 / v3.6 consumer. Citations
 are paths relative to the `argoproj/argo-cd` repo root.
 
 ## Contents
@@ -394,7 +394,7 @@ CMP re-runs only on relevant subtree changes.
 
 ## 8. Source Hydrator — rendered manifests in git
 
-Status: **Alpha** (`source-hydrator.md` line 3). API may change.
+Status: **Beta** since v3.5.0 (Alpha through v3.4). API may change.
 
 Flow: **drySource** (templates on `main`) → hydrate (commit-server
 renders) → **syncSource** (rendered YAML on `environments/<env>` branch)

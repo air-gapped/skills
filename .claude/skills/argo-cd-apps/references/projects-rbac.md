@@ -1,6 +1,6 @@
 # Projects, RBAC, multi-tenancy boundaries
 
-App-author view of the security envelope around every `Application`: the `AppProject` CR, RBAC, app/appset-in-any-namespace, sync impersonation, signature verification, secrets hygiene, and supply chain. Targets Argo CD v3.3.9 stable, with v3.4 deltas called out.
+App-author view of the security envelope around every `Application`: the `AppProject` CR, RBAC, app/appset-in-any-namespace, sync impersonation, signature verification, secrets hygiene, and supply chain. Targets Argo CD v3.4–v3.6, with per-version deltas called out.
 
 Sources (paths relative to `argoproj/argo-cd` repo root): `docs/operator-manual/{project-specification.md, project.yaml, app-any-namespace.md, app-sync-using-impersonation.md, rbac.md, secret-management.md, security.md}`, `docs/user-guide/{projects.md, gpg-verification.md, kustomize.md, sync_windows.md, orphaned-resources.md}`.
 
@@ -40,7 +40,7 @@ spec:
 
 ### 1.3 `destinations`
 
-**Rule.** List of `(server | name | namespace)` triples (any combination, all glob-able). Both cluster and namespace are constrained. Same allow + no-deny semantics as `sourceRepos`.
+**Rule.** List of `(server | name | namespace)` triples (any combination, all glob-able). Both cluster and namespace are constrained. Same allow + no-deny semantics as `sourceRepos`. Before v3.6.2 / v3.5.8 / v3.4.14 a single entry that denied one identifier and allowed the other (`name: '!bad'` with an allowed `server`) was still permitted; keep deny entries separate on older builds.
 
 ```yaml
 spec:
@@ -265,9 +265,9 @@ spec:
 
 ---
 
-## 4. ApplicationSets in any namespace (Stable in v3.4)
+## 4. ApplicationSets in any namespace (Stable since v3.5)
 
-Same shape as §3, for `ApplicationSet`. **Stable in v3.4** (#27353). Two gates:
+Same shape as §3, for `ApplicationSet`. **Stable from v3.5.0** (#27353; Beta in v3.4). Two gates:
 
 1. `--applicationset-namespaces=<glob,...>` (or `applicationsetcontroller.namespaces` in `argocd-cmd-params-cm`).
 2. The project allows the templated Applications via `sourceNamespaces`.
@@ -280,7 +280,7 @@ The `ApplicationSet` CR goes in a tenant namespace; the generated `Application`s
 
 Source: `docs/operator-manual/app-sync-using-impersonation.md`.
 
-**Maturity.** v3.3.9: **Alpha** (since v2.13). v3.4: **Beta** — formally graduated by #27576 / commit `3c233ccda` (2026-05-01). v3.4 also extends impersonation to **server operations** (`logs`, `exec`, custom resource actions) per #26898.
+**Maturity.** Alpha through v3.4. **Beta from v3.5.0** (#27576, still on the feature-maturity unstable list on v3.6.4). v3.5.0 also extends impersonation to **server operations** (`logs`, `exec`, custom resource actions) per #26898. v3.6.0 adds `application.sync.impersonation.enforced`.
 
 **Problem.** By default the controller's own SA applies all manifests, so it needs the union of every Application's permissions — typically `cluster-admin`. A malicious tenant who can mutate a `RoleBinding` escalates to that level.
 
@@ -304,9 +304,9 @@ spec:
         defaultServiceAccount: default }     # catch-all — list LAST
 ```
 
-The controller iterates the list **in order** and uses the first match. **No match → sync fails** — always include a sane catch-all last. Cross-namespace SA: `defaultServiceAccount: tenant-meta-ns:team-alpha-deployer`; bare name = SA in destination namespace.
+The controller iterates the list **in order** and uses the first match. **No match → sync fails** (unless `application.sync.impersonation.enforced: "false"` in `argocd-cm`, v3.6+, which falls back to the controller account and removes the isolation) — always include a sane catch-all last. Cross-namespace SA: `defaultServiceAccount: tenant-meta-ns:team-alpha-deployer`; bare name = SA in destination namespace.
 
-**v3.4 server-side scope.** The impersonated SA also serves `argocd app logs`, `argocd app exec`, and Resource Action calls. The SA needs `get`/`list` on `pods`, `pods/log`, `events`, plus action permissions for any `actions/<group>/<kind>/<verb>` exposed.
+**Server-side scope (v3.5+).** The impersonated SA also serves `argocd app logs`, `argocd app exec`, and Resource Action calls. The SA needs `get`/`list` on `pods`, `pods/log`, `events`, plus action permissions for any `actions/<group>/<kind>/<verb>` exposed.
 
 **`destinationServiceAccounts` is keyed by `server` only — not `name`.** Known gap. If you use impersonation, **standardise on `server`** for both `destinations:` and `destinationServiceAccounts:` so matching stays predictable.
 
@@ -373,6 +373,8 @@ Source: `docs/user-guide/gpg-verification.md`.
 
 **Control.** AppProject's `.spec.signatureKeys` list. Non-empty list → sync requires the target Git revision to be signed by one of those keys. Project granularity.
 
+**v3.5+: prefer `spec.sourceIntegrity`.** `signatureKeys` is deprecated and cannot be combined with `sourceIntegrity` on the same project. Per-repo policy: `sourceIntegrity.git.policies[]` with `repos: [{url: <glob>}, {url: "!<glob>"}]` and `gpg: {mode: none|head|strict, keys: [<keyID>]}`. One policy applies per repository; a source no policy matches is not verified. Not verified for ApplicationSets whose Git generator templates `project`, nor for the OCI generator.
+
 **Keyring.** Public keys in cluster-wide `argocd-gpg-keys-cm` ConfigMap (key ID → ASCII-armored block). Manage via `argocd gpg add|list|get|rm` or declaratively. RBAC resource is `gpgkeys`.
 
 **Verification target rules** (lines 39-52):
@@ -388,7 +390,7 @@ Source: `docs/user-guide/gpg-verification.md`.
 - **Helm repos**: GnuPG verification covers Git only. Helm chart provenance is **out of scope** (line 23).
 - `argocd app sync --local` is **blocked** when enforcement is on (line 67).
 
-**No first-class cosign integration as of v3.3.9.** For OCI / cosign artefact verification, run a separate destination-cluster verifier (Kyverno, sigstore-policy-controller). Alternative: source-hydrator pattern where CI signs rendered manifests with GnuPG and Argo CD verifies the standard way.
+**No first-class cosign integration as of v3.6.4.** For OCI / cosign artefact verification, run a separate destination-cluster verifier (Kyverno, sigstore-policy-controller). Alternative: source-hydrator pattern where CI signs rendered manifests with GnuPG and Argo CD verifies the standard way.
 
 **Trust model caveat.** All keys in the keyring are trusted equally — no web-of-trust. Treat key import as sensitive; restrict `gpgkeys, create` to platform admins.
 
@@ -404,7 +406,9 @@ Source: `docs/operator-manual/secret-management.md`.
 
 - **CVE-2026-42880** (critical, advisory published 2026-05-01). `ServerSideDiff` + `IncludeMutationWebhook=true` annotation leaks unmasked Secret data via the project API to any auth user with `applications, get` (which everyone has by default). Patched v3.3.9 / v3.2.11 (GHSA-3v3m-wc6v-x4x3), but that fix is incomplete — **v3.3.9 and v3.2.11 are inside CVE-2026-45737**; do not stop there.
 - **CVE-2026-45737** (medium, advisory published 2026-05-13, GHSA-rg3g-4rw9-gqrp). `argocd app diff --server-side-diff` returns Secret values from `last-applied-configuration` — **no annotation needed**. Fixed **v3.4.2 / v3.3.10 / v3.2.12**.
-- **2026-10-07 batch** — eight advisories, overall floor **v3.5.4 / v3.4.10 / v3.3.15**. CVE-2026-113672 lets a committed `.jsonnet` file read repo-server files, including repo credentials. See SKILL.md for the containment table.
+- **2026-10-07 batch** — eight advisories, floor v3.5.4 / v3.4.10 / v3.3.15, raised by the **2026-11-24 batch** (seven advisories) to **v3.6.3 / v3.5.9 / v3.4.15**; 3.3 gets no patch. CVE-2026-113672 lets a committed `.jsonnet` file read repo-server files, including repo credentials; GHSA-v2hj-322q-6cg4 lets a `helm.releaseName` read repo-server environment variables. See SKILL.md for the containment table.
+- **GHSA-jj8j-82j2-7ph7** (medium, 2026-11-20). Masking of `last-applied-configuration` was skipped when the annotation is not valid JSON, so the CVE-2026-45737 fix leaked in that case. Fixed **v3.5.1 / v3.4.7 / v3.3.14 / v3.6.0**.
+- **GHSA-hr74-g9pw-j38m** (high, 2026-11-20). The ApplicationSet Cluster generator exposed cluster Secret annotations, including `last-applied-configuration`, as template parameters, so a user who can create ApplicationSets could read cluster credentials. Fixed **v3.6.0 / v3.5.7 / v3.4.13 / v3.3.19**; on older builds strip the annotation from cluster Secrets.
 - **CVE-2026-45738** (high, advisory published 2026-05-13, GHSA-h98r-wv3h-fr38). Stored XSS via Application link annotations enables a developer who can edit Application annotations to escalate to admin. Treat user-settable Application annotations as an untrusted UI-injection surface.
 - **CVE-2025-55190** (Sept 2025, critical). Project API token with basic project RBAC could pull repository credentials from `/api/v1/projects/{p}/detailed`. Patched late-Sep 2025.
 
