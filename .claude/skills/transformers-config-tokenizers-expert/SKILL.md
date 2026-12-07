@@ -29,15 +29,10 @@ when_to_use: >-
 
 # Transformers config + tokenizers expert
 
-Target: engineers writing a preflight tool (or a vLLM/sglang operator)
-that must decide, before handing a HuggingFace snapshot to an inference
-engine, *which* files win, *which* tokens are structural, and *which*
-class will actually instantiate.
-
-Almost every major 2026 release has shipped with drift between
-`tokenizer_config.json`, `generation_config.json`, `config.json`, and
-the Rust-backed tokenizer state. The skill exists so a preflight tool
-can answer that drift authoritatively — not guess.
+Decide, before an inference engine loads a HuggingFace snapshot, which
+files win, which tokens are structural, and which tokenizer class
+instantiates. Expect drift between `tokenizer_config.json`,
+`generation_config.json`, `config.json` and the Rust tokenizer state.
 
 ---
 
@@ -85,7 +80,36 @@ Use this table first. Deep dives live in `references/`.
 
 ---
 
-## The precedence cheat sheet (memorize)
+## Preflight procedure
+
+Run on the downloaded snapshot directory before an engine loads it. Import
+with `sys.path.insert(0, "<skill-dir>/references"); import snippets`.
+Steps 1-3 and 5 read JSON only; no tokenizer load, no network.
+
+1. `snippets.cross_ref_files(snapshot)` — each finding is drift. For
+   `EOS_MISMATCH`, predict each engine's stop set with the config-file
+   precedence table below; for `EXTRA_SPECIAL_TOKENS_TYPE`, require
+   transformers ≥ 5.0.
+2. `snippets.version_gate_tokenizer_class(tokenizer_config)` — compare with
+   the engine image's installed transformers.
+3. `snippets.is_turn_marker_eos(snapshot)` — each hit is an EOS id the
+   template emits mid-conversation: the engine stops on turn boundaries, and
+   `skip_special_tokens=False` leaks the marker into output (GLM-5.1).
+4. For "is this token structural?": `snippets.discover_added_tokens(tok, snapshot)`
+   on the loaded tokenizer. Never decide from `all_special_ids` alone.
+5. `snippets.find_nested_quantization_config(config)` — take the quant
+   scheme from every nested path, never from `config["quantization_config"]` alone.
+6. Fix pinned by commit: `snippets.verify_commit_reachable(repo_id, sha)`.
+   `False` (not on `main`, or the repo is unreachable) means the fix is not
+   live; do not assume it.
+
+Done when every `cross_ref_files` finding and every `is_turn_marker_eos`
+hit carries a per-engine consequence (stops correctly, leaks the marker, or
+runs past the turn end) and the transformers version clears step 2.
+
+---
+
+## The precedence cheat sheet
 
 Five sources exist for "is this token structural?" They disagree.
 Reach for them in this order when writing preflight code:
@@ -124,7 +148,7 @@ Full table with file:line per backend: `references/precedence-rules.md`.
 
 ---
 
-## Config-file precedence (memorize)
+## Config-file precedence
 
 For the "which EOS wins" question:
 
@@ -180,7 +204,7 @@ jinja_env.globals["raise_exception"] = raise_exception   # throws TemplateError
 jinja_env.globals["strftime_now"] = strftime_now         # LOCAL TZ, not UTC
 ```
 
-Four gotchas operators hit:
+Four gotchas:
 
 1. **`tojson` defaults to `ensure_ascii=False`** — stdlib Jinja's
    default is `True`. Templates that dump CJK/emoji tool schemas rely
@@ -205,162 +229,54 @@ Four gotchas operators hit:
 
 ## Engine knob precedence (vLLM + sglang)
 
-Short form:
+Predict per engine; the two diverge on every knob. File:line per knob:
+`references/engine-knobs.md`.
 
-- **vLLM `chat_template_kwargs`**: CLI `--default-chat-template-kwargs`
-  → `OpenAIServingChat.__init__` default → `_prepare_extra_chat_template_kwargs`
-  merges with dict-union (request wins) → `safe_apply_chat_template` →
-  `resolve_chat_template_kwargs` **allowlist** filter at
-  `vllm/renderers/hf.py:352-377` → `tokenizer.apply_chat_template(**resolved)`.
-  Allowlist fix PR #27622 shipped in **v0.11.1** (2025-11-18). Pre-v0.11.1
-  silently dropped kwargs for tokenizers whose `apply_chat_template`
-  uses `**kwargs` (Kimi K2).
-- **sglang `chat_template_kwargs`**: literal dict update at
-  `serving_chat.py:524-527`. **No allowlist.** Any key reaches
-  `apply_chat_template`. Closer to pre-27622 vLLM.
-- **vLLM `trust_request_chat_template`**: default `False`. Rejects a
-  per-request `chat_template` (top-level or as a `chat_template_kwargs`
-  key) unless set True; other kwargs pass. Enforced by `validate_chat_template` in
-  `vllm/renderers/online_renderer.py`.
-- **sglang no equivalent**: request kwargs always accepted; only
-  three sites hardcode overrides to `skip_special_tokens=False`
-  (gpt-oss/gemma4 models, `request.tools` present, mistral
-  reasoning_effort).
-- **`adjust_request` (vLLM)**: runs at
-  `render/serving.py:372-383`, reasoning parser first then tool
-  parser. Can mutate `tools`, `stop`, `structured_outputs`,
-  `response_format` before `to_sampling_params`.
-- **sglang has no `adjust_request` analog.** The three hardcoded
-  `skip_special_tokens=False` overrides at `serving_chat.py:306/315/397`
-  are the equivalent.
-- **Stop-token merge**:
-  - vLLM: `update_from_generation_config` at `sampling_params.py:540-560`
-    appends `generation_config.eos_token_id` list to `stop_token_ids`
-    unless `ignore_eos=True`.
-  - sglang: `model_config._get_hf_eos_token_id` at `model_config.py:580-598`
-    unions `hf_config.eos_token_id` and `hf_generation_config.eos_token_id`
-    into `Set[int]`.
-- **Incremental detokenizer word boundaries**: vLLM has fast
-  (`DecodeStream` from `tokenizers`) and slow (`detokenize_incrementally`
-  with `prefix_offset`/`read_offset` diff + U+FFFD guard) paths at
-  `vllm/v1/engine/detokenizer.py` and `vllm/tokenizers/detokenizer_utils.py:98-167`.
-  sglang uses `DetokenizerManager` subprocess with four-offset
-  `DecodeStatus` at `sglang/srt/managers/detokenizer_manager.py:57-63`.
-  sglang #22510 was a **serving_chat.py double-slice bug** (fixed PR
-  #22549, not the detokenizer — despite `skip_special_tokens=False`
-  being a red herring in the initial report).
+| Knob | vLLM | sglang | Detail |
+|---|---|---|---|
+| `chat_template_kwargs` | Request merges over `--default-chat-template-kwargs` (request wins), then an **allowlist** drops keys the template does not declare. Allowlist fix PR #27622 shipped in **v0.11.1**; earlier versions silently dropped every kwarg for tokenizers whose `apply_chat_template` takes `**kwargs` (Kimi K2) | Literal dict update, **no allowlist**: any key reaches `apply_chat_template` | `engine-knobs.md#chat-template-kwargs-allowlist` |
+| Per-request `chat_template` (top level or inside `chat_template_kwargs`) | Rejected unless `--trust-request-chat-template` (default off); other kwargs pass | Always accepted | `engine-knobs.md` (`validate_chat_template`) |
+| Request rewrite before sampling | `adjust_request`: reasoning parser, then tool parser; may change `tools`, `stop`, `structured_outputs`, `response_format` | No hook. Three hardcoded `skip_special_tokens=False` sites: gpt-oss/gemma4 models, `request.tools` present, Mistral `reasoning_effort` | `engine-knobs.md` |
+| Stop tokens | Primary EOS plus the `generation_config.eos_token_id` list appended to `stop_token_ids`, unless `ignore_eos` | Union of `hf_config` and `hf_generation_config` EOS ids | `engine-knobs.md#stop-token-merge` |
+| Streaming detokenizer | Fast `DecodeStream`; slow path diffs `prefix_offset`/`read_offset` with a U+FFFD guard | `DetokenizerManager` subprocess, four offsets | `engine-knobs.md#incremental-detokenizer` |
 
-Deep dive with file:line per knob: `references/engine-knobs.md`.
+Word-fragment chunks on sglang were a `serving_chat.py` double-slice
+(#22510, fixed by PR #22549), not `skip_special_tokens=False`: check the
+sglang version before blaming the detokenizer.
 
 ---
 
 ## Loading a tokenizer is a trust decision, even without `trust_remote_code`
 
-Three 2026 fixes landed in this exact code path. All are reachable from a plain
-`AutoTokenizer.from_pretrained(...)` on a hostile repo, with **no**
-`trust_remote_code`, which is the assumption most preflight code is built on.
+A plain `AutoTokenizer.from_pretrained(...)` on a hostile repo could read
+arbitrary local files (#46279, fixed 5.13.0), hit a ReDoS (#47498, 5.15.0) or
+write outside the target directory on `save_pretrained` (#46191, 5.10.1).
 
-| Fix | Shipped | What a hostile repo could do |
-|---|---|---|
-| **#46279** | v5.13.0 | Put `"vocab_file": "/etc/x"` or `"../x"` in `tokenizer_config.json`; the value was kept and opened verbatim — **arbitrary local file read**. Now the repo-resolved path wins over a config-supplied one for `vocab_file` / `merges_file` / `tokenizer_file`, while an explicit user kwarg is still honoured. |
-| **#47498** | v5.15.0 | Put regex metacharacters in the tokenizer filename; it was passed straight to `re.search()` as a pattern — **ReDoS** via catastrophic backtracking. Now `re.escape()`d. |
-| **#46191** | v5.10.1 | Name a chat template `"../../foo"`; template names became `<name>.jinja` paths under a directory join, so `save_pretrained` **wrote outside the target directory**. Names are now restricted to plain filenames in both `PreTrainedTokenizerBase.save_pretrained` and `ProcessorMixin.save_pretrained`. |
+- **Pin `transformers >= 5.15.0`** explicitly on vLLM ≤ v0.31.0: the engine
+  floor alone resolves to 5.10.4. From v0.31.0 keep the pin inside vLLM's
+  upper bound in `requirements/common.txt`.
+- **Never pin `transformers==5.10.0`**: it is yanked, yet an exact pin
+  installs it and the advisory calls it patched. First real fix: 5.10.1.
+- Treat repo provenance, not the `trust_remote_code` flag, as the boundary.
 
-**Floor: transformers ≥ 5.15.0** clears all three. Check whether the engine's
-floor reaches it before relying on it:
-
-| vLLM | `requirements/common.txt` | Clears |
-|---|---|---|
-| v0.27.0, v0.28.0 | `transformers >= 5.5.3` | none of the three |
-| v0.29.0, v0.30.0 | `transformers >= 5.10.4` | #46191 only |
-| v0.31.0 | `transformers >= 5.10.4, < 5.18.0` | #46191 only |
-| v0.32.0 | `transformers >= 5.16.1, < 5.20.0` | all three |
-
-On vLLM ≤ v0.31.0 an install resolving `transformers` from the engine floor
-alone lands on 5.10.4, leaving the arbitrary-file-read and the ReDoS open:
-**pin transformers explicitly at ≥ 5.15.0** there. From v0.31.0 the requirement
-also carries an **upper bound**; keep any explicit pin inside it or the resolver
-rejects the combination.
-
-The version vLLM tests is a third number in a different file, and only
-`common.txt` binds an install:
-
-| File | v0.32.0 | What it governs |
-|---|---|---|
-| `requirements/common.txt` | `transformers >= 5.16.1, < 5.20.0` | what `pip install vllm` **enforces** |
-| `requirements/test/{cuda,cpu,rocm}.txt` | `transformers==5.19.0` | what **CI validates** |
-
-A release-note line "Transformers bumped to X" can name the **test pin**, not
-the floor (v0.28.0 and v0.31.0 both did). Read both files at the tag you deploy,
-and prefer the test-pin version: it is inside the cap and it is the one CI ran.
-
-Two traps in the third fix's version numbers, both of which point the wrong way:
-
-- The advisory records `first_patched_version: 5.10.0`, and **5.10.0 is yanked
-  on PyPI** — its own yank reason reads *"We pushed from a week old main branch
-  … mostly it is missing a bunch of fixes!"*. A resolver picking the latest will
-  skip it, **but `transformers==5.10.0` pinned exactly still installs**, because
-  pip honours an exact pin over a yank. An air-gapped mirror built from a pinned
-  requirements file is exactly where that happens, and the advisory will tell
-  you that version is patched. The first installable fix is **5.10.1**.
-- vLLM's `>= 5.10.4` clears this one comfortably, which is why it is the only
-  one of the three the engine floor covers.
-
-The operational point is narrower than "untrusted models are dangerous". The
-`trust_remote_code` flag is the control everyone reaches for, and none of these
-three needed it. Treat **repo provenance**, not the flag, as the boundary — the
-same conclusion `vllm-configuration` reaches from the opposite direction, where
-a loader passed an inert `trust_remote_code` onward and executed model code with
-it set to `False`.
+Per-version floor table, CI test pin vs install floor, and the yank detail:
+`references/loading-security.md`.
 
 ## Hall of shame (verified 2026)
 
-Pre-loaded real incidents. Each entry in `references/hall-of-shame.md`
-has the exact file(s), token IDs, and — where known — the bead ID or
-commit SHA. Summary:
+Real incidents; token IDs, files and commit SHAs in
+`references/hall-of-shame.md` at the anchor given.
 
-- **GLM-5.1** — three-ID EOS `[154820, 154827, 154829]` in
-  `generation_config.json`. IDs 154827/154829 are
-  `<|user|>` / `<|observation|>` turn primers. Engines unioning this
-  list stop on turn boundaries; `skip_special_tokens=False` leaks
-  them into output. `extra_special_tokens` as **list**, not dict.
-  `TokenizersBackend` class name — fails import on transformers `<5.0`.
-- **GLM-5.1-FP8 orphan-commit trap** — patch SHA `6ad52ee` not
-  reachable from `refs/heads/main` (`a92f8155`). Users assume fix is
-  live; it isn't. Verification requires checking `/refs` on HF API.
-- **Gemma-4-26B-A4B-it** — multi-ID EOS `[1, 106, 50]`. `added_tokens_decoder`
-  absent from `tokenizer_config.json` (lives in LFS `tokenizer.json`).
-  Separate `chat_template.jinja` not auto-loaded by transformers 5.5.0
-  (issue #45205). Scalar-null serialization bug in `format_argument`
-  macro renders `None` not `null`.
-- **Kimi-K2.6 half-fix** — `config.json` + `generation_config.json`
-  flipped EOS to 163586 (`<|im_end|>`); `tokenizer_config.json` kept
-  `[EOS]` (163585). vLLM reads tokenizer_config, sglang reads
-  generation_config. Different engines stop on different tokens.
-  No `tokenizer.json`; `tiktoken` package required.
-- **Kimi-K2.6 nested-config trap** — `quantization_config` lives at
-  `config["text_config"]["quantization_config"]`, NOT top-level. Top
-  has only `dtype: bfloat16` and an empty/absent quant block. A
-  reader that grabs `config["quantization_config"]` returns `{}` and
-  concludes "BF16, no quantization" — wrong. Reality:
-  `compressed-tensors`, `num_bits: 4`, `group_size: 32`, `format:
-  pack-quantized` (W4A16 routed-MoE INT4 with BF16 carve-outs for
-  `lm_head`, `self_attn.*`, `shared_experts.*`, dense MLP). Total
-  checkpoint 595 GB ≠ ~1 TB BF16. **Always walk nested keys** —
-  `text_config`, `vision_config`, `audio_config`, `language_config`
-  are common multimodal/MoE homes. Same trap on K2.5 (same nesting),
-  Llama-4 vision configs, GLM-4V, Qwen3-VL.
-- **Qwen3-0.6B** — `<|im_end|>` is simultaneously turn terminator AND
-  EOS. Qwen3.5-**Base** flips EOS to `<|endoftext|>` — preflight
-  hardcoding `<|im_end|>` emits runaway completions on base variants.
-- **DeepSeek-V3** — added tokens live only in `tokenizer.json` (7.85
-  MB LFS). `tokenizer_config.json` has no `added_tokens_decoder`.
-  `<think>`/`</think>` on R1 live only in `chat_template.jinja`, not
-  as added tokens.
-- **Phi-4 inversion** — EOS `<|im_end|>`, BOS `<|endoftext|>`.
-  Opposite of Qwen-Base. Don't regex on string.
-
-Full incidents with citations: `references/hall-of-shame.md`.
+| Model | Trap | Preflight check | Anchor |
+|---|---|---|---|
+| GLM-5.1 | EOS `[154820, 154827, 154829]`: 154827/154829 are `<\|user\|>`/`<\|observation\|>` turn primers; engines stop on turn boundaries, `skip_special_tokens=False` leaks them. `extra_special_tokens` is a **list**; `TokenizersBackend` fails import on transformers < 5.0 | `is_turn_marker_eos`, `cross_ref_files` | `#glm-5-1-three-id-eos` |
+| GLM-5.1-FP8 | Patch SHA `6ad52ee` not reachable from `main` (`a92f8155`): the fix is not live | `verify_commit_reachable` against HF `/refs` | `#glm-5-1-ap-45` |
+| Gemma-4-26B-A4B-it | EOS `[1, 106, 50]`; `added_tokens_decoder` only in LFS `tokenizer.json`; sidecar `chat_template.jinja` not loaded by 5.5.0 (#45205); `format_argument` renders `None`, not `null` | `cross_ref_files`, render a tool call | `#gemma-4-ap-45` |
+| Kimi-K2.6 | EOS split: generation_config 163586 (`<\|im_end\|>`), tokenizer_config `[EOS]` 163585. vLLM (default `--generation-config auto`) and sglang stop on 163586; vLLM `--generation-config vllm` or a tokenizer-only reader stops on `[EOS]` alone and runs past the turn end. No `tokenizer.json`; needs `tiktoken` | `cross_ref_files` | `#kimi-k2-6-half-fix` |
+| Kimi-K2.6 | `quantization_config` under `text_config`; top level looks BF16, reality is W4A16 compressed-tensors | `find_nested_quantization_config` | `#kimi-k2-6-nested-quant` |
+| Qwen3 | `<\|im_end\|>` is EOS and turn terminator; Qwen3.5-**Base** flips EOS to `<\|endoftext\|>`, so a hardcoded `<\|im_end\|>` runs away on base variants | resolve EOS per snapshot, never hardcode | `#qwen3-im-end` |
+| DeepSeek-V3 / R1 | Added tokens only in `tokenizer.json` (7.85 MB LFS); R1's `<think>`/`</think>` only in `chat_template.jinja` | `discover_added_tokens` with `snapshot_dir` | `#deepseek-added-tokens` |
+| Phi-4 | EOS `<\|im_end\|>`, BOS `<\|endoftext\|>`, the inverse of Qwen-Base; never infer the role from the string | read ids from config | `#phi-4-inversion` |
 
 ---
 
@@ -392,4 +308,5 @@ questions:
 - `references/engine-knobs.md` — vLLM + sglang tokenizer-adjacent flags
 - `references/hall-of-shame.md` — verified 2026 incidents
 - `references/snippets.py` — drop-in preflight Python
+- `references/loading-security.md` — tokenizer-path CVE fixes, transformers pin per vLLM release
 - `references/sources.md` — dated external references (freshen target)

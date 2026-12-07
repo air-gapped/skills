@@ -51,7 +51,8 @@ refs).
 | https://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/openai/chat_completion/serving.py | OpenAIServingChat init, request flow | 2026-09-15 |
 | https://github.com/vllm-project/vllm/blob/main/vllm/renderers/online_renderer.py | trust_request_chat_template enforcement (`validate_chat_template`); `ChatTemplateConfig` lives in `vllm/renderers/chat_utils/chat_template.py`. `entrypoints/chat_utils.py` moved to `renderers/chat_utils.py` in #60522 (v0.32.0) and was split into a package on `main` after it | 2026-10-27 |
 | https://github.com/vllm-project/vllm/blob/main/vllm/renderers/hf.py | safe_apply_chat_template, resolve_chat_template_kwargs allowlist | 2026-09-15 |
-| https://github.com/vllm-project/vllm/blob/main/vllm/sampling_params.py | update_from_generation_config stop-token merge | 2026-09-15 |
+| https://github.com/vllm-project/vllm/blob/main/vllm/sampling_params.py | update_from_generation_config stop-token merge: primary EOS kept, generation_config list appended to `stop_token_ids` (Kimi-K2.6 half-fix row; read at main 76433bbb30, 2026-11-25, where the method sits at lines 810-838) | 2026-12-07 |
+| https://github.com/vllm-project/vllm/blob/main/vllm/config/model.py | `generation_config: str = "auto"` default; `"vllm"` drops the model's generation_config.json (Kimi-K2.6 half-fix row; main 76433bbb30) | 2026-12-07 |
 | https://github.com/vllm-project/vllm/blob/main/vllm/v1/engine/input_processor.py | generation_config EOS merge call site | 2026-09-15 |
 | https://github.com/vllm-project/vllm/blob/main/vllm/v1/engine/detokenizer.py | Fast/slow incremental detokenizer | 2026-09-15 |
 | https://github.com/vllm-project/vllm/blob/main/vllm/tokenizers/detokenizer_utils.py | detokenize_incrementally word-boundary logic | 2026-09-15 |

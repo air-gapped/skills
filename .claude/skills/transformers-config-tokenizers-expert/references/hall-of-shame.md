@@ -258,7 +258,8 @@ K2.6 flipped `config.json` + `generation_config.json` to **163586**
 
 | Engine / tool | Reads | Stops on |
 |---|---|---|
-| vLLM | `tokenizer_config.json` | 163585 (`[EOS]`) — template never emits this |
+| vLLM, `--generation-config auto` (default) | primary EOS from `tokenizer_config.json`, plus `generation_config.json` list into `stop_token_ids` | 163585 and 163586 — stops correctly on `<\|im_end\|>` |
+| vLLM, `--generation-config vllm` | `tokenizer_config.json` only | 163585 (`[EOS]`) — template never emits this; runaway generation |
 | sglang | `generation_config.json` + `config.json` | 163586 (`<|im_end|>`) — correct |
 | `transformers.apply_chat_template` render | `tokenizer_config.json` | Renders `[EOS]` literal |
 
@@ -318,7 +319,25 @@ markers. Cross-reference against the engine's parser source.
 
 ---
 
-## Qwen3 family — `<|im_end|>` dual role + base flip
+## Kimi-K2.6 — nested quantization config {#kimi-k2-6-nested-quant}
+
+`quantization_config` lives at
+`config["text_config"]["quantization_config"]`, NOT top-level. Top
+has only `dtype: bfloat16` and an empty/absent quant block. A
+reader that grabs `config["quantization_config"]` returns `{}` and
+concludes "BF16, no quantization" — wrong. Reality:
+`compressed-tensors`, `num_bits: 4`, `group_size: 32`, `format:
+pack-quantized` (W4A16 routed-MoE INT4 with BF16 carve-outs for
+`lm_head`, `self_attn.*`, `shared_experts.*`, dense MLP). Total
+checkpoint 595 GB ≠ ~1 TB BF16. **Always walk nested keys** —
+`text_config`, `vision_config`, `audio_config`, `language_config`
+are common multimodal/MoE homes. Same trap on K2.5 (same nesting),
+Llama-4 vision configs, GLM-4V, Qwen3-VL. Detect with
+`snippets.find_nested_quantization_config`.
+
+---
+
+## Qwen3 family — `<|im_end|>` dual role + base flip {#qwen3-im-end}
 
 **Verified repos:** `Qwen/Qwen3-0.6B`, `Qwen/Qwen3.5-35B-A3B-Base`
 
@@ -378,7 +397,7 @@ required params are missing. BFCL distinguishes this case via
 
 ---
 
-## DeepSeek — added tokens in tokenizer.json only
+## DeepSeek — added tokens in tokenizer.json only {#deepseek-added-tokens}
 
 **Repos:** `deepseek-ai/DeepSeek-V3`, `deepseek-ai/DeepSeek-R1`
 **Tokenizer class:** `LlamaTokenizerFast` → `TokenizersBackend`
@@ -445,7 +464,7 @@ markers returns empty on R1. Extraction logic must also parse
 
 ---
 
-## Phi-4 — inverted BOS/EOS
+## Phi-4 — inverted BOS/EOS {#phi-4-inversion}
 
 **Repo:** `microsoft/phi-4`
 **Tokenizer class:** `GPT2Tokenizer`

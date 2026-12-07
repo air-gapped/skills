@@ -104,6 +104,19 @@ in a single atomic iteration, plus what each pass actually changed.
   symbol rather than a transformers one. Do not cite it as a transformers
   attribute without resolving it there first.
 
+## Resolved — 2026-12-07 (improve pass)
+
+- SKILL.md 395 -> 312 lines. The tokenizer-loading security detail moved to
+  `references/loading-security.md` (heading kept in SKILL.md; another skill
+  links it). The engine-knob digest and the incident list became tables
+  with anchors; the Kimi-K2.6 nested-quantization trap moved into
+  `hall-of-shame.md`.
+- Corrected the Kimi-K2.6 half-fix row: with the default
+  `--generation-config auto`, vLLM stops on both 163585 and 163586; only
+  `--generation-config vllm` or a tokenizer-only reader misses `<|im_end|>`.
+- Added an ordered preflight procedure over `snippets.py` with a done
+  condition.
+
 ## Open
 
 _None._ Nothing here is waiting on an absent ruling, credential, release, or
