@@ -1,8 +1,11 @@
 {
   "date": "2026-12-08",
-  "content_hash": "13122234b09265ef",
+  "content_hash": "0f0c870aa0b662fe",
   "cases": [
-    "05-sse-chat-stops-streaming-after-hardening"
+    "01-need-run-crowdsec-bouncer-jwt",
+    "04-render-endpoint-standalone-v2-chain",
+    "05-sse-chat-stops-streaming-after-hardening",
+    "06-where-to-cap-embeddings-multi-replica"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,16 +14,46 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "05-sse-chat-stops-streaming-after-hardening": "haiku"
+    "01-need-run-crowdsec-bouncer-jwt": "haiku",
+    "04-render-endpoint-standalone-v2-chain": "haiku",
+    "05-sse-chat-stops-streaming-after-hardening": "haiku",
+    "06-where-to-cap-embeddings-multi-replica": "sonnet"
   },
-  "with_skill": 0.7222,
-  "without_skill": 0.4444,
+  "with_skill": 0.7639,
+  "without_skill": 0.6667,
   "without_from": "this run",
   "baselines": {
     "05-sse-chat-stops-streaming-after-hardening": {
-      "score": 0.4444,
+      "score": 0.5556,
       "id": "bf0b8c1f5c95",
       "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "01-need-run-crowdsec-bouncer-jwt": {
+      "score": 0.6667,
+      "id": "91b2359d4dce",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "04-render-endpoint-standalone-v2-chain": {
+      "score": 0.6667,
+      "id": "7ccdc26f47cb",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "06-where-to-cap-embeddings-multi-replica": {
+      "score": 0.7778,
+      "id": "9bdf426a48ca",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
