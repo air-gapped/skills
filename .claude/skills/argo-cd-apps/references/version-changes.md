@@ -513,6 +513,31 @@ broader RBAC than before:
 
 Custom resource actions may need more. No action if impersonation is off. Impersonation was promoted Alpha → Beta in this release (#27576); v3.6 adds `application.sync.impersonation.enforced` (see § v3.6).
 
+### Deprecated: GnuPG signature verification, replaced by Source Integrity
+
+`.spec.signatureKeys` on `AppProject` and `argocd proj add-signature-key` /
+`remove-signature-key` are deprecated in favour of `sourceIntegrity`. The
+hydrator enforces the project's `sourceIntegrity` policy on the dry source
+(Alpha, v3.5.0).
+
+### Deprecated: `--repo-server-strict-tls`
+
+Use `--repo-server-ca-cert-path`. Repo-server also gains opt-in mTLS via an
+`argocd-repo-server-mtls` Secret.
+
+### Regressions on 3.5: `valueFiles` globs, `oci://` with `manifest-generate-paths`
+
+A `valueFiles` glob such as `*.yaml` renders nothing on v3.5.0–v3.5.4
+([#29069](https://github.com/argoproj/argo-cd/issues/29069), open). v3.5.10
+expands globs for local and `$ref` files only (never for remote URLs), later
+matches override earlier ones, and a pattern that matches nothing is an error
+unless `ignoreMissingValueFiles` is set — list files explicitly if a glob
+misbehaves. An `oci://` source combined with the
+`argocd.argoproj.io/manifest-generate-paths` annotation flapped the Application
+to Unknown with `unsupported scheme "oci"`
+([#29058](https://github.com/argoproj/argo-cd/issues/29058)); fixed in **v3.6.0**
+and in no 3.5.x release.
+
 ### Behavioural: SSH `known_hosts` now sourced from the ConfigMap for credential-less repos
 
 `go-git` moved to v5.19.x, which tightens host-key verification. Argo CD now
@@ -567,7 +592,9 @@ git-history promotion commits.
 | Multi-source Applications | Stable (since 2.6) | Stable | n/a |
 | App-in-any-namespace | Stable | Stable | n/a |
 
-No feature was demoted in 3.0 → 3.6. Status columns are 3.0 and 3.4; v3.5.0 promoted Source Hydrator and Service Account Impersonation to Beta, and v3.6 added no maturity change.
+No feature was demoted in 3.0 → 3.6. Status columns are 3.0 and 3.4; v3.5.0 promoted Source Hydrator and Service Account Impersonation to Beta, and v3.6 added no maturity change. None of the Beta features is GA on v3.6.4.
+
+Not in the table: hydrator dry-source signature verification (`sourceIntegrity`) is **Alpha** (v3.5.0), GPG signing of hydrated commits is **Alpha** (v3.6.0), and the ApplicationSet Web UI is **Alpha** (v3.5.0). OCI sources shipped labelled Beta in v3.1 (#18646) and have never been listed on the feature-maturity page.
 
 ---
 
@@ -599,15 +626,21 @@ No feature was demoted in 3.0 → 3.6. Status columns are 3.0 and 3.4; v3.5.0 pr
   server (GHSA-h67h-99w8-xf8r, fixed v3.1.0); the rest affect 2.x only.
 - **CVE-2026-42880** (critical, advisory published 2026-05-01). `ServerSideDiff`
   combined with `IncludeMutationWebhook=true` leaks Secrets in the rendered diff.
-  Patched in v3.3.9 / v3.2.11 (GHSA-3v3m-wc6v-x4x3), but **those builds are
-  inside CVE-2026-45737** — the fix was incomplete.
+  Affects 3.2.0 – 3.3.8. Patched in v3.3.9 / v3.2.11 (GHSA-3v3m-wc6v-x4x3), but
+  **those builds are inside CVE-2026-45737** — the advisory says "the original
+  fix for GHSA-3v3m-wc6v-x4x3 is incomplete".
 - **CVE-2026-45737** (medium, advisory published 2026-05-13,
   GHSA-rg3g-4rw9-gqrp). `argocd app diff --server-side-diff` returns Secret
-  values from `last-applied-configuration`, no compare-option needed. Fixed
-  **v3.4.2 / v3.3.10 / v3.2.12**.
+  values from `last-applied-configuration`, no compare-option needed. Affects
+  3.2.0 – 3.2.11, 3.3.9, 3.4.1. Fixed **v3.4.2 / v3.3.10 / v3.2.12**. Mechanism:
+  the first fix masked top-level Secret data on `live` only, while server-side
+  dry-run returns the annotation on `predictedLive` too.
 - **GHSA-jj8j-82j2-7ph7** (medium, 2026-11-20, no CVE). Incomplete fix for
   CVE-2026-45737: Secret masking was skipped when `last-applied-configuration`
-  is not valid JSON. Fixed **v3.5.1 / v3.4.7 / v3.3.14 / v3.6.0**; 3.2 unpatched.
+  is not valid JSON, so any Application viewer reads the plaintext. Affects
+  3.2.12+, 3.3.10 – 3.3.13, 3.4.2 – 3.4.6, 3.5.0. Fixed **v3.5.1 / v3.4.7 /
+  v3.3.14 / v3.6.0**; 3.2 unpatched. Until upgraded, remove the annotation or
+  manage the Secret with server-side apply.
 - **CVE-2026-45738** (high, advisory published 2026-05-13,
   GHSA-h98r-wv3h-fr38). Stored XSS via application link annotations
   (the `info[].value` / link annotations rendered in the UI) enables a
@@ -629,7 +662,7 @@ Supply-chain context (operator-side, mention in audits):
 
 ---
 
-## Things to drop now (May 2026)
+## Things to drop now
 
 Idiomatic in 2.x or early 3.x, but obsolete or actively bad in 3.4.
 

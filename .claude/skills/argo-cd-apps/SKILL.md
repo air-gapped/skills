@@ -49,33 +49,6 @@ patch: move them to 3.4+. Below the floor, the paths an app author can reach:
 The three October repo-server paths also accept uploads via `argocd app diff --local
 --server-side-generate`, which needs only `applications, get`.
 
-**Before upgrading to 3.5 or later, read these three.** All still apply on
-v3.5.10 and v3.6.4:
-
-- **A Secret data-loss regression is open.** `RespectIgnoreDifferences=true`
-  plus a key-level `ignoreDifferences` rule on a Secret that renders
-  `stringData` now drops the **entire `data` map** on sync
-  ([#29644](https://github.com/argoproj/argo-cd/issues/29644), OPEN). It is a
-  regression from #27136, present on the 3.3, 3.4, 3.5 and 3.6 lines; the fix PR
-  is unmerged, so no release through v3.6.4 carries it. Self-heal then
-  re-applies the key-less manifest forever. If you ignore individual Secret
-  keys, check this before you sync.
-- **Helm 4 can change your rendered manifests with no chart or values edit.**
-  v3.5.0 and later bundle Helm 4.2.x or newer, whose `null` coalescing differs
-  from the Helm 3 that v3.4 bundles: a `null` chart default is now dropped, and a
-  `null` you set over a `null` chart default is now kept. A template that
-  renders a whole map with `toYaml`, iterates it with `range` or tests it with
-  `hasKey` can render differently ([#29068](https://github.com/argoproj/argo-cd/issues/29068),
-  open). Argo CD drops explicit `null`s of known kinds before diffing; the
-  visible effect is an OutOfSync that one sync clears. Pre-render your charts
-  with Helm 4 and diff against the Helm 3 render before the bump. `spec.source.helm.version`
-  is ignored from 3.5.
-- **Plain-HTTP OCI registries need an explicit flag** under Helm 4:
-  `--insecure-oci-force-http`, or `insecureOCIForceHttp: "true"` on the repo
-  secret. Documented limitation: combining it with
-  `--insecure-skip-server-verification` makes Helm 4 silently drop
-  `--plain-http`, with no workaround when both are legitimately required.
-
 Cited file paths in references/ are relative to a local clone of
 `argoproj/argo-cd` (e.g. `docs/user-guide/best_practices.md`). Without a local
 clone, fetch the same content via
@@ -100,39 +73,27 @@ https://github.com/argoproj/argo-cd at the matching path.
 | App stuck deleting / `ComparisonError` / `SyncFailed` | `references/troubleshooting.md` |
 | Upgrading 3.x → 3.y, deprecations, "what to drop" | `references/version-changes.md` |
 
-## Critical gotchas (May 2026)
+## Critical gotchas
 
-### 1. ServerSideDiff leaks Secrets — three advisories, each earlier fix incomplete
+### 1. Server-Side Diff leaks Secrets — floor v3.5.1 / v3.4.7 / v3.3.14
 
-**Floor for the whole series: v3.5.1 / v3.4.7 / v3.3.14** (v3.6.0 on its line; 3.2
-was never patched for the third). Anything below is exposed. The overall floor is
+Three advisories, each fixing the previous one incompletely (v3.6.0 on its line;
+3.2 was never patched for the third). Per-advisory ranges and fixes:
+`references/version-changes.md` § CVE callouts. The overall security floor is
 higher — see the top.
 
-| CVE | Published | Affected | Fixed in | Trigger |
-|-----|-----------|----------|----------|---------|
-| CVE-2026-42880 (**critical**) | 2026-05-01 | 3.2.0 – 3.3.8 | 3.3.9 / 3.2.11 | `ServerSideDiff` + the `IncludeMutationWebhook=true` compare-option |
-| CVE-2026-45737 (medium) | 2026-05-13 | 3.2.0 – 3.2.11, **3.3.9**, **3.4.1** | **3.4.2 / 3.3.10 / 3.2.12** | `argocd app diff --server-side-diff` — **no annotation needed** |
-| GHSA-jj8j-82j2-7ph7 (medium, no CVE) | 2026-11-20 | 3.2.12+, 3.3.10 – 3.3.13, 3.4.2 – 3.4.6, 3.5.0 | **3.5.1 / 3.4.7 / 3.3.14** | A Secret whose `last-applied-configuration` is not valid JSON skips masking; any Application viewer reads the plaintext. Remove the annotation or manage the Secret with server-side apply |
-
-**The trap: 3.3.9 and 3.2.11 are the remediation for the first CVE and are
-inside the second.** The advisory says so outright — "the original fix for
-GHSA-3v3m-wc6v-x4x3 is incomplete". Upgrading to the number the critical
-advisory names lands on a vulnerable build.
-
-The second is not a narrower rerun of the first. It needs **no compare-option**:
-the fix masked top-level Secret data but not the copy embedded in
-`kubectl.kubernetes.io/last-applied-configuration`, which any Secret previously
-written by *client-side* apply still carries. Server-side dry-run returns that
-annotation on `predictedLive`, and the masking only rewrote `live`. So a cluster
-that never set `IncludeMutationWebhook=true` is still exposed, and anyone who
-can run `argocd app diff --server-side-diff` sees the values.
-
-**Therefore stripping the annotation is not a mitigation for the second CVE** —
-it only closes the first. Below the floor, the containment is to restrict who
-holds `applications, get` and who can run `app diff`, and to re-apply affected
-Secrets server-side so the annotation stops carrying plaintext. Strip
-`IncludeMutationWebhook=true` anyway and block it in CI with
-`kubeconform`/conftest; it is a footgun independent of patch level.
+- **Below the floor, no annotation is needed.** Anyone holding
+  `applications, get` can run `argocd app diff --server-side-diff` and read
+  Secret values from the `kubectl.kubernetes.io/last-applied-configuration`
+  copy that any Secret written by client-side apply carries.
+- **Never stop at v3.3.9 / v3.2.11.** They fix the critical CVE-2026-42880
+  (`IncludeMutationWebhook=true`) and are inside CVE-2026-45737.
+- **Stripping `IncludeMutationWebhook=true` closes only the first.** Strip it
+  anyway and block it in CI with `kubeconform`/conftest; it is a footgun at any
+  patch level.
+- **Containment until upgraded:** restrict who holds `applications, get` and
+  who can run `app diff`; re-apply affected Secrets server-side so the
+  annotation stops carrying plaintext.
 
 **Bundled checker — `scripts/check-serversidediff-exposure.py`.** Runs both
 checks, because neither alone decides it:
@@ -148,14 +109,9 @@ none of which parse standalone. Exit 1 on any exposure, so it drops into CI as
 is. A clean manifest scan with no `--version` prints a warning rather than a
 pass, because it proves nothing about the annotation-free CVE.
 
-Also on this line: **CVE-2026-45738** (high, 2026-05-13) — stored XSS in
-application **link annotations**, escalating a developer who can edit an
-Application to admin. Affects `< 3.0.0` only, so any 3.x is clear; it matters
-when advising anyone still on 2.x.
-
 ### 2. Argo CD v3.0 flipped seven defaults — don't write apps as if on v2
 
-In May 2026 assume v3.x semantics:
+Assume v3.x semantics:
 
 - **Resource tracking is annotation-based by default**, not labels. Don't add
   `app.kubernetes.io/instance` overrides expecting them to track ownership.
@@ -177,8 +133,9 @@ Full list with PRs: `references/version-changes.md` § v3.0.
 
 3.3.0 forced the `kubectl-client-side-apply` → SSA field-manager rewrite, broke
 many real apps, and required `ClientSideApplyMigration=false` as a temp
-workaround. **3.3.2 fixed it** (2026-02). Operators should be on 3.3.2+ before
-publishing on this cluster.
+workaround. **3.3.2 fixed it.** 3.3 is out of support, so move a 3.3 cluster to
+3.4+; while it stays on 3.3 it must run 3.3.2 or later. Remove any
+`ClientSideApplyMigration=false` override once past 3.3.1.
 
 When Argo CD manages itself, the meta-Application needs
 `ServerSideApply=true` in `syncOptions` because the ApplicationSet CRD
@@ -188,8 +145,7 @@ exceeds the 262 144-byte client-side-apply annotation limit.
 
 Alpha through v3.4, promoted to Beta in v3.5.0. Beta is not a stability
 guarantee: `spec.sourceHydrator` remains on the feature-maturity table's
-unstable list, so treat long-lived automation against it as something you may
-have to migrate.
+unstable list, so plan to migrate long-lived automation built on it.
 
 **Manifest signing changed hands in v3.5.** The GnuPG path — `.spec.signatureKeys`
 on `AppProject`, plus `argocd proj add-signature-key` / `remove-signature-key` —
@@ -222,56 +178,44 @@ The official guidance — `docs/operator-manual/cluster-bootstrapping.md` line 7
 Git directory generator over a parent Application that points at child
 Applications.
 
-## v3.4 → v3.5 breaking changes (upgrade guide)
+## Upgrading between minors
 
-Beyond the three hazards at the top, the official 3.4→3.5 upgrade guide lists:
+Before any 3.x → 3.y bump, read the target minor's section of
+`references/version-changes.md`; it also holds the maturity table and every
+advisory. What breaks existing manifests or clients:
 
-| Change | What it breaks |
+| Bump | Breaks |
 |---|---|
-| **GnuPG replaced by Source Integrity** | `.spec.signatureKeys` on `AppProject` and `argocd proj add-signature-key` / `remove-signature-key` are deprecated in favour of `sourceIntegrity`. |
-| **Impersonation now covers all API-server actions** | Previously sync-only. Viewing logs, deleting resources and running resource actions now impersonate too, so the service account's RBAC must cover them or those actions start failing. |
-| **gRPC `EventList` type changed** | `ListResourceEvents` (Application, ApplicationSet) and `ListEvents` (Project) return Argo CD's own type, not the Kubernetes one. Regenerate custom gRPC clients. REST/JSON is unaffected. |
-| **React 19 in the UI** | UI extensions must be rebuilt to externalize `react/jsx-runtime`, or fail with `Extension <name>.js failed to load: TypeError: Cannot read properties of undefined`. |
-| `--repo-server-strict-tls` deprecated | Use `--repo-server-ca-cert-path`. Repo-server also gains opt-in mTLS via an `argocd-repo-server-mtls` Secret. |
+| any → 3.4.1+ | Cluster generators selecting on Kubernetes version must use `argocd.argoproj.io/kubernetes-version` in `vMajor.Minor.Patch` form |
+| 3.4 → 3.5 | GnuPG signature keys deprecated for Source Integrity; impersonation covers every API-server action (widen the service accounts' RBAC); gRPC `EventList` type changed (regenerate gRPC clients); UI extensions need a React 19 rebuild; Helm 4 (the three hazards below) |
+| 3.5 → 3.6 | `ServerSideApply=true` turns on Server-Side Diff; resources filtered out by `resource.selectors` are no longer applied (v3.6.4); any `--local-include` replaces the default include set |
 
-**From v3.4.1, an ApplicationSet change that is easy to miss.** Helm 3.19.0
-changed how the cluster version is interpreted, so Cluster Generators that
-select on Kubernetes version and use `argocd.argoproj.io/auto-label-cluster-info`
-must move to **`argocd.argoproj.io/kubernetes-version`** in
-`vMajor.Minor.Patch` form, not the old `Major.Minor`.
+**Before upgrading to 3.5 or later, read these three.** All still apply on
+v3.5.10 and v3.6.4:
 
-**Feature maturity — none of these is GA** (unchanged on v3.6.4). Source Hydrator
-went Alpha → **Beta** in v3.5.0, sync impersonation went → **Beta** in v3.5.0
-(Alpha through v3.4), and Progressive Sync has been **Beta since v3.3.0**. Hydrator
-dry-source signature verification is **Alpha** (v3.5.0), as is GPG signing of
-hydrated commits (v3.6.0). ApplicationSet in any namespace is **stable**. OCI
-sources are absent from the maturity table entirely, which is the closest thing
-to unqualified status they have. The ApplicationSet Web UI is **Alpha** (v3.5.0).
-
-## v3.5 → v3.6 changes (upgrade guide)
-
-| Change | What to do |
-|---|---|
-| **`ServerSideApply=true` now turns on Server-Side Diff**; Structured-Merge Diff is removed | Expect extra kube-apiserver dry-run load and webhook rejections surfacing as diff errors. Opt an app out with `argocd.argoproj.io/compare-options: ServerSideDiff=false`. |
-| **Resources filtered out by `resource.selectors` are no longer applied** (v3.6.4) | They were applied but never watched, so they stayed OutOfSync. They are now excluded from the target state with an `ExcludedResourceWarning`; existing ones stay in the cluster unpruned. Change labels or the selector to keep managing one. |
-| **`argocd app diff --local --server-side-generate`** sends `*.tpl` and `Chart.lock` by default | Any `--local-include` replaces the default set: re-list `*.yaml`, `*.yml`, `*.json`, `*.tpl`, `Chart.lock` with it. Kustomize generator inputs (`*.env`) always need it. |
-| **OCI ApplicationSet generator** (`generators[].oci`, directories or files) | Registry webhooks are supported for GHCR only. It does not verify cosign signatures, so `AppProject.spec.sourceIntegrity` does not cover it. |
-| **Impersonation enforcement can be disabled** | `application.sync.impersonation.enforced: "false"` in `argocd-cm` makes a sync with no matching service account fall back to the controller account, which removes the isolation. Leave it at the default. |
-| **Progressive Sync** annotates and refreshes every owned Application, then waits for all to reconcile before stepping | Expect slower steps on large ApplicationSets. |
-| **Deletion health lists pending finalizers**; health events gain a `(Caused by <res>)` suffix | Custom Lua health checks may return `deletionMessage`; fix event parsers. |
-| **Helm 4.3.x and Kustomize 5.8.3 bundled** | Re-render charts across the bump. |
-| Repo-server OTLP header variable renamed to `ARGOCD_REPO_SERVER_OTLP_HEADERS` | Rename any custom `ARGOCD_REPO_OTLP_HEADERS`; the old name is no longer read. |
-
-**`valueFiles` globs on 3.5:** a glob such as `*.yaml` that renders nothing on
-v3.5.0–v3.5.4 ([#29069](https://github.com/argoproj/argo-cd/issues/29069), open).
-v3.5.10 expands globs for local and `$ref` files only
-(never for remote URLs), later matches override earlier ones, and a pattern that
-matches nothing is an error unless `ignoreMissingValueFiles` is set — list files
-explicitly if a glob misbehaves. An `oci://` source combined with the
-`argocd.argoproj.io/manifest-generate-paths` annotation flapped the Application to
-Unknown with `unsupported scheme "oci"`
-([#29058](https://github.com/argoproj/argo-cd/issues/29058)); fixed in **v3.6.0**
-and in no 3.5.x release.
+- **A Secret data-loss regression is open.** `RespectIgnoreDifferences=true`
+  plus a key-level `ignoreDifferences` rule on a Secret that renders
+  `stringData` now drops the **entire `data` map** on sync
+  ([#29644](https://github.com/argoproj/argo-cd/issues/29644), OPEN). It is a
+  regression from #27136, present on the 3.3, 3.4, 3.5 and 3.6 lines; the fix PR
+  is unmerged, so no release through v3.6.4 carries it. Self-heal then
+  re-applies the key-less manifest forever. Check every key-level Secret
+  ignore before syncing.
+- **Helm 4 can change rendered manifests with no chart or values edit.**
+  v3.5.0 and later bundle Helm 4.2.x or newer, whose `null` coalescing differs
+  from the Helm 3 that v3.4 bundles: a `null` chart default is now dropped, and a
+  `null` set in values over a `null` chart default is now kept. A template that
+  renders a whole map with `toYaml`, iterates it with `range` or tests it with
+  `hasKey` can render differently ([#29068](https://github.com/argoproj/argo-cd/issues/29068),
+  open). Argo CD drops explicit `null`s of known kinds before diffing; the
+  visible effect is an OutOfSync that one sync clears. Pre-render the charts
+  with Helm 4 and diff against the Helm 3 render before the bump. `spec.source.helm.version`
+  is ignored from 3.5.
+- **Plain-HTTP OCI registries need an explicit flag** under Helm 4:
+  `--insecure-oci-force-http`, or `insecureOCIForceHttp: "true"` on the repo
+  secret. Documented limitation: combining it with
+  `--insecure-skip-server-verification` makes Helm 4 silently drop
+  `--plain-http`, with no workaround when both are legitimately required.
 
 ## Canonical Application
 
@@ -471,7 +415,7 @@ The `argocd.argoproj.io/*` annotations app authors use most:
 | `hook-delete-policy: HookSucceeded\|HookFailed\|BeforeHookCreation` | hook resource | when to GC the hook |
 | `sync-options: <opt>=<val>,<opt>=<val>` | any resource | per-resource override of `syncPolicy.syncOptions` |
 | `compare-options: IgnoreExtraneous` | any resource | hide extraneous resources from diff |
-| `compare-options: IncludeMutationWebhook=true` | any resource | **DO NOT USE** below v3.4.2 / v3.3.10 / v3.2.12 — see §1; note the second CVE needs no annotation |
+| `compare-options: IncludeMutationWebhook=true` | any resource | **DO NOT USE.** Below the §1 series floor (v3.5.1 / v3.4.7 / v3.3.14) Server-Side Diff leaks Secrets; block the annotation in CI on every version |
 | `manifest-generate-paths: ".;../base"` | Application | only re-render if these git paths change (huge perf win) |
 | `refresh: "hard"` | Application | trigger one hard-refresh (Argo deletes the annotation after) |
 | `skip-reconcile: "true"` | Application | freeze reconcile (Alpha; intended for OCM) |
@@ -487,7 +431,7 @@ Full table including `tracking-id`, `sync-statuses`, finalizer variants:
 | `references/applicationset.md` | Any ApplicationSet authoring: all 10 generators (OCI is new in v3.6) with examples, Progressive Sync (Beta v3.3), `templatePatch`, `preservedFields`, `ignoreApplicationDifferences`, `applicationsSync`, the `goTemplate` gotcha tree |
 | `references/sync.md` | Anything sync- or drift-related: every `syncOption` with default + flip-reason, sync waves + phase ordering + kind-order, all 7 hook types, all 3 delete policies, Lua health checks, diff strategies, selective sync, sync windows |
 | `references/repo-layout.md` | Designing or restructuring a GitOps repo: config-repo separation, directory-per-env vs branch-per-env, app-of-apps vs ApplicationSet, tool choice + umbrella-chart anti-pattern, Source Hydrator, OCI sources, private repos + OpenSSH 8.9 ssh-rsa gotcha |
-| `references/projects-rbac.md` | Multi-tenancy, security, or supply-chain: every `AppProject` field, app/appset-in-any-namespace (Stable since v3.5), sync impersonation (Beta since v3.5), GPG signature verification, secrets hygiene (ESO/SealedSecrets/SOPS/CSI), trusted vs untrusted repos |
+| `references/projects-rbac.md` | Multi-tenancy, security, or supply-chain: every `AppProject` field, app-in-any-namespace (Stable), appset-in-any-namespace (Stable since v3.5), sync impersonation (Beta since v3.5), GPG signature verification, secrets hygiene (ESO/SealedSecrets/SOPS/CSI), trusted vs untrusted repos |
 | `references/troubleshooting.md` | Anything broken: OutOfSync drivers (HPA, webhooks, field-manager wars, etc.), SyncFailed/hook leaks, ComparisonError, stuck deletion, ApplicationSet generation issues, auto-sync looping, performance, "deleted from git but still there" checklist |
 | `references/version-changes.md` | Upgrading 3.x→3.y or auditing old manifests: per-minor highlights v3.0→v3.6, breaking changes, maturity table, CVEs, 22 "things to drop now" patterns |
 | `references/sources.md` | Verifying citation freshness: dated index of every URL/repo/spec used to build this skill |

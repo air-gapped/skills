@@ -152,11 +152,39 @@ advisory has been published since 2026-05-13. There is also no `v3.4.0` tag —
 that line starts at v3.4.1, which its own release notes state.
 
 
+## Resolved this pass (2026-12-07 improve)
+
+Blind 73 → 72 (within scorer spread); comparators 3/3 IMPROVED (slight).
+- Kept: 3.4→3.5 / 3.5→3.6 tables moved to version-changes.md behind a per-bump table.
+- Kept: May-2026 framing and the 3.3.2+ advice removed after the 3.3 EOL; annotation floor matched to §1.
+- Kept: gotcha 1 cut to floor, traps and containment; per-advisory detail in the CVE callouts.
+- Kept: two maturity labels corrected (app-in-any-namespace, OCI #18646).
+- Kept: the three 3.5+ upgrade hazards moved under "Upgrading between minors".
+- Kept: last second-person phrasings made imperative.
+- Eval: cases 04 and 07 assertions updated for the 3.3 end of support.
+
 ## Open
 
 None.
 
+## Discard guards
+
+- **Consolidated maturity table in SKILL.md gotcha 4** (2026-12-07): case 03
+  held 0.86 vs 0.86 under the Sonnet judge with five more lines. Each section
+  already states its feature's status; a table adds lines without moving
+  answers. Re-propose only together with a cut that leaves the body shorter.
+
 ## Decided
+
+### Security-floor containment table stays at the top of SKILL.md (decided 2026-12-07)
+
+- Both blind scorers this pass flagged the opening advisory table as an
+  up-front context dump. It is the action an author takes on a build below the
+  floor, and the 2026-12-07 freshen placed it there; version-changes.md holds
+  the advisory list without the containment column.
+- Reopen when a trigger or outcome run shows the opening crowding out the
+  authoring sections, or when the floor moves past every listed advisory.
+
 
 ### Inline canonical YAML stays in SKILL.md (decided 2026-10-27)
 
