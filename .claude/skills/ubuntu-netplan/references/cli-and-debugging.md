@@ -98,6 +98,12 @@ Frequent root causes:
   `Permission denied` and drops the links. Unfixed in released netplan through
   1.2.2: check `ls -l /run/systemd/network/`, then re-run as
   `(umask 022; netplan apply)`.
+- DHCP client settings lost (`dhcp-identifier: mac`, `dhcp4-overrides`) when another
+  drop-in (installer, cloud-init) defines its own `[DHCPv4]` section: netplan
+  1.2.2 emits the legacy `[DHCP]` section, which newer systemd ignores in that
+  case, so the client falls back to DUID. Fix not released: check
+  `networkctl status <iface>` for the identifier, then remove the competing
+  `[DHCPv4]` drop-in or set the value there.
 - Interface kept its kernel name: a `match` + `set-name` that matches more than
   one device renames only the first; the rest keep their kernel names and log a
   dmesg error. Make the `match` unique (MAC).

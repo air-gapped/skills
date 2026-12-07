@@ -51,11 +51,6 @@ passes hadn't run.**
   values with a "since <ver>" gate, and in the same pass re-check whether the
   umask fix (#614) shipped — update the "Unfixed … through 1.2.2" line in
   `cli-and-debugging.md` Frequent root causes.
-- **DHCP overrides ignored on systemd 259** (Dim 4) — LP #2167907, fix PR
-  canonical/netplan#617. **Blocked on confirmation**: maintainer could not
-  reproduce on 26.04. If #617 merges or the bug is confirmed, add a root-cause
-  bullet (`dhcp4-overrides`, `dhcp-identifier: mac` lost when another drop-in
-  defines `[DHCPv4]`) to `cli-and-debugging.md`.
 
 ## Decided — do not re-propose
 

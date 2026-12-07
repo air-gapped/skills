@@ -1,6 +1,6 @@
 # Sources
 
-Freshened: 2026-10-20
+Freshened: 2026-12-07
 
 Authoritative references behind this skill's factual claims. Re-probe with
 `skill-improver freshen ubuntu-netplan`. Claims verified against the
@@ -9,11 +9,11 @@ releases, and the Ubuntu archive (Launchpad).
 
 | Ref | URL / location | Pinned | Verified claim |
 |---|---|---|---|
-| netplan repo | https://github.com/canonical/netplan | `main` | Live (pushed 2026-10-15), not archived, default branch `main`. Bugs are tracked on Launchpad, not GitHub issues. |
+| netplan repo | https://github.com/canonical/netplan | `main` | Live (pushed 2026-10-15; rechecked 2026-12-07), not archived, default branch `main`. Bugs are tracked on Launchpad, not GitHub issues. |
 | Latest release | https://github.com/canonical/netplan/releases | `1.2.2` | **`1.2.2` is latest (2026-07-20)**, bug fixes only — no new YAML surface, no breaking change. Unfiltered release list: 1.2.2, 1.2.1, 1.2, 1.1.2, 1.1.1, 1.1, 1.0.1, 1.0, 0.107.1 … 0.99. |
 | Release tags | https://github.com/canonical/netplan/tags | — | `1.0` (2024-02-29), `1.0.1` (2024-07-04), `1.1` (2024-08-14), `1.1.1` (2024-10-15), `1.1.2` (2025-01-21), `1.2` (2025-12-16), `1.2.1` (2026-01-27), `1.2.2` (2026-07-20). No tag above 1.2.2. |
 | Ubuntu `netplan.io` packages | https://api.launchpad.net/1.0/ubuntu/+archive/primary?ws.op=getPublishedSources&source_name=netplan.io&exact_match=true | — | noble Release `1.0-2ubuntu1` (Security `1.0-2ubuntu1.2`); **noble-updates `1.1.2-8ubuntu1~24.04.3`** (2026-09-15; 1.1.x SRU'd since `1.1.1-1~ubuntu24.04.1`, 2025-01-08). resolute Release `1.2-1ubuntu5`, Updates `1.2-1ubuntu5.1`. → updated 24.04 has `ra-overrides`/`advertised-mss`; 26.04 is 1.2, not 1.2.2. |
-| umask 0077 generate bug | https://bugs.launchpad.net/ubuntu/+source/netplan.io/+bug/2164636 ; fix https://github.com/canonical/netplan/pull/614 | — | Under `umask 0077`, `/run/systemd/network/10-netplan-*` are written `0600` instead of `0640`; networkd "Permission denied". Fix merged to `main` 2026-09-18 (after 1.2.2); LP tasks: netplan Fix Committed, netplan.io (Ubuntu) Triaged — not in any release or Ubuntu package yet. |
+| umask 0077 generate bug | https://bugs.launchpad.net/ubuntu/+source/netplan.io/+bug/2164636 ; fix https://github.com/canonical/netplan/pull/614 | — | Under `umask 0077`, `/run/systemd/network/10-netplan-*` are written `0600` instead of `0640`; networkd "Permission denied". Fix merged to `main` 2026-09-18 (after 1.2.2); LP tasks (2026-12-07): netplan Fix Committed, netplan.io (Ubuntu) In Progress — still in no release or Ubuntu package; 1.2.2 remains the latest tag. |
 | YAML version | `src/parse.c` **L38-39**, reject at **L3191** (4048 lines) | `main` | `NETPLAN_VERSION_MIN 2` / `NETPLAN_VERSION_MAX 3`, rejecting `< MIN \|\| >= MAX` → only `network.version: 2` accepted. |
 | `ra-overrides` / `advertised-mss` gating | `doc/netplan-yaml.md` **L418, L721, L857** (2211 lines) | `main` | The only three "since 1.1" markers. Full marker sweep (bold-tolerant one-liner below): newest is 1.1; `since 1.0` ×2 (`hairpin` L614, `port-mac-learning` L621); no 1.2+ marker. |
 | `netplan try` timeout | `netplan_cli/cli/commands/try_command.py` **L36** | `main` | `DEFAULT_INPUT_TIMEOUT = 120` (also the `--timeout` default at L75). |
@@ -34,15 +34,18 @@ gh api repos/canonical/netplan/contents/doc/netplan-yaml.md \
   | sed 's/netplan //I' | sort | uniq -c | sort -k3 -V
 ```
 
-Watched, not applied (2026-10-20):
+Watched, not applied (rechecked 2026-12-07):
 
 - `critical` accepting `KeepConfiguration=` scalars (`static`, `dynamic`,
   `dynamic-on-stop`; aliases `dhcp`, `dhcp-on-stop`) — merged to `main` in canonical/netplan#599 (2026-09-17), in
-  no release yet.
-- LP #2167907 — `dhcp4-overrides`/`dhcp-identifier: mac` reportedly ignored on
-  systemd 259 because netplan emits a legacy `[DHCP]` section; fix PR
-  canonical/netplan#617 open. Contested: a maintainer could not reproduce on
-  resolute (2026-10-07). Not applied until the PR merges or the bug is confirmed.
+  no release as of 2026-12-07 (latest tag 1.2.2; `main` last pushed 2026-10-15).
+- LP #2167907 — `dhcp4-overrides`/`dhcp-identifier: mac` ignored on systemd 259
+  when another drop-in defines `[DHCPv4]`; netplan 1.2.2 `src/networkd.c` L931-939
+  emits the legacy `[DHCP]` section. Applied 2026-12-07 as a debugging bullet:
+  LP tasks netplan and netplan.io (Ubuntu) Confirmed; the 2026-10-07 "cannot
+  reproduce" came from a bare setup without a competing `[DHCPv4]` drop-in
+  (explained 2026-10-08). Fix PR canonical/netplan#617 still open (updated
+  2026-10-28), unmerged.
 
 <!-- Grounding note: authored 2026-07-21 against a local checkout of canonical/netplan
 @ main (June 2026, post-1.2.1). netplan v2 is the shared substrate: cloud-init
