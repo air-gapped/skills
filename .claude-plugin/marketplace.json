@@ -219,7 +219,7 @@
       "name": "inference-apis",
       "source": "./",
       "description": "Inference-API compatibility suite — the three open LLM serving protocols as third-party surfaces: OpenAI Chat Completions + legacy /v1/completions (7 local servers, gateways, 10 cloud compat endpoints, reasoning-field schism, client wire behavior), OpenAI Responses (spec, streaming events, store/previous_response_id semantics, translation), and Anthropic Messages (7 native server implementations, thinking-signature seam, stop_reason divergences, Claude Code/opencode integration). Source-examined at pinned commits with live-verification logs.",
-      "version": "0.20261207.82",
+      "version": "0.20261207.83",
       "author": {
         "name": "Jörgen"
       },
@@ -584,7 +584,7 @@
       "name": "vllm",
       "source": "./",
       "description": "vLLM operator reference suite — deployment, configuration, quantization, caching, KV, tool parsers, reasoning parsers, chat templates, benchmarking, performance tuning, observability, omni, input modalities, speculative decoding, NVIDIA hardware, a Gemma 4 31B operating-point serve recipe, and HuggingFace transformers config/tokenizer preflight.",
-      "version": "0.20261207.742",
+      "version": "0.20261208.742",
       "author": {
         "name": "Jörgen"
       },

@@ -30,8 +30,8 @@ number even though the project keeps moving between tags.
 |---------|------|-----------|------------|--------|---------|--------|-------------|--------------|---------|----------|
 | Latest version (2026-10-27) | v0.32.0 | v0.7.0 | v0.9.5 | v0.40.11 | v1.106.4 | v0.5.22 | v1.5.0 | v1.2.1 | transports/v2.3.2 | v2026.43.3 |
 | Streaming | Full | Full | Full | Partial | Full | Partial/buggy | Full | Yes | Full | Yes |
-| Tool calls (non-stream) | Yes | Yes | Yes | Yes | Yes | Built-in only | Yes | Yes | Yes | Yes |
-| Tool calls (stream) | Yes (parallel buggy) | Yes + `--tools` | Yes | ? | Yes | Broken | Yes | Yes | Yes | Yes |
+| Tool calls (non-stream) | Yes | Yes | Yes | Yes | Yes | `function` yes; `custom` ≥ v0.5.20; built-in dropped | Yes | Yes | Yes | Yes |
+| Tool calls (stream) | Yes (parallel fixed ≥ v0.25; #36435 XML leak with reasoning + tool parser) | Yes + `--tools` | Yes | ? | Yes | Broken | Yes | Yes | Yes | Yes |
 | Reasoning | Yes | Yes | Yes | Yes (via bridge) | Yes | ? | Yes | Yes | Yes | ? |
 | `previous_response_id` | Yes (needs `VLLM_ENABLE_RESPONSES_API_STORE=1`) | No (errors) | Yes (in-memory) | No (PR #15404 open) | Yes (spend logs) | Partial (#25881 replay) | Yes (+ compact) | Yes | Yes | ? |
 | `background` | Yes | No | Yes (stream-broken) | No | No | No | Yes | PR open | Yes | No |
@@ -39,7 +39,7 @@ number even though the project keeps moving between tags.
 | Compaction (`/compact`) | No | No | No | No | Passthrough | No | **Yes** | No | No | No |
 | Built-in tools | MCP, web_search, code_interpreter, shell | via `--tools all` | No | No | web_search (param), file_search | Broken | Extensive | Limited | Multi | No |
 | `[DONE]` marker | Omitted | Omitted | Sent | ? | Passthrough | ? | Sent | ? | Sent | ? |
-| `sequence_number` | -1 placeholder | Omitted | Proper | ? | Monkey-patched | ? | Proper | ? | Proper | ? |
+| `sequence_number` | Proper (fixed by v0.25.1) | Omitted | Proper | ? | Monkey-patched | ? | Proper | ? | Proper | ? |
 | WebSocket transport | No | No | No | No | Yes (#22559, #22771) | No | No | No | Yes (#1748) | No |
 
 ## vLLM (most mature)

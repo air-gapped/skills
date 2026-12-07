@@ -22,6 +22,26 @@ applicable in a single iteration. Do not re-propose without new evidence.
   judged net-negative for standalone file utility. Do not re-attempt without
   a restructure plan spanning SKILL.md + spec.md + translation-mapping.md.
 
+- **`store` defaults to `true` promoted into SKILL.md Critical Gotchas**
+  (discarded 2026-12-07, iter 6) — the fact already sits in spec.md's
+  request table; a one-line SKILL.md summary scored Δ0 on Dims 5/10 and
+  added a line. Re-propose only with an observed failure (a gateway
+  retaining requests it should not) that the spec.md row did not prevent.
+
+## Resolved — 2026-12-07 (improve)
+
+- Two support-matrix cells contradicted their own backend sections (vLLM
+  `sequence_number` and parallel streaming tool calls; SGLang non-stream
+  tools read "Built-in only" while function tools worked). Aligned.
+- Provenance narration (live-verified / code-confirmed / stale-closed dates,
+  ARC-AGI-3 figures, launch date, Last refreshed stamp) cut from SKILL.md;
+  each fact remains in the reference that owns it.
+- Provider, debugging and stateful-replay procedures end on checkable,
+  exhaustive done-conditions; the provider procedure probes the live endpoint.
+- Request/response procedure reduced to a pointer into spec.md sections.
+- Blind 76 → 77; A/B comparator 3/3 for the final text. Stopped at the
+  6-iteration cap set for this pass (1 discard), not a mapped ceiling.
+
 ## Resolved — 2026-09-15
 
 - **vLLM PR #48098 release inclusion established** (Dim 9) — merged
