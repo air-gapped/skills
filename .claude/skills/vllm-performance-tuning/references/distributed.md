@@ -2,6 +2,15 @@
 
 Load when: multi-node deploy, IB/RoCE fabric tuning, DCGM monitoring for perf triage, deciding whether to split prefill and decode across nodes, or triaging a throughput change across a v0.29.0 upgrade.
 
+## Contents
+
+- [v0.29.0 all-reduce default flip](#before-tuning-nccl-v0290-flipped-an-all-reduce-default) and [v0.30.0 PCIe IPC all-reduce](#v0300-opt-in-flashinfer-pcie-ipc-all-reduce-for-nvlink-less-boxes)
+- [NCCL baseline](#nccl-baseline) — multi-node exceptions, IB/RoCE, vLLM env vars, executor backend, AWS EFA
+- [DCGM — what to watch](#dcgm--what-to-watch) — pre/post dcgm-exporter 4.9.0 metric names
+- [PD disaggregation](#pd-disaggregation-prefilldecode-split) — connector names, NIXL flow, when it pays and when not, single-node measurements, deployment patterns
+- [Goodput](#goodput--the-slo-gated-throughput-metric) — SLO-to-knob table, InferenceMAX framing
+- [Common distributed-tuning mistakes](#common-distributed-tuning-mistakes)
+
 ## Before tuning NCCL: v0.29.0 flipped an all-reduce default
 
 **FlashInfer all-reduce is ON by default for TP CUDA groups from v0.29.0**

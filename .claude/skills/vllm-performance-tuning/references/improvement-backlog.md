@@ -10,6 +10,16 @@ measurement nobody can run.
 - **P/D connector configuration is not duplicated here** (2026-11-09). `vllm-caching` `references/connectors.md` owns `--kv-transfer-config` recipes and `vllm-deployment` `references/disagg.md` owns proxy and pod wiring; `references/distributed.md` keeps the registered connector names, the when-to-disaggregate rules and the measurements, and points at both.
 - **No bundled tuned-config checker** (2026-11-09). vLLM's own startup log is the check: a miss prints the exact file name it looked for, a hit prints the path it loaded. Both strings are in SKILL.md mistake 1.
 
+## Resolved this pass (2026-12-08)
+
+Improve pass from 154cf1fb; blind 74 → 75; self 76 → 81 over 6 keeps, 0 discards (iteration cap 6, ceiling not mapped); A/B comparator 3/3 for the final text (medium confidence, slight margin).
+- Kept: `--gpu-memory-utilization` values (dense and MoE, with the MoE reason) stated once in the levers bullet; mistake 2 points at it.
+- Kept: mistakes 7 and 8 reduced to symptom and fix; closure dates and commit ranges stay in `scheduler-and-compile.md` and `regressions.md`. Mistake 7 points at the ≤ v0.33.0 Model Runner V1 + preemption crash.
+- Kept: five-step tuning loop (baseline with `--goodput`, one knob per round, keep/revert rule, done-condition).
+- Kept: contents lists in `scheduler-and-compile.md` and `distributed.md`.
+- Kept: triage row for a TPOT rise after moving to v0.34.0 (extensible KV cache, bisect flag).
+- Kept: `-O<n>` table replaced by one lever line pointing at `scheduler-and-compile.md` §Optimization levels.
+
 ## Resolved this pass (2026-10-18)
 
 Improve pass from 68dca10; blind baseline 73; self 73 → 80 over 5 keeps, 0 discards (cap reached, ceiling not mapped); final blind score and A/B comparator run by the operator.

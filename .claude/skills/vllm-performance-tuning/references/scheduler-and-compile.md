@@ -2,6 +2,12 @@
 
 Load when: tuning TTFT vs TPOT tradeoffs, diagnosing "scheduler stalls", debugging CUDA-graph capture misses, setting up a torch.compile cache for K8s.
 
+## Contents
+
+- [Scheduler knobs](#scheduler-knobs) — primary flags, device-gated batching defaults, removed knobs, async-scheduling compatibility, preemption tuning, workload profiles, Red Hat 5-step triage
+- [CUDA graph modes](#cuda-graph-modes) — mode table, v0.34.0 prefill/decode capture-size split, default bucket grid, capture gotchas
+- [torch.compile in vLLM](#torchcompile-in-vllm) — `-O<n>` levels, fusion gains, compile cache and AOT coupling, K8s cache strategy, common mistakes
+
 ## Scheduler knobs
 
 Chunked prefill is on by default wherever the model supports it. `--num-scheduler-steps` no longer exists — V1 has no multi-step scheduling; `--async-scheduling` is the overlap mechanism. See [V1 Guide](https://docs.vllm.ai/en/latest/usage/v1_guide/).
