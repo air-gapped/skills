@@ -124,7 +124,7 @@ apt:
 `storage` is an open object — real validation is at runtime. Default is `lvm` on a
 single disk; **no default for multi-disk**.
 
-**Layouts** (`layout.name`): `lvm`, `direct`, `zfs`, `hybrid` (TPM-backed).
+**Layouts** (`layout.name`): `lvm`, `direct`, `zfs`, `hybrid` (TPM-backed). `btrfs` exists only on unreleased `main` (27.04 development): do not use it for 24.04, 26.04 or 26.10 installers.
 
 ```yaml
 # whole-disk LVM (the common server default)

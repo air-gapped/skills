@@ -151,7 +151,7 @@ updates: security
 ```yaml
 storage:
   layout:
-    name: lvm                  # lvm | direct | zfs | hybrid
+    name: lvm                  # lvm | direct | zfs | hybrid (btrfs: unreleased, not on 24.04/26.04)
     password: LUKS_PASSPHRASE  # LVM + LUKS
     sizing-policy: all         # use whole VG ('scaled' default leaves snapshot room)
 ```
