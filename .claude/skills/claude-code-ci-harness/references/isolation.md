@@ -9,7 +9,7 @@ What `scripts/isolated-run.sh` enforces. Keep all of it when editing the runner.
 | Hooks | `--settings` set to `{"disableAllHooks":true}` |
 | Sessions | `--no-session-persistence` |
 | MCP | `--strict-mcp-config --mcp-config '{"mcpServers":{}}'`, `--disallowed-tools 'mcp__*'` and `--no-chrome` |
-| Permissions | `--permission-mode dontAsk`, and `--tools` set the same as `--allowed-tools` |
+| Permissions | `--permission-mode dontAsk`, and `--tools` set the same as `--allowed-tools`. If an upgrade stops the launch on the tool list, pass it as one comma-separated value |
 | Telemetry | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, `DISABLE_TELEMETRY=1` and `DISABLE_ERROR_REPORTING=1` |
 
 ## Auth
