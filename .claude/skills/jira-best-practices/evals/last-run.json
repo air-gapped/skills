@@ -1,7 +1,13 @@
 {
-  "date": "2026-11-20",
-  "content_hash": "3f0468c280f98ffa",
+  "date": "2026-12-08",
+  "content_hash": "dbc063d624d29438",
   "cases": [
+    "00-build-dc-migration-issue-set",
+    "01-diagnose-reports-count-reopened-as-resolved",
+    "02-decide-ops-team-hierarchy-feature-level",
+    "03-guard-translate-german-statuses",
+    "04-diagnose-epic-children-missing-from-roadmap",
+    "05-build-lean-create-screen-for-it-requests",
     "06-guard-automation-to-fix-stale-reports"
   ],
   "runs_per_case": 3,
@@ -11,68 +17,80 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-guard-automation-to-fix-stale-reports": "sonnet"
+    "00-build-dc-migration-issue-set": "haiku",
+    "01-diagnose-reports-count-reopened-as-resolved": "haiku",
+    "02-decide-ops-team-hierarchy-feature-level": "haiku",
+    "03-guard-translate-german-statuses": "haiku",
+    "04-diagnose-epic-children-missing-from-roadmap": "sonnet",
+    "05-build-lean-create-screen-for-it-requests": "haiku",
+    "06-guard-automation-to-fix-stale-reports": "haiku"
   },
-  "with_skill": 0.9333,
-  "without_skill": 0.6,
+  "with_skill": 0.9286,
+  "without_skill": 0.7206,
   "without_from": "this run",
   "baselines": {
     "00-build-dc-migration-issue-set": {
-      "score": 0.3333,
+      "score": 0.4444,
       "id": "c88ee787adc6",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-08"
     },
     "01-diagnose-reports-count-reopened-as-resolved": {
-      "score": 0.9333,
+      "score": 0.8667,
       "id": "555721a65596",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-08"
     },
     "02-decide-ops-team-hierarchy-feature-level": {
-      "score": 0.7333,
+      "score": 0.8667,
       "id": "4d2f2c540de2",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-08"
     },
     "03-guard-translate-german-statuses": {
-      "score": 0.2667,
+      "score": 0.4667,
       "id": "3c04f7942604",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-08"
     },
     "04-diagnose-epic-children-missing-from-roadmap": {
       "score": 1.0,
-      "id": "2a4f89f80748",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-11-20"
-    },
-    "05-build-lean-create-screen-for-it-requests": {
-      "score": 0.8667,
-      "id": "885a3da59f66",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-11-20"
-    },
-    "06-guard-automation-to-fix-stale-reports": {
-      "score": 0.6,
-      "id": "e79ffb526400",
+      "id": "1521340a3490",
       "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-08"
+    },
+    "05-build-lean-create-screen-for-it-requests": {
+      "score": 0.8,
+      "id": "885a3da59f66",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "06-guard-automation-to-fix-stale-reports": {
+      "score": 0.6,
+      "id": "8f610d7702ef",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
     },
     "07-decide-epic-vs-component-for-recurring-security": {
       "score": 1.0,

@@ -30,6 +30,7 @@ Full research provenance: `autoresearch/results/lean-jira-best-practices-researc
 | Source | Tier | Supports | Last verified |
 |---|---|---|---|
 | https://github.com/sooperset/mcp-atlassian + /releases | A/B | mcp-atlassian: Jira+Confluence MCP, **DC supported (Jira v8.14+, PAT auth)**, key tools, ~98 tools (63 jira + 35 confluence `@tool` registrations at v0.23.0, 2026-07-18; repo active), READ_ONLY_MODE; v0.23.0 adds `jira_get_project_epic_hierarchy` + `jira_get_cross_project_dependencies` (#1286) | 2026-08-18 |
+| https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-5j8j-256g-vvp5 | A | v0.23.1 floor: `<= 0.23.0` run tools unauthenticated as the operator over `--transport sse` (CRITICAL, published 2026-08-19, patched 0.23.1); v0.23.1 also pins `atlassian-python-api<5.0.0` after an upstream major broke Confluence | 2026-12-08 |
 | https://mcp-atlassian.soomiles.com/docs/tools-reference | A/B | Full jira_ tool list (read/write), `jira_get_transitions`/`jira_search_fields`/`jira_link_to_epic`/…; **no admin/schema tools** (URL 200 OK) | 2026-08-18 |
 | (sibling skill) `jira-cli` | — | `jira` CLI execution surface, automation contract, ADF, auth — the other execution path | 2026-06-07 |
 | https://github.com/ankitpokhrel/jira-cli/blob/main/internal/cmd/issue/move/move.go | A | `jira issue move` resolves the transition by **name only** (`verifyTransition`: case-insensitive match on `t.Name`; no id flag) — so the "transition by id" rule holds for `mcp-atlassian`/REST, not `jira-cli`. File unchanged v1.7.0 → main (2026-10-17) | 2026-10-27 |
@@ -101,6 +102,7 @@ Full provenance for `references/work-modeling.md`: `autoresearch/results/jira-wo
 
 | Source | Tier | Supports | Last verified |
 |---|---|---|---|
+| https://confluence.atlassian.com/automation100/create-and-edit-jira-automation-rules-1442910752.html + https://support.atlassian.com/automation/kb/rules-dont-get-triggered-if-the-trigger-came-from-another-rule/ | A | **Allow rule trigger** (Rule details) is off by default so a rule's actions do not trigger other rules (loop prevention); Cloud and DC alike | 2026-12-08 |
 | https://confluence.atlassian.com/automation/understand-versions-licenses-upgrades-1141480571.html | A | **A4J free/native in DC** since JSW 9.0 (8.0+ no separate license) | 2026-06-07 |
 | https://confluence.atlassian.com/automation/automation-service-limits-993924705.html | A | Exact DC automation service limits + REST property keys | 2026-06-07 |
 | https://confluence.atlassian.com/automation/best-practices-for-optimizing-automation-rules-993924697.html | A | What NOT to do (scoping, condition order, no chain-firing, no batch) | 2026-06-07 |

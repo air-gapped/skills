@@ -13,10 +13,19 @@ _None._
 Anti-re-proposal guards (tried 2026-08-18, judged net-negative — do not re-propose the same shape):
 - **Condensing SKILL.md summary sections toward pointers** (the blind scorers' recurring Dim 6 flag: hierarchy misconceptions/heuristic, non-software bullets, decomposition anti-patterns). Tried on the non-software section — DISCARDED: each condensed bullet carried unique one-line coverage (Jira Core base, scheduler-app recurrence) for a primary trigger; Dim 5 loss ≥ Dim 6 gain. The genuinely redundant site (the closing Execution paragraph) was removed instead. The remaining SKILL.md/reference overlap is deliberate progressive-disclosure summary, priced in at blind Dim 6 = 7.
 
+- **Deleting the SKILL.md "Anti-patterns (call these out)" list as duplicate** (2026-12-08; both blind scorers flag it for Dim 6). Every item but one restates a rule elsewhere in SKILL.md, so it was deleted and the one unique item (velocity as a KPI) moved into the playbook. DISCARDED: on a re-run of cases 03/06/07 against the old text, case 06 fell 0.93 → 0.80 and one answer specified a global, rule-chaining automation rule set the old text's answers did not. The restated list carries weight on guard cases (requests to do the wrong thing); re-propose only with a case re-run that holds 06.
+
 Cosmetic-only notes (NOT attempted-and-blocked — future-cosmetic, content is correct):
 - Bold/em-dash density in the prime-directive and lean-levers sections (SKILL.md) — a marginal Dim 6 styling trim; flagged by the 2026-06-07 blind scorers as the only stylistic fat (SkillLens: format-only, low EV).
 - `hierarchy.md` (exactly 100 lines, at the rubric's >100-line TOC threshold) has no in-file TOC. Add one if it grows past 100 lines.
 - `sources.md` and `work-modeling.md` cite `autoresearch/results/...` provenance paths that exist only in the authoring repo (final 2026-08-18 blind docked Dim 8 for it). Harmless pointer on other installs; convert to plain-text provenance notes if it ever bites.
+
+## Resolved this pass — 2026-12-08 (`/skill-improver improve`)
+
+- Baseline blind 77 → final blind 76 (Sonnet scorer, inside scorer noise); A/B comparator 3 of 3 for the final text (IMPROVED, margin slight). Eval cases 00–06 on the final text vs the pass's start of iteration 6: 0.929 vs 0.859 (without the skill 0.721).
+- Kept: execution-layer bullet trimmed to what an agent acts on (advisory row added to sources.md); 10.3 end of support stated as a date to compare; opening rewritten in the imperative; Allow rule trigger named as the automation loop guard (case 06 0.93 → 1.00, the setting appears only in the new text's answers); exhaustive done condition on the diagnose-the-dread playbook.
+- Discarded: deleting the duplicate anti-patterns list (guard above).
+- Stopped at the 6-iteration cap.
 
 ## Resolved this pass — 2026-08-18 (`/skill-improver improve, freshen`)
 

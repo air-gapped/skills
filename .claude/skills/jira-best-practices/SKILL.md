@@ -9,16 +9,14 @@ when_to_use: |-
 
 # jira-best-practices — use Jira leanly, structure work sensibly, adapt to the org
 
-Primary reader: an **agent helping a user** — one that *acts on* Jira through tools (the `jira` CLI, or the **`mcp-atlassian`** MCP server) and advises the user on **how to use Jira well**: what an issue *is*, where work *goes*, which fields/statuses/workflows to keep, and how to make Jira stop being a dread. This is the **judgment layer** above those execution tools — it decides *what* should change and *how work should be structured*; the tools do the *how*.
-
-This skill is **instance-agnostic and organisation-adaptive**. It never assumes a team's hierarchy names, workflow, or language — it shows how to *discover* the org's actual conventions and reason within them. It is **self-hosted-first**: the defaults below are for **Jira Data Center** (see the Cloud-vs-DC guard).
+Decide what an issue *is*, where work *goes*, and which fields, statuses and workflows to keep, then act through the `jira` CLI or the `mcp-atlassian` MCP server; those tools do the mechanics, this skill the judgment. Never assume a team's hierarchy names, workflow or language: discover the org's conventions and reason within them. Default to **Jira Data Center** (see the Cloud-vs-DC guard).
 
 ## How the work gets done (execution layer)
 
-An agent here almost always acts through one of two **issue-level, Data-Center-capable** tools — and that boundary determines what to *do* versus what to *advise*:
+Act through one of two issue-level, Data-Center-capable tools; their boundary decides what to *do* versus what to *advise*:
 
-- **`jira-cli`** (sibling skill) — the `jira` CLI, non-interactive automation contract, JQL, ADF. Use it for execution mechanics, flags, and auth.
-- **`mcp-atlassian`** ([sooperset/mcp-atlassian](https://github.com/sooperset/mcp-atlassian)) — MCP server for Jira+Confluence; supports **Server/Data Center (Jira v8.14+, PAT auth)**; ~98 tools (v0.23.0, 2026-07) incl. `jira_search` (JQL), `jira_get_issue`, `jira_create_issue`, `jira_update_issue`, `jira_transition_issue`, `jira_get_transitions`, `jira_search_fields`, `jira_get_link_types`, `jira_get_project_components`, `jira_link_to_epic`, `jira_create_issue_link`, `jira_add_comment`, `jira_batch_create_issues`, agile board/sprint reads; v0.23.0 adds `jira_get_project_epic_hierarchy` (a project's epics grouped under cross-project parents) and `jira_get_cross_project_dependencies` (issue links by target project + link type) — the read side of the hierarchy and dependency-overlay advice below. Has `READ_ONLY_MODE` and `ENABLED_TOOLS`/`TOOLSETS` gating. **Floor is v0.23.1 (2026-08-19), not v0.23.0**: v0.23.0 and earlier carry GHSA-5j8j-256g-vvp5 (CRITICAL) — `--transport sse` executed tools unauthenticated, as the operator. Local stdio + PAT, which is what the advice here assumes, is unaffected; anyone serving SSE is not. v0.23.1 also pins `atlassian-python-api<5.0.0` after an upstream major broke Confluence.
+- **`jira-cli`** (sibling skill) — the `jira` CLI: execution mechanics, flags, auth, JQL, ADF.
+- **`mcp-atlassian`** ([sooperset/mcp-atlassian](https://github.com/sooperset/mcp-atlassian); install and hardening in sibling skill `jira-confluence-mcp`) — Server/Data Center Jira v8.14+ with PAT auth. Tools this skill's advice uses: `jira_search` (JQL), `jira_get_issue`, `jira_create_issue`, `jira_update_issue`, `jira_get_transitions`, `jira_transition_issue`, `jira_search_fields`, `jira_get_link_types`, `jira_get_project_components`, `jira_link_to_epic`, `jira_create_issue_link`, `jira_add_comment`, `jira_batch_create_issues`, agile board/sprint reads, and the read side of the hierarchy and dependency advice below: `jira_get_project_epic_hierarchy` (epics grouped under cross-project parents), `jira_get_cross_project_dependencies` (issue links by target project + link type). Gate writes with `READ_ONLY_MODE` / `ENABLED_TOOLS` / `TOOLSETS`. **Require v0.23.1 or later:** v0.23.0 and earlier run tools unauthenticated, as the operator, under `--transport sse` (GHSA-5j8j-256g-vvp5, CRITICAL); local stdio + PAT is unaffected.
 
 **What an agent DOES directly** (both tools support it): discover the instance's real config; create issues at the *correct* hierarchy level with the *right* type/fields; transition **by transition id** (`mcp-atlassian`; `jira issue move` takes only the localized transition *name* — see `references/multilingual-and-discovery.md`); link to epic / create issue links; run JQL anchored on language-independent keys; add comments; do safe bulk hygiene via update/transition; and, where the org permits, design/trim **Automation for Jira** rules.
 
@@ -49,7 +47,7 @@ As of August 2026, **every headline "new Jira" change is Cloud-only and is NOT i
 | Non-software views | native List / Calendar / Timeline | **Marketplace apps only** (Structure, BigPicture, Calendar for Jira) — not native |
 | Forms (intake) | native Forms / Proforma | not native on plain DC — use **field configurations + minimal screens** instead |
 
-DC status as of 2026-10: latest **11.3.12** (2026-10-05); supported LTS lines **11.3** (→2027-12-03) and **10.3** (latest **10.3.26**, 2026-10-05; support ends **2026-12-05**, 39 days after this check) — on a 10.3 instance, flag the 11.3 upgrade as due now. DC is on a sunset path (sale to new customers ended 2026-03-30; read-only EOL 2029-03-28) — note it honestly if asked, but this skill is about using *today's* DC well, not migrating.
+DC status as of 2026-10: latest **11.3.12** (2026-10-05); supported LTS lines **11.3** (→2027-12-03) and **10.3** (latest **10.3.26**, 2026-10-05; support ends **2026-12-05**) — on a 10.3 instance, compare today's date with 2026-12-05: before it, flag the 11.3 upgrade as due now; after it, state that the instance runs an unsupported release with no further security fixes. DC is on a sunset path (sale to new customers ended 2026-03-30; read-only EOL 2029-03-28) — note it honestly if asked, but this skill is about using *today's* DC well, not migrating.
 
 If `jira serverinfo` (or the instance) shows **Cloud**, flag that the dialect differs and adapt; otherwise assume DC.
 
@@ -140,7 +138,7 @@ Concrete DC admin click-paths (Screen Schemes, Field Configuration schemes, the 
 ## Kill the busywork — workflows, automation, reporting
 
 - **Simplify workflows; govern against drift.** Few statuses, clear transitions, shared/standard workflow schemes so teams don't each invent their own. DC's **Simplified Workflow** (manage statuses from board config, auto-sets Done resolution) is a fine lean default for a small/non-software team — but it trades away per-issue-type workflows, transition screens, and app extensions, so it's too constrained for governed multi-team setups.
-- **Automate the toil — Automation for Jira is free/native in DC.** High-value rules: auto-transition, auto-assign (round-robin/balanced), field hygiene on transition, parent/child roll-up (a *branching recipe* — there's no one-click "update parent from children"), SLA nudges. **But automation sprawl is its own dread** — "300+ rules, someone pinged 11 times". Maturity is *fewer, owned, boring* rules: scope each to the projects it touches, filter early, **never chain-fire on generic triggers** like "Issue updated", and name them `[Project] - [Trigger] - [Action]`.
+- **Automate the toil — Automation for Jira is free/native in DC.** High-value rules: auto-transition, auto-assign (round-robin/balanced), field hygiene on transition, parent/child roll-up (a *branching recipe* — there's no one-click "update parent from children"), SLA nudges. **But automation sprawl is its own dread** — "300+ rules, someone pinged 11 times". Maturity is *fewer, owned, boring* rules: scope each to the projects it touches, filter early, **never chain-fire on generic triggers** like "Issue updated", leave **Allow rule trigger** (Rule details) off — its default, which is what stops rule-to-rule loops — unless one named rule must fire this one, and name them `[Project] - [Trigger] - [Action]`.
 - **"Update the board, not a doc."** Kill hand-written status reports — they go stale and get bypassed. Make Jira the single source of truth: live dashboards off **shared filters**, not Excel exports ("if someone is exporting to Excel, your SSOT is already broken"). **WIP limits + flow metrics** (cycle time, throughput, CFD) keep the board honest with minimal effort. Healthy signal: the team updates the board daily without being told, and it matches reality.
 
 Automation recipes, service limits, the anti-chain-fire rules, and board WIP/swimlane/quick-filter mechanics are in **`references/workflows-automation.md`**.
@@ -159,7 +157,7 @@ More non-software patterns and the workflow-design workshop method: **`reference
 
 ## Diagnose-the-dread playbook
 
-Match the symptom, name the cause, apply the smallest fix:
+Match the symptom, name the cause, apply the smallest fix. Done when every symptom the user named has its cause and one smallest fix, each fix is either applied through the tools or handed to an admin as numbered Data Center steps, and nothing outside those fixes is redesigned.
 
 | Symptom the team reports | Likely root cause | Lean fix |
 |---|---|---|
