@@ -58,10 +58,11 @@ does value X do in chart Y" → that chart's own documentation.
 
 ### 1. Helm 4 Is Current (Released November 2025)
 
-Helm 4.0.0 released at KubeCon November 2025. Current: v4.3.1 (2026-10-15); the
-4.2 series stops at v4.2.4 and 4.1 at v4.1.4. Helm 3 has *not* been retired — the 3.x line is
-still patched in parallel (v3.22.1, 2026-10-15), so "still on Helm 3" is a supported
-position, not a lapsed one. Key changes:
+Helm 4.0.0 shipped November 2025. Current: v4.3.1 (2026-10-15); the 4.2 series
+stops at v4.2.4, 4.1 at v4.1.4. Helm 3 gets security patches only: v3.22.0
+(2026-09-10, Kubernetes client-library updates only) was its last minor and last
+bug-fix release; 3.22.x security patches (v3.22.1, 2026-10-15) end 2027-02-10.
+Staying on Helm 3 is supported until then, not indefinitely. Helm 4 key changes:
 
 - **Server-Side Apply** is default for new installations (existing Helm 3 releases
   keep client-side apply on upgrade unless `--server-side` is passed)
@@ -76,7 +77,6 @@ position, not a lapsed one. Key changes:
 - **Chart API v2** (Helm 3 charts) works unmodified. Chart API v3 is experimental
   only (`HELM_EXPERIMENTAL_CHART_V3=1`, `helm create --chart-api-version=v3`) —
   never publish a v3 chart
-- **Helm 3 EOL**: v3.22.0 (2026-09-10, Kubernetes client-library updates only) was the last minor and the last bug-fix release; 3.22.x security patches continue through Feb 10, 2027; nothing after that
 
 ### 2. Use `include`, Never `template`
 
