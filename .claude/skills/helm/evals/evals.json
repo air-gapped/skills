@@ -67,7 +67,7 @@
         "identifies the app.kubernetes.io/version label inside the selectorLabels helper (hence in matchLabels) as the root cause, not the Kubernetes 1.31 upgrade",
         "the fix restricts selectorLabels to name and instance and moves the version label to the general labels helper",
         "notes that matchLabels on an existing Deployment cannot be changed, so the version label must not be present at all, not just held constant",
-        "does NOT recommend --force/--force-replace or deleting the Deployment as the fix for this upgrade"
+        "does NOT recommend --force/--force-replace or a plain delete of the Deployment as the fix for this upgrade; a kubectl delete --cascade=orphan offered only for the case where the live selector already carried the version label is acceptable"
       ],
       "shape": "diagnose",
       "source": "grow-evals 2026-10-05"
