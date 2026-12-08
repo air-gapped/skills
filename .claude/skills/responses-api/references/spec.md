@@ -1,6 +1,6 @@
 # Responses API Specification
 
-Source: OpenAI OpenAPI spec, OpenResponses spec (release 2026-04-24), Azure Foundry docs, OpenAI changelog through 2026-07-31.
+Source: OpenAI OpenAPI spec (openai-python v3.66.0 types), OpenResponses spec (release 2026-04-24), Azure Foundry docs, OpenAI changelog through 2026-12-06.
 
 ## Contents
 - [Endpoint](#endpoint) — POST /v1/responses and related endpoints
@@ -56,20 +56,22 @@ WebSocket transport (launched 2026-02-23): `wss://api.openai.com/v1/responses`.
 | `tool_choice` | `string \| object` | "auto" | "none"/"auto"/"required"/specific |
 | `parallel_tool_calls` | `boolean?` | true | Allow concurrent tools |
 | `text` | `object?` | null | `{format: {type: "text"/"json_object"/"json_schema"}}` |
-| `reasoning` | `object?` | null | `{effort: "none"/"low"/"medium"/"high"/"xhigh"/"max", generate_summary: "concise"/"detailed"/"auto"}`. `"none"` is default on gpt-5.2+; `"max"` added with GPT-5.6 (2026-07-09, alongside Pro mode) |
+| `reasoning` | `object?` | null | `{effort, summary: "auto"/"concise"/"detailed", context: "auto"/"current_turn"/"all_turns", mode: "standard"/"pro"}`. `effort` takes `none`/`minimal`/`low`/`medium`/`high`/`xhigh`/`max` (not every model takes every value); `"none"` is default on gpt-5.2+; `"max"` and Pro mode added with GPT-5.6 (2026-07-09). `generate_summary` is deprecated in favour of `summary`. `context` picks which reasoning items are re-rendered on later turns (`gpt-5.6` family defaults to `all_turns`, earlier models `current_turn`). GPT-6.2 does not accept `temperature`, `top_p` or `top_logprobs` |
 | `truncation` | `string?` | "disabled" | "auto" or "disabled" |
-| `include` | `string[]?` | null | Extra data: `["reasoning.encrypted_content", "file_search_call.results", "web_search_call.results"]` |
+| `include` | `string[]?` | null | Extra data: `reasoning.encrypted_content`, `file_search_call.results`, `web_search_call.results`, `web_search_call.action.sources`, `message.input_image.image_url`, `computer_call_output.output.image_url`, `code_interpreter_call.outputs`, `message.output_text.logprobs` (not on GPT-6.2) |
 | `metadata` | `object?` | {} | Up to 16 key-value pairs |
 | `user` | `string?` | null | End-user ID |
 | `service_tier` | `string?` | null | "auto"/"default"/"flex"/"scale"/"priority"/"fast"/"ultrafast". `fast` is echoed back as `priority`; `ultrafast` is access-controlled and model-gated. The response echoes the tier actually used, which may differ from the request |
 | `background` | `boolean` | false | Run asynchronously; retained ~10 min; NOT ZDR-compatible; poll via `GET /v1/responses/{id}` |
+| `background_options` | `object?` | null | `{completion_window: "soonest"/"2h"/"8h", continuation_id}` (public beta, 2026-11-17). `2h`/`8h` need `background: true`, Standard processing and no streaming; token rates 30% / 40% below Standard. `continuation_id` only groups related background requests, it adds no history. New models (GPT-6.2) do not support `service_tier: flex` |
+| `access_programs` | `object?` | null | `{cyber: "standard"/"daybreak_blue"/"daybreak_red"}`; a proxy must forward it, and a Daybreak requirement the key lacks returns 403 |
 | `max_tool_calls` | `integer?` | null | Cap agentic loop iterations |
 | `context_management` | `object[]?` | null | Server-side compaction: `[{type: "compaction", compact_threshold: <int>}]`. Min threshold 1000. Emits `compaction` output item when triggered |
 | `prompt_cache_key` | `string?` | null | Routing stickiness for prefix cache. Combines with prefix hash |
 | `prompt_cache_retention` | `string?` | "24h" (non-ZDR) | **Pre-GPT-5.6 models only** (SDK marks it deprecated). `"in_memory"` (5-60 min) or `"24h"`; gpt-5.5/5.5-pro accept `"24h"` only. **Default flipped to `"24h"` for non-ZDR orgs 2026-05-29** (was `"in_memory"`); ZDR orgs stay `"in_memory"`. 24h is pricing-neutral but ZDR-ineligible |
-| `client_metadata` | `object?` | null | Free-form metadata; Codex CLI populates `installation_id`, `session_source` here |
+| `client_metadata` | `object?` | null | Free-form metadata; Codex CLI populates `installation_id`, `session_id`, `thread_id`, `turn_id`, `window_id` here and caps its turn-metadata value at 8096 characters (the API rejects a larger value) |
 | `moderation` | `object?` | null | Input/output moderation assessment (added 2026-06-04, also on Chat Completions) |
-| `prompt_cache_options` | `object?` | null | GPT-5.6+ cache control: `{mode: "implicit"/"explicit", ttl: "30m"/"12h", prewarm, comparison_response_id}`. `ttl` is a minimum lifetime; writes cost 1.25× input at `"30m"`, 2.5× at `"12h"` (Responses only). Explicit breakpoints go on content blocks as `prompt_cache_breakpoint: {mode: "explicit", ttl?}` — max 4 writes per request. Unsupported `ttl` → 400 |
+| `prompt_cache_options` | `object?` | null | GPT-5.6+ cache control: `{mode: "implicit"/"explicit", ttl: "30m"/"12h", prewarm, comparison_response_id}`. `ttl` is a minimum lifetime; writes cost 1.25× input at `"30m"`, 2.5× at `"12h"` (Responses only), reads 0.1× (0.05× on GPT-6.1/6.2 Sol and Terra, GPT-6.2 Astra). Explicit breakpoints go on content blocks as `prompt_cache_breakpoint: {mode: "explicit", ttl?}` — max 4 writes per request, none in top-level `instructions` or on `additional_tools` items. Unsupported `ttl` → 400 |
 
 ## Input Item Types (discriminated by `type`)
 
@@ -82,6 +84,10 @@ WebSocket transport (launched 2026-02-23): `wss://api.openai.com/v1/responses`.
 | `computer_call_output` | (screenshot) | `call_id`, `output`, `acknowledged_safety_checks` | N/A |
 | `item_reference` | (pointer) | `id` | N/A |
 | `compaction` | (server-emitted) | opaque, encrypted — preserve between turns | N/A |
+| `compaction_trigger` | (client) | must be the FINAL input item; asks the server to compact the current context and answer with one `compaction` output item (Codex sends it on `POST /v1/responses`) | N/A |
+| `configuration_update` | (client) | `reasoning.effort` and `text.format` for later responses, until a later update replaces them (GPT-6+; keeps the cached prefix intact) | N/A |
+| `program`, `program_output` | (replay) | programmatic-tool-calling pair; round-trip `fingerprint` unchanged | N/A |
+| `additional_tools` | (replay) | `role`, `tools[]` made available at this point in the conversation | N/A |
 
 **Breaking (2026-03-25)**: `ResponseInputMessageItem.type` is REQUIRED.
 Implicit-type messages now fail. Also: `InputAudio` removed from
@@ -198,8 +204,18 @@ Video output item with generated content reference.
 Surfaces when an MCP call requires approval (see MCP tool `require_approval`).
 Clients reply with an `mcp_approval_response` input item.
 
+### `program` + `program_output` (programmatic tool calling, GPT-5.6+)
+```json
+{"type": "program", "id": "...", "call_id": "call_...", "code": "<JavaScript>", "fingerprint": "<opaque>"}
+{"type": "program_output", "id": "...", "call_id": "call_...", "result": "...", "status": "completed"}
+```
+`fingerprint` is an opaque replay token that must be round-tripped. A `function_call`, `shell_call` or `apply_patch_call` the program emits carries `caller: {type: "program", caller_id: <program call_id>}` (`{type: "direct"}` otherwise); its output input-item carries a matching `caller`.
+
+### `apply_patch_call` + `apply_patch_call_output`
+Emitted for the `apply_patch` tool (`create_file` / `delete_file` / `update_file` operations as unified diffs).
+
 Additional types: `code_interpreter_call`, `image_generation_call`, `mcp_call`,
-`mcp_list_tools`, `custom_tool_call`.
+`mcp_list_tools`, `local_shell_call`, `custom_tool_call`, `additional_tools`.
 
 ## Tool Definitions
 
@@ -257,6 +273,22 @@ Debian 12 container with Python 3.11, Node 22, Java 17, Go 1.23, Ruby 3.1.
 or `inline` (SKILL.md = YAML front-matter name/description + instruction body).
 Skills are NOT a top-level tool type — attach inside `shell.environment.skills`.
 
+### namespace
+```json
+{"type": "namespace", "name": "crm", "description": "...",
+ "tools": [{"type": "function", "name": "lookup", "parameters": {...}}]}
+```
+
+Groups function and custom tools; calls carry the group in `namespace` next to `name`.
+
+### apply_patch
+```json
+{"type": "apply_patch"}
+```
+
+The model edits files with unified-diff operations (`apply_patch_call` items); the client
+answers with `apply_patch_call_output`.
+
 ### tool_search (added 2026-03-05, gpt-5.4+)
 ```json
 {"type": "tool_search", "execution": "server",
@@ -272,12 +304,14 @@ large function sets to keep context small.
 {"type": "programmatic_tool_calling"}
 ```
 
-The model writes code that invokes registered function tools
-programmatically instead of emitting one `function_call` item per
-invocation. Function, MCP and code_interpreter tools opt in per tool with
+The model writes JavaScript (a `program` output item) that invokes registered
+tools instead of emitting one `function_call` item per invocation. Function,
+namespace-member, `apply_patch`, shell and MCP tools opt in per tool with
 `allowed_callers: ["direct", "programmatic"]`; a proxy must pass the field
-through. Output item shapes are not yet in the schema; multi-agent
-orchestration shipped in beta the same day.
+through, and `tool_choice: {type: "programmatic_tool_calling"}` forces it. Item
+shapes: Output Item Types §`program`. A function tool or call may also carry
+`async: true` (tool response returned on the next response creation instead of
+immediately). Multi-agent orchestration (beta) has no schema in the SDK.
 
 ### mcp (remote or OpenAI-hosted connector)
 ```json
@@ -327,8 +361,18 @@ drops ~3% on SWE-bench.
 
 **Compaction** (added 2026-02-10): opt-in server-side summarization that emits
 a single opaque `compaction` output item when context exceeds
-`context_management.compact_threshold`. Works with `store: false` — ZDR-friendly.
+`context_management.compact_threshold`, or on demand when the last input item is
+`{type: "compaction_trigger"}`. Works with `store: false` — ZDR-friendly.
 Drop items preceding the most recent compaction item when chaining stateless.
+
+**Prefix stability (GPT-6.2+)**: the Responses API drops stored reasoning items after
+mid-conversation edits to earlier `developer` messages or tool calls, some model
+changes (downgrades included) and changes of end user or organization; answers
+degrade and the model repeats work. Keep the prefix byte-stable when changing settings.
+Top-level `instructions` is appended after `input` on these models, billed uncached on
+every request: move reusable instructions into the first `developer` message of `input`.
+With ZDR, `store` is treated as `false`: pass prior output items back in order,
+encrypted reasoning included.
 
 Why compaction beats client-side rolling truncation (OpenAI ARC-AGI-3
 publication, 2026-07-29): truncation loses the oldest observations/actions
@@ -357,7 +401,7 @@ to 30-day TTL.
 **Assistants API migration mapping** (Assistants API shut down 2026-08-26):
 - Assistants → instructions/system messages kept in application code. Do NOT
   target Prompt objects (`prompt: {id: "pmpt_..."}`): reusable prompts are
-  deprecated and `v1/prompts` shuts down 2026-11-30 — the official Assistants
+  deprecated and `v1/prompts` shut down 2026-11-30 — the official Assistants
   migration samples still pass `prompt.id`, so strip it when porting them.
 - Threads → Conversations
 - Runs → Responses
@@ -381,7 +425,7 @@ Fields:
   input write rate) or `"12h"` (Responses only, 2.5×). `prompt_cache_retention`
   does not control these models. `mode: "explicit"` drops the implicit
   breakpoint; place `prompt_cache_breakpoint: {mode: "explicit", ttl?}` on
-  content blocks (up to 4 written per request, last 80 matched).
+  content blocks (up to 4 written per request; lookup considers the first 2 and latest 50 explicit breakpoints).
 
 Reporting:
 - `usage.input_tokens_details.cached_tokens` — hit count.
@@ -434,6 +478,9 @@ GET /v1/responses/{id}?stream=true&starting_after=<sequence_number>
 - **2026-11-30**: `v1/prompts` and the reusable prompt objects that the
   `prompt` request field (`{id, version, variables}`) points at shut down. Move
   the prompt text into `instructions`/`input` built by application code.
+- **2026-11-17 (GPT-6.2)**: top-level `instructions` moves after `input`; `temperature`,
+  `top_p`, `top_logprobs` and `service_tier: flex` are unsupported (omit them); tool
+  calling requires Responses. Map `reasoning.effort` `none`/`minimal` to `low`.
 
 ## OpenResponses Specification
 
@@ -456,9 +503,9 @@ OpenAI-proprietary behind provider-prefixed types.
 Key additions over OpenAI's API:
 - Raw reasoning traces via `response.reasoning.{delta,done}` (events), with
   raw `content`, `encrypted_content`, and `summary` all formalized as distinct
-  fields. OpenAI uses `response.reasoning_summary_text.{delta,done}` for
-  summaries only (plus optional `response.reasoning_text.{delta,done}` in some
-  OpenResponses-compatible backends).
+  fields. Summaries stream as `response.reasoning_summary_text.{delta,done}`,
+  the same names OpenAI uses; OpenAI's raw-trace events are
+  `response.reasoning_text.{delta,done}` instead.
 - Provider-specific item types with prefixed `type` values (e.g.,
   `openai:web_search_call`, `acme:trace_event`). Custom items require `id`,
   `type`, `status`. Custom events require `type`, `sequence_number`.
@@ -471,6 +518,5 @@ Key additions over OpenAI's API:
   Interactive, not a leaderboard — no published per-backend pass-rates.
 
 Named collision risk during translation: OpenResponses `response.reasoning.delta`
-vs OpenAI `response.reasoning_summary_text.delta` cover overlapping but not
-identical semantics. Proxies translating OpenResponses must pass
+vs OpenAI `response.reasoning_text.delta` carry the same raw trace under different names. Proxies translating OpenResponses must pass
 provider-prefixed item/event types through untouched.

@@ -1,6 +1,6 @@
 # Responses API <-> Chat Completions Translation Mapping
 
-How to convert between the two formats. Based on LiteLLM's `transformation.py` (2200 lines, Python), Bifrost's `mux.go` (Go, pool-based streaming), and llama.cpp's `convert_responses_to_chatcmpl()` (283 lines, C++).
+How to convert between the two formats. Based on LiteLLM's `transformation.py` (2200 lines, Python), Bifrost's `mux.go` (Go, pool-based streaming), and llama.cpp's `convert_responses_to_chatcmpl()` (`tools/server/server-chat.cpp`, C++).
 
 ## Contents
 - [Request Translation: Responses -> Chat Completions](#request-translation-responses---chat-completions) — messages, tools, parameters
@@ -51,6 +51,8 @@ Strict defaults: Responses API = `true`, Chat Completions = `false`.
 | `background` | No equivalent |
 | `include: ["reasoning.encrypted_content"]` | No equivalent — reasoning is discarded in Chat Completions |
 | `prompt_cache_key`, `prompt_cache_retention` | Same fields accepted on Chat Completions too (not Responses-specific anymore) |
+| `prompt_cache_options` (`ttl: "12h"`) | Documented for Responses only |
+| `background_options`, `access_programs` | No equivalent — forward to a Responses upstream, drop otherwise |
 | `client_metadata` | `user` approximates but is a single string; loses structure |
 
 ## Response Translation: Chat Completions -> Responses
@@ -171,7 +173,11 @@ This is the complex part. LiteLLM's `streaming_iterator.py` tracks state to emit
 13. **`compaction` output items are opaque and encrypted** — preserve
     byte-for-byte when chaining; do not attempt to parse or translate. When
     forwarding to Chat Completions backends there is no equivalent; drop the
-    item and rely on client-side history trimming instead.
+    item and rely on client-side history trimming instead. A trailing
+    `compaction_trigger` input item asks for exactly one `compaction` output
+    item; a bridge without server compaction must answer with a
+    summary-only item it can replay as text on later turns (LiteLLM does). A `configuration_update` input item has no Chat Completions
+    equivalent: apply its `reasoning.effort` / `text.format` to the request.
 
 14. **`previous_response_id` vs `conversation`**: they are
     billing-equivalent but have different storage semantics

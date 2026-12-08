@@ -1,7 +1,7 @@
 # Responses API Streaming Events
 
 Source: openai-python SDK `ResponseStreamEvent` union (59 named types at
-v3.39.0), community docs, LiteLLM implementation, OpenAI API reference.
+v3.66.0), community docs, LiteLLM implementation, OpenAI API reference.
 
 ## Contents
 - [Wire Format](#wire-format) — SSE protocol with `event:` + `data:` fields
@@ -27,6 +27,7 @@ data: {"type":"response.output_text.delta","item_id":"msg_abc","output_index":0,
 
 - The `type` field in JSON matches the `event:` field (redundant, can parse either)
 - Every event carries `sequence_number: int` (monotonically increasing)
+- Delta events carry an `obfuscation` padding string unless `stream_options.include_obfuscation` is `false`; ignore it when parsing
 - Stream terminates with `data: [DONE]` (same as Chat Completions)
 - Note: some backends (vLLM, llama.cpp) omit `[DONE]`; mistral.rs sends it
 
@@ -106,7 +107,7 @@ bridge path but the Azure passthrough remains broken. Stale-closed
 | `response.reasoning_summary_text.done` | `text`, `summary_index` |
 | `response.reasoning_summary_part.done` | `part` |
 
-### Reasoning Text (2, OpenResponses extension)
+### Reasoning Text (2, optional raw trace; OpenResponses names these `response.reasoning.{delta,done}`)
 | Event | Key fields |
 |-------|-----------|
 | `response.reasoning_text.delta` | `item_id`, `output_index`, `content_index`, `delta` |
@@ -267,16 +268,16 @@ The server resumes from the sequence after the given number. Persist
 
 ## OpenResponses vs OpenAI events
 
-OpenResponses open spec is deliberately minimal — 25 named event types vs
-OpenAI's 59 (OpenResponses count from the 2026-01-15 spec; the 2026-04-24
-release added WebSocket transport and the `phase` field but the ~34-event gap
-remains tool/MCP/audio/compaction/shell/tool_search — OpenAI-proprietary).
+OpenResponses open spec is deliberately minimal — 24 named event schemas vs
+OpenAI's 59 (2026-04-24 OpenAPI; the release added WebSocket transport, `compact`
+and the `phase` field but no events, so the 35-event gap remains
+tool/MCP/audio/compaction/shell/custom-tool — OpenAI-proprietary).
 
 **Named semantic collision — reasoning events:**
 
 | Concept | OpenAI | OpenResponses |
 |---------|--------|---------------|
-| Natural-language summary streaming | `response.reasoning_summary_text.{delta,done}` | (provider-specific prefix if emitted) |
+| Natural-language summary streaming | `response.reasoning_summary_text.{delta,done}` | same names |
 | Raw reasoning text streaming | `response.reasoning_text.{delta,done}` (optional, opted-in) | `response.reasoning.{delta,done}` |
 | Encrypted replay-only payload | `reasoning` item with `encrypted_content` field | same field name |
 
@@ -286,17 +287,20 @@ item/event types through untouched (e.g., `openai:web_search_call`,
 
 ## Known Backend Quirks
 
-| Backend | Quirk | Status (2026-07-19) |
+| Backend | Quirk | Status |
 |---------|-------|---------------------|
-| vLLM | Omits `[DONE]` marker | Live-confirmed still omitted on v0.25.1 (2026-07-19) |
+| vLLM | Omits `[DONE]` marker | Still omitted at v0.34.0 (live-confirmed on v0.25.1) |
 | vLLM | `-1` placeholder for `sequence_number` (issue #23218) | **Fixed** — live-verified proper monotonic numbering on v0.25.1 (2026-07-19) |
 | vLLM | Item `id` differs between stream lifecycle events and the final `response.completed` output (`msg_...`) | Live-observed on v0.25.1 (2026-07-19) — match items by `output_index`, not `id` |
 | vLLM (non-Harmony models) | Leaks tool XML into `output_text.delta` (issue #36435) | Open (2026-09-15). Affects stock parsers — upstream repro uses `qwen3_coder`; cause is a parser-agnostic reasoning-vs-tool branch, so any model with both parsers set is exposed |
 | vLLM | Parallel tool calls crash: AssertionError at `serving.py:1761` on Qwen3.5 (issue #39584) | Closed 2026-06-19 (Responses refactor PRs #46030/#47185); fix live-verified on v0.25.1, 2026-07-19 — two parallel `function_call` items stream cleanly |
 | vLLM | `truncation: "auto"` returns 400 instead of truncating (#38132) | Closed `NOT_PLANNED` without a fix; no longer reproduced on v0.25.1 (HTTP 200) |
-| vLLM | DELETE `/v1/responses/{id}` not implemented (#39624) | Closed `NOT_PLANNED`; route still absent at v0.32.0 (GET + POST `/cancel` only) |
+| vLLM | DELETE `/v1/responses/{id}` not implemented (#39624) | Closed `NOT_PLANNED`; route still absent at v0.34.0 (GET + POST `/cancel` only) |
+| vLLM | Reasoning streams as `response.content_part.added/done` with `part.type="reasoning_text"`, not `response.reasoning_part.*` (#59652) | Since v0.32.0; older servers emitted the `reasoning_part` names |
+| vLLM | `chat_template` inside Responses `chat_template_kwargs` is rejected | Since v0.32.0 (security fix) |
 | llama.cpp | Emits all `output_item.done` at stream end, not inline; no session support | Known quirk |
-| llama.cpp | Omits `[DONE]` | Known quirk |
+| llama.cpp | Omits `[DONE]` and `sequence_number`; `previous_response_id` returns an error | Current at v1.1.1 |
+| llama.cpp | Missing `output_index` in Responses SSE events | Fixed in v0.8.0 (#30863) |
 | mistral.rs | `parallel_tool_calls=false` returns error | Known quirk |
 | mistral.rs | Inconsistent `output_item.id` across lifecycle events (#1944) | Closed 2026-07-07 (fixed around v0.9.0) |
 | mistral.rs | `background=true + stream=true` fails "Unexpected response type" (#1945) | Open |
@@ -305,6 +309,8 @@ item/event types through untouched (e.g., `openai:web_search_call`,
 | LiteLLM | Setup events stripped on Azure passthrough (#20975) | Stale-closed `NOT_PLANNED`, no fix — treat as broken |
 | LiteLLM | Splits large argument deltas into 10-char chunks | By design |
 | SGLang | Custom tools on `/v1/responses` return no call; `tool_choice="required"` gives HTTP 400 | **Broken in every release through v0.5.19; fixed in v0.5.20** (#38690) — require ≥ v0.5.20. Cause, from that PR: non-`function` tools were skipped during conversion |
+| SGLang | `previous_response_id`, `background` and retrieval return 400 unless launched with `--enable-response-store` | Since v0.5.20 (#39122); not available in PD mode |
+| Lemonade | `previous_response_id`, `conversation`, `item_reference` rejected with 400 on router collections; llama.cpp recipes reject `previous_response_id` | v2026.49.0 |
 | OpenAI gpt-5.3-codex | Sometimes skips `output_item.added` (LiteLLM #22102) | Stale-closed 2026-06-27, no confirmed fix — stay resilient |
 
 ## Comparison to Chat Completions Streaming

@@ -5,13 +5,13 @@ applicable in a single iteration. Do not re-propose without new evidence.
 
 ## Open
 
-- **GPT-5.6 Programmatic Tool Calling / multi-agent orchestration depth**
-  (Dim 5, narrowed 2026-07-31) — the tool type (`programmatic_tool_calling`)
-  beta status and per-tool `allowed_callers` opt-in are now in spec.md, but
-  output item shapes and the orchestration beta's params are still
-  undocumented upstream (openai-python v3.39.0, 2026-10-27). **Absent
-  thing:** the upstream schema itself. Re-probe the API reference next
-  freshen; expand only from official schema, not blogs.
+- **Multi-agent orchestration depth** (Dim 5, narrowed 2026-12-07) — the
+  Programmatic Tool Calling items (`program`, `program_output`, `caller`) are
+  in spec.md from the SDK schema; the orchestration beta (GPT-6.1 Sol
+  subagent delegation inside one Responses request) has no request params,
+  items or events in openai-python v3.66.0. **Blocker:** the upstream schema
+  itself. Re-probe the SDK types next freshen; expand only from official
+  schema, not blogs.
 
 ## Decided — do not re-propose
 

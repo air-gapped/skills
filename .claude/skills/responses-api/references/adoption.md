@@ -1,6 +1,6 @@
 # Responses API Adoption
 
-**Last refreshed**: 2026-10-27 (provenance: `references/sources.md`).
+**Last refreshed**: 2026-12-07 (provenance: `references/sources.md`).
 
 ## Contents
 - [Timeline](#timeline) — March 2025 launch through July 2026
@@ -55,6 +55,9 @@
 - **2026-07-29**: OpenAI's ARC-AGI-3 publication calls Chat Completions "our **legacy** Chat Completions API" — the strongest first-party positioning to date (recommendation verbatim: "Use our Responses API, not our legacy Chat Completions API"). Still not a deprecation.
 - **2026-07-30**: GPT-5.6 pricing cuts (Luna −80%, Terra −20%) + Fast mode (up to 2.5× faster at 2× price; supersedes priority-tagged requests with backward compatibility)
 - **2026-09-22 → 10-26**: GPT-6 family on Responses + Chat Completions (GPT-6 Sol/Luna 09-22, GPT-6.1 Sol 09-29 with Multi-agent beta — subagent delegation inside one Responses request, GPT-6.1 Terra 10-26); `service_tier: "ultrafast"` (09-29); 12-hour prompt caching via `prompt_cache_options.ttl: "12h"` (10-20)
+- **2026-11-17**: GPT-6.2 Astra and Sol (Responses and Chat Completions; tool calling needs Responses; top-level `instructions` moves after `input`; reasoning dropped on prefix edits); 2-hour and 8-hour background completion windows (`background_options`) in public beta, Flex not offered on new models
+- **2026-11-30**: `v1/prompts` and reusable prompt objects shut down
+- **2026-12-11**: `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3-pro` and `o3` shut down (replacements `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`; Pro mode via `reasoning.mode: pro`); **2027-04-01**: `gpt-5.3-codex`, `gpt-5.1`, `gpt-5.4-nano`
 
 ## Chat Completions
 
@@ -86,20 +89,21 @@ OpenAI's own publications describe it as "our legacy Chat Completions API".
 ### Responses API ONLY
 
 - **Codex CLI** — `wire_api` flag dropped from client-side in PR #10498
-  (2026-02-03); Responses is hard-coded. Latest: rust-v0.164.0 (2026-10-23).
-  Now sends `client_metadata: {installation_id, session_source}` on every
-  request; `x-client-request-id` header populated from `conversation_id`;
-  `is_azure_responses_provider` flag for Azure routing.
+  (2026-02-03); Responses is hard-coded. Latest: rust-v0.174.0 (2026-12-04).
+  Sends `client_metadata` (`installation_id`, `session_id`, `thread_id`, `turn_id`, `window_id`, ...) on every
+  request, plus `x-codex-*` headers and an `x-client-request-id` header;
+  `is_azure_responses_provider` flag for Azure routing; remote compaction through a trailing
+  `compaction_trigger` input item.
 - **OpenAI Agents SDK** (Python + TypeScript) — Built natively on Responses API.
-  Python v0.14.1 (2026-04-15) now has Tool Search, WebSocket, `AnyLLMModel`
+  Python v0.26.2 (2026-12-01; v1.0.0 alpha pre-releases since) has Tool Search, WebSocket, `AnyLLMModel`
   adapter for Mozilla any-llm project.
 
 ### Responses API preferred (default), Chat Completions fallback
 
 - **OpenCode** — OpenAI provider uses `sdk.responses()`; `openai-compatible`
-  provider still Chat Completions. Issues #7793 still open. Latest v1.19.4
-  (2026-10-22).
-  **Pitfall (live-verified v1.18.3, 2026-07-19):** the built-in `openai`
+  provider still Chat Completions. Issue #7793 (Chat Completions for the OpenAI provider) closed `NOT_PLANNED` 2026-07-03. Latest v2.4.5
+  (2026-12-04).
+  **Pitfall (live-verified v1.18.3, 2026-07-19; not re-run on v2.x):** the built-in `openai`
   provider with a custom `baseURL` **hangs at init — no request is ever
   sent** — when the model ID is not in opencode's models.dev catalog
   (headless runs time out with zero events). Workaround: declare a custom
@@ -149,10 +153,12 @@ OpenAI's own publications describe it as "our legacy Chat Completions API".
 
 ### Responses API supported via provider switch
 
-- **Pydantic AI** — v2.21.0 (2026-07-30; crossed 2.0 between Apr and Jul 2026).
+- **Pydantic AI** — v2.79.0 (2026-12-04).
   `OpenAIResponsesModel` coexists with Chat Completions model. **Added 2026**: server-side compaction via
   `OpenAICompaction` + `AnthropicCompaction` (PR #4943, 2026-04-10), stateful
   compaction mode (#5108), `openai_previous_response_id='auto'` fix (#5086).
+- **Block Goose** — the OpenAI provider calls `v1/responses` for Responses-class models (aaif-goose/goose; v1.62.0, 2026-12-04).
+- **CrewAI** — `api="responses"` on the OpenAI LLM selects the Responses API; the default stays `"completions"` (v1.15.50, 2026-12-04).
 - **LangChain / langchain-openai** — Responses auto-selected for gpt-5.x codex
   and pro models (PR #35058). `phase` param support (#36161). Content blocks
   without `type` in Responses conversion (#36725).
@@ -166,13 +172,12 @@ OpenAI's own publications describe it as "our legacy Chat Completions API".
   both a client (via AI SDK) and a server.
 - **Llama Stack** — Full `/v1/responses` reference impl with `/v1/responses/compact`.
 - **Bifrost** — Native Responses with ChatGPT OAuth passthrough for Codex.
+- **Ollama** (stateless, with `/v1/responses/compact`) and **LM Studio** (stateful, since 0.3.29) — see backend matrix.
 - **TensorRT-LLM**, **Lemonade** (AMD) — see backend matrix.
 
 ### Chat Completions only (no Responses support)
 
 - **Claude Code** — Uses native Anthropic Messages API, not OpenAI's Responses API
-- **Block Goose** — v1.31.0 (2026-04-17). Routes via LiteLLM; no Responses in OpenAI provider
-- **CrewAI** — v1.14.2 (2026-04-17). Routes via LiteLLM; nothing Responses-specific
 - **Task Master AI** — v0.43.1 (2026-03-31). AI SDK indirection only
 - **Void Editor** — v1.3.4-beta (2025-04-15, stale)
 - **Cursor / Windsurf / Codeium** — closed-source; status uncertain. Cognition
@@ -214,7 +219,7 @@ OpenAI, Ollama, vLLM, **Llama Stack** (joined 2026-02-28), **Databricks**
    - `compaction` output items — opaque; preserve byte-for-byte.
    - `conversation` field as alternative to `previous_response_id`.
 
-5. **Upstream bugs still in the wild** (as of 2026-07-31): LiteLLM #20975
+5. **Upstream bugs still in the wild** (as of 2026-12-07): LiteLLM #20975
    (Azure passthrough strips setup events — stale-closed, no fix). vLLM #39584
    (parallel tool call crash) was fixed by the June 2026 Responses refactor;
    LiteLLM #22102 (gpt-5.3-codex skipping `output_item.added`) was

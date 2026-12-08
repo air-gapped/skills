@@ -23,7 +23,7 @@
     {
       "id": 3,
       "question": "Which non-OpenAI backend implements `/v1/responses/compact` natively?",
-      "skill_answer": "Llama Stack; LiteLLM exposes the route only as passthrough"
+      "skill_answer": "Llama Stack and Ollama; LiteLLM and Bifrost expose the route only as passthrough"
     },
     {
       "id": 4,
