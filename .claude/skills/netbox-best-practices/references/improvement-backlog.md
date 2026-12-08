@@ -1,5 +1,29 @@
 # Improvement backlog — netbox-best-practices
 
+## Resolved this pass (2026-12-08)
+
+Blind 78 → 80; comparators 3/3 IMPROVED (slight). 6 iterations, 4 kept, 2 discarded; cap reached.
+- Kept: chart pin map moved from the SKILL.md 4.7 gate cell to `version-deltas.md` §4.7 "Chart pins".
+- Kept: check provenance (panel, live hop, live build dates) moved from SKILL.md to `sources.md`.
+- Kept: token-seeding rule scoped to 4.5+ in SKILL.md rule 3 and helm §4.
+- Kept: contents lines on `sso-hardening.md`, `source-of-truth-git.md`, `version-deltas.md`.
+
+## Discard guards
+
+- Discard (2026-12-08): deleting the five-item reference list at the top of SKILL.md and routing only
+  through the "When …" sections (modeling-gaps gaining its own section). Net 0 lines, and the top-of-file
+  map an agent reads first was lost; judged a Dim 2 regression for no Dim 6 gain.
+- Discard (2026-12-08): widening rule 5 to list the 4.7 REST breaks (selection custom fields as
+  `{value, label}`, `?exclude=config_context` ignored). Repeats the 4.7 gate table a few lines up;
+  +1 line, no defect fixed.
+
+## Decided
+
+- Dim 10 stays at the unmeasured cap of 8 (2026-12-08). The five `evals/evals.json` cases were keyed
+  from the skill's own source-of-truth text, so a with/without delta on them does not count as
+  independent evidence. Re-open when cases keyed from upstream docs (NetBox, netbox-chart,
+  netbox-branching, netbox.netbox), written by an agent that has not read the skill, are added.
+
 ## Resolved — 2026-10-27 (4.7 coverage)
 
 - **4.7 coverage** (Open since 2026-09-15) — closed from the 4.7.3 release
@@ -85,13 +109,6 @@ claim and the v1-token-removal-at-**v5.0** schedule stand unchanged.
   content (chart issues sweep + a live multi-replica test) — not a
   single-iteration mutation. Source candidates: netbox-community/netbox-chart
   issues; deep-research run 2026-06-12 flagged this as its open question.
-- **No eval set → Dim 10 capped at 8** (Negative-Transfer Gate). Both blind
-  passes on 2026-08-20 named this as the only route past the cap. Blocked on a
-  measurement, not on writing: needs `evals/evals.json` plus a with/without
-  `benchmark.json` producing a real `delta_pass_rate`. Note `knowledge-claims.json`
-  does NOT qualify — it is claim extraction, not a KNOWS/UNKNOWN/CONFLICTS floor
-  probe.
-
 ## Resolved this pass — 2026-08-20
 
 - **`when_to_use` field split** (Dim 1 + Dim 9) — RESOLVED. The June note called

@@ -1,8 +1,11 @@
 # NetBox 4.2 → 4.7 version-delta cheat sheet
 
-The 4.2–4.6 claims were adversarially verified (3-vote panel) against release
-notes / docs / source in June 2026; 4.7 claims carry their own labels. Use this
-before upgrading NetBox or writing automation that must span versions.
+Use this before upgrading NetBox or writing automation that must span versions.
+
+Contents: 4.2 MAC objects · 4.3 module profiles, Service API · 4.4 VLAN-to-site ·
+4.5 v2 tokens, port mappings · 4.6 RackGroup, v1 deprecation · 4.7 (chart pins,
+after the roll, moving or restoring, API and dependency changes, 4.7.4–4.7.6) ·
+Anti-facts.
 
 ## 4.2 (2025-01-06) — MAC addresses become objects
 
@@ -77,8 +80,22 @@ before upgrading NetBox or writing automation that must span versions.
 
 ## 4.7 (2026-09-02; 4.7.6 2026-11-24) — ltree hierarchies, target 4.7.6
 
-Upgrade gates and the chart pin map: `SKILL.md` §"Upgrading to 4.7".
+Upgrade gates: `SKILL.md` §"Upgrading to 4.7".
 
+### Chart pins
+
+| netbox-chart | NetBox |
+|---|---|
+| 8.3.66 | 4.6.10 (last 4.6) |
+| 8.3.67–8.3.77 | 4.7.0 |
+| 8.3.78–8.3.90 | 4.7.1 |
+| 8.3.91 | 4.7.2 |
+| 8.3.92–8.3.97 | 4.7.3 |
+| 8.3.98–8.3.102 | 4.7.4 |
+| 8.3.103–8.3.115 | 4.7.5 |
+| 8.3.116+, 8.4.x (latest 8.4.4) | 4.7.6 |
+
+8.3.66 → 8.3.96 in one hop works.
 Defects in early 4.7 [docs]:
 
 - **netbox-community/netbox#23112** (4.7.0) — the SSO login button does nothing under a restrictive

@@ -7,6 +7,11 @@ underscore-header gotcha, and login-button styling — **consult it first** for
 how to turn OIDC on. What follows is only the part it is thin on: how IdP
 groups become NetBox roles, and how not to lock yourself out.
 
+Contents: The trap: group→role mapping is backend-specific · Mapping IdP
+groups → NetBox groups (OIDC pipeline) · OIDC backend gotchas · Header/proxy
+backend · Hardening rules · Worked example — Keycloak on the helm chart ·
+Quick verification after wiring SSO.
+
 ## The trap: group→role mapping is backend-specific
 
 NetBox has two *different* group/role mapping mechanisms, and the settings of

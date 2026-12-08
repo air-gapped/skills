@@ -4,6 +4,8 @@ Freshened: 2026-12-07 — every row probed against v4.7.6 / chart 8.4.4 tags and
 
 Dated index of every external source backing this skill's claims.
 
+How the labelled claims were checked: the 4.2–4.6 `version-deltas.md` claims by a 3-vote adversarial panel against release notes, docs and source (2026-06); the 4.7 gates by the 4.7.0–4.7.6 release notes plus one live 4.6.10 → 4.7.3 hop (2026-10-27); the SSO `[source]` claims against the NetBox 4.6 and 4.7.6 authentication code; the Keycloak worked example by a live build (2026-09-15).
+
 ## ⚠ Version-lookup trap — `releases/latest` on `netbox-chart` returns the *operator*
 
 The `netbox-community/netbox-chart` repo publishes **two products into one

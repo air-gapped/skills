@@ -7,6 +7,11 @@ covers webhook/export/Terraform pipeline shapes. This file covers what they
 leave out: who owns which object, how deletes and conflicts are handled, a
 YAML layout, the CI wiring, and how an agent edits safely.
 
+Contents: The rule: one owner per object type · Pick a pattern (A ownership
+per type, B netbox-branching, C full two-way sync) · Git → NetBox: GitLab CI
+with Ansible · NetBox → git: scheduled export · YAML layout · Agent-first
+editing (MCP servers) · Versions and air gap.
+
 ## The rule: one owner per object type
 
 Every object type has exactly one owner: **git** or **NetBox**. The owner is

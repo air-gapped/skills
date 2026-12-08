@@ -91,7 +91,7 @@ Consequences:
 The chart's `netbox-superuser` secret contains an `api_token` key
 (`uuidv4`-generated [source: templates/secret.yaml]) and mounts it at
 `/run/secrets/superuser_api_token` [source: templates/deployment.yaml] — but
-**NetBox 4.6's entrypoint never seeds it into the database**. Boot log says so
+**the NetBox 4.5+ image entrypoint never seeds it into the database**. Boot log says so
 explicitly: `No API token was created for the superuser as SUPERUSER_API_TOKEN
 and SUPERUSER_API_KEY are not set`. v2 peppered tokens cannot be pre-seeded
 (the server stores only an HMAC).

@@ -1,12 +1,8 @@
 {
   "date": "2026-12-08",
-  "content_hash": "d40e9b629a748f4e",
+  "content_hash": "ddf1eacadd330993",
   "cases": [
-    "00-sot-ownership-rule",
-    "01-sot-pattern-choice",
-    "02-agent-edit-path-branch-header",
-    "03-mcp-server-choice",
-    "04-airgap-collection-pinning"
+    "01-sot-pattern-choice"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -15,14 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-sot-ownership-rule": "haiku",
-    "01-sot-pattern-choice": "haiku",
-    "02-agent-edit-path-branch-header": "haiku",
-    "03-mcp-server-choice": "haiku",
-    "04-airgap-collection-pinning": "sonnet"
+    "01-sot-pattern-choice": "haiku"
   },
-  "with_skill": 0.8733,
-  "without_skill": 0.2467,
+  "with_skill": 0.7222,
+  "without_skill": 0.2778,
   "without_from": "this run",
   "baselines": {
     "00-sot-ownership-rule": {
@@ -35,7 +27,7 @@
       "date": "2026-12-08"
     },
     "01-sot-pattern-choice": {
-      "score": 0.1667,
+      "score": 0.2778,
       "id": "1eebd1f55590",
       "judge": "haiku",
       "models": [
