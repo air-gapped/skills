@@ -1,12 +1,14 @@
 # External references — verification audit
 
+Freshened: 2026-12-08 — every row probed against vLLM v0.35.0 (2026-12-08): URLs, 174 issue/PR numbers in one GraphQL batch plus merge-commit ancestry against both tags, source anchors at the v0.35.0 tag, HF model IDs via the Hub API, release list and PyPI. Findings: the 2026-12-08 section.
+
 Freshened: 2026-11-24 — every row probed against vLLM v0.34.0 (2026-11-16): URLs, 167 issue/PR numbers in one GraphQL batch, source anchors at the v0.34.0 tag, HF model IDs via the Hub API, release list and PyPI. Findings: the 2026-11-24 section.
 
 Freshened: 2026-11-09 — every row, URL, PR/issue state and source anchor probed at the v0.33.0 tag (latest release, 2026-11-02), plus HF model IDs via the Hub API. Findings: the 2026-11-09 section.
 
 2026-09-22 pass: **two placements were wrong**, both the same way: the release published *after* the PR merged while not containing it, because its branch was already cut. That is exactly what makes "merged before X, so it is in X" feel safe. One of the two had reached operator-facing guidance in `stt.md` as a version floor one release too low.
 
-Latest vLLM is **v0.34.0** (published 2026-11-16); see the 2026-11-24 section.
+Latest vLLM is **v0.35.0** (published 2026-12-08); see the 2026-12-08 section.
 Rows further down that name an earlier tag are point-in-time and remain
 correct for what they assert unless a note says superseded.
 
@@ -21,6 +23,72 @@ records when the reference was last verified and its classification:
 - **broken** — 404 / moved / unreachable; skill updated with replacement
   or "unverifiable" note.
 - **unverifiable** — reachable but couldn't confirm the claim.
+
+## 2026-12-08 freshen (v0.34.0 → v0.35.0)
+
+Source anchors read from `vllm-project/vllm` at the `v0.35.0` tag (commit
+`4cc0dd4c`) and diffed against `v0.34.0`. Release notes walked: v0.35.0 (no
+v0.34.x patch release exists; `v0.34.1rc0` is a tag only). Issue tracker swept
+for issues opened since 2026-11-24 (embedding, rerank, score, pooling,
+matryoshka, whisper, transcription, OCR, colbert, jina, late-interaction: 103
+hits read by title, 9 bodies read). Every row of the earlier sections
+re-probed: 174 issue/PR numbers in one GraphQL batch (states unchanged since
+2026-11-24: PRs 57540, 63133, 68229, 68382 OPEN, 57618 CLOSED; issues 47172,
+62848, 63121, 67999, 68212, 68381 OPEN; 9255, 15216, 32588, 48443, 48831, 60406,
+60977, 64075, 64541, 64845, 65075, 67790 CLOSED); `git merge-base --is-ancestor`
+of every merged PR's merge commit against `v0.34.0` and `v0.35.0` (all inside
+v0.34.0 except #67791, first in v0.35.0); every non-localhost, non-tracker URL 200 (docs.vllm.ai
+stable pooling and embed pages now render v0.35.0: `--runner pooling`, no
+`--task`, no `JinaEmbeddingsV5Model`; the 2025-06-10 Red Hat post still names
+`registry.redhat.io/rhaiis/vllm-cuda-rhel9:3.0.0`, the 2026-03-06 post still
+names `RedHatAI/whisper-large-v3-turbo-FP8-dynamic`; the recipe page and
+`recipes/models/deepseek-ai/DeepSeek-OCR.yaml` at v0.35.0 still carry
+`NGramPerReqLogitsProcessor`); Hub API 200 for every model ID except
+`rednote-hilab/dots.ocr` (307 → `dots-studio/dots.ocr`, left as is) and
+`cross-encoder/ms-marco-MiniLM-L-6-v2` (307 → `…-L6-v2`, the skill text
+uses the target); `Sohaib-Ahmed21/vllm-nemotron-asr-plugin` not archived
+(pushed 2026-10-05); release list read unfiltered, published dates unchanged.
+PyPI `vllm 0.35.0` uploaded 2026-12-08T11:12Z.
+
+| Ref | URL | Classification | Notes |
+|---|---|---|---|
+| vLLM v0.35.0 (latest) | <https://github.com/vllm-project/vllm/releases/tag/v0.35.0> | version-drift | Published 2026-12-08T11:07:57Z, Latest. All source probes at the `v0.35.0` tag. |
+| Source anchors at v0.35.0 | `vllm-project/vllm` at `v0.35.0` | version-drift | Moved: `vllm/config/model.py` `_RUNNER_CONVERTS` 130→135, `_get_runner_type` 1392, `_get_convert_type` 1447, `is_matryoshka` 2120→2340; `vllm/entrypoints/common/cli_args.py` `enable_flash_late_interaction` 383→397, `trust_request_mm_kwargs` 99→100; `vllm/config/multimodal.py` `mm_encoder_tp_mode` 384→419; `vllm/envs.py` media budgets 1069-1079; `deepseek_ocr.py` `DeepseekOCRForCausalLM` 262→260; `deepseek_ocr2.py` 234→241; `dots_ocr.py` 779→900 lines; `jina.py` `JinaForRanking` 44-96→27-79; `vllm/multimodal/parse.py` `audio_resample_method` 603→613; `ALLOWED_IMAGE_FORMATS` now `vllm/multimodal/image.py:33`; `vllm/multimodal/media/image.py` decode charge 93→136; `media/audio.py` `AUDIO_BACKENDS` 67→68; GUNDAM constants `vllm/transformers_utils/processors/deepseek_ocr.py` 21-23→28-30; `entrypoints/pooling/{typing,scoring/typing}.py` renamed `types.py`. Unchanged: `vllm/config/scheduler.py:19`, `vllm/config/pooler.py` (`PoolerConfig` 29, `SequencePoolingType`/`TokenPoolingType` 15-19), `vllm/tasks.py` (`GenerationTask` 7, `PoolingTask` 10-18, `ScoreType` 33), `pooling/utils.py:220-238` (`enable_scoring_api`), pooling `api_router.py` files (61 and 111 lines), `speech_to_text/{factories,base/protocol}.py`, `config/speech_to_text.py`, `gpu_memory_utilization` default still `None` → 1.0 with the extensible KV cache. Still absent: `--task` in `arg_utils.py`, `task` in `ModelConfig`. |
+| PR #70800 — `JinaEmbeddingsV5Model` removed | <https://github.com/vllm-project/vllm/pull/70800> | **deprecation / breaking** | Merged 2026-11-30 (`e9132ed8bc`), first in v0.35.0 ("Breaking changes and removals"). `git grep JinaEmbeddingsV5` at v0.35.0 is empty in `vllm/` and `docs/`; `jina.py` lost its v5 classes (227 changed lines). The PR body: base repos with the old config now fail with the standard "architectures ['JinaEmbeddingsV5Model'] are not supported" error; per-task repos already load as `Qwen3Model` / `EuroBertModel`; the base repos' Hub PRs (`-small` #23, `-nano` #14) set the real architectures. Hub `main` of both base repos still lists `JinaEmbeddingsV5Model` while `refs/pr/…` revisions list `Qwen3Model` / `EuroBertModel`; `-text-small-retrieval` and `-text-nano-retrieval` exist (200). Supersedes the #39575 / #50688 "first-class" text. Applied to SKILL.md version gates, embedding.md §4/§6. |
+| PRs #53473, #68904 — prompt-count cap on pooling and scoring | <https://github.com/vllm-project/vllm/pull/53473> | **new default / breaking** | `VLLM_MAX_COMPLETION_PROMPTS` (default 1024) enforced at v0.35.0 in `pooling/base/protocol.py` (input lists, first element not an int) and `scoring/protocol.py` (`documents`, `items`, `text_2`, `data_2`, `queries`, `data_1`, `text_1`); v0.34.0 has no reference to the variable in either file. Issue #72622 (OPEN): message-shaped `/v1/embeddings` input and `/v2/embed` `inputs` are not counted. Applied to embedding.md §1, reranking.md §3, SKILL.md. |
+| PR #69939 — scoring text bound | <https://github.com/vllm-project/vllm/pull/69939> | **new default / breaking** | Merged 2026-11-30. `ScoringIOProcessor._validate_text_length`: `2 * max_model_len * tokenizer.max_chars_per_token` characters per query or document, and on the cross-encoder formatted prompt; `VLLMValidationError(parameter="input_text")`. `docs/models/pooling_models/scoring.md` adds "shorten or split the input before retrying, even when token truncation is enabled". #69967 (Jina ranking marker stripping in one pass) has no request-visible effect. Applied to reranking.md §3, SKILL.md. |
+| PR #62785 — CrossEncoder `activation_fn` | <https://github.com/vllm-project/vllm/pull/62785> | **deprecation / new default** | Merged 2026-11-13 (`3d3f440f4b`), first in v0.35.0. `get_sentence_transformers_activation_fn` reads `config_sentence_transformers.json` (`model_type: CrossEncoder`, single Transformer module) and sets `sbert_ce_default_activation_function`; `docs/models/pooling_models/scoring.md` "Activation function" section names `nvidia/llama-nemotron-rerank-vl-1b-v2` returning raw logits and gives the Sigmoid override. Applied to reranking.md §3, SKILL.md. |
+| PR #70216 — `return_documents` | <https://github.com/vllm-project/vllm/pull/70216> | new-feature | `RerankRequest.return_documents` (default true); `RerankResult.document` excluded when None. Applied to reranking.md §3. |
+| PR #68344 — tri-state `add_special_tokens` | <https://github.com/vllm-project/vllm/pull/68344> | version-drift | `ScoringRequestMixin.add_special_tokens` (None default): scoring used to pass `True` unconditionally; now the renderer's per-path default (`default_cmpl_tok_params`: `True` for text-only models, the multimodal processor's own default otherwise; chat path `False`). Applied to reranking.md §3. |
+| PRs #67058, #68664 | <https://github.com/vllm-project/vllm/pull/67058> | new-feature | `--chat-template-content-format` reaches cross-encoder scoring (`parse_score_messages`, `wrap_dicts` for `openai` format); `--default-chat-template-kwargs` applied to pooling chat requests. Applied to reranking.md §3. |
+| PR #67791 — `/pooling` 400 with chunked processing | <https://github.com/vllm-project/vllm/pull/67791> | **broken (fixed)** | `fd2cf985b6` is an ancestor of v0.35.0, not of v0.34.0 (`embed/io_processor.py` now tests `ctx.chunked_embedding_metadata is None`). Applied to embedding.md §7. |
+| Issue #68381 / PR #68382; issue #68212 / PR #68229 | <https://github.com/vllm-project/vllm/issues/68381> | open | All four OPEN. v0.35.0 `core.py` still runs `determine_available_memory()` only under `if has_kv_cache:`; v0.35.0 `_truncate_scoring_data` still truncates only `isinstance(d, str)` items. "Through v0.34.0" → "through v0.35.0". |
+| Issues #62848, #63121, #47172, PR #57540 | <https://github.com/vllm-project/vllm/issues/62848> | open | Unchanged. v0.35.0 `deepencoder.py` keeps `LOG2E = tl.constexpr(LOG2E)`; `git grep NGramPerReq` in `vllm/` empty; `VLLM_USE_V2_MODEL_RUNNER` other than `1` raises, `=1` warns it is redundant; `PoolingRunner._SUPPORTED_TASKS` unchanged (no `plugin`). |
+| PRs #68249, #69098 — media budgets | <https://github.com/vllm-project/vllm/pull/69098> | **new default** | `MediaRequestBudgets` now shared across batched chat and pooling/scoring requests (`pooling/base/serving.py`, `chat_completion/batch_serving.py`). `VLLM_MAX_MEDIA_PREPROCESSING_BYTES` (default 715827880, `<=0` disables) enforced in `transformers_utils/processors/image_budget.py` (users: `deepseek_ocr.py`, `deepseek_vl2.py` processors), `multimodal/processing/context.py` (video), `funaudiochat.py`, `molmo2.py`, `nano_nemotron_vl.py`. The 683 MiB in the notes is 715,827,880 bytes. Applied to ocr.md §5, SKILL.md. |
+| PR #63369 — TorchCodec image decoding | <https://github.com/vllm-project/vllm/pull/63369> | new-feature | `IMAGE_BACKENDS = ("pil", "torchcodec")`, default `pil`; `torchcodec >= 0.16` required for it; `docs/features/multimodal_inputs.md` documents `--media-io-kwargs '{"image": {"image_backend": "torchcodec"}}'`. Applied to ocr.md §5. |
+| PRs #64311, #63074 — encoder CUDA graphs | <https://github.com/vllm-project/vllm/pull/64311> | new-feature | DeepSeek-OCR-2 and dots.ocr implement the encoder CUDA graph protocol (`cudagraph_mm_encoder`, default `False` in `CompilationConfig`); "20 to 24 percent lower latency" is the release notes' number for DeepSeek-OCR-2. Applied to ocr.md §5. |
+| PR #66581 — Granite Docling | <https://github.com/vllm-project/vllm/pull/66581> | new-feature | `GraniteDoclingForConditionalGeneration` is registered to the Transformers backend (`registry.py:843`); `docs/models/supported_models.md` names `ibm-granite/granite-for-docling-2b` (Hub 307 → `ibm-granite/granite-docling-v2-2b`, 200) and the `fine_route=True` processor kwarg. Applied to ocr.md §2. |
+| PR #65779 — streaming `diarized_json` | <https://github.com/vllm-project/vllm/pull/65779> | new-feature | `base/serving.py` now rejects only `verbose_json` + `stream`; `diarized_stream_generator` emits `TranscriptionTextDeltaEvent` (`transcript.text.delta`), `TranscriptionDiarizedSegment`, `TranscriptionTextDoneEvent` (`transcript.text.done`), then `[DONE]`. Applied to stt.md §2, SKILL.md. |
+| PR #53207 — Whisper `prompt` token | <https://github.com/vllm-project/vllm/pull/53207> | **broken (fixed)** | `whisper.py` at v0.34.0 built `f"<|prev|>{request_prompt}"`; v0.35.0 builds `f"<|startofprev|> {request_prompt}"` after `.strip()` and `should_skip_decoder_start_token` keeps the start token off a prompted decoder input. Applied to stt.md §7. |
+| PR #67105 — torchcodec decode fallback | <https://github.com/vllm-project/vllm/pull/67105> | version-drift | `load_audio(backend="auto")`: a torchcodec `_CorruptAudioError` retries with soundfile only. #67611: zero `max_duration_s`/`max_decode_bytes` normalised to disabled in every loader. `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` 25, `VLLM_MAX_AUDIO_DECODE_DURATION_S` 600, `VLLM_MAX_AUDIO_DECODE_BYTES` 268435456 read from `envs.py`. Applied to stt.md §6, SKILL.md. |
+| PRs #65735, #66117, #69683 — STT roster | <https://github.com/vllm-project/vllm/pull/65735> | new-feature | Transformers-backend transcription; `is_chunked = asr_config.max_audio_clip_s is not None` so a non-chunking model ignores the checkpoint's default `max_tokens`; Cohere ASR raises for non-`transcribe` task; OmniASR (`hf-audio/omniasr-llm-300m-v2`) and VibeVoice-ASR (`microsoft/VibeVoice-ASR-HF`) in the Transformers-backend table, both 200 on the Hub, with the `--limit-mm-per-prompt.audio 1` note. Applied to stt.md §3, §6. |
+| Issues #72032, #72142, #72316 | <https://github.com/vllm-project/vllm/issues/72032> | open | All OPEN, opened 2026-12-05 to 2026-12-07. #72032: `request_logger.log_request_body` evaluates `request.model_dump_json` at v0.35.0 and `TranscriptionRequest.file` is an `UploadFile`; reporter's trace on v0.34.0 and nightly, not run here. #72142: reporter's table plus the `language is None` raise in `whisper.py`; fix PR in progress. #72316: reporter's reproduction on main; `asr_inter_chunk_separator` is unchanged at v0.35.0. Applied to stt.md §9. |
+| GTE reranker overrides, LoRA | <https://github.com/vllm-project/vllm/pull/68049> | new-feature | `docs/models/pooling_models/scoring.md` at v0.35.0: `GteForSequenceClassification` (native Transformers copy) and `GteNewForSequenceClassification` rows, LoRA ✅. Docs also switch `--hf_overrides` to `--hf-overrides`; both spellings parse. Applied to reranking.md §2. |
+
+**Release notes with no operator action on this surface:** ShieldGemma 2 on
+`/classify` (#68447), `/generative_scoring` in the Rust frontend (#68612;
+issues #69855 and #72721 open on it), Sentence Transformers `modules.json`
+path containment (#61430), embedding-archive zip size check before `torch.load`
+(#67316), `MeanPool` deterministic under `VLLM_BATCH_INVARIANT`, encoder CUDA
+graphs for Qwen3-ASR/Qwen3-Omni audio towers (#68831), FireRedASR2 dynamic
+padding (#69678), Python 3.14 / CUDA 13.2.1 images (#68457, #55387; custom
+3.12 site-packages mounted into an image break), `transformers < 5.26.0`,
+`torchcodec >= 0.16`, `PyNvVideoCodec >= 2.2.4`. Open single-reporter issues
+not applied: #71672 (top-level `no_repeat_ngram_size` form field dropped),
+#71651 (`verbose_json` omits `usage`), #70862 (Whisper translation to a
+non-English target returns English), #72735 (Cohere `/v2/embed` mixed
+image batch token classes), #71186 (pooling model hangs at startup on one
+GB10 report, v0.34.0).
 
 ## 2026-11-24 freshen (v0.33.0 → v0.34.0)
 
@@ -296,7 +364,7 @@ Probed 2026-10-18 (see the 2026-10-18 rows above): Red Hat STT posts, the
 DeepSeek-OCR recipes page, the `docs.vllm.ai` pooling docs, and every HF
 model ID the skill names.
 
-Next freshen triggers: v0.34+ release; MRV1 removal or a V2-interface n-gram
+Next freshen triggers: v0.36+ release; the Jina v5 base repos' Hub PRs (#23, #14) merging; the fixes for issues 72032, 72142, 72316, 72622 and 68212/68381; MRV1 removal or a V2-interface n-gram
 logits processor (either changes the DeepSeek-OCR recipe); the first release
 containing the dots.ocr TP fix (64543), the EmbeddingGemma 2 Matryoshka fixes
 (64885, 60978) or a fix for issue 62848; new Jina embeddings major; a new

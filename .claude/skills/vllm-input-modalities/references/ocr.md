@@ -32,6 +32,7 @@ biases them hard toward transcription of document images.
 | `baidu/Unlimited-OCR-2` | `UnlimitedOCR2TextForCausalLM` | `unlimited_ocr.py` | added v0.34.0 (#64016); DASH sparse attention, 16 crops |
 | `nvidia/Nemotron-3.5-Parse` | `RadioMBartPrefixForCausalLM` | `nemotron_parse3_5.py` | added v0.33.0 (#61651); `--trust-remote-code` |
 | `openbmb/MiniCPM-OCR-1.0` | `MiniCPMOcrForConditionalGeneration` | `minicpm_ocr.py` | added v0.33.0 (#63095). Send `chat_template_kwargs={"enable_thinking": false}` for plain transcription — otherwise the output opens with `<think>` |
+| `ibm-granite/granite-docling-v2-2b` | `GraniteDoclingForConditionalGeneration` | Transformers modeling backend (no dedicated file) | added v0.35.0 (#66581); the vLLM docs name it `ibm-granite/granite-for-docling-2b`, which the Hub redirects here. Checkpoints with `vision_config.use_fine_route` take `fine_route=True` in `--mm-processor-kwargs` or per request for four times as many image tokens per tile |
 | `PaddlePaddle/PaddleOCR-VL` | `PaddleOCRVLForConditionalGeneration` | `paddleocr_vl.py` | vision encoder batched across images from v0.33.0 (#61458) |
 
 Plus: any general VLM (Qwen2.5-VL, InternVL, GLM-4.1V, MiniCPM-V) handles
@@ -176,7 +177,8 @@ instructions; offline, prefix them with `<image>\n`.
   vLLM handles one image per message cleanly; some VLMs accept multiple
   images per message (see per-model docs for limit).
 - **Per-request media budget from v0.33.0** (#61226). Every image, audio
-  clip and video frame in one chat request draws on one decoded-size budget,
+  clip and video frame in one chat request (from v0.35.0 also a batched chat
+  request, and a pooling or scoring request, #68249) draws on one decoded-size budget,
   `VLLM_MAX_MEDIA_REQUEST_DECODE_BYTES` (default 715,827,880; an image costs
   width × height × 4 bytes, so ~179 MP in total — about 21 letter pages at
   300 DPI), and all URL downloads on `VLLM_MAX_MEDIA_REQUEST_DOWNLOAD_SIZE_MB`
@@ -185,6 +187,21 @@ instructions; offline, prefix them with `<image>\n`.
   exceed …`. Send one page per request, or raise the variables (`0` disables
   a budget). The per-item limits (`VLLM_MAX_IMAGE_PIXELS`, 256 MB per
   download) still apply.
+- **Per-prompt preprocessing budget from v0.35.0** (#69098).
+  `VLLM_MAX_MEDIA_PREPROCESSING_BYTES` (default 715,827,880; `0` disables)
+  bounds the pixel tensors a processor builds for one prompt. The DeepSeek-OCR
+  and DeepSeek-VL2 image processors enforce it: a prompt with many pages or
+  crops fails with `Image preprocessing exceeds
+  VLLM_MAX_MEDIA_PREPROCESSING_BYTES=…`. Send fewer pages per prompt or
+  raise it.
+- **Opt-in TorchCodec image decoding from v0.35.0** (#63369):
+  `--media-io-kwargs '{"image": {"image_backend": "torchcodec"}}'`
+  (`torchcodec >= 0.16`; default `pil`) decodes JPEG, PNG, WebP and AVIF to
+  CHW uint8 tensors; leave it off for OCR unless a profile shows decode time.
+- **Encoder CUDA graphs (off by default).** `--compilation-config
+  '{"cudagraph_mm_encoder": true}'` captures the vision encoder; DeepSeek-OCR-2
+  (#64311, release notes: 20 to 24 percent lower latency) and dots.ocr
+  (#63074) support it from v0.35.0. Other OCR models fall back to eager.
 - **Image resolution** — server does resizing per model's
   `MultiModalConfig`. For DeepSeek-OCR, the GUNDAM mode crops + tiles
   up to 1024 px base, 640 px per crop. A 300 DPI letter-size page
@@ -243,14 +260,16 @@ feed text to a general LLM for reasoning. Two approaches:
 Pick based on throughput vs latency requirements. OCR-then-LLM is cheaper
 per page; single-VLM is lower-latency for interactive use.
 
-## 8. Source anchors (line numbers at v0.34.0)
+## 8. Source anchors (v0.35.0)
 
 - `vllm/model_executor/models/deepseek_ocr.py` — `DeepseekOCRForCausalLM`
   (`NGramPerReqLogitsProcessor`, is removed)
 - `vllm/model_executor/models/deepseek_ocr2.py` — v2
 - `vllm/model_executor/models/glm_ocr.py`, `glm_ocr_mtp.py`
-- `vllm/model_executor/models/dots_ocr.py` — 779 LOC
+- `vllm/model_executor/models/dots_ocr.py`
 - `vllm/model_executor/models/lightonocr.py`
+- `vllm/transformers_utils/processors/image_budget.py` — per-prompt
+  preprocessing budget
 - `vllm/multimodal/parse.py` — image-input parsing
 - Recipe: `recipes/models/deepseek-ai/DeepSeek-OCR.yaml`, rendered at
   <https://recipes.vllm.ai/deepseek-ai/DeepSeek-OCR>

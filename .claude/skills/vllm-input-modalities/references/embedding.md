@@ -34,6 +34,15 @@ truncation, padding or chat messages; not available on `/v2/embed`. Below
 v0.33.0, token vectors come only from `/pooling` with `"task": "token_embed"`
 (no late chunking).
 
+**Batch size cap — v0.35.0 and later** (#53473). A list `input` of more than
+1,024 items (`VLLM_MAX_COMPLETION_PROMPTS`, server-side env var) is rejected
+with a 400 naming the variable, on `/v1/embeddings`, `/pooling` and
+`/classify`; the same cap applies to each of `documents`, `text_1` and
+`text_2` on `/rerank` and `/score`. A single token-id list is not counted,
+and neither are message-shaped `/v1/embeddings` input or `/v2/embed` `inputs`
+(issue #72622 open at v0.35.0). Split larger batches client-side, or raise
+the variable on the server.
+
 **Truncating long inputs.** `/v1/embeddings`, `/score` and `/rerank` take
 `truncate_prompt_tokens` (N) plus `truncation_side`: `"right"` keeps the first
 N tokens, `"left"` keeps the last N (`PoolingBasicRequestMixin` in
@@ -146,17 +155,34 @@ Pinning `matryoshka_dimensions` explicitly avoids the whole ambiguity.
     --pooler-config '{"pooling_type":"ALL"}' --dtype float16
   ```
   Output is multi-vector per token — client-side normalization required.
-- **v5** (`JinaEmbeddingsV5Model`) is first-class — PR #39575 landed in
-  v0.20.0 (2026-04-27). One architecture, **two backbones**, dispatched on
-  the checkpoint's `is_decoder` (#50688, v0.27.0): `-text-small` keeps the
-  Qwen3 *decoder* path, `-text-nano` uses a bidirectional **EuroBERT
-  encoder** with `EncoderOnlyAttention`. Both reuse the same task-adapter and
-  pooling logic, so the serve command is identical.
-  Select adapter at serve time:
+- **v5** (`-text-small` Qwen3 decoder, `-text-nano` EuroBERT encoder): from
+  **v0.35.0** the dedicated `JinaEmbeddingsV5Model` class and the
+  `--hf-overrides '{"jina_task":...}'` override are gone (#70800). On v0.35.0
+  the base repos fail at startup with `architectures ['JinaEmbeddingsV5Model']
+  are not supported`. Serve a per-task repo (one task per instance, plain
+  `--runner pooling`, no `--trust-remote-code`):
   ```bash
-  --hf-overrides '{"jina_task":"retrieval"}'     # or text-matching,
-                                                 # classification, clustering
+  vllm serve jinaai/jina-embeddings-v5-text-small-retrieval --runner pooling
+  # also -text-matching, -classification, -clustering; same for -text-nano-*
   ```
+  or serve a base repo with all four adapters and pick the task per request
+  through the `model` field:
+  ```bash
+  hf download jinaai/jina-embeddings-v5-text-small --local-dir jina-v5-small
+  vllm serve jina-v5-small --enable-lora --max-lora-rank 32 \\
+    --lora-modules retrieval=jina-v5-small/adapters/retrieval \\
+                   text-matching=jina-v5-small/adapters/text-matching \\
+                   classification=jina-v5-small/adapters/classification \\
+                   clustering=jina-v5-small/adapters/clustering
+  ```
+  `-nano` also needs `--pooler-config '{"seq_pooling_type":"LAST"}'` on the
+  base repo. The base repo's `config.json` must list `Qwen3Model`
+  (`-small`) or `EuroBertModel` (`-nano`) in `architectures`; if it still
+  lists `JinaEmbeddingsV5Model`, download the revision the model card names
+  (`--revision refs/pr/23` for `-small`, `refs/pr/14` for `-nano` until the
+  Hub repos merge them). On v0.20.0–v0.34.0 keep `jina_task` (default
+  `retrieval`; also `text-matching`, `classification`, `clustering`) with the
+  base repo.
 
 ### EmbeddingGemma 2 (Google, v0.32.0+)
 
@@ -200,7 +226,7 @@ r = client.embeddings.create(
 # Cohere v2 shape
 import requests
 r = requests.post("http://localhost:8000/v2/embed", json={
-    "model": "jinaai/jina-embeddings-v5-text-small",
+    "model": "jinaai/jina-embeddings-v5-text-small-retrieval",
     "texts": ["hello"],
     "input_type": "search_document",
     "output_dimension": 256,
@@ -230,9 +256,11 @@ r = requests.post("http://localhost:8000/v2/embed", json={
   unchanged. Re-embed multimodal items indexed that way.
 - **`/pooling` returns HTTP 400 `Chunked embedding metadata not available` on
   every request when `enable_chunked_processing` is on** (v0.25.0 through
-  v0.34.0; `/v1/embeddings` on the same server works). Fixed after v0.34.0
-  (#67791, issue #67790). Use `/v1/embeddings`, or turn chunked processing off.
-- **Large steps on a model with no KV cache (#68381, fix PR #68382 open):** a model with no
+  v0.34.0; `/v1/embeddings` on the same server works). Fixed in v0.35.0
+  (#67791, issue #67790). Below v0.35.0 use `/v1/embeddings`, or turn chunked
+  processing off.
+- **Large steps on a model with no KV cache (#68381, fix PR #68382 open; still
+  unfixed at v0.35.0):** a model with no
   KV cache (encoder-only embedder, or `hf_overrides={"is_causal": false}`)
   skips the engine's profile run, so `torch.compile` traces at the 2048-token
   warmup and picks 32-bit indexing. A single step above `2**31 / widest
@@ -262,13 +290,13 @@ r = requests.post("http://localhost:8000/v2/embed", json={
 - **HF gated models** — set `HF_TOKEN` even in offline mode (known quirk,
   issue #9255).
 
-## 9. Source anchors (line numbers at v0.34.0)
+## 9. Source anchors (v0.35.0)
 
 - `vllm/entrypoints/pooling/embed/api_router.py` — route definitions
 - `vllm/entrypoints/pooling/factories.py` — IO processor registration
 - `vllm/config/pooler.py` — `PoolerConfig` schema (pool type,
   dimensions, chunked processing, Platt scaling)
 - `vllm/config/model.py` — `is_matryoshka` detection
-- `vllm/model_executor/models/bert.py`, `jina.py` — embedding model
-  definitions
+- `vllm/model_executor/models/bert.py` — embedding model definitions
+  (`jina.py` now holds only `JinaForRanking`)
 - Docs: `docs/models/pooling_models/embed.md` in the repo

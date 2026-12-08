@@ -39,6 +39,7 @@ to enable or disable this.
 | `Qwen/Qwen3-Reranker-0.6B/4B/8B` | **three extras required** — see below |
 | `mixedbread-ai/mxbai-rerank-base-v2` / `-large-v2` | causal LM — `--hf-overrides '{"architectures":["Qwen2ForSequenceClassification"],"classifier_from_token":["0","1"],"method":"from_2_way_softmax"}'` plus `--chat-template examples/pooling/score/template/mxbai_rerank_v2.jinja` |
 | `nvidia/llama-nemotron-rerank-1b-v2` | `--runner pooling --trust-remote-code --chat-template examples/pooling/score/template/nemotron-rerank.jinja` |
+| `Alibaba-NLP/gte-multilingual-reranker-base` | `--hf-overrides '{"architectures":["GteNewForSequenceClassification"]}'` (the bare `NewForSequenceClassification` name is too generic). The native Transformers copy `alibaba-nlp-community/gte-multilingual-reranker-base` (`model_type: gte`) needs `GteForSequenceClassification` instead, for LoRA adapters trained on the split `q_proj`/`k_proj`/`v_proj`/`gate_proj`/`up_proj` modules. LoRA on both from v0.35.0 (#68049, #68622). |
 | `polaria-tech/zerank-2-reranker-vllm` | v0.32.0+ (#60415): `--runner pooling --chat-template examples/pooling/score/template/zerank2.jinja`. A `Qwen3ForSequenceClassification` conversion of `zeroentropy/zerank-2-reranker`. |
 
 Only encoder cross-encoders with a native classification head (BERT,
@@ -208,10 +209,38 @@ positive limit returned HTTP 400, even one that truncated nothing (default
 on older engines.
 
 **`max_tokens_per_query` / `max_tokens_per_doc` do nothing for multimodal
-content on bi-encoder and late-interaction models through v0.34.0** (#68212, fix
+content on bi-encoder and late-interaction models through v0.35.0** (#68212, fix
 PR #68229 open): only plain-string inputs are truncated, so an image-plus-text
 document passes through at full length with the same score and token count.
 
+**Changes in v0.35.0 that alter requests or scores:**
+
+- **Oversized text is a 400.** A query or document longer than
+  `2 × max_model_len × tokenizer.max_chars_per_token` characters (and, for
+  cross-encoders, the formatted prompt) fails with `param="input_text"` even
+  when `truncate_prompt_tokens` or `max_tokens_per_*` is set (#69939). Shorten
+  or split client-side.
+- **List cap.** `documents`, `text_1` and `text_2` each take at most
+  `VLLM_MAX_COMPLETION_PROMPTS` (default 1,024) items (#53473);
+  `references/embedding.md` §1.
+- **CrossEncoder activation is honoured** (#62785). For a Sentence
+  Transformers `CrossEncoder` whose only module is the Transformer, vLLM now
+  applies the `activation_fn` saved in `config_sentence_transformers.json`.
+  Checkpoints that save `Identity` there (`nvidia/llama-nemotron-rerank-vl-1b-v2`)
+  return raw logits instead of sigmoid scores — ranking unchanged, thresholds
+  broken. Restore the old scores with
+  `--hf-overrides '{"sbert_ce_default_activation_function":"torch.nn.modules.activation.Sigmoid"}'`.
+- **`return_documents`** (#70216). `/rerank` honours `return_documents=false`:
+  results then carry only `index` and `relevance_score`. Default stays `true`
+  (documents echoed).
+- **`add_special_tokens`** (#68344). Scoring requests accept the field. Unset,
+  it falls back to the path default: `false` on the chat-template path, the
+  model/tokenizer default on the completion path (`false` for some multimodal
+  models). Before, scoring always passed `true`; a multimodal reranker whose
+  scores shifted after the upgrade is this change — send it explicitly.
+- **Cross-encoder scoring follows `--chat-template-content-format`** (#67058)
+  and `--default-chat-template-kwargs` reaches pooling chat requests
+  (#68664).
 ### `/score`
 
 ```python
@@ -271,7 +300,7 @@ token) but scoring is cheap once indexed.
    probabilities, some raw logits). Use Platt scaling to normalise, or
    wrap the client to rescale per model.
 
-## 7. Source anchors (line numbers at v0.34.0)
+## 7. Source anchors (line numbers at v0.35.0)
 
 - `vllm/entrypoints/pooling/scoring/api_router.py` — routes
 - `vllm/entrypoints/pooling/scoring/serving.py` — dispatch + flash
@@ -283,7 +312,7 @@ token) but scoring is cheap once indexed.
 - `vllm/tasks.py:33` — `ScoreType` enum
 - `vllm/model_executor/models/colbert.py`, `colpali.py`, `colqwen3*.py` —
   late-interaction models
-- `vllm/model_executor/models/jina.py:44-96` — `JinaForRanking`
+- `vllm/model_executor/models/jina.py` — `JinaForRanking`
 - Docs: `docs/models/pooling_models/scoring.md`
 
 ## 8. Recent PRs worth knowing (all merged; v0.20.0 unless marked)

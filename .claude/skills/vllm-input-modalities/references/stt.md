@@ -38,6 +38,14 @@ OpenAI-shaped speaker-attributed segments, preserving the model's own labels
 `json` / `text` / `verbose_json` behave exactly as before.
 `OpenMOSS-Team/MOSS-Transcribe-Diarize` is the first supported model.
 
+**Streaming `diarized_json` — v0.35.0 and later** (#65779). `stream=true` with
+`response_format=diarized_json` returns server-sent events: for each finalized
+segment a `transcript.text.delta` event (`delta`, `segment_id`) followed by
+the segment itself (`start`, `end`, `speaker`, `text`), then one
+`transcript.text.done` event (`text`, token `usage`) and `[DONE]`. Below
+v0.35.0 the combination is rejected with 400, and `verbose_json` with
+`stream=true` still is.
+
 Task types (from `vllm/tasks.py:7`):
 `GenerationTask = Literal["generate", "transcription", "realtime"]`.
 
@@ -60,7 +68,9 @@ Task types (from `vllm/tasks.py:7`):
 | FunASR | `funasr/*` | family | Chinese-first ASR |
 | FireRedASR2 | `FireRedASR2-*` | family | Chinese-first ASR, v2 |
 | MiniCPM-O | `openbmb/MiniCPM-o-2_6` | `MiniCPMO` | **audio chat only** — no `/v1/audio/*`. On-device scale |
-| Cohere ASR | `cohere/*` | `CohereAsrForConditionalGeneration` | newer addition |
+| Cohere ASR | `cohere/*` | `CohereAsrForConditionalGeneration` | newer addition. Transcription only: `/v1/audio/translations` is rejected from v0.35.0 (#66117) |
+| Omnilingual ASR | `hf-audio/omniasr-llm-300m-v2` | `OmniASRForConditionalGeneration` | v0.35.0 (#69683), Transformers modeling backend only (the log says so). Takes one audio per prompt: add `--limit-mm-per-prompt.audio 1` |
+| VibeVoice-ASR | `microsoft/VibeVoice-ASR-HF` | `VibeVoiceAsrForConditionalGeneration` | Transformers modeling backend only; same `--limit-mm-per-prompt.audio 1` advice |
 | GLM-ASR | — | `GlmAsrForConditionalGeneration` | |
 | Granite Speech | — | `GraniteSpeechForConditionalGeneration` | |
 | Nemotron 3.5 ASR | `nvidia/nemotron-3.5-asr-streaming-0.6b` | `Nemotron3_5AsrForRNNT` | v0.32.0 (#59827). **Out-of-tree** — install `vllm-nemotron-asr-plugin` first; in-tree vLLM only points at it. Complete-audio transcription only, no realtime streaming |
@@ -139,8 +149,11 @@ Server-side:
    which also trims Vorbis tail padding on FFmpeg < 5); on v0.30.x–v0.31.x it
    was soundfile → torchcodec → PyAV (#51826, #55642). Only an import failure
    (or a container soundfile cannot read) falls through; any other decode
-   error raises. `torchcodec` ships in the CUDA/CPU/XPU requirement files, not
-   ROCm's, and needs FFmpeg libraries at runtime.
+   error raises. **From v0.35.0** (#67105) a torchcodec *decode* failure on a
+   corrupt or odd file (MP3 frames FFmpeg aborts on) also falls back, to
+   soundfile only — not PyAV. `torchcodec` ships in the CUDA/CPU/XPU
+   requirement files (`>=0.16` at v0.35.0), not ROCm's, and needs FFmpeg
+   libraries at runtime.
    Force one: `--media-io-kwargs '{"audio": {"audio_backend": "soundfile"}}'`.
    WAV / FLAC / MP3 work out of the box; MP4 / M4A / WebM decoding support
    landed in v0.18. (Not librosa — that claim predates this baseline and
@@ -154,7 +167,14 @@ Server-side:
 3. **Chunking** — for audio longer than `max_audio_clip_s` (usually 30 s),
    vLLM splits with energy-aware detection at
    `min_energy_split_window_size`. Set `min_energy_split_window_size=None`
-   if the model handles its own chunking.
+   if the model handles its own chunking. From v0.35.0 a model without
+   `max_audio_clip_s` ignores the checkpoint's default `max_tokens`, so only
+   the context window bounds its output: send `max_completion_tokens` to cap
+   runaway generation.
+3a. **Size limits** — an upload over `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` (25) is
+   rejected, and decoding stops at `VLLM_MAX_AUDIO_DECODE_DURATION_S` (600 s)
+   or `VLLM_MAX_AUDIO_DECODE_BYTES` (256 MiB of float32 PCM). Raise them for
+   long recordings; `0` disables a decode limit from v0.35.0 (#67611).
 4. **Cache correctness (v0.30.0)** — `media_io_kwargs` (including
    `audio_backend`) is now part of the multimodal cache hash, and hash
    kwargs are scoped per modality instead of shared (#54241, #54918).
@@ -189,9 +209,14 @@ lied, which is exactly the failure a caption pipeline notices late.
   + generated length**, so `length_penalty` did nothing and beams that hit
   EOS early — short or empty transcripts — won (#62928). Upgrade before
   judging beam-search quality.
-- **Streaming transcriptions** — long-awaited; check release notes per
-  version for streaming support maturity. As of early 2026, offline is
-  rock-solid, streaming is still evolving.
+- **Streaming transcriptions** — `stream=true` works with `json` and
+  `text`; `verbose_json` with `stream=true` is rejected; `diarized_json`
+  streams from v0.35.0 (§2).
+- **Whisper `prompt` below v0.35.0** conditioned the decoder with `<|prev|>`
+  text instead of the tokenizer's `<|startofprev|>` token, so a prompted
+  transcript was not conditioned as Whisper expects (#53207). v0.35.0 uses
+  `<|startofprev|>` and strips the prompt. Re-run any evaluation of
+  vocabulary or style prompts made on an older engine.
 
 ## 8. Production path — Red Hat AI Inference Server (RHAIIS)
 
@@ -235,6 +260,17 @@ Source URL: <https://developers.redhat.com/articles/2026/03/06/private-transcrip
    reinstall `torchcodec==0.16.0+cu129`.
 7. **`/v1/audio/speech` (TTS)** — **not** currently supported. That's a
    request-output shape nobody in vLLM serves; use a dedicated TTS engine.
+8. **`--enable-log-requests` fails every transcription and translation request
+   with HTTP 400** (`Unable to serialize unknown type: … UploadFile`; issue
+   #72032 open at v0.35.0, no fix merged). The request-body log serializes the
+   upload field. Leave the flag off on STT servers and log at the proxy.
+9. **English-only Whisper checkpoints (`*.en`) without `language` return
+   HTTP 500** with an empty message (issue #72142 open at v0.35.0): language
+   detection has no language tokens to choose from. Send `language=en`.
+10. **Doubled space at each chunk boundary of a long Whisper transcription**,
+   and a separator chosen from the source language on `/v1/audio/translations`
+   (issue #72316 open at v0.35.0). Normalise whitespace client-side when exact
+   text matters.
 
 ## 10. Metrics
 
@@ -248,7 +284,7 @@ Audio-specific metrics (seconds of audio processed, real-time factor) are
 not currently surfaced as counters in vLLM itself. For production, wrap
 the request client with your own timing instrumentation.
 
-## 11. Source anchors (line numbers at v0.34.0)
+## 11. Source anchors (v0.35.0)
 
 - `vllm/entrypoints/speech_to_text/transcription/api_router.py` — routes
 - `vllm/entrypoints/speech_to_text/base/serving.py` — dispatch + chunking

@@ -11,10 +11,10 @@ Load when the question is about `--task` vs `--runner`, what replaces
 | `--runner {auto|generate|pooling|draft}` | **current, preferred** | — |
 | `--convert {auto|none|embed|classify}` | **current** | — |
 | `--pooler-config '{...}'` | **current** | — |
-| `--task {generate|embed|score|classify|reward|encode|...}` | **removed** — not a CLI arg at v0.34.0 | `--runner` + `--convert` |
+| `--task {generate|embed|score|classify|reward|encode|...}` | **removed** — not a CLI arg at v0.35.0 | `--runner` + `--convert` |
 | `--enable-scoring-api` | **never existed** | auto per-model |
 
-`--task` is gone, not merely warned about: at v0.34.0 there is no `task`
+`--task` is gone, not merely warned about: at v0.35.0 there is no `task`
 field in `ModelConfig` (`vllm/config/model.py`), no `--task` in
 `vllm/engine/arg_utils.py`, and `docs/models/pooling_models/README.md`
 documents only `--runner`/`--convert`. Passing it fails argument parsing.
@@ -50,7 +50,7 @@ From the v0.20.0 release notes and the pooling-models docs
 
 1. **`--task` flag** — replaced entirely by `--runner` + `--convert`. It was
    accepted with a deprecation warning in the v0.20 era; by v0.22.0 it was
-   already absent from `arg_utils.py`, and it is still absent at v0.34.0.
+   already absent from `arg_utils.py`, and it is still absent at v0.35.0.
 2. **`score` pooling task** — replaced by `classify` + `num_labels==1`.
    Now hard-removed: `vllm/tasks.py:check_removed_pooling_task` raises
    `VLLMValidationError` for `score` and `encode` with the replacement named
@@ -143,7 +143,7 @@ Symptoms and fixes:
 | Pool outputs garbled | loaded as `generate` + `--convert embed` auto-failed | explicit `--runner pooling --convert embed` |
 | `dimensions=N` returns 400 | model doesn't declare Matryoshka | `--hf-overrides '{"is_matryoshka": true}'` or accept the model doesn't support MRL |
 
-## 9. Source anchors (line numbers at v0.34.0)
+## 9. Source anchors (v0.35.0)
 
 - `vllm/config/scheduler.py` — `RunnerType`
 - `vllm/config/model.py` — `RunnerOption`/`ConvertOption`, `_RUNNER_CONVERTS`

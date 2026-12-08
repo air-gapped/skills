@@ -200,7 +200,8 @@ Chunking >30 s audio is server-side (energy-aware split at
 first from v0.32.0** (#58364), then soundfile, then pyav; on v0.30.x–v0.31.x
 it was soundfile → torchcodec → pyav (#51826, #55642). Only a missing
 backend (or a container soundfile cannot read) falls through — other decode
-errors raise. Default resampler switched from
+errors raise; from v0.35.0 a torchcodec decode failure also falls back, to
+soundfile only (#67105). Default resampler switched from
 PyAV to torchaudio in the same release (#52598); torchaudio ships in the
 standard CUDA/ROCm/CPU/XPU requirement files, no extra install. Details:
 `references/stt.md` §6.
@@ -246,8 +247,8 @@ Non-obvious flags:
   configure it**: send `ngram_size=30`, `window_size=90`,
   `whitelist_token_ids=[128821,128822]` in `extra_body={"vllm_xargs": {...}}`
   (online) or `SamplingParams(extra_args=...)` (offline), plus
-  `skip_special_tokens=False` (`references/ocr.md` §4). On v0.34.0 these
-  fields have no consumer.
+  `skip_special_tokens=False` (`references/ocr.md` §4). On v0.34.0 and later
+  these fields have no consumer.
 - **Disable prefix caching.** OCR per-request inputs don't share prefixes;
   the cache bookkeeping is pure overhead.
 - **`--mm-processor-cache-gb 0`** — the multimodal processor cache isn't
@@ -255,7 +256,7 @@ Non-obvious flags:
 
 DeepSeek reports ~2500 tok/s per A100-40 GB, ~200 k pages/day per GPU. Mode
 is hard-coded to GUNDAM (base=1024, image=640, crop=True); Tiny/Small/Base/
-Large are not selectable (still hard-coded at v0.34.0).
+Large are not selectable (still hard-coded at v0.35.0).
 
 Invocation is still plain `/v1/chat/completions` with image URLs — there is
 no dedicated `/ocr` endpoint.
@@ -263,7 +264,7 @@ no dedicated `/ocr` endpoint.
 ## Top pitfalls
 
 1. **`--task embed` is dead, not deprecated.** No `--task` in
-   `vllm/engine/arg_utils.py` and no `task` field in `ModelConfig` at v0.34.0 —
+   `vllm/engine/arg_utils.py` and no `task` field in `ModelConfig` at v0.35.0 —
    passing it is an unrecognized-argument error. Use `--runner pooling`. The `score`
    and `encode` *pooling task names* are removed too and raise
    `VLLMValidationError` (`vllm/tasks.py`): use `--convert classify` on a
@@ -309,6 +310,12 @@ history and the PRs behind each row: `references/sources.md`.
 | below v0.31.0 | Chunked long-text embeddings (`enable_chunked_processing`) come back non-unit length; a non-truncating `max_tokens_per_doc` still changes scores on Qwen3-Reranker-style models | Upgrade; **re-embed / re-score** affected output | `references/embedding.md` §7, `references/reranking.md` §3 |
 | v0.33.0+ | All images, audio and video frames in one chat request share a decoded-size budget (715,827,880 bytes; images count 4 bytes/pixel ≈ 21 letter pages at 300 DPI) and a 256 MB URL-download budget; over either, the request is rejected | One page per request, or raise `VLLM_MAX_MEDIA_REQUEST_DECODE_BYTES` / `VLLM_MAX_MEDIA_REQUEST_DOWNLOAD_SIZE_MB` (`0` disables) | `references/ocr.md` §5 |
 | v0.31.0+ | A request carrying `mm_processor_kwargs` or `media_io_kwargs` is rejected unless the server runs `--trust-request-mm-kwargs` (chat and pooling/scoring alike) | Set decode options server-side with `--media-io-kwargs`, or add the flag | `references/stt.md` §6 |
+| v0.35.0+ | `JinaEmbeddingsV5Model` and `--hf-overrides '{"jina_task":...}'` are removed: a Jina v5 base repo whose `config.json` lists `JinaEmbeddingsV5Model` fails at startup | Serve a per-task repo (`jinaai/jina-embeddings-v5-text-small-retrieval` and siblings) or the base repo with `--enable-lora` adapters | `references/embedding.md` §4 |
+| v0.35.0+ | Pooling and scoring routes reject a list of more than 1,024 items (`/v1/embeddings`, `/pooling`, `/classify`; each of `documents`, `text_1`, `text_2` on `/rerank` and `/score`) | Split batches client-side, or set `VLLM_MAX_COMPLETION_PROMPTS` on the server | `references/embedding.md` §1 |
+| v0.35.0+ | A rerank/score query or document longer than `2 × max_model_len × max_chars_per_token` characters is a 400 (`input_text`) even with truncation set | Shorten or split client-side | `references/reranking.md` §3 |
+| v0.35.0+ | Sentence Transformers CrossEncoder checkpoints that save an `Identity` activation (`nvidia/llama-nemotron-rerank-vl-1b-v2`) return raw logits, not sigmoid scores; ranking unchanged | Re-baseline score thresholds, or set `sbert_ce_default_activation_function` via `--hf-overrides` | `references/reranking.md` §3 |
+| v0.35.0+ | `DeepSeek-OCR` / `DeepSeek-VL2` image processors reject a prompt whose pixel tensors exceed `VLLM_MAX_MEDIA_PREPROCESSING_BYTES` (715,827,880); decoded-size budget now also spans batched chat and pooling/scoring requests | Fewer pages per prompt, or raise the variable (`0` disables) | `references/ocr.md` §5 |
+| v0.35.0+ | `diarized_json` transcriptions stream (`stream=true`); `verbose_json` with `stream=true` is still a 400 | Read `transcript.text.delta` / segment / `transcript.text.done` events | `references/stt.md` §2 |
 | v0.34.0+ | Model Runner V1 is removed: `VLLM_USE_V2_MODEL_RUNNER=0` aborts startup; `NGramPerReqLogitsProcessor` (DeepSeek-OCR, Unlimited-OCR) no longer exists, so the recipe's `--logits-processors` line fails at load | Unset the env var and drop the flag; no in-tree n-gram replacement | `references/ocr.md` §3 |
 | v0.34.0+ | A model whose pooler selects the `plugin` task (IO-processor-plugin deployments) fails at startup — no V1 fallback | Serve it on v0.33.x with `VLLM_USE_V2_MODEL_RUNNER=0` | `references/runner-flags.md` §11 |
 | v0.34.0+ | `jinaai/jina-reranker-v3` rejects `truncate_prompt_tokens` on `/rerank`, `/score` and `/pooling` with HTTP 400 | Send `max_tokens_per_query` / `max_tokens_per_doc` | `references/reranking.md` §2 |
