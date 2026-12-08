@@ -1,6 +1,6 @@
 {
   "date": "2026-12-08",
-  "content_hash": "8edf64c05b999b1b",
+  "content_hash": "efb308aefa12db34",
   "cases": [
     "06-4tb-events-path-choice-with-tight-window"
   ],
@@ -13,8 +13,8 @@
   "judges": {
     "06-4tb-events-path-choice-with-tight-window": "haiku"
   },
-  "with_skill": 0.7222,
-  "without_skill": 0.7222,
+  "with_skill": 1.0,
+  "without_skill": 0.5,
   "without_from": "this run",
   "baselines": {
     "05-first-barman-plugin-backup-unrestorable": {
@@ -45,7 +45,7 @@
       "date": "2026-12-08"
     },
     "06-4tb-events-path-choice-with-tight-window": {
-      "score": 0.7222,
+      "score": 0.5,
       "id": "bb1744a81bbb",
       "judge": "haiku",
       "models": [

@@ -14,6 +14,23 @@ measurement nobody can run.
   documented resting state, not a defect — clearing it costs a measured
   benchmark run and should be a deliberate decision, not a reflex to a cap.
 
+- **Do not add a per-cluster "Done when" checklist to SKILL.md** (Dim 4).
+  Tried 2026-12-08: 20 lines; cases 05+07 re-run against the old text
+  scored 0.93/0.72 vs 0.87/0.72 — noise, and the assertion it targeted
+  (07: backup restore-tested before any Zalando object is removed) stayed
+  1 of 3 in both arms.
+- **Do not fix case 07's backup-before-removal assertion with an ordering
+  sentence in Wall 2** (Dim 4). Tried 2026-12-08: answers still delete the
+  Zalando CR to free the Service name before the first CNPG backup;
+  07 0.78 vs 0.72, 02 0.78 vs 0.78 — noise, moment still present.
+- **Do not restore-test a CNPG backup taken while the subscription runs**
+  (DOM). Rejected before measuring 2026-12-08: the restored copy carries
+  enabled subscriptions that can connect to the source and consume its
+  replication slot.
+- **Do not add the replica-identity prerequisite to the SKILL.md path A
+  skeleton** (DOM). Tried 2026-12-08: case 06 0.72 vs 0.83 on the old
+  text; the assertion already passed in every arm without it.
+
 ## Unblocked — actionable
 
 - **SKILL.md <150 lines for Dim 2 = 10** (Dim 2). SKILL.md is 192 lines after
@@ -25,6 +42,15 @@ measurement nobody can run.
   completeness point for four lines). Blocked on an eval benchmark that can
   show completeness held; the corpus has 8 cases but no with/without pair, so
   no `delta_pass_rate` is derivable today.
+
+## Resolved this pass — 2026-12-08 (improve)
+
+Blind 78 → 77 (inside scorer spread); A/B comparator IMPROVED 3 of 3
+(slight). Six iterations, cap reached; 2 kept, 4 discarded (guards above).
+Kept: verification narration out of the intro (195 lines); why-migrate
+argument reduced to a stay-or-migrate rule (189 lines). After the loop:
+migration-paths.md path A replica-identity text corrected to the publisher
+error, with a PostgreSQL docs row in sources.md.
 
 ## Resolved this pass — 2026-08-25 (freshen + improve)
 
