@@ -1,9 +1,7 @@
 {
-  "date": "2026-11-24",
-  "content_hash": "11fcf7d762c8e4e1",
+  "date": "2026-12-08",
+  "content_hash": "efe83b2a34eb64a8",
   "cases": [
-    "01-custom-parser-plugin",
-    "03-multitoken-delimiter-plugin-parser",
     "06-choose-parser-shape-out-of-tree"
   ],
   "runs_per_case": 3,
@@ -13,12 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-custom-parser-plugin": "haiku",
-    "03-multitoken-delimiter-plugin-parser": "haiku",
     "06-choose-parser-shape-out-of-tree": "haiku"
   },
-  "with_skill": 0.9259,
-  "without_skill": 0.6667,
+  "with_skill": 0.8333,
+  "without_skill": 0.2778,
   "without_from": "this run",
   "baselines": {
     "01-custom-parser-plugin": {
@@ -40,13 +36,13 @@
       "date": "2026-11-24"
     },
     "06-choose-parser-shape-out-of-tree": {
-      "score": 0.4444,
+      "score": 0.2778,
       "id": "e20d8039bd63",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-08"
     }
   }
 }
