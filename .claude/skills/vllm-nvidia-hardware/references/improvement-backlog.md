@@ -13,6 +13,10 @@ None.
   same line count, same facts, no defect fixed — Δ0 on a cold re-score. Re-propose only
   as a cut that removes lines or moves the bullet whole into `rubin-roadmap.md`.
 
+## Resolved — 2026-12-08
+
+Freshen at vLLM v0.35.0; every `sources.md` row probed, eight URL rows unreadable (403) and noted inline.
+
 ## Resolved this pass (2026-12-07)
 
 Improve, cap reached at 6 iterations (1 discard; no ceiling mapped). Blind 78 → 79

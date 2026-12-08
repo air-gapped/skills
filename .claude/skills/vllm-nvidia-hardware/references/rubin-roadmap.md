@@ -1,6 +1,6 @@
 # Vera Rubin roadmap — buy-or-wait inputs
 
-**Contents:** [Shipping status](#shipping-status--checked-2026-11-24) · [Per-GPU specs](#per-gpu-specs) · [Rack products](#rack-products) · [Infrastructure delta vs GB300](#infrastructure-delta-vs-gb300--facilities-have-to-be-different) · [Pricing signals](#pricing-signals) · [Buy-or-wait](#buy-or-wait-rubin)
+**Contents:** [Shipping status](#shipping-status--checked-2026-12-08) · [Per-GPU specs](#per-gpu-specs) · [Rack products](#rack-products) · [Infrastructure delta vs GB300](#infrastructure-delta-vs-gb300--facilities-have-to-be-different) · [Pricing signals](#pricing-signals) · [Buy-or-wait](#buy-or-wait-rubin)
 
 NVIDIA's successor to Blackwell. First HBM4 silicon; first 800 VDC HVDC racks.
 Relevant to any 2026+ purchasing decision: facilities built now should be sized for
@@ -14,9 +14,9 @@ reference. When quoting NVIDIA marketing verbatim, use "Vera Rubin NVL72". When
 discussing die-count (144 dies = 72 packages) in engineering context, VR200 NVL144
 is still the accurate description.
 
-## Shipping status — checked 2026-11-24
+## Shipping status — checked 2026-12-08
 
-**Rubin is generally available on one hyperscaler (Oracle OCI, 2026-10-27) and in
+**Rubin is generally available on two hyperscalers (Oracle OCI, 2026-10-27; Amazon EC2, 2026-12-01) and in
 customer production at CoreWeave (2026-09-30); no vendor has published an on-prem
 delivery lead time.** Keep those apart — a cloud's allocation is not supply you can
 order against, and "in production" is a fab statement, not a delivery statement.
@@ -30,7 +30,8 @@ order against, and "in production" is a fab statement, not a delivery statement.
 | Supermicro IR release: "now shipping NVIDIA Vera Rubin NVL72 racks" | **2026-09-23** | First OEM shipping statement. No customers or volumes named. |
 | CoreWeave: Vera Rubin NVL72 "available", Cognition "the first customer anywhere running production workloads"; cluster stood up "in early September" | **2026-09-30** | **First customer delivery in production use.** Does not establish broad supply or hyperscaler GA. |
 | NVIDIA + Oracle: "general availability of NVIDIA Vera Rubin NVL72 and NVIDIA Vera CPUs on OCI" | **2026-10-27** | **Hyperscaler GA** (earliest found). Rentable capacity on one cloud; no rack volumes, no on-prem lead time. |
-| NVIDIA Vera Rubin NVL72 product page status: "Available Now" ("Notify Me" on 2026-08-12) | read **2026-11-24** | Orderable through NVIDIA sales. No delivery date or lead time published. |
+| NVIDIA blog: "Amazon EC2 P7 UltraServers and instances powered by the NVIDIA Vera Rubin platform, including Vera Rubin NVL72 systems, are now generally available" (P7-VeraRubin UltraServers, P7-Rubin instances) | **2026-12-01** | **Second hyperscaler GA.** Rentable capacity; no rack volumes, no on-prem lead time. |
+| NVIDIA Vera Rubin NVL72 product page status: "Available Now" ("Notify Me" on 2026-08-12) | read **2026-12-08** | Orderable through NVIDIA sales. No delivery date or lead time published. |
 | Reported risk | 2026-07 | A KeyBanc analyst flagged a possible **heat-lid qualification issue with SK hynix memory**. Unconfirmed; treat as rumour, not schedule. |
 
 **Reading it for a buy-or-wait call:** "in production" does not mean partners
@@ -43,7 +44,7 @@ v0.25.1 (2026-07-14) vLLM had no Rubin code path at all. **v0.27.0** (2026-08-10
 added `sm_107` as a native build target (#49387) and wired SM107 into the custom,
 symmetric-memory and FlashInfer NVLink all-reduce paths (#49647). What that does
 *not* yet buy you: `sm_107` compiles only under **CUDA ≥ 13.4**, the shipped
-`vllm/vllm-openai` image is built at **CUDA 13.0.3** (so a Rubin would run on
+`vllm/vllm-openai` image is built at **CUDA 13.0.3** through v0.34.0 and 13.2.1 at v0.35.0 (so a Rubin would run on
 SM100-family `10.0f` code, not native SM107 cubins), and tracking issue **#49735
 is still open** with the CUDA 13.4 dev-preview build and the FlashInfer sm_107
 bump unchecked. Still treat day-one serving as unevidenced — but the correct
@@ -61,16 +62,19 @@ cubins. Read this as: a team with Rubin silicon in hand can now build a
 working image themselves; a team waiting on the default wheel/image still
 waits.
 
-**v0.31.0–v0.34.0: prebuilt nightlies, release images unchanged.** Rubin images
-are published as `vllm/vllm-openai:cu134-nightly` (plus `-x86_64`/`-aarch64` and
-per-commit tags; #55953) — nightly only, no release-tagged cu134 image. At
-v0.32.0 the self-build recipe changed: `FINAL_BASE_IMAGE=nvidia/cuda:13.4.1-base-ubuntu24.04`,
-`NCCL_VERSION` ≥ **2.32.3** (first NCCL with SM107), Triton built from source via
-`TRITON_INSTALL_FROM_SOURCE_REPO`/`_REVISION`, torch nightlies from
-`requirements/rubin-prerelease.txt` (`2.16.0.dev20261009+cu134` at v0.34.0, which
-also pins `nixl==1.5.2`). v0.32.0 and v0.33.0 recipes add `BUILD_NIXL=true`; v0.34.0
-removed that build arg, so drop it. The release image is still CUDA 13.0.3 at
-v0.34.0.
+**v0.31.0–v0.35.0: prebuilt nightlies, release images carry no SM107.** Rubin images
+are published as `vllm/vllm-openai:cu135-nightly` (plus `-x86_64`/`-aarch64` and
+per-commit tags; #65765; the earlier `cu134-nightly` was last pushed 2026-11-11) —
+nightly only, no release-tagged Rubin image. The v0.35.0 self-build recipe is CUDA 13.5:
+`CUDA_VERSION=13.5`, `FINAL_BASE_IMAGE=nvidia/cuda:13.5.0-base-ubuntu24.04`,
+`NCCL_VERSION` ≥ **2.32.3** (first NCCL with SM107), torch nightlies from
+`requirements/rubin-prerelease.txt` (`2.16.0.dev20261116+cu135`, which also pins
+`nixl==1.5.2`), Triton 3.9.0 from PyTorch's index; `TRITON_INSTALL_FROM_SOURCE_*` and
+`BUILD_NIXL` are gone. Two run-time rules: set
+`TRITON_PTXAS_BLACKWELL_PATH` to Triton's bundled 13.4 `ptxas-blackwell` (CUDA 13.5.0's
+ptxas 13.5.37 silently miscompiles some `sm_107a` code), and use an **R620 or newer
+driver**. Full recipe: `references/vllm-platform-matrix.md` §6. The release image is
+CUDA 13.2.1 at v0.35.0.
 Keep the default `torch_cuda_arch_list` — R100/VR200 report CC 10.7 and use the
 `10.0` family kernels. #49735 is still open.
 

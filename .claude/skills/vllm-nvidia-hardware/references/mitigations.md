@@ -13,7 +13,7 @@ Legend: ✅ supported / 🆕 Blackwell-only / 🧪 experimental / ❌ not suppor
 | **MLA** (Multi-head Latent Attention) | ✅ | ✅ | KV capacity (~10× shrink) + decode BW | DeepSeek-V2/V3/R1 only; not retrofittable without retrain |
 | **GQA** | ✅ | ✅ | Decode BW (4–8× KV head shrink) | Baseline in every model since Llama-2-70B |
 | **Sliding-window attention** | ✅ | ✅ | KV capacity (bounded by window) | Hurts long-context retrieval unless paired with a global layer (Gemma-2/3 pattern) |
-| **SSM / Mamba / hybrid** | ✅ | ✅ | KV capacity (constant state) + long-context BW | Hybrids winning (Nemotron-H, Granite-4 hybrid, Jamba-1.5); pure-Mamba stalled <70B |
+| **SSM / Mamba / hybrid** | ✅ | ✅ | KV capacity (constant state) + long-context BW | Hybrids winning (Nemotron-H, Granite-4 hybrid, Jamba-1.5); pure-Mamba stalled <70B. vLLM v0.35.0 removed the Mamba1 models (Jamba, Falcon-Mamba, Mamba) — serve Mamba2-based hybrids |
 
 ## Serving-level (vLLM-relevant)
 

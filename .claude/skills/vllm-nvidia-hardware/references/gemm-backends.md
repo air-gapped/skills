@@ -173,7 +173,7 @@ Kernel picture differs from Hopper:
   MoE via CUTLASS (default from v0.10.2).
 - **SM103 (GB300)**: DeepGEMM partial. The TRTLLM hang was specific to plain
   FlashInfer **0.6.7** and was fixed by revert on 2026-04-07; vLLM has shipped
-  0.6.11.post2 → 0.7.0.post1 since, so this only bites a deployment that pins
+  0.6.11.post2 → 0.7.6.post1 (v0.35.0) since, so this only bites a deployment that pins
   FlashInfer independently. See `vllm-platform-matrix.md` §5.
 - **SM120 (RTX PRO 6000 desktop)**: CUTLASS blockwise FP8 GEMM (v0.19 PR
   #37970); NVFP4 NaN fix v0.19 (#37725).

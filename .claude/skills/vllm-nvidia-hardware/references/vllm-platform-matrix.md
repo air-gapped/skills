@@ -22,7 +22,7 @@ Backends gate on `DeviceCapability` in `vllm/v1/attention/backends/`:
 | `TRTLLM attention` | ❌ | ✅ | SM100 and SM103; **SM103 (GB300) previously hung with FlashInfer 0.6.7 (regression vs 0.6.6)** — **fixed 2026-04-07** via flashinfer-ai/flashinfer#2956 (a *revert* of the Blackwell-Ultra optimization that caused the deadlock; closes #2939), first shipped in 0.6.7.post2 (post1 lacks it). If stuck on 0.6.7 or 0.6.7.post1, disable TRTLLM on SM103 or upgrade. |
 | `TRITON_ATTN` / `FLEX_ATTENTION` | ✅ | ✅ | Generic. `TREE_ATTN` was removed in v0.21.0 (#42121) |
 | `xformers` | removed v0.11 | removed | V0 deprecation |
-| `B12X` | ❌ | SM120/121 only | Causal paged attention, v0.30.0 (#52017): `--attention-backend B12X` (registry key is `B12X`, not `B12X_ATTN` despite the release-note prose). Gates on `(capability.major, capability.minor) in ((12, 0), (12, 1))` exactly — SM100/SM103 don't qualify (`vllm/v1/attention/backends/b12x.py`). **Through v0.33.0:** pass `--block-size 64` or `128` explicitly or startup fails with `b12x requires --block-size in (64, 128), got 16` (#62264, fixed in v0.34.0 by #62265); head_dim-64 models crash at the first forward (#63011, fixed in v0.34.0: the backend no longer advertises head_dim 64, #63012). **v0.33.0 and v0.34.0:** the first requests can kill the engine with a CUDA illegal memory access or illegal instruction after a cold CuTe DSL JIT (#65139, open; fix PR #66277 unmerged) — keep B12X deployments on v0.32.0 with an explicit `--block-size` |
+| `B12X` | ❌ | SM120/121 only | Causal paged attention, v0.30.0 (#52017): `--attention-backend B12X` (registry key is `B12X`, not `B12X_ATTN` despite the release-note prose). Gates on `(capability.major, capability.minor) in ((12, 0), (12, 1))` exactly — SM100/SM103 don't qualify (`vllm/v1/attention/backends/b12x.py`). **Through v0.33.0:** pass `--block-size 64` or `128` explicitly or startup fails with `b12x requires --block-size in (64, 128), got 16` (#62264, fixed in v0.34.0 by #62265); head_dim-64 models crash at the first forward (#63011, fixed in v0.34.0: the backend no longer advertises head_dim 64, #63012). **v0.33.0 through v0.35.0:** the first requests can kill the engine with a CUDA illegal memory access or illegal instruction after a cold CuTe DSL JIT (#65139, open; fix PR #66277 unmerged) — keep B12X deployments on v0.32.0 with an explicit `--block-size`. **From v0.35.0** the backend runs from the `b12x` inside `flashinfer-python` ≥ 0.7.2 and the `vllm[b12x]` extra is empty (#64765): do not install the standalone `b12x` package, which shadows FlashInfer's copy. head_dim 64 stays excluded at v0.35.0 |
 
 **FlashAttention 4 (default MLA prefill on SM90+ paged-KV since v0.20.0) grew two
 Blackwell-only capabilities in v0.27.0:** FP8 KV cache on SM100 (#42569) and
@@ -41,22 +41,22 @@ previously polluted TTFT measurements on a cold replica are now warmed by the en
   `FLASHINFER_TRTLLM_MXFP4_MXFP8` backend SM100-only. CUTLASS MoE NVFP4 for SM120
   (v0.12, #29242). Default MXFP4 MoE on Blackwell since v0.10.2 (#23008). NVFP4
   dense in v0.11 (#25609).
-- **FP4 scale groups vs TP — unfixed through v0.34.0 (#66211):** compressed-tensors NVFP4
+- **FP4 scale groups vs TP — unfixed through v0.35.0 (#66211):** compressed-tensors NVFP4
   (group 16) and MXFP4 (group 32) row-parallel layers allocate
   `input_size_per_partition // group_size` scales with no divisibility check. When
   `K / TP` is not a whole number of groups the model loads without a warning and
   serves garbage. Before choosing TP, divide every `down_proj` / `o_proj` / expert
   `down_proj` input width by TP × group size; e.g. K = 2112 and 704 are whole at
   TP=2 and TP=4, not at TP=8.
-- **MXFP4 linear layers on Hopper — fixed in humming-kernels 0.1.20 (#66074), which
-  no vLLM release pins (v0.33.0 and v0.34.0 pin 0.1.19):** from v0.32.0 SM90
-  picks Humming over Marlin, and Humming silently rounds or zeroes MXFP4 blocks whose
-  scale sits more than 11 binades below the fused layer's largest. Upgrade
-  `humming-kernels` to 0.1.20 or set
+- **MXFP4 linear layers on Hopper — fixed in humming-kernels 0.1.20 (#66074), pinned
+  from v0.35.0 (v0.32.0 through v0.34.0 pin ≤ 0.1.19):** from v0.32.0 SM90
+  picks Humming over Marlin, and Humming below 0.1.20 silently rounds or zeroes MXFP4
+  blocks whose scale sits more than 11 binades below the fused layer's largest. On
+  v0.32.0–v0.34.0 upgrade `humming-kernels` to 0.1.20 or set
   `VLLM_DISABLED_KERNELS=HummingMxFp4LinearKernel` to restore Marlin.
 - **Humming W4A16 with a group size that does not tile its K blocks (48, 96, 160,
   192, 320, ...) returns garbage or NaN (#66437):** affects humming-kernels ≤ 0.1.19
-  as shipped with vLLM ≤ v0.34.0; fixed in humming-kernels 0.1.20 (humming#203). Detection:
+  (vLLM ≤ v0.34.0); fixed in humming-kernels 0.1.20, which v0.35.0 pins (humming#203). Detection:
   `vllm-quantization` skill, `references/kernels.md` §Hopper-specific notes.
 - **MXFP8**: compressed-tensors MoE + W8A8 online quantization in v0.19 (#35448).
 - **QuTLASS**: new quant method added v0.11.1.
@@ -69,9 +69,9 @@ previously polluted TTFT measurements on a cold replica are now warmed by the en
 | Native KV offload | Production | `--kv-offloading-size <GiB>` + `--kv-offloading-backend {native,lmcache}`. **Flag is total across TP ranks** (opposite of SGLang convention) |
 | `LMCacheConnector` / `LMCacheMPConnector` | Production | CPU + NVMe + GDS tiering |
 | `NixlConnector` | Beta / early-production | UCX/NIXL disagg; heavy dev v0.10.2–v0.19 |
-| `MooncakeConnector` | 🧪 Limited | **PP is supported since v0.24.0** (#44528, merged 2026-06-16) — the old "no pipeline parallelism" limit is gone; the connector now carries `pp_size`/`pp_rank` and PP-rank address routing. Heterogeneous TP added v0.19 (#36869). Path moved to `v1/mooncake/mooncake_connector.py` |
+| `MooncakeConnector` | 🧪 Limited | **PP is supported since v0.24.0** (#44528, merged 2026-06-16) — the old "no pipeline parallelism" limit is gone; the connector now carries `pp_size`/`pp_rank` and PP-rank address routing. Heterogeneous TP added v0.19 (#36869). Path moved to `v1/mooncake/mooncake_connector.py`; the store connector moved to `v1/mooncake_store` in v0.35.0 (a config naming the old module path breaks) |
 | `MultiConnector` | Production | Composition |
-| `hf3fs`, `moriio`, `flexkv`, `offloading`, `simple_cpu_offload`, `hisparse` | Varies | Specialized transports. `P2pNcclConnector` was removed in v0.24.0 (#44854) |
+| `hf3fs`, `moriio`, `flexkv`, `offloading`, `simple_cpu_offload`, `hisparse` | Varies | Specialized transports. `P2pNcclConnector` was removed in v0.24.0 (#44854). v0.35.0 adds native GDS filesystem KV offload (#66805) |
 
 ## 4. Speculative decoding — platform angle only
 
@@ -99,21 +99,21 @@ Full method catalogue, config, metrics, and per-method pitfalls: see the
 
 - **CUDA 13 support** landed in v0.11 (#24599); v0.12 on PyTorch 2.9.0 / CUDA 12.9;
   v0.19 ships `cu130` wheels.
-- **Older host drivers, v0.33.0+ (unchanged in v0.34.0):** no CUDA 12 image or wheel exists (#62575). R580+
-  runs the CUDA 13 image natively; on R535/R570 set
+- **Older host drivers, v0.33.0+ (unchanged through v0.35.0, whose image is CUDA 13.2.1 and whose only wheel variant is `cu132`):** no CUDA 12 image or wheel exists (#62575). R580+
+  runs the CUDA 13 image (CUDA 13.x minor-version compatibility; R595 is the CUDA 13.2 driver branch); on R535/R570 set
   `VLLM_ENABLE_CUDA_COMPATIBILITY=1` on the container (datacenter and professional
   GPUs only). The last `-cu129` image is v0.32.0, and it dies at import with
   `OSError: libnvrtc.so.13` (#63121) until `torchcodec==0.16.0+cu129` is reinstalled
   in a derived image.
 - **For B300/GB300: CUDA 13 recommended**, `torch_cuda_arch_list='9.0 10.0+PTX'`
   (`docs/getting_started/installation/gpu.cuda.inc.md`; still the documented
-  arch list at v0.34.0 — `10.0` covers SM103 via the `10.0f` family target).
+  arch list at v0.35.0 — `10.0` covers SM103 via the `10.0f` family target).
 - **SM100 (B200)** broadly supported; **SM103 (GB300)** was recognized with known hang
   in TRTLLM/FlashInfer 0.6.7 — **fixed 2026-04-07** via flashinfer-ai/flashinfer#2956,
   which *reverts* the Blackwell-Ultra optimization that introduced the deadlock
   (closes #2939), first shipped in 0.6.7.post2. **This is now history for anyone on a
   current vLLM**: v0.22.0 ships FlashInfer 0.6.11.post2, v0.23.0 ships 0.6.12,
-  v0.25.0 ships 0.6.13, v0.32.0 ships 0.7.0.post1, v0.34.0 ships 0.7.3 — all far past the fix. It only bites a deployment that
+  v0.25.0 ships 0.6.13, v0.32.0 ships 0.7.0.post1, v0.34.0 ships 0.7.3, v0.35.0 ships 0.7.6.post1 — all far past the fix. It only bites a deployment that
   pins FlashInfer independently of vLLM. If pinned to 0.6.7 or 0.6.7.post1,
   disable TRTLLM on SM103 (`--attention-config.use_trtllm_attention=0`); 0.6.6
   works, and the FlashInfer default backend on SM103 actually benchmarks faster than
@@ -133,7 +133,7 @@ Full method catalogue, config, metrics, and per-method pitfalls: see the
   torch up to 2.11. **Fixed in v0.27.0 (#49904)**: vLLM now reads `code=sm_*` and
   hard-errors when no supported arch matches instead of shipping a kernel-less
   build. Pre-v0.27.0 workaround: set `TORCH_CUDA_ARCH_LIST` explicitly.
-- **Non-CDMM Grace-Blackwell NUMA handling:** `get_device_numa_node` in `platforms/cuda.py` (v0.34.0)
+- **Non-CDMM Grace-Blackwell NUMA handling:** `get_device_numa_node` in `platforms/cuda.py` (v0.35.0)
   — each GPU's HBM is a separate NUMA node with no CPUs;
   vLLM falls back to CPU-affinity-based detection to find the nearest CPU node.
 
@@ -191,7 +191,25 @@ Full method catalogue, config, metrics, and per-method pitfalls: see the
   FlashAttention-3 pinned to the torch stable-ABI commit (#47995) and an ABI-stable
   FlashMLA build (#48174) — both reduce torch-upgrade breakage. FlashInfer
   **0.6.14** (#47669); NIXL 1.3.1 (#47559); nvidia-cutlass-dsl 4.6.0 (#47442).
-- **v0.34.0** (2026-11-16, **newest release**) — no environment change: still
+- **v0.35.0** (2026-12-08, **newest release**) — **environment change, rebuild the
+  container:** release images move to Python 3.14 (a custom 3.12 `site-packages`
+  mount breaks) and CUDA 13.2.1 (#68457, #55387); the PyPI wheel and
+  `wheels.vllm.ai/0.35.0` carry only `cu132`. Unchanged: `torch==2.14.0`,
+  `NCCL_VERSION=2.31.2`, GCC ≥ 13, wheel Python ≥ 3.11. Pins: `torchvision==0.29.2`,
+  `torchaudio==2.11.1`, `torchcodec>=0.16`, `PyNvVideoCodec>=2.2.4`; FlashInfer
+  **0.7.6.post1** with `nvidia-cudnn-frontend>=1.33.0` (#67042, #70075, #71868);
+  `transformers>=5.16.1,<5.26.0`; `xgrammar==0.2.9`; `compressed-tensors==0.20.1`;
+  `humming-kernels[cu13]==0.1.20` (carries the Hopper MXFP4 and W4A16 fixes, §2);
+  `nixl==1.5.2`, `lmcache==0.5.7.post1`, `mooncake-transfer-engine==0.3.14`.
+  Default changes: copy-engine zero-SM pipeline-parallel transport over NVLink
+  (#65896); `--all2all-backend auto` can pick `flashinfer_nvlink_one_sided` (§7);
+  Hopper unquantized MoE defaults to FlashInfer CuTe-DSL (#66749), so benchmark
+  before and after as at v0.23.0; GLM-5.3-Flash `latency_specialized` on GB300
+  (#67099) and fused all-reduce + mHC + RMSNorm on Hopper (#69001). Removed: Mamba1
+  models and the `MAMBA1` backend, Jamba included (#68177); `TORCH_SDPA` is rejected
+  for decoder attention (#64965). New: native GDS filesystem KV offload (§3);
+  `/health_generate`. The Rubin build recipe moved to CUDA 13.5 (Rubin section).
+- **v0.34.0** (2026-11-16) — no environment change: still
   `torch==2.14.0`, image `CUDA_VERSION=13.0.3`, `NCCL_VERSION=2.31.2`, Python ≥ 3.11,
   GCC ≥ 13, `humming-kernels[cu13]==0.1.19`. FlashInfer **0.7.3** (#65930);
   `transformers>=5.16.1,<5.23.0`, `huggingface_hub>=2.0.0`, `tokenizers>=0.23.3`;
@@ -327,27 +345,38 @@ vLLM had no Rubin code path. Three caveats decide whether it means anything yet:
 - **`sm_107` exists only under CUDA ≥ 13.4** (`CMakeLists.txt`). Under
   CUDA 13.0–13.3 the list is `7.5;8.0;8.6;8.7;8.9;9.0;10.0;11.0;12.0`.
 - **The shipped image does not carry it.** `docker/Dockerfile` defaults to
-  `CUDA_VERSION=13.0.3` with `torch_cuda_arch_list='7.5 8.0 8.6 8.9 9.0 10.0 11.0 12.0'`
+  `CUDA_VERSION=13.2.1` (13.0.3 through v0.34.0) with `torch_cuda_arch_list='7.5 8.0 8.6 8.9 9.0 10.0 11.0 12.0'`
   — no native SM107 cubins. vLLM's own comment says "Rubin (10.7)
   can run SM100 family code", so a Rubin falls back to the `10.0f` family target.
-- **Tracking issue #49735 is still open** (updated 2026-08-23) with the CUDA 13.4
-  dev-preview build and the FlashInfer sm_107 bump unchecked; FlashInfer's own
+- **Tracking issue #49735 is still open** (updated 2026-11-23) with the CUDA 13.4
+  dev-preview build, the NVLink all-reduce item and the FlashInfer sm_107 bump still open; FlashInfer's own
   SM107 PR (flashinfer-ai/flashinfer#4122) merged 2026-07-25.
 
-**v0.30.0 adds a public, documented build path** (#54640, #56545): pass
-`--build-arg INSTALL_RUBIN_PRERELEASE=true --build-arg CUDA_VERSION=13.4` to
-`docker/Dockerfile` against a `pytorch/manylinux2_28-builder:cuda13.4` (or
-`manylinuxaarch64-builder:cuda13.4`) base
-(`docs/getting_started/installation/gpu.cuda.inc.md`). It pulls CUDA 13.4
-PyTorch/torchvision/torchaudio **nightlies** from
-`requirements/rubin-prerelease.txt` and builds Triton from source (the shipped
-Triton's `ptxas-blackwell` 13.3 can't assemble SM107). **At v0.32.0 the final
-image is `nvidia/cuda:13.4.1-base-ubuntu24.04`** (v0.30.0 used
-`nvcr.io/nvidia/cuda-dl-base:26.08-cuda13.4-devel-ubuntu24.04`), and the recipe
-adds `NCCL_VERSION=2.32.3` (first NCCL with SM107), `TRITON_INSTALL_FROM_SOURCE_REPO`/`_REVISION`
-and, on v0.32.0-v0.33.0 only, `BUILD_NIXL=true` (removed in v0.34.0). Prebuilt nightlies: `vllm/vllm-openai:cu134-nightly` (v0.31.0, #55953). This is a real, working
-build recipe — not the default wheel or image, and still pinned to PyTorch
-nightlies rather than a stable release; tracking issue #49735 is still open.
+**Public, documented build path (since v0.30.0, #54640, #56545; current recipe at v0.35.0).**
+Build `docker/Dockerfile` (`docs/getting_started/installation/gpu.cuda.inc.md`) with
+`INSTALL_RUBIN_PRERELEASE=true`, `CUDA_VERSION=13.5`,
+`FINAL_BASE_IMAGE=nvidia/cuda:13.5.0-base-ubuntu24.04`,
+`BUILD_BASE_IMAGE=pytorch/manylinux2_28-builder:cuda13.5`
+(`manylinuxaarch64-builder:cuda13.5` on ARM64), `NCCL_VERSION=2.32.3` (first NCCL with
+SM107) and `RUN_WHEEL_CHECK=false`. Torch comes from the cu135 nightly in
+`requirements/rubin-prerelease.txt` (`2.16.0.dev20261116+cu135`; torchvision and
+torchaudio are cu134 nightlies of the same date), with Triton 3.9.0 from PyTorch's index.
+`TRITON_INSTALL_FROM_SOURCE_*` and `BUILD_NIXL` no longer exist; drop them from older
+recipes (v0.32.0-v0.33.0 used CUDA 13.4.1 and `BUILD_NIXL=true`).
+
+- **CUDA 13.5.0's `ptxas` 13.5.37 miscompiles some `sm_107a` code and can corrupt
+  output.** Run the image with
+  `--env TRITON_PTXAS_BLACKWELL_PATH=/usr/local/lib/python3.14/dist-packages/triton/backends/nvidia/bin/ptxas-blackwell`
+  (Triton's bundled 13.4 ptxas; the path assumes Python 3.14).
+- **Run it on an R620 or newer driver.** On older drivers the container toolkit loads the
+  image's CUDA 13.5 compat driver; on R610 that driver reports no CUDA peer access
+  (symmetric memory and the FlashInfer all-reduce fusion fall back to NCCL), and the
+  toolkit refuses to start the image on R570/R590.
+- **Prebuilt nightlies:** `vllm/vllm-openai:cu135-nightly` (#65765); `cu134-nightly` was
+  last pushed 2026-11-11.
+
+This is a real, working build recipe — not the default wheel or image, and still pinned to
+PyTorch nightlies rather than a stable release; tracking issue #49735 is still open.
 
 Treat day-one Rubin serving as *in progress*, not shipped — see
 `references/rubin-roadmap.md` before sizing a purchase on it.
@@ -366,17 +395,18 @@ toolkit's own ptxas. Documented in `docs/usage/troubleshooting.md`.
 ## 7. NVL72 handling in vLLM
 
 - No hardcoded 72-GPU logic; NVLink detected generically via NVML p2p
-  (`is_fully_connected` in `platforms/cuda.py` at v0.34.0).
+  (`is_fully_connected` in `platforms/cuda.py` at v0.35.0).
 - Communicator layer has FlashInfer NVLink one-/two-sided all-reduce
   (`fused_moe/prepare_finalize/flashinfer_nvlink_*.py`) and NCCL symmetric memory
   default TP (v0.11 #24532, #25070, +3–4% throughput).
+- **`--all2all-backend auto` (v0.35.0, #54268)** picks `flashinfer_nvlink_one_sided` for expert parallelism on GB200/GB300/VR200 (any data-parallel size) or on a single HGX B200/B300 node launched by vLLM, for BF16/FP16, ModelOpt NVFP4 or 128x128 block-FP8 models without LoRA; every other deployment keeps `allgather_reducescatter`. A multi-host HGX deployment gets no one-sided path.
 - Scale-out pattern: **large DP/EP engine + NixlConnector/Mooncake for cross-node
   P/D disagg**, not a single 72-way TP. EPLB (Expert Parallel Load Balancer) matured
   v0.11–v0.19; Elastic EP (dynamic scale up/down) in v0.19 (#37131).
 - **Multi-node `--all2all-backend deepep_v2` on the `vllm/vllm-openai` v0.32.0 to
-  v0.34.0 images dies at startup**: log `Failed to get RDMA connection speed: [Errno 2] No such file
+  v0.35.0 images dies at startup**: log `Failed to get RDMA connection speed: [Errno 2] No such file
   or directory: 'ibstat'`, then `ZeroDivisionError` in `get_theoretical_num_sms`
-  (#62677, open; fix PR #63588 unmerged; v0.34.0's Dockerfile still installs no `infiniband-diags`). DeepEP reads the RDMA rate from `ibstat` for the HCA named by
+  (#62677, open; fix PR #63588 unmerged; v0.35.0's Dockerfile still installs no `infiniband-diags`). DeepEP reads the RDMA rate from `ibstat` for the HCA named by
   `EP_NIC_NAME` (default `mlx5_0`); the image ships no `ibstat`. Fix: build a derived
   image with `infiniband-diags` and set `EP_NIC_NAME` to the fabric HCA.
 - **PCP/DCP (Prefill/Decode Context Parallel)** + **DBO (Dual-Batch Overlap)**
