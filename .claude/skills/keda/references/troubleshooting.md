@@ -95,8 +95,10 @@ KEDA's metrics apiserver.
    ```bash
    kubectl get apiservice v1beta1.external.metrics.k8s.io -o yaml
    ```
-   `Available=False` means another component owns the APIService (Datadog,
-   Prometheus Adapter). Only one can serve it.
+   Read `.spec.service` first: a Service outside KEDA's namespace (Datadog
+   Cluster Agent, Prometheus Adapter) owns the API, and `Available` stays
+   `True` because that owner answers. Only one can serve it. `Available=False`
+   with KEDA's Service means KEDA's metrics apiserver is down (step 2).
 
 2. **Metrics apiserver healthy?**
    ```bash

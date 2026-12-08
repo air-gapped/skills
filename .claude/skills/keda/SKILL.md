@@ -217,81 +217,20 @@ spec:
         name: aws-irsa
 ```
 
-## Upgrading to v2.21.x
+## Upgrading
 
-Latest stable is **v2.21.0** (2026-09-23). Read the 2.21 breaking changes in
-full before choosing a target.
-
-**Every release ≤ 2.20.2 is exposed to GHSA-637c-6jxx-4rwm (critical).** A
-tenant with `create` on TriggerAuthentication + ScaledObject in its own
-namespace sets `hashiCorpVault.address` to its own URL and receives the
-operator's ServiceAccount token: cluster-wide Secret read, namespace admin →
-cluster admin. Vault use is irrelevant. Fixed only in 2.21.0; no 2.20 backport.
-
-**The fix breaks Vault Kubernetes auth and all `boundServiceAccountToken`
-auth.** 2.21 defaults to `serviceAccountTokens.mode: enforce-audience`; a token
-without an approved audience fails per scaler while the operator stays healthy.
-Before upgrading: find TA/CTAs using `hashiCorpVault.authentication:
-kubernetes` or `boundServiceAccountToken`; give each an audience the API server
-rejects (chart: `hashiCorpVault.kubernetesAuth.audience` (default `vault`),
-`operator.serviceAccountTokens.additionalAllowedAudiences`,
-`permissions.operator.restrict.serviceAccountTokenCreationRoles[].audience`);
-make the receiver accept it; upgrade chart and operator together. `legacy` mode
-is the explicit insecure bypass. Steps: keda.sh/docs/2.21/migration/.
-
-Also breaking in 2.21: **Temporal** `buildId`, `selectAllActive`,
-`selectUnversioned` are removed — objects using them fail metadata parsing;
-move to `workerDeploymentName` / `workerDeploymentBuildId`. **Azure
-Pipelines** gains `scaleOnInFlight` (default `true`): queue length now counts
-assigned, unfinished jobs; set `false` for 2.20 behaviour (ScaledJob: with
-`scalingStrategy: accurate`).
-
-### From 2.19 or older: the 2.20 steps, before the upgrade
-
-**1. Grant RBAC on `events.k8s.io` first.** v2.20.0 moved Kubernetes event
-recording from the legacy core `events` resource to the **`events.k8s.io`** API
-group, following the Kubernetes 0.35 dependency bump. If you run KEDA with
-custom or restricted RBAC, grant the operator `create` and `patch` on
-`events.k8s.io/events` **before upgrading**, or event recording fails. The
-bundled manifests and Helm chart already carry it. Note v2.20.2 then had to
-**restore** the core `""` API group as well (kedacore/keda#7922), because
-client-go's legacy event broadcaster still needs it — so a hand-rolled Role
-wants both.
-
-**2. Four deprecated scaler fields were removed in v2.20.0**, and a manifest
-still using them breaks:
-
-| Scaler | Removed | Use instead |
-|---|---|---|
-| GCP PubSub | `subscriptionSize` | `mode` + `value` (kedacore/keda#7720) |
-| Huawei Cloudeye | `minMetricValue` | `activationTargetMetricValue` (kedacore/keda#7436) |
-| InfluxDB | `authToken` in `triggerMetadata` | `authToken` via `resolvedEnv` or `authParams` (kedacore/keda#7722) |
-| IBM MQ | the `tls` setting | removed outright (kedacore/keda#6094) |
-
-**Security:** GHSA-6w3m-4hhp-775q (medium, 2026-06-01) is a connection-string
-parameter injection in the **PostgreSQL scaler**, affecting **≤ 2.19.x** and
-patched in 2.20. If you use that scaler and are below 2.20, that is the upgrade
-reason.
-
-**Kubernetes compatibility is a tested window, not a floor.** KEDA tests N-2
-minors: v2.21 covers **1.34–1.36**, v2.20 covers 1.33–1.35, v2.19 covers
-1.32–1.34. Kubernetes 1.36 needs 2.21; 1.33 is out of 2.21's tested window.
-
-### Open defects worth knowing before you rely on a feature
-
-- **Finalizers could wedge a namespace teardown** on ≤ 2.20.1
-  (kedacore/keda#7950): bulk deletes left ScaledObjects in `Terminating`. Not
-  reproduced on 2.20.2, no fix PR named. If it recurs, a manual `kubectl patch`
-  removing the finalizer clears it.
-- **CloudEventSource can deadlock the operator** with two or more sources
-  registered (kedacore/keda#8039), while still passing its liveness probe.
-  Unfixed through 2.21.0: the stale bot closed the issue, the fix PR
-  (kedacore/keda#8040) is unmerged.
-- **A busy workload can be scaled to zero** on 2.20.0–2.21.0
-  (kedacore/keda#8298, open): a scalers cache closed mid-poll (e.g.
-  `useCachedMetrics: true` on `metrics-api`) reads as inactive, so with
-  `minReplicaCount: 0` a metrics outage longer than `cooldownPeriod` ends at 0
-  replicas. Suspect this before retuning cooldown.
+- **Every release ≤ 2.20.2 is exposed to GHSA-637c-6jxx-4rwm (critical):** a
+  tenant with `create` on TriggerAuthentication + ScaledObject in its own
+  namespace receives the operator's ServiceAccount token (cluster admin).
+  Fixed only in 2.21.0; no 2.20 backport.
+- **2.21 breaks Vault Kubernetes auth and `boundServiceAccountToken` auth**
+  until each token gets an approved audience; 2.20 needs `events.k8s.io` RBAC
+  and removed four scaler fields.
+- Before choosing a target version or upgrading, read
+  `references/operations.md` § Upgrade notes by version: the audience
+  migration, removed fields, Kubernetes tested window, and open defects (a busy
+  workload scaled to zero on 2.20.0–2.21.0, CloudEventSource deadlock, stuck
+  finalizers).
 
 ## Gotchas that bite in production
 
@@ -329,7 +268,15 @@ or set annotation `scaledobject.keda.sh/transfer-hpa-ownership: "true"`.
 **7. One external-metrics provider per cluster.**
 The API `external.metrics.k8s.io` can only be served by one component at a
 time. If Datadog Cluster Agent or Prometheus Adapter is already registered,
-KEDA's metrics-apiserver fails silently. Pick one.
+KEDA's metrics-apiserver fails silently. Signature: ScaledObject `Ready=True`,
+`Active=True`, clean operator logs (the operator polls the source itself),
+while the HPA shows `<unknown>` targets (the HPA reads through the
+APIService). Query tuning, restarts and recreating the ScaledObject cannot fix
+it. Check `kubectl get apiservice v1beta1.external.metrics.k8s.io -o
+jsonpath='{.spec.service.namespace}/{.spec.service.name}'` — a Service outside
+KEDA's install namespace (default `keda`) is the cause. Pick one provider:
+disable the other's external metrics server and consume its data through
+KEDA's own scaler (`datadog`, `prometheus`).
 
 **8. `fallback` does not work for cpu/memory triggers.**
 It requires `metricType: AverageValue`, which resource metrics lack. Use
@@ -398,8 +345,10 @@ runs all six in one shot.
 - **Every field of ScaledObject/ScaledJob/TriggerAuthentication** →
   `references/crds.md`.
 - **Deployment, Helm values, operator flags, auth providers (IRSA, Azure
-  Workload Identity, Vault, Key Vault, Secrets Manager), observability** →
-  `references/operations.md`.
+  Workload Identity, Vault, Key Vault, Secrets Manager), observability,
+  hardening KEDA itself (`KEDA_RESTRICT_SECRET_ACCESS`, `WATCH_NAMESPACE`,
+  `--kube-api-qps`/`--kube-api-burst`, operator HA, webhook
+  `failurePolicy`)** → `references/operations.md`.
 - **HPA behavior tuning, scalingModifiers formulas, multi-trigger combining,
   cron overlap semantics, HTTP Add-on, GitOps with Argo/Flux, Karpenter
   interplay, production hardening** → `references/patterns.md`.
@@ -430,19 +379,6 @@ When writing or reviewing a ScaledObject, tick these:
   `scalingModifiers` is in use.
 - [ ] Keep `pollingInterval` ≥ 30s unless the event source is local and cheap.
 - [ ] Alerts on `keda_scaler_errors_total` and `keda_scaled_object_errors_total`?
-
-## Working with Helm values and operator flags
-
-Key settings when hardening KEDA itself (see `references/operations.md` for the
-full set):
-
-- `KEDA_RESTRICT_SECRET_ACCESS=true` — operator only reads secrets in the `keda`
-  namespace (forces `ClusterTriggerAuthentication` for cross-namespace secrets).
-- `WATCH_NAMESPACE=team-a,team-b` — operator reconciles only listed namespaces.
-- `--kube-api-qps=50 --kube-api-burst=75` — raise client throttle at scale.
-- Run 2 operator replicas with leader election enabled (one active, one warm).
-- Admission webhook `failurePolicy: Fail` for strict validation (catch invalid
-  ScaledObjects at submit time).
 
 ## One more thing — the KEDA HTTP Add-on is separate and still beta
 

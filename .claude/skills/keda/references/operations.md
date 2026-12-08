@@ -105,12 +105,88 @@ kubectl apply --server-side -f \
   MinLength, MinItems, Enum) and rejects ScaledObject names over 63 chars — a
   previously-accepted object can fail admission after the upgrade.
 - **CVE patches**: stay within 2 minor versions of latest — but the critical
-  CVE-2026-77524 (≤ 2.20.2) is fixed only in 2.21.0; see SKILL.md § Upgrading
-  for the audience migration it forces.
+  CVE-2026-77524 (≤ 2.20.2) is fixed only in 2.21.0; see § Upgrade notes by version
+  below for the audience migration it forces.
 - **→ 2.20 events RBAC**: 2.20 records Kubernetes events via `events.k8s.io`
   instead of the core `events` resource. Custom/restricted RBAC must grant the
   operator `create`/`patch` on `events.k8s.io/events` *before* upgrading, or
   event recording breaks. Bundled manifests and the Helm chart already have it.
+
+### Upgrade notes by version (2.19 → 2.21)
+
+Latest stable is **v2.21.0** (2026-09-23). Read the 2.21 breaking changes in
+full before choosing a target.
+
+**Every release ≤ 2.20.2 is exposed to GHSA-637c-6jxx-4rwm (critical).** A
+tenant with `create` on TriggerAuthentication + ScaledObject in its own
+namespace sets `hashiCorpVault.address` to its own URL and receives the
+operator's ServiceAccount token: cluster-wide Secret read, namespace admin →
+cluster admin. Vault use is irrelevant. Fixed only in 2.21.0; no 2.20 backport.
+
+**The fix breaks Vault Kubernetes auth and all `boundServiceAccountToken`
+auth.** 2.21 defaults to `serviceAccountTokens.mode: enforce-audience`; a token
+without an approved audience fails per scaler while the operator stays healthy.
+Before upgrading: find TA/CTAs using `hashiCorpVault.authentication:
+kubernetes` or `boundServiceAccountToken`; give each an audience the API server
+rejects (chart: `hashiCorpVault.kubernetesAuth.audience` (default `vault`),
+`operator.serviceAccountTokens.additionalAllowedAudiences`,
+`permissions.operator.restrict.serviceAccountTokenCreationRoles[].audience`);
+make the receiver accept it; upgrade chart and operator together. `legacy` mode
+is the explicit insecure bypass. Steps: keda.sh/docs/2.21/migration/.
+
+Also breaking in 2.21: **Temporal** `buildId`, `selectAllActive`,
+`selectUnversioned` are removed — objects using them fail metadata parsing;
+move to `workerDeploymentName` / `workerDeploymentBuildId`. **Azure
+Pipelines** gains `scaleOnInFlight` (default `true`): queue length now counts
+assigned, unfinished jobs; set `false` for 2.20 behaviour (ScaledJob: with
+`scalingStrategy: accurate`).
+
+#### From 2.19 or older: the 2.20 steps, before the upgrade
+
+**1. Grant RBAC on `events.k8s.io` first.** v2.20.0 moved Kubernetes event
+recording from the legacy core `events` resource to the **`events.k8s.io`** API
+group, following the Kubernetes 0.35 dependency bump. If you run KEDA with
+custom or restricted RBAC, grant the operator `create` and `patch` on
+`events.k8s.io/events` **before upgrading**, or event recording fails. The
+bundled manifests and Helm chart already carry it. Note v2.20.2 then had to
+**restore** the core `""` API group as well (kedacore/keda#7922), because
+client-go's legacy event broadcaster still needs it — so a hand-rolled Role
+wants both.
+
+**2. Four deprecated scaler fields were removed in v2.20.0**, and a manifest
+still using them breaks:
+
+| Scaler | Removed | Use instead |
+|---|---|---|
+| GCP PubSub | `subscriptionSize` | `mode` + `value` (kedacore/keda#7720) |
+| Huawei Cloudeye | `minMetricValue` | `activationTargetMetricValue` (kedacore/keda#7436) |
+| InfluxDB | `authToken` in `triggerMetadata` | `authToken` via `resolvedEnv` or `authParams` (kedacore/keda#7722) |
+| IBM MQ | the `tls` setting | removed outright (kedacore/keda#6094) |
+
+**Security:** GHSA-6w3m-4hhp-775q (medium, 2026-06-01) is a connection-string
+parameter injection in the **PostgreSQL scaler**, affecting **≤ 2.19.x** and
+patched in 2.20. If you use that scaler and are below 2.20, that is the upgrade
+reason.
+
+**Kubernetes compatibility is a tested window, not a floor.** KEDA tests N-2
+minors: v2.21 covers **1.34–1.36**, v2.20 covers 1.33–1.35, v2.19 covers
+1.32–1.34. Kubernetes 1.36 needs 2.21; 1.33 is out of 2.21's tested window.
+
+#### Open defects worth knowing before you rely on a feature
+
+- **Finalizers could wedge a namespace teardown** on ≤ 2.20.1
+  (kedacore/keda#7950): bulk deletes left ScaledObjects in `Terminating`. Not
+  reproduced on 2.20.2, no fix PR named. If it recurs, a manual `kubectl patch`
+  removing the finalizer clears it.
+- **CloudEventSource can deadlock the operator** with two or more sources
+  registered (kedacore/keda#8039), while still passing its liveness probe.
+  Unfixed through 2.21.0: the stale bot closed the issue, the fix PR
+  (kedacore/keda#8040) is unmerged.
+- **A busy workload can be scaled to zero** on 2.20.0–2.21.0
+  (kedacore/keda#8298, open): a scalers cache closed mid-poll (e.g.
+  `useCachedMetrics: true` on `metrics-api`) reads as inactive, so with
+  `minReplicaCount: 0` a metrics outage longer than `cooldownPeriod` ends at 0
+  replicas. Suspect this before retuning cooldown.
 
 ### Kubernetes version support
 

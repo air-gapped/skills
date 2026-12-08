@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "166254ca79a2b2f5",
+  "cases": [
+    "04-kafka-weighted-scaling-modifiers",
+    "05-external-metrics-provider-hijack"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "04-kafka-weighted-scaling-modifiers": "haiku",
+    "05-external-metrics-provider-hijack": "haiku"
+  },
+  "with_skill": 0.9167,
+  "without_skill": 0.8611,
+  "without_from": "this run",
+  "baselines": {
+    "04-kafka-weighted-scaling-modifiers": {
+      "score": 0.8333,
+      "id": "0565481de847",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "05-external-metrics-provider-hijack": {
+      "score": 0.8889,
+      "id": "22f5444d87f1",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}

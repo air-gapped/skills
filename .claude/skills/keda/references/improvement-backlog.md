@@ -21,6 +21,14 @@ measurement nobody can run.
 
 ## Unblocked — actionable
 
+## Discard guards
+
+- **Do not fold the closing "HTTP Add-on is separate and still beta" section
+  into the ScaledObject/ScaledJob/HTTP decision table's note** (2026-12-08). A
+  six-line note under the table, same facts, scored case 06
+  (http-scale-to-zero-option-choice) 0.94 against 1.00 for the standalone
+  section. Re-propose only with a case-06 re-run that holds 1.00.
+
 ## Decided — do not re-propose
 
 - **Do not consolidate the max-of semantics further.** The entry already conceded
@@ -38,6 +46,19 @@ measurement nobody can run.
 - What the earlier pass did do — collapsing the `crds.md` restatement to a pointer
   — was the part that was genuine duplication. Nothing is left that can be removed
   without orphaning the context around it.
+
+## Resolved — 2026-12-08 (improve, stopped at the 6-iteration cap)
+
+- Version upgrade notes (2.19→2.21 steps, removed fields, k8s window, open
+  defects) moved to `operations.md` § Upgrade notes by version; SKILL.md keeps
+  the critical advisory, the 2.21 audience break, and a pointer. 457 → 396 lines.
+- `scalers.md` scaler count aligned with SKILL.md (80 at v2.21).
+- SKILL.md's operator-flags section dropped as a duplicate of `operations.md`;
+  the references pointer names the flags.
+- Gotcha #7 carries the external-metrics hijack signature, why restarts cannot
+  fix it, the `spec.service` check and the fix (case 05: 0.78 → 1.00).
+- `troubleshooting.md` reads the APIService owner from `spec.service`; a hijacked
+  APIService stays `Available=True`.
 
 ## Resolved — 2026-09-15 (freshen to v2.20.2)
 

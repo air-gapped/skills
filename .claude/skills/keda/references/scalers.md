@@ -1,6 +1,6 @@
 # KEDA Scalers — Catalog
 
-KEDA ships 70+ scalers. This catalog groups them by signal source with the
+KEDA documents 80 scalers (v2.21). This catalog groups them by signal source with the
 minimal trigger block, essential fields with defaults, and gotchas per scaler.
 All snippets show only the `triggers:` list item — wrap in a `ScaledObject` or
 `ScaledJob`.
