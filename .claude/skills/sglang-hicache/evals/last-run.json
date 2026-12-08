@@ -1,10 +1,15 @@
 {
   "date": "2026-12-08",
-  "content_hash": "80203325c818d895",
+  "content_hash": "65d794758264d9ce",
   "cases": [
+    "00-vllm-to-sglang-hybrid-migration",
     "01-production-storage-backend-selection",
+    "02-diagnose-hicache-perf-regression",
+    "03-build-dsa-l2-then-3fs-launch",
     "04-hybrid-path-changed-after-upgrade",
-    "06-write-and-prefetch-policy-for-p99-slo"
+    "05-replica-fleet-hit-rate-collapse",
+    "06-write-and-prefetch-policy-for-p99-slo",
+    "07-hot-swap-l3-backend-under-live-traffic"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -13,36 +18,86 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-production-storage-backend-selection": "sonnet",
-    "04-hybrid-path-changed-after-upgrade": "haiku",
-    "06-write-and-prefetch-policy-for-p99-slo": "haiku"
+    "00-vllm-to-sglang-hybrid-migration": "sonnet",
+    "01-production-storage-backend-selection": "haiku",
+    "02-diagnose-hicache-perf-regression": "haiku",
+    "03-build-dsa-l2-then-3fs-launch": "haiku",
+    "04-hybrid-path-changed-after-upgrade": "sonnet",
+    "05-replica-fleet-hit-rate-collapse": "haiku",
+    "06-write-and-prefetch-policy-for-p99-slo": "haiku",
+    "07-hot-swap-l3-backend-under-live-traffic": "sonnet"
   },
-  "with_skill": 0.7824,
-  "without_skill": 0.5509,
+  "with_skill": 0.7465,
+  "without_skill": 0.4896,
   "without_from": "this run",
   "baselines": {
     "01-production-storage-backend-selection": {
-      "score": 0.2083,
-      "id": "c3b0a97ebb27",
-      "judge": "sonnet",
+      "score": 0.25,
+      "id": "af3254638181",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
     },
     "04-hybrid-path-changed-after-upgrade": {
-      "score": 0.7222,
-      "id": "717ea8f668d4",
-      "judge": "haiku",
+      "score": 0.6667,
+      "id": "0db544a4c9e4",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
     },
     "06-write-and-prefetch-policy-for-p99-slo": {
-      "score": 0.7222,
+      "score": 0.4444,
       "id": "a44eea258392",
       "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "00-vllm-to-sglang-hybrid-migration": {
+      "score": 0.6111,
+      "id": "caf77c2e7156",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "02-diagnose-hicache-perf-regression": {
+      "score": 0.5556,
+      "id": "52988a767932",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "03-build-dsa-l2-then-3fs-launch": {
+      "score": 0.3333,
+      "id": "6f91110c997b",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "05-replica-fleet-hit-rate-collapse": {
+      "score": 0.5556,
+      "id": "76bf72ea3a4e",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "07-hot-swap-l3-backend-under-live-traffic": {
+      "score": 0.5,
+      "id": "3b84de8dfdc1",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
