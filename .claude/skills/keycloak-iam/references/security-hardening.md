@@ -238,7 +238,7 @@ gh api repos/keycloak/keycloak/security-advisories \
   --jq '.[] | {cve: .cve_id, ghsa: .ghsa_id, sev: .severity, published: .published_at, summary: .summary}'
 
 # What a specific release closed (the release body lists its Security fixes section)
-gh release view 26.8.1 --repo keycloak/keycloak --json body --jq '.body'
+gh release view 26.8.2 --repo keycloak/keycloak --json body --jq '.body'
 
 # Confirm whether a given CVE applies and its patched range
 gh api repos/keycloak/keycloak/security-advisories \
@@ -248,7 +248,7 @@ gh api repos/keycloak/keycloak/security-advisories \
 Cross-check the `vulnerabilities[].patched_versions` field against the deployed version to decide if an upgrade is required. Map each advisory to the relevant hardening section above (redirect-URI / SSRF findings → §9; flow/timing findings → §4; token/session findings → §3 and §6) when advising on remediation.
 
 **Every patch since 26.7.0 is a security batch** — 26.7.1 through 26.7.5, then
-26.8.0 and 26.8.1; no 26.7.6 exists, so 26.8.1's fixes are on 26.8 only. The 26.6
+26.8.0, 26.8.1 and 26.8.2 (36 CVE ids); no 26.7.6 exists, so the 26.8.x fixes are on 26.8 only. The 26.6
 line ran on to 26.6.4 (2026-06-26); 26.6.2, 26.6.3 and 26.6.4 are also all
 security batches. Quote each version's CVE set from its own
 `gh release view <version>` body, not from memory.
@@ -268,12 +268,17 @@ not a housekeeping detail here:
 | 26.8.1 | CVE-2026-97846 | **Standard token exchange skips required mTLS certificate binding** and issues a plain bearer token (§5) |
 | 26.8.1 | CVE-2026-96446 | **PAR single use** is bypassed with `prompt=none` (§7, FAPI) |
 | 26.8.1 | CVE-2026-94218, CVE-2026-96445 | **2FA setup enforcement** is bypassed via `login-actions/restart`; Conditional OTP trusts skip headers from untrusted proxies (§4) |
+| 26.7.2 | CVE-2026-18963 (critical) | **Unauthenticated account takeover via the reset-credentials flow**; 26.6.6 and 26.4.15 fix it on older lines, 26.8.x is outside the affected ranges |
+| 26.8.2 | CVE-2026-97367, CVE-2026-96547, CVE-2026-92857, CVE-2026-97848, CVE-2026-109081 | **DCR and protocol-mapper paths forge claims or roles** (`sub`, `aud`, `realm_access.roles`, `resource_access`, default roles); closed by the mapper restrictions in `upgrade-and-backup.md` §8 |
+| 26.8.2 | CVE-2026-96448, CVE-2026-97847 | **FGAP v2 composite-blind role mapping** lets `manage-users` assign a wrapper holding `realm-admin`; a client manager replaces a sessionless token principal and takes over the realm (§8) |
+| 26.8.2 | CVE-2026-19688 | **Admin API had no audience check**; any token of an admin subject worked (now needs `kc-admin-api`) |
+| 26.8.2 | CVE-2026-117691, CVE-2026-92855, CVE-2026-97175, CVE-2026-103112 | **SAML redirect-binding signature bypass** (`%53AMLResponse`) logs in as any user; holder-of-key assertions accepted as bearer; an IdP email not marked verified auto-links to an existing account; authentication race takeover (§4, `integration.md`) |
 
 26.7.3 also fixes CVE-2026-35563, where the bundled LDAP client did not verify
 that the server certificate matched the LDAP hostname — relevant to any realm
 using LDAP/AD federation over TLS.
 
-**Run ≥ 26.8.1.** Below it, several of the hardening recommendations in this file
+**Run ≥ 26.8.2.** Below it, several of the hardening recommendations in this file
 are configured correctly and enforced incorrectly, which is the failure mode an
 audit is least likely to catch: the setting reads right in the admin console.
 
@@ -283,4 +288,4 @@ on 2026-07-21 had an empty `first_patched_version`, and eight advisories share a
 that day's 26.6.4 notes. Disclosure date is not fix version — read the release
 bodies of each candidate version to map a CVE to the release that closes it.
 
-For deployments stuck on 26.4.x/26.5.x for compatibility reasons, Red Hat backports security fixes to the RHBK LTS line (26.0 has long-term support). Upgrade, but if you can't, RHBK is the bridge.
+For deployments stuck on 26.4.x/26.5.x for compatibility reasons, Red Hat backports security fixes to the RHBK minors it supports (even-numbered: 26.2, 26.4, …; about 12 months each). Upgrade, but if you can't, RHBK is the bridge: run the newest RHBK patch image.

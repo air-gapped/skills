@@ -1,6 +1,6 @@
 # Keycloak: upgrade strategy, backup, and disaster recovery
 
-Written for 26.6.x; the matrix covers through 26.8.x. The official upgrade guide is at `https://www.keycloak.org/docs/latest/upgrading/index.html` — that's the source of truth for breaking changes per version.
+Written for 26.6.x; the matrix covers through 26.8.2. The official upgrade guide is at `https://www.keycloak.org/docs/latest/upgrading/index.html` — that's the source of truth for breaking changes per version.
 
 ## TOC
 1. [Upgrade matrix](#matrix)
@@ -10,7 +10,7 @@ Written for 26.6.x; the matrix covers through 26.8.x. The official upgrade guide
 5. [Database backup (the actual backup)](#db-backup)
 6. [Disaster recovery](#dr)
 7. [Rollback](#rollback)
-8. [Breaking changes 26.7.0 – 26.8.1](#breaking)
+8. [Breaking changes 26.7.0 – 26.8.2](#breaking)
 
 ---
 
@@ -18,12 +18,12 @@ Written for 26.6.x; the matrix covers through 26.8.x. The official upgrade guide
 
 Keycloak's stated support: each minor release supersedes the previous within ~3 months. **Skip-version upgrades are not supported** for normal upgrades — go one minor at a time (26.4 → 26.5 → 26.6, not 26.4 → 26.6 directly). The DB migrations assume sequential application.
 
-For RHBK (Red Hat build of Keycloak): LTS lines have multi-year support; 26.0 LTS gets backports of security fixes from upstream. If you can't track upstream's quarterly cadence, run RHBK LTS.
+For RHBK (Red Hat build of Keycloak): minors follow the upstream even-numbered releases (26.0, 26.2, 26.4, …) and get patches until the second following minor (about 12 months); the 26.x major has at least 2 years of support. Red Hat does not use the term LTS. If you can't track upstream's cadence, run the current RHBK minor and apply every RHSA patch image; for the critical reset-credentials CVE-2026-18963 the 26.4 line needs 26.4.15 or later.
 
 | From      | To        | Path                                                               |
 |-----------|-----------|--------------------------------------------------------------------|
 | 26.y.z    | 26.y.(z+n) | Patch — Auto strategy, zero-downtime.                             |
-| 26.7.x    | 26.8.x    | Minor — read §8 (26.8.0 and 26.8.1 breaking changes) first. `Auto` recreates across a minor (the version check accepts only a newer patch in the same major.minor): schedule the downtime. |
+| 26.7.x    | 26.8.x    | Minor — read §8 (26.8.0, 26.8.1 and 26.8.2 breaking changes) first. Upgrading from earlier 26.8.x to 26.8.2 needs `Recreate` (or a full cluster stop), not `Auto`. `Auto` recreates across a minor (the version check accepts only a newer patch in the same major.minor): schedule the downtime. |
 | 26.x      | 26.8.x    | One minor at a time. Confirm each interim version comes up clean.   |
 | 25.x      | 26.x      | Cross-major — `Recreate` strategy. Brief downtime. Read the migration guide carefully — the major has retired flags (e.g. `--proxy edge`, `KEYCLOAK_ADMIN`). |
 | 24.x      | 25.x → 26.x | Don't try to leap. Step through 25.x first.                       |
@@ -171,7 +171,7 @@ If forward-only is mandatory (e.g. compliance forbids losing audit events): rehe
 
 ---
 
-## <a id="breaking"></a>8. Breaking changes 26.7.0 – 26.8.1
+## <a id="breaking"></a>8. Breaking changes 26.7.0 – 26.8.2
 
 Read the table of every version crossed before the upgrade, not after.
 
@@ -211,6 +211,29 @@ A patch release that changes behaviour automation and federation depend on:
 | `;` is no longer a query-parameter delimiter | Clients sending `a=1;b=2` must switch to `&`. |
 | Kerberos username/password login adds a service-ticket round trip against the local keytab | Revert with `--spi-storage--ldap--disable-kerberos-authentication-round-trip true` / `--spi-storage--kerberos--…`. |
 | Client-registration update/delete with another protocol's registration token → `400 invalid_client` | Use `clients-registrations/default` or the Admin REST API. |
+
+### 26.8.2 breaking changes (upgrading guide)
+
+A patch release with security-driven behaviour changes. **Not rolling-upgradable from earlier 26.8.x** (new client-registration policy provider): stop all nodes, or set `spec.update.strategy: Recreate`. Admin tokens issued by old nodes get `401` on upgraded nodes during any mixed state.
+
+| Change | Action |
+|---|---|
+| Admin REST API requires tokens carrying the audience and the `kc-admin-api` client scope | New built-in scope, added by migration as default to `admin-cli` and `security-admin-console`. Assign it (default or optional) to every own client and service account that calls the Admin API, or it gets `401`. Off-switch (discouraged): `--spi-admin--audience-check-enabled=false`. |
+| Protocol mapper create/update/delete on clients and client scopes needs realm-management permission | Client-only delegated admins lose it. Allow specific mapper types in Realm settings, *Allowed protocol mapper types for client administrators* (empty by default = none). |
+| DCR: allowed mapper types = intersection of that realm option and the Client Registration Policy list | New DCR clients cannot carry mappers until the realm option is filled; list only mapper types you need. |
+| DCR cannot change `defaultRoles` or enable `fullScopeAllowed` (authenticated); policies added by migration | `403`. Manage default roles and full scope through the Admin REST API; removing the policies restores the old behaviour. |
+| Standard token exchange: access and ID token `exp` capped at the `subject_token` `exp` | Chained exchanges shorten. Per-client switch *Allow exchange token expiration after subject token expiration* restores it; keep it off. |
+| SAML identity broker needs a valid `bearer` SubjectConfirmation with SubjectConfirmationData, and rejects `ProxyRestriction` | Fix the upstream IdP, or turn off the IdP's *Reject proxy restriction* switch. |
+| IdP auto-linking blocked when the IdP does not mark the email verified and *Trust Email* is off | Enable *Trust Email* only on IdPs that prove email ownership (SAML or custom IdPs that send no `email_verified`). |
+| Domain-based organization membership requires a verified email, even with realm *Verify email* off | Test realm SMTP first; users cannot onboard without mail delivery. Review memberships granted earlier. |
+| SAML back-channel SLO by `SessionIndex` requires *Client signature required* on the client | Enable it and sign `LogoutRequest`, or use front-channel logout. Imported realms often have it off. |
+| SAML SOAP request body capped at 120000 bytes; SAML 1.1 parsing off by default | Raise with `--spi-login-protocol--saml--max-soap-message-request-size=<bytes>`; SAML 1.1: `--spi-login-protocol--saml--enable-saml11=true` (stop using it). |
+| SAML adapter checks the Issuer against `entityID` in `keycloak-saml.xml` | Replace `entityID="idp"` with the realm URL (`https://<host>/realms/<realm>`), e.g. by re-downloading the adapter config. |
+| CIBA rejects reserved names (`sub`, `iss`, `aud`, `azp`, `jti`, `exp`, `iat`, `nbf`, `typ`, `auth_result_id`) as form parameters | Rename application parameters that use them. |
+| `admin-permissions` client (FGAP v2) is internal | Updates and deletes return `403`. |
+| `kcadm`/`kcreg` with a custom truststore accept a self-signed server cert only if it is in that truststore | Import the server cert into the truststore. |
+| `client-session-stats` returns only clients the caller may view | Callers with only `view-realm` see fewer or no entries. |
+| User-storage periodic sync runs at the configured period again (was doubled) | Revisit `fullSyncPeriod` / `changedSyncPeriod` values lowered to compensate. |
 
 ### 26.7.x breaking changes (upgrading guide, verified 2026-09-15)
 
