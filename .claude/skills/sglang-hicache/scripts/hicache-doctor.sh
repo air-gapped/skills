@@ -22,9 +22,10 @@
 set -uo pipefail
 
 # Exact strings from arg_groups/hicache_hook.py. "switching to" marks the three
-# layout/IO/storage rewrites (WARNING); "resolves --hicache" marks the
+# layout/IO/storage rewrites (WARNING); "replacing --hicache" marks the unified
+# key-scheme rewrite (v1.0.0, WARNING); "resolves --hicache" marks the
 # buffer_only write-policy rewrite added in v0.5.22, logged at INFO.
-REWRITE='switching to|resolves --hicache'
+REWRITE='switching to|replacing --hicache|resolves --hicache'
 CONTEXT='Hierarchical cache|HiCache|hicache|storage backend|mem layout|io backend|prefetch'
 
 usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; }

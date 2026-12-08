@@ -75,10 +75,14 @@ backends = {
 for h in d.get('history', []):
     cb = h.get('created_by', '')
     for pkg in list(backends):
-        # match e.g.   pip install ... mooncake-transfer-engine==0.3.10.post1
+        # match e.g.   pip install ... mooncake-transfer-engine==X
         m = re.search(rf'{re.escape(pkg)}([=<>!~]+[A-Za-z0-9._-]+)?', cb)
         if m and backends[pkg] is None:
             backends[pkg] = m.group(0)
+for h in d.get('history', []):
+    m = re.search(r'ARG MOONCAKE_VERSION=([0-9][A-Za-z0-9._-]*)', h.get('created_by', ''))
+    if m and backends['mooncake-transfer-engine'] is None:
+        backends['mooncake-transfer-engine'] = 'mooncake-transfer-engine==' + m.group(1)
 for pkg, val in backends.items():
     status = val or 'NOT BUNDLED'
     print(f'  {pkg:30s} {status}')

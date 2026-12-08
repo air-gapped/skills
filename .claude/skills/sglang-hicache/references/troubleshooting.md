@@ -19,10 +19,10 @@ Symptom → diagnosis → fix. Recheck via `gh issue view <N> --repo sgl-project
 - **Cause**: PD decode-offload requires L3.
 - **Fix**: Add `--hicache-storage-backend mooncake` (or another).
 
-### `RuntimeError: hicache_ratio must be > 1`
+### `--hicache-ratio` at or below 1 (no startup error)
 
-- **Cause**: `--hicache-ratio 1` or less.
-- **Fix**: Use `≥ 2` for production. Host pool must exceed device pool.
+- **Cause**: the host pool is not larger than the device pool, so L2 holds nothing the device does not already hold. SGLang does not reject the value.
+- **Fix**: Use `≥ 2` for production.
 
 ### `OOM: failed to allocate pinned host memory`
 
@@ -40,19 +40,19 @@ Symptom → diagnosis → fix. Recheck via `gh issue view <N> --repo sgl-project
 - **Cause**: layout × IO compatibility normalisation kicked in.
 - **Action**: Not necessarily wrong, but verify it's the intended layout. The warning is the only signal.
 
-### `sglang_cache_hit_rate` stays low
+### `sglang:cache_hit_rate` stays low
 
 - **Cause options** (in order):
   1. **No prefix locality in workload** — non-agentic, non-RAG traffic has low reuse. `cat ~/sglang.log | grep prefix_cache` will show low matches even before hicache.
   2. **Cold cache** — first N requests pay full prefill cost. Measure steady-state.
   3. **Hicache ratio too small** — `--hicache-ratio 1.2` leaves only ~16% L1 size for prefetched-but-not-yet-used pages. Production: `≥ 2`.
   4. **L3 prefetch policy = best_effort** — returns L1+L2 hit immediately, ignores incomplete L3. Try `timeout` to actually wait for L3.
-  5. **Storage backend slow** — Mooncake 0.5.6+ regression (#16797), file backend always slow (#21880). Check `sglang_hicache_storage_get_duration_seconds` histogram.
+  5. **Storage backend slow** — Mooncake 0.5.6+ regression (#16797), file backend always slow (#21880). Check `sglang:prefetch_bandwidth` and the share of `sglang:cached_tokens_total{cache_source="storage"}`.
 
 ### TTFT regressed after enabling hicache
 
-- **Cause**: On pre-v0.5.11 builds, Mooncake 0.5.6+ regression vs 0.5.5 — issue [#16797](https://github.com/sgl-project/sglang/issues/16797) (**closed 2026-05-12**, fixed in v0.5.11/v0.5.12). Or `wait_complete` prefetch policy (blocks request until L3 lands).
-- **Fix**: First upgrade to ≥ v0.5.11. Try `--hicache-storage-prefetch-policy best_effort` to bypass L3 wait. On older builds, pin `mooncake-transfer-engine 0.3.10.post1`.
+- **Cause**: Mooncake L3 regression from SGLang 0.5.5 to 0.5.6+ — issue [#16797](https://github.com/sgl-project/sglang/issues/16797) (inactivity-closed, no fix linked; unresolved). Or `wait_complete` prefetch policy (blocks request until L3 lands).
+- **Fix**: A/B against L1+L2 only on identical traffic. Try `--hicache-storage-prefetch-policy best_effort` to bypass the L3 wait. Pinning `mooncake-transfer-engine` does not address it.
 
 ## Crashes / IMA at runtime
 
@@ -69,7 +69,7 @@ Symptom → diagnosis → fix. Recheck via `gh issue view <N> --repo sgl-project
 ### Shape-mismatch crash under PP>1 within minutes/hours
 
 - **Cause**: Issue [#22607](https://github.com/sgl-project/sglang/issues/22607). Async prefetch + per-rank LRU diverge.
-- **Fix**: `--pp-size 1` — #22607 still OPEN as of 2026-07-21 and its fix PR #22878 was closed without merging. Also see #30760 (opened 2026-07-10): the same prefetch `all_reduce` mismatch reported at TP=4 with no PP, so `--pp-size 1` may not be sufficient.
+- **Fix**: Upgrade to ≥ v0.5.19 (PR #27010). Below that, `--pp-size 1`. Also see #30760: the same prefetch `all_reduce` mismatch at TP=4 with no PP, unfixed (inactivity-closed 2026-11-04), so `--pp-size 1` may not be sufficient; `SGLANG_ENABLE_RANK_CONSENSUS_CHECKER=1` detects rank divergence.
 
 ### Same crash with `Indexer with GLM5 pp2`
 
@@ -86,7 +86,7 @@ Symptom → diagnosis → fix. Recheck via `gh issue view <N> --repo sgl-project
 ### `Connection refused` / `Peer nic not found` after multi-node runtime-attach
 
 - **Cause**: Issue [#23457](https://github.com/sgl-project/sglang/issues/23457). `local_hostname` falls back to `"localhost"` for all ranks; head node value broadcast to workers.
-- **Fix**: Inject `MOONCAKE_LOCAL_HOSTNAME=$(hostname)` per node before launch. Use static `--hicache-storage-backend mooncake` startup flag, not runtime attach, until #23457 is fixed.
+- **Fix**: Inject `MOONCAKE_LOCAL_HOSTNAME=$(hostname)` per node before launch and omit `local_hostname` from the attach payload. On builds older than the #23457 fix, use the static `--hicache-storage-backend mooncake` startup flag, not runtime attach.
 
 ### `segfault in cache_controller.backup_thread_func` on DSA + Mooncake L3
 
@@ -106,15 +106,12 @@ Symptom → diagnosis → fix. Recheck via `gh issue view <N> --repo sgl-project
 # Full boot log scan (use after engine starts)
 journalctl -u sglang | grep -iE '(hicache|warning|error)'
 
-# Per-tier hit rates (sample 10s)
-for i in {1..10}; do
-  curl -s http://localhost:30000/metrics | \
-    grep -E 'sglang_(cache_hit_rate|hicache_(cpu|storage)_hit_count)'
-  sleep 1
-done
+# Per-tier hit counters (run twice, compare)
+curl -s http://localhost:30000/metrics | \
+  grep -E '^sglang:(cache_hit_rate|cached_tokens_total)'
 
-# Verify backend wired up
-curl http://localhost:30000/hicache/storage-backend
+# Verify backend wired up (v1.0.0: admin key required)
+curl http://localhost:30000/hicache/storage-backend -H "Authorization: Bearer $ADMIN_KEY"
 # {"hicache_storage_backend":"mooncake","hicache_storage_backend_extra_config":"...","hicache_storage_prefetch_policy":"timeout"}
 
 # Force-flush all tiers (debug only — drops the cache)
@@ -130,4 +127,4 @@ Common causes in order:
 2. **Reasoning-parser missing** — SGLang reports `output_token_count` differently if `reasoning_content` is folded in. Check whether the comparison was apples-to-apples (e.g. `--reasoning-parser deepseek-r1` for R1 family on both sides).
 3. **Page size mismatch** — vLLM default block 16, SGLang default page 1 on CUDA. Recommended 64 for hicache. The first hit rate from a page-size-1 baseline can look worse than vLLM's 16 default until set to 64.
 4. **Workload doesn't have prefix locality** — agentic / RAG workloads do; raw chat usually doesn't. Hicache won't help on the latter.
-5. **Storage prefetch policy default is `best_effort`** — switch to `timeout` to wait for L3 hits.
+5. **Prefetch policy** — the default is `timeout`; a launch command or YAML that sets `best_effort` returns before L3 hits land. Use `timeout` to wait for them.

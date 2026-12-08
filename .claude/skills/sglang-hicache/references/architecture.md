@@ -58,7 +58,7 @@ Always async; daemon thread. Triggered by L2 eviction OR (in `write_through` mod
 |---|---|
 | `write_through` (default) | Always backs up to L2 AND queues for L3. Highest hit rate, highest write bandwidth. |
 | `write_through_selective` | Backs up only "promising" prefixes (heuristic on access count). Reduces write bandwidth at the cost of cold-set hits. |
-| `write_back` | Defers backup until L1 must evict; only writes pages about to be lost. **OPEN BUG #19212 — crashes under load**. Avoid until fixed. |
+| `write_back` | Defers backup until L1 must evict; only writes pages about to be lost. The #19212 crash under load is fixed (PRs #22592, #23696); `write_through` stays the default and the safe choice. Under `--hicache-host-memory-mode buffer_only` it resolves to `write_through`. |
 
 ## Read paths
 
@@ -75,11 +75,11 @@ Termination governed by `--hicache-storage-prefetch-policy`:
 
 | Value | Behaviour |
 |---|---|
-| `best_effort` (default) | Issues prefetch requests, returns the L1+L2 hit immediately, ignores incomplete L3 hits for the current request |
+| `best_effort` | Issues prefetch requests, returns the L1+L2 hit immediately, ignores incomplete L3 hits for the current request |
 | `wait_complete` | Blocks the request until all prefetched L3 pages land. Highest hit rate, worst tail TTFT |
-| `timeout` | Waits up to `prefetch_timeout_base + page_count * prefetch_timeout_per_page`. **Recommended for production SLOs** |
+| `timeout` (default) | Waits up to `prefetch_timeout_base + page_count * prefetch_timeout_per_page`. **Recommended for production SLOs** |
 
-`prefetch_timeout_per_page = page_size / 1024 * prefetch_timeout_per_ki_token` (hiradix_cache.py:211-213). Set both keys via `--hicache-storage-backend-extra-config`.
+`prefetch_timeout_per_page = page_size / 1024 * prefetch_timeout_per_ki_token`. Set both keys via `--hicache-storage-backend-extra-config`.
 
 For TP > 1, `prefetch_tp_group` is a separate `gloo` group (cache_controller.py:478). HiCache uses `all_reduce(op=min)` to enforce the same hit length on every rank — the slowest rank's hit count wins, otherwise prefill batches get out-of-sync KV layouts (hicache_design.md:79-81).
 
@@ -92,7 +92,7 @@ HiCacheController.start_loading()
   ⇒ prefill compute layer N | load layer N+1 in parallel
 ```
 
-This overlap is what makes the L2 hit a multi-second-saver instead of a wash. With `--hicache-io-backend kernel` (default), the per-layer copies run a CUDA kernel that explicitly co-issues with prefill. With `direct`, regular `cudaMemcpyAsync` is used — required for FA3 and Mooncake `direct` IO.
+This overlap is what makes the L2 hit a multi-second-saver instead of a wash. With `--hicache-io-backend kernel` (default), the per-layer copies run a CUDA kernel that explicitly co-issues with prefill. With `direct`, regular `cudaMemcpyAsync` is used — required by the `page_first_direct` layout.
 
 ## Eviction
 
@@ -123,11 +123,13 @@ This overlap is what makes the L2 hit a multi-second-saver instead of a wash. Wi
 - `python/sglang/srt/mem_cache/hybrid_cache/hybrid_cache_controller.py` — `HybridCacheController`
 - `python/sglang/srt/mem_cache/storage/backend_factory.py` — `StorageBackendFactory`
 - `python/sglang/srt/managers/cache_controller.py` — `HiCacheController` + transfer streams + daemon threads
-- `python/sglang/srt/managers/scheduler.py:755-890` — radix-cache class selection (which radix tree gets instantiated)
-- `python/sglang/srt/server_args.py:5635-5733` — flag definitions
-- `python/sglang/srt/server_args.py:3100-3200` — `_handle_hicache` normalisation
+- `python/sglang/srt/managers/scheduler.py` — radix-cache class selection (which radix tree gets instantiated)
+- `python/sglang/srt/arg_groups/fields/memory.py` — flag definitions (v0.5.20+)
+- `python/sglang/srt/arg_groups/hicache_hook.py` — `handle_hicache()` normalisation
 - `docs/advanced_features/hicache_design.md` — official design doc (read alongside this file)
 
 ## HiCache features by release
 
 **v0.5.14–v0.5.15**: int8 checkpoint pool for linear-attention recurrent states in the Mamba radix cache (#28185), hybrid-pool staged H2D kernel (#28434), asymmetric pool direct-backend support (#28446), HiCache for MiMo-V2 (#27378), opt-in CP-aware LRU eviction on the `file` backend (#26670), bucketed multi-dir layout for NIXL file storage (#27672), a NIXL FILE cache cleaner (#28258), Mooncake group semantics (#26574), bulk-token-byte hash generation (#28287), and an AMD **UMBP** tiered DRAM + SSD L3 backend with a hugepage host allocator (#25377). A separate `--enable-hisparse` subsystem (hierarchical sparse attention) also landed and can target NIXL DRAM KV destinations (#27563) — distinct from HiCache, don't conflate the flags.
+
+**v0.5.23–v1.0.0**: HiCache file and Mooncake L3 under MLA decode context parallelism (#41187, and Kimi-K3.1 DCP #48877); joint Full + SWA eviction from one LRU order under `--enable-unified-memory` (#46827); `--radix-eviction-policy state_cost` for Mamba states (#50122); MXFP8 KV pages stored in L3 as payload + scales (#46936); the `fast_file` backend (#39880); and a `write_back` eviction walk that waits once per walk instead of once per victim (#46930).

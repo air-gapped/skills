@@ -112,9 +112,9 @@ Where the TOML has `master_server_address`, `metadata_server`, `global_segment_s
 
 | vLLM | SGLang |
 |---|---|
-| `vllm:prefix_cache_hits_total` | `sglang_cache_hit_rate` (gauge) — multiply by request count for rate-style |
-| `vllm:external_prefix_cache_hits_total` | `sglang_hicache_cpu_hit_count` (L2) and `sglang_hicache_storage_hit_count` (L3) |
-| `vllm:nixl_xfer_time_seconds_count` | `sglang_hicache_storage_get_duration_seconds_count` |
+| `vllm:prefix_cache_hits_total` | `sglang:cache_hit_rate` (gauge); token counts: `sglang:cached_tokens_total{cache_source="device"}` |
+| `vllm:external_prefix_cache_hits_total` | `sglang:cached_tokens_total{cache_source="host"}` (L2) and `{cache_source="storage"}` (L3) |
+| `vllm:nixl_xfer_time_seconds_count` | `sglang:prefetch_bandwidth` histogram (L3 → L2 transfers) |
 | `vllm:cache_config_info` | check via `/hicache/storage-backend` admin endpoint |
 
 ## Things SGLang HiCache does that vLLM doesn't

@@ -23,12 +23,12 @@ Long-context inference is almost always KV-cache bound, not compute bound. HiCac
 
 ## Versions
 
-- **Latest stable**: v0.5.22 (2026-10-19). Release dates for every tag: `references/sources.md`.
+- **Latest stable**: v1.0.0 (2026-12-04); the last 0.5 line is v0.5.23 (2026-11-02). Release dates for every tag: `references/sources.md`.
 - **v0.5.11 shipped the SWA/3FS hybrid milestones**: SWA HiCache (PR [#23391](https://github.com/sgl-project/sglang/pull/23391) merged 2026-05-06, day-0 Gemma 4), 3FS Mamba/DSA (PR #23241), hybrid CP.
 - **v0.5.13 made HiCache the default for hybrid models**: `HybridModel` (SWA/Mamba) launches HiCache via **UnifiedTree** by default (PR [#27759](https://github.com/sgl-project/sglang/pull/27759), merged 2026-06-11), so hierarchical offload reaches sliding-window and Mamba hybrids out of the box rather than through arch-specific opt-in. v0.5.13 also added decode-side HiCache for incremental KV transfer (#26227). Spec V2 became the default speculative-decoding path in the same release (Spec V1 deprecated).
-- **Image**: `lmsysorg/sglang:v0.5.22` (CUDA 13.0.3; bundles `mooncake-transfer-engine` 0.3.13.post1 and `nixl-cu13` — `nixl-cu12` is no longer bundled; install `aibrix-kvcache`, `lmcache`, `simm` etc. as needed for that backend). Replacing an older pin: read § Upgrading past v0.5.15 first. Confirm any tag's bundle with `scripts/inspect-sglang-image.sh <tag>` (manifest and config only, no layer pull).
+- **Image**: `lmsysorg/sglang:v1.0.0` (CUDA 13.0.3; bundles `mooncake-transfer-engine` 0.3.14 and `nixl-cu13` — `nixl-cu12` is no longer bundled; install `aibrix-kvcache`, `lmcache`, `simm` etc. as needed for that backend). Replacing an older pin: read § Upgrading past v0.5.15 first. Confirm any tag's bundle with `scripts/inspect-sglang-image.sh <tag>` (manifest and config only, no layer pull).
 - **Source of truth for flags**: `python -m sglang.launch_server --help`. If this skill disagrees with `--help` on a flag spelling, trust `--help` and freshen the skill. Flags derive from dataclass field names; grep a field name, never a line number.
-- **Flag surface**: `--hicache-write-policy` takes `write_through` (default), `write_back`, **`write_through_selective`**. `--hicache-io-backend` defaults to **`kernel`** and adds `kernel_ascend` alongside `direct`. `--hicache-mem-layout` defaults to `page_first` and adds **`page_first_kv_split`** and **`page_head`** to the old three. `--hicache-storage-backend` at **v0.5.22** accepts fourteen values — `file`, `sim`, `mooncake`, `npu_memcache`, `hf3fs`, `nixl`, `aibrix`, `dynamic`, `eic`, `simm`, `mori`, `shm`, `tensorcast`, `seaweedfs`. `npu_memcache` arrived in v0.5.20, `tensorcast` in v0.5.21, `seaweedfs` in v0.5.22 — an older build rejects them as an invalid choice. `--hicache-ratio` unset resolves to 2.0 (1.2 under `--hicache-host-memory-mode buffer_only`), `--hicache-size` to 0 (ratio wins unless size is set).
+- **Flag surface**: `--hicache-write-policy` takes `write_through` (default), `write_back`, **`write_through_selective`**. `--hicache-io-backend` defaults to **`kernel`** and adds `kernel_ascend` alongside `direct`. `--hicache-mem-layout` defaults to `page_first` and adds **`page_first_kv_split`** and **`page_head`** to the old three; v1.0.0 adds `layer_first_kv_split` and `page_unified`. `--hicache-storage-backend` at **v1.0.0** accepts fifteen values — `file`, `fast_file`, `sim`, `mooncake`, `npu_memcache`, `hf3fs`, `nixl`, `aibrix`, `dynamic`, `eic`, `simm`, `mori`, `shm`, `tensorcast`, `seaweedfs`. `npu_memcache` arrived in v0.5.20, `tensorcast` in v0.5.21, `seaweedfs` in v0.5.22, `fast_file` in v1.0.0 — an older build rejects them as an invalid choice. `--enable-hicache` is an alias of `--enable-hierarchical-cache` from v0.5.23. v1.0.0 adds `--hicache-storage-key-scheme {rank-suffix,unified}` (`unified` is file-backend only, pins layout `page_unified` and IO `kernel`, and takes `--hicache-storage-head-partition` / `--hicache-storage-layer-partition` so one L3 serves different TP/PP topologies). `--hicache-ratio` unset resolves to 2.0 (1.2 under `--hicache-host-memory-mode buffer_only`), `--hicache-size` to 0 (ratio wins unless size is set).
 
 ## Security floor: v0.5.13
 
@@ -55,7 +55,7 @@ pickle on the wire recurs in this class of software** (CVE-2025-32444 and
 CVE-2025-47277 in vLLM's KV-transfer pipes): when wiring any KV transport, ask
 which interface it binds and whether it deserializes.
 
-## Upgrading past v0.5.15 (latest stable v0.5.22)
+## Upgrading past v0.5.15 (latest stable v1.0.0)
 
 **v0.5.21–v0.5.22 remove things an existing HiCache setup may still call:**
 
@@ -66,8 +66,28 @@ which interface it binds and whether it deserializes.
 - The unified radix tree runs on a Rust core by default (v0.5.21). Set
   `SGLANG_UNIFIED_RADIX_TREE_CORE_BACKEND=python` to rule it out of a regression.
 - v0.5.22 needs Python ≥ 3.11 — on 3.10, `pip install sglang` silently resolves
-  to an older release. `--enable-dp-attention` is deprecated for
-  `--attn-dp-size N`; `--dp-size` now counts model replicas only.
+  to an older release. `--enable-dp-attention` is removed in v1.0.0 — use
+  `--attn-dp-size N`; `--dp-size` counts model replicas only.
+
+**v1.0.0 turns deprecations into startup errors and locks the admin routes:**
+
+- Every flag, choice value and environment variable deprecated during 0.5 is
+  removed; the launch stops and names the replacement (or says the option had
+  no effect). An invalid environment-variable value also stops startup instead
+  of falling back to the default. Launch once on v1.0.0 and fix each named
+  option before rolling out.
+- `GET/PUT/DELETE /hicache/storage-backend` return 403 unless the server runs
+  with `--admin-api-key` (or `SGLANG_ADMIN_API_KEY`); send that key as the
+  bearer token — `--api-key` is not accepted. `POST /hicache/storage-backend/clear`
+  needs the admin key only when one is configured.
+- `PUT /hicache/storage-backend` also takes `hicache_write_policy`. A runtime
+  `write_back` under `--hicache-host-memory-mode buffer_only` is rejected.
+- Hybrid Mamba models checkpoint recurrent state only at fork points and
+  request ends (`--hybrid-cache-checkpoints-level 2`); pass `3` for the old
+  every-chunk checkpoints.
+- `--enable-unified-cache-external-linker` (Mooncake direct linker) is a
+  separate L3 path: it excludes `--enable-hierarchical-cache` and
+  `--hicache-storage-backend`, and needs `--pp-size 1`.
 
 **Two flags were renamed with no deprecated alias, so an existing launch command
 dies with `unrecognized arguments`** (both v0.5.16):
@@ -80,7 +100,7 @@ dies with `unrecognized arguments`** (both v0.5.16):
 **The unified radix tree became the default for everything.** v0.5.16 made it
 the default for SWA, Mamba and DSA models; **v0.5.19 extended that to every
 configuration including full-attention-only models**, and
-`SGLANG_ENABLE_UNIFIED_RADIX_TREE` is deprecated and can be unset.
+`SGLANG_ENABLE_UNIFIED_RADIX_TREE` is ignored and can be unset.
 
 **v0.5.18 relocates every compiled-kernel cache under `SGLANG_CACHE_DIR`**, so
 the first launch after upgrading recompiles once. On a pod with a mounted cache
@@ -149,55 +169,58 @@ For PD-disaggregation add `--disaggregation-decode-enable-offload-kvcache` (only
    - `page_first` + `direct` IO → forces layout to `page_first_direct`
    - Mooncake (or `npu_memcache`) + `layer_first` → forces `page_first` or `page_first_direct`
    - v0.5.22+: `--hicache-host-memory-mode buffer_only` + `write_back` → forces `write_through`, logged at **INFO** as `... resolves --hicache-write-policy write_back to write_through` (v0.5.19–v0.5.21 refuse to start instead)
+   - `--hicache-storage-key-scheme unified` (v1.0.0) → forces layout `page_unified` and IO `kernel`, logged at WARNING as `replacing --hicache-mem-layout ...` / `replacing --hicache-io-backend ...`
+   - `--enable-unified-memory` + `page_first_direct` → forces layout `page_first` and IO `kernel` (`switching to the page_first layout with the kernel io backend`)
    - Builds before v0.5.14 only: explicit FA3 decode backend + `kernel` IO → forces IO to `direct` ("FlashAttention3 decode backend is not compatible" warning). Gone from v0.5.14 on — do not blame FA3 for a layout/IO mismatch on a current build.
    
-   If benchmark numbers don't match the recipe, **scan the boot-time WARNING log** for the substitution — no error, just a log line. Verify the effective layout/IO with `journalctl -u sglang | grep -iE 'switching to|resolves --hicache|Hierarchical cache enabled'` (or `docker logs <id> 2>&1 | grep ...`).
+   If benchmark numbers don't match the recipe, **scan the boot-time WARNING log** for the substitution — no error, just a log line. Verify with `journalctl -u sglang | grep -iE 'switching to|replacing --hicache|resolves --hicache'` (or `docker logs <id> 2>&1 | grep ...`); the effective values are the `hicache_mem_layout=` / `hicache_io_backend=` fields of the `server_args=` line logged at startup.
 
 4. **Hybrid-attention model support is version-gated, and the gate moved twice.** As of v0.5.13+ hybrids are the *default* path, not an opt-in:
    - **v0.5.13 (#27759)**: `HybridModel` (SWA/Mamba) launches HiCache through **UnifiedTree by default**. This supersedes the per-arch opt-in story below and is the single most important version line for hybrid deploys — a config tuned on v0.5.11/v0.5.12 may take a different code path after upgrade, so re-benchmark rather than assuming continuity.
    - **Mamba / SSM** (Qwen3-Next, Qwen3.5, MiniMax-M2 family): ✓ on Mooncake L3 (#21259, v0.5.10) and 3FS (#23241, v0.5.11).
-   - **DSA** (DeepSeek-V3.2): ✓ via `HiMambaRadixCache` route on Mooncake (v0.5.10) and 3FS (v0.5.11).
+   - **DSA** (DeepSeek-V3.2): ✓ on Mooncake (v0.5.10) and 3FS (v0.5.11).
    - **SWA** (Gemma 3-4, Mistral-class): ✓ as of v0.5.11 — PR [#23391](https://github.com/sgl-project/sglang/pull/23391) merged 2026-05-06 (day-0 Gemma 4), closing #23659. Pre-v0.5.11 raises `ValueError: HiRadixCache only supports MHA, MLA, and NSA (DSA) models` — upgrade to ≥ v0.5.11.
-   - **Hybrid SWA without a hicache guard.** Exactly **one** architecture has a guard that keys on hierarchical cache: `Step3p5ForCausalLM` (`arg_groups/overrides.py` sets `swa_full_tokens_ratio = 1.0` and `disable_hybrid_swa_memory = True` under `enable_hierarchical_cache`). All **21 other** members of the hybrid-SWA set are unguarded — Llama-4, gpt-oss, Gemma-4, Granite-SWA, DeepSeek-V4, MiMo-V2, Step3p7, Laguna, Mellum, MuseGlimmer, Inkling, UnlimitedOCR. UnifiedTree-by-default (#27759) did **not** add guards.
+   - **Hybrid SWA without a hicache guard.** Exactly **two** architectures have a guard that keys on hierarchical cache: `Step3p5ForCausalLM` and `Step3p7ForConditionalGeneration` (`arg_groups/overrides.py` sets `swa_full_tokens_ratio = 1.0` and `disable_hybrid_swa_memory = True` under `enable_hierarchical_cache`; the log line names only Step3p5). Every other member of the hybrid-SWA set is unguarded — Llama-4, gpt-oss, Gemma-4, Granite-SWA, DeepSeek-V4, MiMo-V2, Laguna, Mellum, MuseGlimmer, Inkling, UnlimitedOCR. From v1.0.0 a model whose HF config mixes sliding and full `layer_types` also takes the hybrid-SWA path, so an unlisted architecture can land in the unguarded set. UnifiedTree-by-default (#27759) did **not** add guards.
      - **Gemma-3 is safe, Gemma-4 is not.** `gemma2_gemma3.py` (like `exaone.py`, `olmo2.py`) disables hybrid SWA memory *unconditionally*, so those archs never enter the path. Adjacent names, opposite behaviour.
      - **Inkling cannot take the usual mitigation** — `models/inkling.py` asserts `not disable_hybrid_swa_memory`.
-     - Before serving an unguarded arch with hicache, run a quality eval against hicache off. Full 22-arch list: `references/hybrid-models.md`.
+     - Before serving an unguarded arch with hicache, run a quality eval against hicache off. Full list: `references/hybrid-models.md`.
    
    For the full arch × backend matrix and migration story from vLLM/LMCache, see `references/hybrid-models.md`.
 
 5. **`write_back` crashes under load — fixed, but verify before switching.** Issue [#19212](https://github.com/sgl-project/sglang/issues/19212) (`AssertionError: parent does not have child key` in `evict_host()`) is fixed by PRs [#22592](https://github.com/sgl-project/sglang/pull/22592) and [#23696](https://github.com/sgl-project/sglang/pull/23696). `write_through` is still the default and still the safe choice; `write_back` is now a defensible experiment on ≥ v0.5.12 rather than a known crash.
 
-6. **PP + HiCache: fixed in v0.5.19. Below that, keep `pp_size = 1`.** Issue [#22607](https://github.com/sgl-project/sglang/issues/22607) (high-priority meta): async L3 prefetch + per-rank scheduler diverge under `--pp-size > 1`; wall-clock LRU selects different victims per rank → host-tree shape mismatch → crash. **Closed 2026-08-25 by PR [#27010](https://github.com/sgl-project/sglang/pull/27010)** ("Fix PP inconsistency with HiCache L3"), first released in **v0.5.19**. The earlier writing-ack-sync PR #22878 was closed unmerged and is not the fix. **Separately still broken:** [#30760](https://github.com/sgl-project/sglang/issues/30760) reports a HiCache prefetch `all_reduce` deadlock at **TP=4 with no PP** — mismatched call count across ranks, open, candidate PR [#33029](https://github.com/sgl-project/sglang/pull/33029) unmerged. That one is independent of PP, so v0.5.19 does not clear a TP-only deploy.
+6. **PP + HiCache: fixed in v0.5.19. Below that, keep `pp_size = 1`.** Issue [#22607](https://github.com/sgl-project/sglang/issues/22607) (high-priority meta): async L3 prefetch + per-rank scheduler diverge under `--pp-size > 1`; wall-clock LRU selects different victims per rank → host-tree shape mismatch → crash. **Closed 2026-08-25 by PR [#27010](https://github.com/sgl-project/sglang/pull/27010)** ("Fix PP inconsistency with HiCache L3"), first released in **v0.5.19**. The earlier writing-ack-sync PR #22878 was closed unmerged and is not the fix. **Separately unfixed:** [#30760](https://github.com/sgl-project/sglang/issues/30760) reports a HiCache prefetch `all_reduce` deadlock at **TP=4 with no PP** — mismatched call count across ranks. The inactivity bot closed it 2026-11-04 and candidate PR [#33029](https://github.com/sgl-project/sglang/pull/33029) was closed unmerged, so treat it as live. It is independent of PP, so v0.5.19 does not clear a TP-only deploy; `SGLANG_ENABLE_RANK_CONSENSUS_CHECKER=1` makes the scheduler detect divergence among TP ranks.
 
-7. **Mooncake 0.5.6+ TTFT 10× regression vs 0.5.5** (historically: TTFT ~0.5 s → 5+ s, hit rate ~90% → ~30%). Issue [#16797](https://github.com/sgl-project/sglang/issues/16797) was **closed 2026-05-12** — fixed in the v0.5.11/v0.5.12 line. On ≥ v0.5.11 the pin is no longer load-bearing; on older builds, still pin `mooncake-transfer-engine 0.3.10.post1` and, if TTFT regresses, try `--hicache-storage-prefetch-policy best_effort` to bypass and isolate.
+7. **Mooncake L3 TTFT regression from SGLang 0.5.5 to 0.5.6+** (TTFT ~0.5 s → 5+ s, hit rate ~90% → ~30%; L3 only, worse as benchmark concurrency rises; the Mooncake engine version was held fixed, so pinning `mooncake-transfer-engine` does not address it). Issue [#16797](https://github.com/sgl-project/sglang/issues/16797) was closed by the inactivity bot 2026-05-12 with no fix linked — treat as unresolved. After enabling `mooncake`, A/B against L1+L2 only on identical traffic; if L3 is slower, try `--hicache-storage-prefetch-policy best_effort` to bypass and isolate.
 
 8. **PyPI sgl-kernel 0.3.21 + FA3 + MoE + SXM = IMA.** Issue [#19737](https://github.com/sgl-project/sglang/issues/19737) (`CUDA_EXCEPTION_4: Warp Illegal Instruction` within ~10 min) was **closed COMPLETED 2026-05-03**. The workaround — install `sgl-kernel` from the GitHub Release artifact (built with `-DCUTLASS_ENABLE_GDC_FOR_SM90`) rather than PyPI — only matters if you are pinned to that old kernel build.
 
-9. **Runtime attach/detach blocks until idle.** `PUT/DELETE /hicache/storage-backend` admin endpoints reject with HTTP 400 if any request is running, queued, in chunked-prefill, in PD bootstrap, or DLLM staging (`is_fully_idle()` check). With `dp_size > 1`, success is AND-aggregated across DP ranks — partial-success has no automatic rollback. Drain traffic before switching backends. Set `--admin-api-key` for production.
+9. **Runtime attach/detach blocks until idle.** `PUT/DELETE /hicache/storage-backend` admin endpoints reject with HTTP 400 if any request is running, queued, in chunked-prefill, in PD bootstrap, or DLLM staging (`is_fully_idle()` check). With `dp_size > 1`, success is AND-aggregated across DP ranks — partial-success has no automatic rollback. Drain traffic before switching backends. From v1.0.0 these routes need `--admin-api-key` / `SGLANG_ADMIN_API_KEY` (403 otherwise; `--api-key` is not accepted); earlier builds leave them open unless it is set.
 
-10. **`--page-size` is global, defaults to 1 on CUDA, recommended 64 for HiCache + L3.** Bigger pages reduce metadata / I/O overhead but lower hit rate when prefixes don't align. DeepSeek DSA forces `page_size = 64`; SSM models with `no_buffer` strategy + radix cache force `page_size = 1` and break with `trtllm_mha`. SSM with `extra_buffer` requires `mamba_track_interval % page_size == 0`.
+10. **`--page-size` is global, defaults to 1 on CUDA, recommended 64 for HiCache + L3.** Bigger pages reduce metadata / I/O overhead but lower hit rate when prefixes don't align. DeepSeek DSA forces `page_size = 64`; on SM100 with the `fa4` attention backend, non-MLA models are forced to `page_size = 128` (WARNING log); SSM models with `no_buffer` strategy + radix cache force `page_size = 1` and break with `trtllm_mha`. SSM with `extra_buffer` requires `mamba_track_interval % page_size == 0`.
 
 ## Open bugs to know before recommending
 
 Recheck each state with `gh issue view <N> --repo sgl-project/sglang` before quoting.
 
-PP+HiCache (#22607) is fixed in v0.5.19; the TP-only #30760 is not. Both are detailed with root-cause in "Critical pitfalls" #6 above — not repeated here. Still open:
+PP+HiCache (#22607) is fixed in v0.5.19; the TP-only #30760 is not. Both are detailed with root-cause in "Critical pitfalls" #6 above. Unfixed:
 
 | Issue | Severity | Affects | Workaround |
 |---|---|---|---|
-| [#30760](https://github.com/sgl-project/sglang/issues/30760) | high | HiCache prefetch `all_reduce` deadlock at **TP=4 with no PP** — mismatched call count across ranks. Opened 2026-07-10 | None published yet. Reduces confidence that TP-only deploys are unaffected by the #22607 family |
-| [#39147](https://github.com/sgl-project/sglang/issues/39147) | medium | `file` backend only: `HiCacheFile.batch_exists_v2()` returns a shared prefix the SWA pool cannot serve on hybrid SWA+Mamba pools (`MooncakeStore` intersects correctly) | Use Mooncake for hybrid SWA+Mamba models |
-| [#39444](https://github.com/sgl-project/sglang/issues/39444) | medium | `write_through` + Mooncake Store: a first-seen prefix can leave L1/L2 before its KV finishes backing up, so replay restores a partial prefix | None published. `write_back` with `--hicache-storage-prefetch-policy wait_complete` does not reproduce it |
+| [#30760](https://github.com/sgl-project/sglang/issues/30760) | high | HiCache prefetch `all_reduce` deadlock at **TP=4 with no PP** — mismatched call count across ranks. Inactivity-closed 2026-11-04, fix PR #33029 closed unmerged | None. `SGLANG_ENABLE_RANK_CONSENSUS_CHECKER=1` detects rank divergence. TP-only deploys are not safe from the #22607 family |
+| [#39147](https://github.com/sgl-project/sglang/issues/39147) | medium | `file` backend only: `HiCacheFile.batch_exists_v2()` returns a shared prefix the SWA pool cannot serve on hybrid SWA+Mamba pools (`MooncakeStore` intersects correctly). Inactivity-closed 2026-11-15; fix PR #39267 still open | Use Mooncake for hybrid SWA+Mamba models |
+| [#39444](https://github.com/sgl-project/sglang/issues/39444) | medium | `write_through` + Mooncake Store: a first-seen prefix can leave L1/L2 before its KV finishes backing up, so replay restores a partial prefix. Inactivity-closed 2026-11-16; v1.0.0 (#47626) stops recording a failed backup batch's unwritten tail as stored, so the next write-through rewrites it | Below v1.0.0 none published; `write_back` with `--hicache-storage-prefetch-policy wait_complete` does not reproduce it |
 | [#22105](https://github.com/sgl-project/sglang/issues/22105) | medium | Input-length validation rejects requests that fit in L1+L2 (shows closed — stale-bot, no fix) | `--allow-auto-truncate` (silent truncation, not a real fix) |
 
-**Closed with a fix** (no workaround needed on current releases): [#19212](https://github.com/sgl-project/sglang/issues/19212) `write_back` crash (2026-05-24, via PRs #22592 + #23696); [#23429](https://github.com/sgl-project/sglang/issues/23429) Mamba + write_back host-pool crash (2026-04-25); [#23457](https://github.com/sgl-project/sglang/issues/23457) Mooncake multi-node attach hostname (2026-06-15); [#19737](https://github.com/sgl-project/sglang/issues/19737) sgl-kernel 0.3.21 IMA (2026-05-03); [#20529](https://github.com/sgl-project/sglang/issues/20529) GLM5 pp2 indexer shape mismatch (2026-05-20); [#23659](https://github.com/sgl-project/sglang/issues/23659)/PR [#23391](https://github.com/sgl-project/sglang/pull/23391) SWA HiCache (2026-05-08); [#16797](https://github.com/sgl-project/sglang/issues/16797) Mooncake TTFT regression (2026-05-12); [#22572](https://github.com/sgl-project/sglang/issues/22572)/PR #23241 3FS hybrid Mamba/DSA (v0.5.11).
+**Closed with a fix** (no workaround needed on current releases): [#19212](https://github.com/sgl-project/sglang/issues/19212) `write_back` crash (2026-05-24, via PRs #22592 + #23696); [#23429](https://github.com/sgl-project/sglang/issues/23429) Mamba + write_back host-pool crash (2026-04-25); [#23457](https://github.com/sgl-project/sglang/issues/23457) Mooncake multi-node attach hostname (2026-06-15); [#19737](https://github.com/sgl-project/sglang/issues/19737) sgl-kernel 0.3.21 IMA (2026-05-03); [#20529](https://github.com/sgl-project/sglang/issues/20529) GLM5 pp2 indexer shape mismatch (2026-05-20); [#23659](https://github.com/sgl-project/sglang/issues/23659)/PR [#23391](https://github.com/sgl-project/sglang/pull/23391) SWA HiCache (2026-05-08); [#22572](https://github.com/sgl-project/sglang/issues/22572)/PR #23241 3FS hybrid Mamba/DSA (v0.5.11).
 
-**Closed by the stale bot — treat as still-live risks, not fixes.** No maintainer fix was linked on either:
+**Closed by the stale bot — treat as still-live risks, not fixes.** No maintainer fix was linked on any of them:
 
 | Issue | Closed | Reality |
 |---|---|---|
 | [#21880](https://github.com/sgl-project/sglang/issues/21880) | 2026-06-18, inactivity | `file` backend slow in containers (`Pin budget: 0 tokens (ratio=0.000)`, prefetch dominates). Last substantive comment 2026-04-18 reproduced it. **Still don't use `file` in production** — though note the CP-aware LRU eviction added in v0.5.15 (#26670) touches this backend, so a fresh measurement is worth taking |
 | [#22757](https://github.com/sgl-project/sglang/issues/22757) | 2026-06-14, inactivity | Segfault in `cache_controller.backup_thread_func` on DSA + Mooncake L3. **Not an H20 erratum** — the report carries two reproductions at commit `e9d6b9e`: H20 + DeepSeek-V3.2-AWQ (TP/DP 8) and **B300** + GLM-5-NVFP4-MTP (TP/DP 4). GPU, model, TP/DP and quantization all differ; the HiCache config is identical (`--hicache-io-backend direct` + `--hicache-mem-layout page_first_direct` + `--hicache-storage-prefetch-policy timeout` + mooncake with `global_segment_size: "0"`, EAGLE spec-dec, `--page-size 64`) — the combination this skill's recipes recommend. PR #22120 from the thread is **closed unmerged** and is a CUDA-13 `cudaMemcpyBatchAsync` fix for #21869, not a fix for this |
+| [#16797](https://github.com/sgl-project/sglang/issues/16797) | 2026-05-12, inactivity | Mooncake L3 TTFT regression from SGLang 0.5.5 to 0.5.6+. No fix PR is linked. See pitfall 7 |
 
 For symptom → diagnosis → fix flow, see `references/troubleshooting.md`.
 
@@ -213,7 +236,7 @@ For symptom → diagnosis → fix flow, see `references/troubleshooting.md`.
 | `references/troubleshooting.md` | A specific error message, a wrong-looking number, or "TTFT regressed when I added hicache". Open bug list with symptoms + workarounds. |
 | `references/migration-from-vllm-caching.md` | Operators with a vLLM/LMCache deploy hitting the hybrid-attention wall. What's equivalent, what's better, what's worse. |
 | `references/sources.md` | Verifying or freshening external claims. Per-row `Last verified:` dates. |
-| `scripts/hicache-doctor.sh` | Surfacing the boot-time auto-rewrites. Auto-detects systemd / docker / kubectl (or `--file` / `--stdin`), prints the resolved HiCache configuration and every rewrite line (`switching to ...`, plus v0.5.22's INFO-level `resolves --hicache-...`). Exit 1 when a rewrite fired, so it works as a post-deploy gate. Run it before trusting any benchmark. |
+| `scripts/hicache-doctor.sh` | Surfacing the boot-time auto-rewrites. Auto-detects systemd / docker / kubectl (or `--file` / `--stdin`), prints the resolved HiCache configuration and every rewrite line (`switching to ...`, `replacing --hicache-...`, plus the INFO-level `resolves --hicache-...`). Exit 1 when a rewrite fired, so it works as a post-deploy gate. Run it before trusting any benchmark. |
 | `scripts/inspect-sglang-image.sh <tag>` | Confirm which `mooncake-transfer-engine` / `nixl-cu*` / `aibrix-kvcache` / `lmcache` versions an `lmsysorg/sglang:<tag>` image bundles, without pulling. Reads the image config blob from Docker Hub. |
 
 The upstream repo at https://github.com/sgl-project/sglang is the most authoritative reference — `docs/advanced_features/hicache*.md`, `python/sglang/srt/arg_groups/fields/memory.py` for flag definitions (v0.5.20+; `server_args.py` before that), and `docs/advanced_features/hicache_storage_runtime_attach_detach.md` for the admin HTTP API. When this skill disagrees with the repo, trust the repo (and update this skill).

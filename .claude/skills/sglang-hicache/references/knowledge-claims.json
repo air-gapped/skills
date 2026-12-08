@@ -53,7 +53,7 @@
     {
       "id": 9,
       "question": "Is pipeline parallelism (`--pp-size > 1`) supported with SGLang HiCache?",
-      "skill_answer": "No \u2014 issue #22607 still open; keep pp_size = 1."
+      "skill_answer": "Yes from v0.5.19 (issue #22607 fixed by PR #27010); below v0.5.19 keep pp_size = 1. TP-only prefetch mismatch #30760 is unfixed."
     }
   ]
 }

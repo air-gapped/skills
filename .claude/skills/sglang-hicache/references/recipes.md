@@ -4,26 +4,23 @@ Concrete commands for the most common production scenarios. Substitute `--model-
 
 ## Recipe 1 — Mooncake on H100 RDMA cluster (Qwen3-235B-A22B-Instruct-2507)
 
-The LMSYS blog's headline scenario. 8× H800 + 8× mlx5 RDMA, 760 GB Mooncake pool (30 GB/GPU = 240 GB total).
+The LMSYS blog's headline scenario shape: 8× H800 + 8× mlx5 RDMA. Mooncake keys are flat, top-level keys of the extra-config file (a `[mooncake]` table makes SGLang raise `master_server_address is required`).
 
 ```bash
-# /etc/sglang/mooncake.toml
-[mooncake]
+# /etc/sglang/mooncake.toml — flat keys, no tables
 master_server_address = "10.0.0.10:50051"
-metadata_server       = "p2p"
-global_segment_size   = "32GB"
-local_buffer_size     = "4GB"
-device                = "auto"
+metadata_server       = "P2PHANDSHAKE"   # default; or http://host:port/metadata, etcd://host:2379
+global_segment_size   = "256gb"          # node total; each rank contributes this ÷ (tp_size × pp_size)
+protocol              = "rdma"
+device_name           = ""              # empty = auto; or the HCA name(s)
+local_buffer_size     = 4294967296       # integer bytes (default 16 MiB); a "4GB" string fails
 
-[mooncake.eviction]
-high_watermark_ratio  = 0.9
-low_watermark_ratio   = 0.7
-
-[hicache]
-prefetch_threshold              = 1024
-prefetch_timeout_base           = 0.05
-prefetch_timeout_per_ki_token   = 0.01
+prefetch_threshold            = 1024
+prefetch_timeout_base         = 0.05
+prefetch_timeout_per_ki_token = 0.01
 ```
+
+L3 eviction watermarks belong to the Mooncake master (`mooncake_master --eviction_high_watermark_ratio`, default 0.90), not to this file.
 
 ```bash
 python -m sglang.launch_server \
@@ -42,11 +39,20 @@ python -m sglang.launch_server \
   --enable-cache-report --enable-metrics
 ```
 
-`--hicache-size 30` is per-rank → 240 GB total across TP=8.
+`--hicache-size 30` is per-rank → 240 GB total across TP=8. `global_segment_size` is the Mooncake pool contribution, a separate budget from `--hicache-size`.
 
 ## Recipe 2 — DeepSeek-R1 on 8× H20-3e + 3FS
 
-LMSYS blog's flagship benchmark — 65,536-token context.
+LMSYS blog's flagship benchmark — 65,536-token context. `hf3fs` reads its settings from a JSON file named by `SGLANG_HICACHE_HF3FS_CONFIG_PATH`, not from extra-config. MLA models (DeepSeek-R1) raise `ValueError` unless the file carries `metadata_server_url`:
+
+```bash
+python3 -m sglang.srt.mem_cache.storage.hf3fs.mini_3fs_metadata_server &   # on one host
+cat > /etc/sglang/hf3fs.json <<'EOF'
+{"file_path_prefix": "/mnt/3fs/sglang/hicache", "file_size": 1099511627776,
+ "numjobs": 16, "entries": 8, "metadata_server_url": "http://meta-host:18000"}
+EOF
+export SGLANG_HICACHE_HF3FS_CONFIG_PATH=/etc/sglang/hf3fs.json
+```
 
 ```bash
 python -m sglang.launch_server \
@@ -61,7 +67,6 @@ python -m sglang.launch_server \
   --hicache-write-policy write_through \
   --hicache-storage-backend hf3fs \
   --hicache-storage-prefetch-policy timeout \
-  --hicache-storage-backend-extra-config '{"mount_path":"/mnt/3fs/sglang","use_usrbio":true}' \
   --mem-fraction-static 0.85 \
   --enable-cache-report --enable-metrics
 ```
@@ -92,15 +97,13 @@ python -m sglang.launch_server \
 ## Recipe 4 — NIXL + NVIDIA Dynamo / GB200
 
 ```toml
-# /etc/sglang/nixl.toml
-[nixl]
-plugin_priority = ["3FS", "POSIX", "GDS_MT", "GDS"]
-storage_dir     = "/mnt/3fs/sglang-nixl"
-
-[nixl.gds]
-io_threads = 16
-buffer_mb  = 256
+# /etc/sglang/nixl.toml — one [plugin.<name>] table per plugin; the first with active = true is used
+[plugin.posix]
+active = true
+use_uring = "true"
 ```
+
+Set the storage directory with `SGLANG_HICACHE_NIXL_BACKEND_STORAGE_DIR` (comma-separated for several). With no `active` table and no `SGLANG_HICACHE_NIXL_BACKEND_PLUGIN`, SGLang auto-selects the first available of 3FS, POSIX, GDS_MT, GDS, then OBJ.
 
 ```bash
 python -m sglang.launch_server \
@@ -135,7 +138,7 @@ python -m sglang.launch_server \
   --enable-cache-report --enable-metrics
 ```
 
-No `--hicache-storage-backend` flag → L2 only. Default `--hicache-mem-layout layer_first` and `--hicache-io-backend kernel` work fine without zero-copy. Add storage backend when DRAM evictions become noticeable in `sglang_hicache_cpu_eviction_count`.
+No `--hicache-storage-backend` flag → L2 only. Default `--hicache-mem-layout page_first` and `--hicache-io-backend kernel` work fine without zero-copy. Add a storage backend when `sglang:hicache_host_used_tokens` sits near `sglang:hicache_host_total_tokens` and `sglang:evicted_tokens_total` keeps climbing.
 
 ## Recipe 6 — File backend for dev / CI
 
@@ -174,7 +177,7 @@ python -m sglang.launch_server \
   --enable-cache-report --enable-metrics
 ```
 
-`--disaggregation-decode-enable-offload-kvcache` requires `--hicache-storage-backend` set (server_args.py:3836). The prefill pod has its own caching config — don't have to match.
+`--disaggregation-decode-enable-offload-kvcache` requires `--hicache-storage-backend` set (startup assertion). The prefill pod has its own caching config — don't have to match.
 
 ## Recipe 8 — Runtime attach / detach (no engine restart)
 
@@ -194,7 +197,7 @@ curl -X PUT http://localhost:30000/hicache/storage-backend \
   -H 'Content-Type: application/json' \
   -d '{
         "hicache_storage_backend": "mooncake",
-        "hicache_storage_backend_extra_config_json": "{\"master_server_address\":\"10.0.0.10:50051\",\"metadata_server\":\"p2p\",\"global_segment_size\":\"32GB\"}",
+        "hicache_storage_backend_extra_config_json": "{\"master_server_address\":\"10.0.0.10:50051\",\"metadata_server\":\"P2PHANDSHAKE\",\"global_segment_size\":\"32gb\"}",
         "hicache_storage_prefetch_policy": "timeout"
       }'
 
@@ -206,7 +209,7 @@ curl -X DELETE http://localhost:30000/hicache/storage-backend \
   -H "Authorization: Bearer $ADMIN_KEY"
 ```
 
-Returns HTTP 400 if any request is in-flight (`is_fully_idle()` check). Multi-node Mooncake attach used the wrong hostname (issue [#23457](https://github.com/sgl-project/sglang/issues/23457)) — **closed COMPLETED 2026-06-15**. On older builds, inject `MOONCAKE_LOCAL_HOSTNAME` per node or use the static startup flag instead of runtime attach.
+Returns HTTP 403 without the admin key (v1.0.0) and HTTP 400 if any request is in-flight (`is_fully_idle()` check). Multi-node Mooncake attach used the wrong hostname (issue [#23457](https://github.com/sgl-project/sglang/issues/23457)) — **closed COMPLETED 2026-06-15**. On older builds, inject `MOONCAKE_LOCAL_HOSTNAME` per node or use the static startup flag instead of runtime attach.
 
 ## Recipe 9 — Validating that hicache is actually helping
 
@@ -226,19 +229,19 @@ aiperf profile --model my-model --url http://endpoint:30000 \
 curl -s http://endpoint:30000/metrics > /tmp/metrics-post.txt
 
 # Diff cache-hit counters:
-diff <(grep -E 'sglang_(cache_hit|hicache)' /tmp/metrics-pre.txt) \
-     <(grep -E 'sglang_(cache_hit|hicache)' /tmp/metrics-post.txt)
+diff <(grep -E '^sglang:(cache_hit_rate|cached_tokens_total|storage_prefetch_hit_tokens_total|hicache_)' /tmp/metrics-pre.txt) \
+     <(grep -E '^sglang:(cache_hit_rate|cached_tokens_total|storage_prefetch_hit_tokens_total|hicache_)' /tmp/metrics-post.txt)
 ```
 
-Expect: `sglang_hicache_cpu_hit_count`, `sglang_hicache_storage_hit_count` (if L3 enabled) increase.
+Expect `sglang:cached_tokens_total{cache_source="host"}` (and `"storage"` with L3) to increase.
 
 ### A/B comparison
 
 Run twice on identical traffic, with and without `--enable-hierarchical-cache`. Compare P50/P99 TTFT and end-to-end token throughput. Reuse the `aiperf` skill's `concurrency sweep` recipe to find the throughput-vs-tail-latency knee for each.
 
-## Recipe 10 — KV-event observability
+## Recipe 10 — Per-tier observability
 
-Added in v0.5.9 (PR #17648). Every L1↔L2↔L3 promotion/eviction emits a Prometheus counter.
+Per-tier hit and eviction metrics (need `--enable-metrics`; names carry a colon prefix, not an underscore).
 
 ```bash
 python -m sglang.launch_server ... \
@@ -248,12 +251,15 @@ python -m sglang.launch_server ... \
 
 Useful counters:
 
-- `sglang_cache_hit_rate` — overall hit rate (L1 OR L2 OR L3)
-- `sglang_hicache_cpu_hit_count` — L2 hits served
-- `sglang_hicache_storage_hit_count` — L3 hits served
-- `sglang_hicache_cpu_eviction_count` — L2 evictions to free pages already in L3
-- `sglang_hicache_prefetch_started_total` / `_completed_total` / `_aborted_total` — L3 prefetch lifecycle (PR #18460)
-- `sglang_hicache_kv_event_count` — L2 promotion events (PR #22894, v0.5.11)
+- `sglang:cache_hit_rate` — overall hit rate
+- `sglang:cached_tokens_total{cache_source="device|host|storage"}` — prompt tokens served from L1 / L2 / L3
+- `sglang:prefetched_tokens_total` — tokens transferred from L3 into L2
+- `sglang:storage_prefetch_hit_tokens_total` — tokens an L3 query reported as hits (v0.5.22+)
+- `sglang:hicache_host_used_tokens` / `sglang:hicache_host_total_tokens` — L2 occupancy
+- `sglang:evicted_tokens_total` — device KV slots freed by eviction
+- `sglang:hicache_backup_tokens_total` / `sglang:hicache_backup_bytes_total` — L2→L3 backup volume
+
+KV-cache events for external routers are a separate ZMQ stream (L2 insertions emit them since v0.5.11), not Prometheus metrics.
 
 ## Recipe 11 — SiMM (Scitix) L3
 
