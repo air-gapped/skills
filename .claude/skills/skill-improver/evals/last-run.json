@@ -1,22 +1,20 @@
 {
-  "date": "2026-11-24",
-  "content_hash": "4fc52a2f58a51b8d",
+  "date": "2026-12-08",
+  "content_hash": "b8f1a67de23fc18b",
   "cases": [
-    "08-freshen-pass-plan",
-    "11-which-skills-are-stale"
+    "06-iteration-log-into-a-decision"
   ],
-  "runs_per_case": 3,
+  "runs_per_case": 1,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "08-freshen-pass-plan": "sonnet",
-    "11-which-skills-are-stale": "sonnet"
+    "06-iteration-log-into-a-decision": "sonnet"
   },
-  "with_skill": 0.8333,
-  "without_skill": 0.6444,
+  "with_skill": 0.6667,
+  "without_skill": 0.6667,
   "without_from": "this run",
   "baselines": {
     "03-trigger-fix-empirically": {
@@ -45,6 +43,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-11-24"
+    },
+    "06-iteration-log-into-a-decision": {
+      "score": 0.6667,
+      "id": "bfa4225af104",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
     }
   }
 }

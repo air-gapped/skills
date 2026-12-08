@@ -44,6 +44,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import statistics as st
@@ -59,6 +60,27 @@ from skill_content import content_hash  # noqa: E402
 HEAD = "---\nmax_turns: 20\ntimeout_seconds: 600\nallowed_tools: [Read, Glob, Grep, Skill]\n---\n\n"
 
 
+DMI = re.compile(r"^disable-model-invocation:\s*[\"']?true[\"']?\s*$", re.I)
+
+
+def enable_invocation(skill_md: Path) -> bool:
+    """Drop `disable-model-invocation: true` from a copied SKILL.md's frontmatter.
+
+    With it the with-skill arm never loads the skill. Only the copy is edited;
+    the content hash skips frontmatter, so the stamp is unchanged."""
+    lines = skill_md.read_text().splitlines(keepends=True)
+    if not lines or lines[0].strip() != "---":
+        return False
+    for i in range(1, len(lines)):
+        if lines[i].strip() == "---":
+            break
+        if DMI.match(lines[i].rstrip("\n")):
+            del lines[i]
+            skill_md.write_text("".join(lines))
+            return True
+    return False
+
+
 def build_plugin(skill: Path, evals: list, name: str, natural: bool) -> Path:
     root = Path(tempfile.mkdtemp(prefix=f"outcome-eval-{name}."))
     (root / ".claude-plugin").mkdir()
@@ -71,6 +93,11 @@ def build_plugin(skill: Path, evals: list, name: str, natural: bool) -> Path:
     shutil.copytree(
         skill, root / "skills" / name, ignore=shutil.ignore_patterns("evals")
     )
+    if enable_invocation(root / "skills" / name / "SKILL.md"):
+        print(
+            "plugin copy: dropped disable-model-invocation: true from "
+            f"{name}/SKILL.md so the with-skill arm can load it"
+        )
     lead = "" if natural else f"Use the {name} skill for this.\n\n"
     for e in evals:
         d = root / "evals" / f"{e['id']:02d}-{e['name']}"
@@ -640,6 +667,29 @@ def selfcheck() -> int:
             raise AssertionError("guard missed a content change")
         except ContentChanged:
             pass
+
+    # disable-model-invocation: true is dropped from the copy's frontmatter
+    # only; the source file and the content hash stay the same.
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp) / "s"
+        d.mkdir()
+        subprocess.run(["git", "init", "-q", str(d)], check=True)
+        src = "---\nname: s\ndisable-model-invocation: true\n---\ndisable-model-invocation: true\n"
+        (d / "SKILL.md").write_text(src)
+        h = content_hash(d)
+        root = build_plugin(d, [], "s", False)
+        try:
+            shutil.rmtree(root / "skills" / "s" / ".git")
+            subprocess.run(
+                ["git", "init", "-q", str(root / "skills" / "s")], check=True
+            )
+            copy = (root / "skills" / "s" / "SKILL.md").read_text()
+            assert copy == "---\nname: s\n---\ndisable-model-invocation: true\n", copy
+            assert (d / "SKILL.md").read_text() == src
+            assert content_hash(root / "skills" / "s") == h
+            assert not enable_invocation(root / "skills" / "s" / "SKILL.md")
+        finally:
+            shutil.rmtree(root)
 
     print("selfcheck: all assertions passed")
     return 0
