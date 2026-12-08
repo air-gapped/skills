@@ -2,24 +2,101 @@
   "date": "2026-12-08",
   "content_hash": "1796c17474d6fa5f",
   "cases": [
-    "01-cross-file-identical-flow-dedup"
+    "00-url-shortener-purpose-governs-severity",
+    "01-cross-file-identical-flow-dedup",
+    "02-two-sinks-ref-conflict-no-collapse",
+    "03-over-collapse-from-absent-refs",
+    "04-ci-runner-rce-ranked-low",
+    "05-precision-vs-recall-for-pump-firmware",
+    "06-votes-and-fp-rules-for-600-backlog",
+    "07-range-overlap-dedup-and-unlocatable-rows"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "haiku",
+  "judge_model": "sonnet",
   "judges": {
-    "01-cross-file-identical-flow-dedup": "sonnet"
+    "00-url-shortener-purpose-governs-severity": "sonnet",
+    "01-cross-file-identical-flow-dedup": "sonnet",
+    "02-two-sinks-ref-conflict-no-collapse": "sonnet",
+    "03-over-collapse-from-absent-refs": "sonnet",
+    "04-ci-runner-rce-ranked-low": "sonnet",
+    "05-precision-vs-recall-for-pump-firmware": "sonnet",
+    "06-votes-and-fp-rules-for-600-backlog": "sonnet",
+    "07-range-overlap-dedup-and-unlocatable-rows": "sonnet"
   },
-  "with_skill": 0.4667,
+  "with_skill": 0.9674,
   "without_skill": 0.8,
   "without_from": "this run",
   "baselines": {
     "01-cross-file-identical-flow-dedup": {
-      "score": 0.8,
+      "score": 0.7333,
       "id": "8fb7e1424366",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "00-url-shortener-purpose-governs-severity": {
+      "score": 1.0,
+      "id": "c7d1040e4806",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "02-two-sinks-ref-conflict-no-collapse": {
+      "score": 0.5,
+      "id": "cb2d0dfd5664",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "03-over-collapse-from-absent-refs": {
+      "score": 0.6667,
+      "id": "02331bb89df5",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "04-ci-runner-rce-ranked-low": {
+      "score": 1.0,
+      "id": "0d49c5384459",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "05-precision-vs-recall-for-pump-firmware": {
+      "score": 1.0,
+      "id": "7acce86bfcfb",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "06-votes-and-fp-rules-for-600-backlog": {
+      "score": 0.6667,
+      "id": "04e79feee5a1",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "07-range-overlap-dedup-and-unlocatable-rows": {
+      "score": 0.8333,
+      "id": "f988c317f53d",
       "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"

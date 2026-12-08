@@ -3,6 +3,11 @@
 Carries ceiling findings across `skill-improver` runs. Read in Phase 0;
 updated in Phase 6.
 
+## Resolved this pass (2026-12-08, fix)
+
+8 cases, Sonnet, 3 runs, Sonnet judge: with 0.967, without 0.800; skill fired
+24/24. No weak case; no skill-text or assertion change.
+
 ## Resolved this pass (2026-10-04, improve — leanness)
 
 Blind 72 → 73; comparators 3/3 IMPROVED (slight); SKILL.md 988 → 743 lines;
