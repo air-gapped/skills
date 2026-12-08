@@ -1,6 +1,6 @@
 {
   "date": "2026-12-08",
-  "content_hash": "c71ea7794ec21ea5",
+  "content_hash": "19aac13cf34ba525",
   "cases": [
     "02-config-as-code",
     "08-upgrade-0140-integrations"
