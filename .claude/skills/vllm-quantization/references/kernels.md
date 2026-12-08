@@ -58,8 +58,8 @@ vLLM versions.
 
 Both are first-class CLI flags; the authoritative value lists are the
 `LinearBackend` and `MoEBackend` `Literal`s in
-[`vllm/config/kernel.py`](https://github.com/vllm-project/vllm/blob/v0.34.0/vllm/config/kernel.py)
-(21 linear / 24 MoE values at v0.34.0).
+[`vllm/config/kernel.py`](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/kernel.py)
+(21 linear / 26 MoE values at v0.35.0; out-of-tree platforms add names through `Platform.get_moe_backends`).
 
 - `--linear-backend`: `auto` (default), `cutlass`, `flashinfer_cutlass`,
   `flashinfer_cutedsl`, `flashinfer_trtllm`, `flashinfer_cudnn`, `flashinfer_b12x`,
@@ -70,8 +70,10 @@ Both are first-class CLI flags; the authoritative value lists are the
   `flashinfer_cutedsl`, `flashinfer_moe_ep_cutedsl`, `flashinfer_b12x`, `b12x`,
   `flashinfer_moe_ep_mega_deep_gemm`, `marlin`, `humming`, `triton_unfused`,
   `aiter`, `aiter_mega_moe`, `aiter_triton_mxfp4_bf16`,
-  `aiter_triton_mxfp4_mxfp4` (v0.33.0: AITER MXFP4 W4A4, ROCm gfx1250), `flydsl`,
-  `hpc`, `emulation`, `rdna3`. v0.32.0 renamed `flashinfer_moe_ep_mega_cutedsl` to
+  `aiter_triton_mxfp4_mxfp4` (v0.33.0: AITER MXFP4 W4A4, ROCm gfx1250),
+  `aiter_triton_mxfp8_mxfp8` (v0.35.0, ROCm), `flydsl`, `hpc`, `emulation`, `rdna3`,
+  `rdna3_int4_int8` (v0.35.0: int4 GPTQ / AWQ / compressed-tensors MoE with int8 activations on RDNA3 / RDNA3.5,
+  decode batches up to 64 tokens; select with `--quantization-config.moe.activation int8_per_group_32`). v0.32.0 renamed `flashinfer_moe_ep_mega_cutedsl` to
   `flashinfer_moe_ep_cutedsl` (the old value no longer parses) and added
   `aiter_mega_moe` (ROCm DeepSeek-V4 MegaMoE).
 
@@ -117,7 +119,7 @@ with BF16 activations.` Grep for it before benchmarking W4A4.
 
 - **SM100** (B100/B200/GB200) — FP4 Tensor Cores; TRTLLM + FlashInfer CuteDSL preferred. `ENABLE_NVFP4_SM100` gate controls `mxfp4_experts_quant` bindings ([PR #40191](https://github.com/vllm-project/vllm/pull/40191)).
 - **SM103** (B300/GB300, Blackwell Ultra) — TRTLLM attention had hang bug fixed in [PR #38730](https://github.com/vllm-project/vllm/pull/38730) (v0.19). Run v0.19.1+ on GB300.
-- **SM120** (RTX 5090, RTX 6000 Pro) — *desktop* Blackwell. NVFP4 MoE kernel set NOT complete. Issues: [#35065](https://github.com/vllm-project/vllm/issues/35065), [#31085](https://github.com/vllm-project/vllm/issues/31085). Partial path via [PR #33417](https://github.com/vllm-project/vllm/pull/33417). [PR #37725](https://github.com/vllm-project/vllm/pull/37725) preserves arch suffix. v0.29.0+ ships the optional `b12x` backend for SM120/121 (`uv pip install "vllm[b12x]"`, `--linear-backend b12x --moe-backend b12x`): NVFP4/MXFP4 MoE with tensor parallelism only — no expert parallelism or expert maps; v0.32.0 added ModelOpt IQ2_XS / IQ2_XXS / Q8_0 block codecs ([#59604](https://github.com/vllm-project/vllm/pull/59604)). **Not a datacenter production target.**
+- **SM120** (RTX 5090, RTX 6000 Pro) — *desktop* Blackwell. NVFP4 MoE kernel set NOT complete. Issues: [#35065](https://github.com/vllm-project/vllm/issues/35065), [#31085](https://github.com/vllm-project/vllm/issues/31085) (closed not-planned, not fixed). Partial path via [PR #33417](https://github.com/vllm-project/vllm/pull/33417). [PR #37725](https://github.com/vllm-project/vllm/pull/37725) preserves arch suffix. v0.29.0+ ships the `b12x` backend for SM120/121 (v0.35.0 takes it from FlashInfer, `flashinfer-python` ≥ 0.7.2, so no install step; the `vllm[b12x]` extra is a no-op kept for compatibility; `--linear-backend b12x --moe-backend b12x`): NVFP4/MXFP4 MoE with tensor parallelism only — no expert parallelism or expert maps; v0.32.0 added ModelOpt IQ2_XS / IQ2_XXS / Q8_0 block codecs ([#59604](https://github.com/vllm-project/vllm/pull/59604)). **Not a datacenter production target.**
 - **SM121** (DGX Spark, GB10) — similar kernel gaps: [#39761](https://github.com/vllm-project/vllm/issues/39761), [#37030](https://github.com/vllm-project/vllm/issues/37030).
 - **v0.30.0**: on SM120/121, W4A4 NVFP4 linear kernels are now preferred over
   the weight-only (W4A16) FlashInfer CuteDSL kernel when a checkpoint supports
@@ -139,16 +141,20 @@ with BF16 activations.` Grep for it before benchmarking W4A4.
 - **DeepGEMM** (`is_deep_gemm_supported`) — preferred for FP8 block MoE. SM80+ with FP8 native ops. Fused output quant in [PR #36518](https://github.com/vllm-project/vllm/pull/36518). E8M0 accuracy fix for Qwen3.5 FP8 on Blackwell: [PR #38083](https://github.com/vllm-project/vllm/pull/38083).
 - **swapAB default on SM90** — [PR #34924](https://github.com/vllm-project/vllm/pull/34924) (v0.17).
 - **Humming outranks Marlin on SM90 (v0.32.0)** — `prioritize_humming()` moves Humming directly ahead of Marlin in the linear lists and the FP8 / NVFP4 / MXFP4 / MXFP8 / INT-WNA16 MoE oracles, SM90 only ([#56997](https://github.com/vllm-project/vllm/pull/56997)). After upgrading, a Hopper deployment that resolved to Marlin under `auto` now runs Humming; pin `--linear-backend marlin` / `--moe-backend marlin` to A/B a throughput or accuracy shift.
-- **MXFP4 linear layers under that SM90 default silently lose small-scale weights** — v0.32.0 – v0.34.0 (`humming-kernels` 0.1.17 – 0.1.19), compressed-tensors, Quark and AutoRound MXFP4 checkpoints ([#66074](https://github.com/vllm-project/vllm/issues/66074), acknowledged by a maintainer; fixed in `humming-kernels` 0.1.20 by vllm-project/humming#193). Humming runs these layers with FP8 activations and re-encodes every block whose E8M0 scale sits more than 11 binades below the largest scale in the tensor it builds per rank: values round to a coarser grid, and from 16 binades down the whole block decodes as 0. That tensor is the fused projection (q/k/v, gate/up), and an output width that is not a multiple of 256 pins its largest scale at 2^0 or above. No error, no log line; the damage scales with the checkpoint's scale spread (≤ 0.07 % perplexity on the two checkpoints the report served).
-  - Fix: install `humming-kernels` 0.1.20 over the pinned 0.1.19 (v0.34.0 and earlier pin 0.1.19; vLLM `main` and v0.34.1rc0 pin 0.1.20).
+- **MXFP4 linear layers under that SM90 default silently lose small-scale weights** — v0.32.0 – v0.34.0 (`humming-kernels` 0.1.17 – 0.1.19; fixed from v0.35.0, which pins 0.1.20), compressed-tensors, Quark and AutoRound MXFP4 checkpoints ([#66074](https://github.com/vllm-project/vllm/issues/66074), acknowledged by a maintainer; fixed in `humming-kernels` 0.1.20 by vllm-project/humming#193). Humming runs these layers with FP8 activations and re-encodes every block whose E8M0 scale sits more than 11 binades below the largest scale in the tensor it builds per rank: values round to a coarser grid, and from 16 binades down the whole block decodes as 0. That tensor is the fused projection (q/k/v, gate/up), and an output width that is not a multiple of 256 pins its largest scale at 2^0 or above. No error, no log line; the damage scales with the checkpoint's scale spread (≤ 0.07 % perplexity on the two checkpoints the report served).
+  - Fix: upgrade to v0.35.0 (pins `humming-kernels` 0.1.20), or install `humming-kernels` 0.1.20 over the pinned 0.1.19 on v0.32.0 – v0.34.0.
   - Workaround on a pinned image: `VLLM_DISABLED_KERNELS=HummingMxFp4LinearKernel` — Marlin, weight-only with BF16 activations, decodes exactly.
   - Detect: startup logs `Using HummingMxFp4LinearKernel for MXFP4 GEMM`, and some fused layer's `weight_scale` E8M0 codes span 12 or more (or its per-rank output width is not a multiple of 256 while codes sit below 116).
-- **Humming W4A16 returns wrong output at group sizes that do not tile its K blocks** (e.g. 48, 96, 160, 192, 320; Marlin accepts only `[-1, 32, 64, 128]`). Applies when Humming runs the layer: SM90 `auto`, `--linear-backend humming`, `--quantization humming`, or no earlier kernel accepts it. With `humming-kernels` ≤ 0.1.19 — what every release through v0.34.0 pins — the result is silently wrong (relative L2 error 0.05 to inf against an fp32 dequant) or fails with `RuntimeError: ... 1 != 2` ([#66437](https://github.com/vllm-project/vllm/issues/66437)). Fix: install `humming-kernels` 0.1.20 (vllm-project/humming#203; v0.34.1rc0 and `main` pin it), or re-quantize to a group size Marlin accepts. vLLM adds no guard (PR #66445 closed unmerged).
+- **Humming W4A16 returns wrong output at group sizes that do not tile its K blocks** (e.g. 48, 96, 160, 192, 320; Marlin accepts only `[-1, 32, 64, 128]`). Applies when Humming runs the layer: SM90 `auto`, `--linear-backend humming`, `--quantization humming`, or no earlier kernel accepts it. With `humming-kernels` ≤ 0.1.19 — what every release through v0.34.0 pins; v0.35.0 pins 0.1.20 — the result is silently wrong (relative L2 error 0.05 to inf against an fp32 dequant) or fails with `RuntimeError: ... 1 != 2` ([#66437](https://github.com/vllm-project/vllm/issues/66437)). Fix: v0.35.0, or install `humming-kernels` 0.1.20 (vllm-project/humming#203) on older releases, or re-quantize to a group size Marlin accepts. vLLM adds no guard (PR #66445 closed unmerged).
 - **CUTLASS FP8 blockwise on SM103a** — [PR #32224](https://github.com/vllm-project/vllm/pull/32224).
 
 ## Marlin activations
 
 v0.34.0 removed Marlin's INT8 / FP8 activation (W4A8) paths and `VLLM_MARLIN_INPUT_DTYPE` (#65542); setting the variable is an error and Marlin always runs 16-bit activations. For GPTQ, AWQ or compressed-tensors weight-only checkpoints with 8-bit activations, use `--quantization humming` with `VLLM_HUMMING_INPUT_QUANT_CONFIG='{"dtype":"int8"}'`.
+
+## Activation-scheme fallbacks (v0.35.0)
+
+Weight-only kernels (Marlin, Humming weight-only conversions, CPU / XPU W8A16, MXFP8 emulation) accept a checkpoint's W8A8 / W4A4 request and run 16-bit activations. v0.35.0 logs one warning per kernel for that downgrade ([#59460](https://github.com/vllm-project/vllm/pull/59460)); `VLLM_STRICT_QUANT_SCHEME=1` makes selection reject such kernels, landing on a later kernel that honours the scheme (e.g. NVFP4 emulation) or failing startup with the reason. Explicit `--linear-backend flashinfer_trtllm` (or cuDNN / FBGEMM / b12x) on an unsupported device now falls back to automatic selection with a warning instead of failing at runtime. Grep the load log for the warning before benchmarking a W4A4 / W8A8 checkpoint.
 
 ## Sanity checks at load time
 

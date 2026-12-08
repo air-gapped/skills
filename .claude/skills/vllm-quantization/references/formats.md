@@ -35,9 +35,9 @@ kernels dispatched to, status, key caveats. Source of truth is
 
 ## Dispatcher
 
-[`vllm/model_executor/layers/quantization/__init__.py`](https://github.com/vllm-project/vllm/blob/v0.34.0/vllm/model_executor/layers/quantization/__init__.py) — grep `QuantizationMethods = Literal` for the flag list and `def get_quantization_config` for the dispatch table (line ranges drift every minor). Detection flow: `ModelConfig._verify_quantization()` in [`vllm/config/model.py`](https://github.com/vllm-project/vllm/blob/v0.34.0/vllm/config/model.py), which calls each config class's `override_quantization_method()`.
+[`vllm/model_executor/layers/quantization/__init__.py`](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/model_executor/layers/quantization/__init__.py) — grep `QuantizationMethods = Literal` for the flag list and `def get_quantization_config` for the dispatch table (line ranges drift every minor). Detection flow: `ModelConfig._verify_quantization()` in [`vllm/config/model.py`](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/model.py), which calls each config class's `override_quantization_method()`.
 
-Full 32-flag catalog **verified against v0.34.0** (v0.34.0 removed `fp_quant` and added `w4afp8`, `lut_b_moe`, `mxfp4_hadamard32`): `awq, auto_awq, fp8, w4afp8, fbgemm_fp8, modelopt, modelopt_fp4, modelopt_mxfp8, modelopt_mixed, auto_gptq, gptq, gptq_marlin, awq_marlin, humming, compressed-tensors, experts_int8, quark, moe_wna16, torchao, inc, mxfp4, gpt_oss_mxfp4, deepseek_v4_fp8, online, fp8_per_tensor, fp8_per_block, fp8_per_channel, int8_per_channel_weight_only, nvfp4_per_token, mxfp8, lut_b_moe, mxfp4_hadamard32`.
+Full 35-flag catalog **verified against v0.35.0** (v0.35.0 added `modelopt_int8`, `inkling2`, `nvfp4_weight_only`, removed none; v0.34.0 had removed `fp_quant` and added `w4afp8`, `lut_b_moe`, `mxfp4_hadamard32`): `awq, auto_awq, fp8, w4afp8, fbgemm_fp8, modelopt, modelopt_fp4, modelopt_mxfp8, modelopt_int8, modelopt_mixed, auto_gptq, gptq, gptq_marlin, awq_marlin, humming, compressed-tensors, experts_int8, quark, moe_wna16, torchao, inc, mxfp4, gpt_oss_mxfp4, deepseek_v4_fp8, online, fp8_per_tensor, fp8_per_block, fp8_per_channel, int8_per_channel_weight_only, nvfp4_per_token, mxfp8, lut_b_moe, mxfp4_hadamard32, nvfp4_weight_only, inkling2`.
 
 `DEPRECATED_QUANTIZATION_METHODS` (same file) is exactly `["fbgemm_fp8"]`. **`gguf`, `cpu_awq` and (v0.34.0) `fp_quant` are no longer in the list** — see their sections below.
 
@@ -87,6 +87,11 @@ Recent landmarks: [PR #35733](https://github.com/vllm-project/vllm/pull/35733) (
 - **Min SM**: 89
 - Mixed FP8 / FP16 per layer. Added [PR #35047](https://github.com/vllm-project/vllm/pull/35047), v0.17.
 
+## ModelOpt INT8 — `--quantization modelopt_int8`
+
+- **Config class**: `ModelOptInt8Config` (v0.35.0, [PR #65272](https://github.com/vllm-project/vllm/pull/65272), routed MoE [PR #66717](https://github.com/vllm-project/vllm/pull/66717))
+- ModelOpt `quant_algo: INT8_PB_WO`: symmetric int8 `weight` plus a `weight_scale` per `group_size` inputs (16 or 32, `group_size` required), 16-bit activations. Served by the WNA16 kernels (Marlin and Humming on NVIDIA, Triton on ROCm); MoE experts NVIDIA only (Marlin, Triton, or Humming with `--moe-backend humming`). Also a per-layer algo inside `modelopt_mixed`; an `INT8_PB_WO` MoE layer must use it for every expert and projection with one `group_size`.
+
 ## compressed-tensors — `--quantization compressed-tensors`
 
 - **File**: `vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors.py`
@@ -98,12 +103,14 @@ Recent landmarks: [PR #35733](https://github.com/vllm-project/vllm/pull/35733) (
 | `compressed_tensors_w8a8_fp8.py` | 89 | CUTLASS, Marlin, DeepGEMM |
 | `compressed_tensors_w8a16_fp8.py` | 75 | Marlin |
 | `compressed_tensors_w8a8_int8.py` | 75 | CUTLASS INT8, Triton (AMD asymmetric) |
-| `compressed_tensors_w4a16_nvfp4.py` | 75 | CUTLASS, TRTLLM |
-| `compressed_tensors_w4a4_nvfp4.py` | 75 | CUTLASS |
-| `compressed_tensors_w4a16_mxfp4.py` | 80 | Marlin |
+| `compressed_tensors_w4a4_nvfp4.py` | 75 | kernel selector; `NVFP4A16` checkpoints (no input quantization) are accepted here too |
+| `compressed_tensors_w4a4_mxfp4.py` | — | kernel selector |
+| `compressed_tensors_w4a8_mxfp4.py` | — | kernel selector |
+| `compressed_tensors_w6a8_mxfp6.py` | — | Humming on CUDA (v0.35.0, [PR #61666](https://github.com/vllm-project/vllm/pull/61666)); MXFP6 `mxfp6-pack-quantized` weights with 16-bit or dynamic MXFP8 activations only, needs `compressed-tensors` ≥ 0.20 |
 | `compressed_tensors_w8a8_mxfp8.py` | 80 | Marlin, FlashInfer |
-| `compressed_tensors_wNa16.py` | varies | per bits |
-| `compressed_tensors_24.py` | varies | Triton, CUTLASS |
+| `compressed_tensors_w4a8_fp8.py`, `_w4a8_int.py`, `_wNa4.py`, `_wNa8.py`, `_wNa8o8.py`, `_wNa16.py` | varies | per bits |
+
+The `w4a16_nvfp4`, `w4a16_mxfp4` and `_24` (Sparse24, removed [#36799](https://github.com/vllm-project/vllm/pull/36799)) scheme files no longer exist at v0.35.0.
 
 New in v0.19: `CompressedTensorsW8A8Mxfp8` ([PR #38815](https://github.com/vllm-project/vllm/pull/38815)). Ground-truth for quant-strategy decisions since [PR #34254](https://github.com/vllm-project/vllm/pull/34254) (v0.16).
 
@@ -203,6 +210,7 @@ Fields: `linear_quant_method`, `weight_bits`, `group_size`, `has_zp`, `lm_head_q
 - **File**: `vllm/model_executor/layers/quantization/torchao.py`
 - **Config class**: `TorchAOConfig`
 - **Min SM**: 75
+- **Deprecated in v0.35.0, removal in v0.37.0** ([PR #69066](https://github.com/vllm-project/vllm/pull/69066)): loading logs a deprecation warning. Move to online quantization or a compressed-tensors / GPTQ / AWQ / FP8 checkpoint.
 - Accepts PyTorch composable configs: `Float8WeightOnlyConfig`, `Int8WeightOnlyConfig`, etc.
 
 ## inc / auto-round — `--quantization inc` / `--quantization auto-round`
@@ -257,7 +265,7 @@ on CPU.
 - **Config class**: `OnlineQuantizationConfig`
 - **Min SM**: 75
 - **Shortcuts** (`_ONLINE_SHORTHANDS`, `vllm/config/quantization.py`): `fp8_per_tensor`, `fp8_per_block`, `fp8_per_channel`, `int8_per_channel_weight_only`, `nvfp4_per_token`, `mxfp8`, `mxfp4_hadamard32`, `lut_b_moe`
-- **Config args**: `QuantizationConfigArgs` in `vllm/config/quantization.py` — fields are `linear`, `moe` (each a `QuantSpec` with `weight` / `activation`), `ignore`, (v0.30.0+) `targets` (`{pattern: shorthand}`, mutually exclusive with `linear`/`moe`; v0.34.0+ a value may also be a `{weight, activation}` spec to override one layer's activation quantization), and (v0.34.0+) `hadamard_size` on a `QuantSpec` (power of two, MXFP4 linear only; the `mxfp4_hadamard32` shorthand sets 32). Weight/activation names come from `QUANT_KEY_NAMES` in the same file (`fp8_per_tensor_static`, `fp8_per_tensor_dynamic`, `fp8_per_token`, `fp8_per_channel_static`, `fp8_per_block_static`, `fp8_per_block_dynamic`, `mxfp8`, `mxfp4`, `nvfp4_per_token`, `int8_per_channel_static`, `lut_b` (v0.34.0), `int8_per_group_32`, `int4_per_group_32`). `int4_per_group_32` is the gfx942 load-time MXFP4-to-int4 path; `int8_per_group_32` (v0.33.0) is an activation name for MXFP4 linear layers on RDNA3 / RDNA3.5 — `--quantization-config.linear.activation int8_per_group_32` selects the W4A8 int8-dot GEMV for decode batches of up to 8 tokens.
+- **Config args**: `QuantizationConfigArgs` in `vllm/config/quantization.py` — fields are `linear`, `moe` (each a `QuantSpec` with `weight` / `activation`), `ignore`, (v0.30.0+) `targets` (`{pattern: shorthand}`, mutually exclusive with `linear`/`moe`; v0.34.0+ a value may also be a `{weight, activation}` spec to override one layer's activation quantization), and (v0.34.0+) `hadamard_size` on a `QuantSpec` (power of two, MXFP4 linear only; the `mxfp4_hadamard32` shorthand sets 32). Weight/activation names come from `QUANT_KEY_NAMES` in the same file (`fp8_per_tensor_static`, `fp8_per_tensor_dynamic`, `fp8_per_token`, `fp8_per_channel_static`, `fp8_per_block_static`, `fp8_per_block_dynamic`, `mxfp8`, `mxfp4`, `nvfp4_per_token`, `int8_per_channel_static`, `lut_b` (v0.34.0), `int8_per_group_32`, `int4_per_group_32`, `int4_per_group_32_asym` (v0.35.0: `lm_head`-only weight-only int4, one scale and zero point per 32 inputs)). `int4_per_group_32` is the gfx942 load-time MXFP4-to-int4 path; `int8_per_group_32` (v0.33.0) is an activation name for MXFP4 linear layers on RDNA3 / RDNA3.5 — `--quantization-config.linear.activation int8_per_group_32` selects the W4A8 int8-dot GEMV for decode batches of up to 8 tokens.
 - **Re-quantization**: an online target can re-quantize a checkpoint-quantized layer (dequantize, then quantize). Supported sources: serialized ModelOpt MXFP8 linears (v0.32.0, [PR #55684](https://github.com/vllm-project/vllm/pull/55684)) and serialized compressed-tensors / ModelOpt / Quark NVFP4 MoE layers (v0.33.0, [PR #60276](https://github.com/vllm-project/vllm/pull/60276)); other pairs raise.
 - Passed via **`--quantization-config`** (JSON or dotted keys). There is no `--quantization-config-file` flag, no `global_scheme` / `linear_scheme_override` / `moe_scheme_override` keys, and no `OnlineQuantScheme` enum — that was the pre-v0.25 shape.
 - XPU: non-block FP8 scaled-mm linear defaults to W8A16; `--linear-backend xpu` forces W8A8, `--linear-backend xpu_woq` pins weight-only.

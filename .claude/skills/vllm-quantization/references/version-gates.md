@@ -1,4 +1,4 @@
-# Version gates — v0.14 → v0.34
+# Version gates — v0.14 → v0.35
 
 Quantization churns fast enough that cached operator knowledge goes stale
 within a release cycle. This table is the ground-truth for "what does vLLM
@@ -8,7 +8,8 @@ Check actual version: `vllm --version`. Release notes: [github.com/vllm-project/
 
 ## Table of Contents
 
-- [v0.34.0 — 2026-11-16 (current)](#v0340--2026-11-16-current)
+- [v0.35.0 — 2026-12-08 (current)](#v0350--2026-12-08-current)
+- [v0.34.0 — 2026-11-16](#v0340--2026-11-16)
 - [v0.33.0 — 2026-11-02](#v0330--2026-11-02)
 - [v0.32.0 — 2026-10-18](#v0320--2026-10-18)
 - [v0.31.0 — 2026-10-05](#v0310--2026-10-05)
@@ -34,7 +35,33 @@ Check actual version: `vllm --version`. Release notes: [github.com/vllm-project/
 
 ---
 
-## v0.34.0 — 2026-11-16 (current)
+## v0.35.0 — 2026-12-08 (current)
+
+**Breaking / defaults:**
+- [PR #68457](https://github.com/vllm-project/vllm/pull/68457) — all images move to Python 3.14 (ROCm wheels are 3.14 only); [PR #55387](https://github.com/vllm-project/vllm/pull/55387) — default CUDA 13.2.1. A custom site-packages tree or plugin built for Python 3.12 does not load.
+- Pins: `compressed-tensors` 0.20.1 (was 0.17.0, [#61666](https://github.com/vllm-project/vllm/pull/61666)), `humming-kernels` 0.1.20 (was 0.1.19, [#68007](https://github.com/vllm-project/vllm/pull/68007)), FlashInfer 0.7.6.post1 (was 0.7.3), `nvidia-cudnn-frontend` ≥ 1.33.0, xgrammar 0.2.9, `transformers` ≥ 5.16.1 < 5.26.0; PyTorch 2.14.0 unchanged. `lm-format-enforcer` backend removed ([#69564](https://github.com/vllm-project/vllm/pull/69564)).
+- [PR #69066](https://github.com/vllm-project/vllm/pull/69066) — `torchao` quantization backend deprecated, removal in v0.37.0.
+- `--quantization` values 35 (was 32: +`modelopt_int8`, `inkling2`, `nvfp4_weight_only`), `CacheDType` 23 (+`mxfp4_mla`), `LinearBackend` 21, `MoEBackend` 26 (+`aiter_triton_mxfp8_mxfp8`, `rdna3_int4_int8`), `QUANT_KEY_NAMES` 14 (+`int4_per_group_32_asym`). `DEPRECATED_QUANTIZATION_METHODS` still only `fbgemm_fp8`.
+
+**Quantization:**
+- [PR #61666](https://github.com/vllm-project/vllm/pull/61666) — compressed-tensors MXFP6 (`mxfp6-pack-quantized`, 16-bit or dynamic MXFP8 activations; Humming on CUDA).
+- [PR #65272](https://github.com/vllm-project/vllm/pull/65272) / [#66717](https://github.com/vllm-project/vllm/pull/66717) / [#67302](https://github.com/vllm-project/vllm/pull/67302) — ModelOpt `INT8_PB_WO` linear, routed MoE, and ROCm via Triton WNA16 (`modelopt_int8`).
+- [PR #67006](https://github.com/vllm-project/vllm/pull/67006) — online `nvfp4_weight_only` (dense linear; also a BF16 drafter's `quantization` in `--speculative-config`).
+- [PR #61620](https://github.com/vllm-project/vllm/pull/61620) / [#68171](https://github.com/vllm-project/vllm/pull/68171) — online re-quantization from ModelOpt NVFP4 linear and from block-FP8 to MXFP4, with lower peak load memory; [#61815](https://github.com/vllm-project/vllm/pull/61815) / [#70214](https://github.com/vllm-project/vllm/pull/70214) / [#62708](https://github.com/vllm-project/vllm/pull/62708) — online `lm_head` quantization (per-channel FP8, int4 asymmetric); [#67136](https://github.com/vllm-project/vllm/pull/67136) — online quantization with `--cpu-offload-gb`.
+- [PR #59460](https://github.com/vllm-project/vllm/pull/59460) — activation-quantization fallbacks warn once; `VLLM_STRICT_QUANT_SCHEME=1` rejects them.
+- [PR #60321](https://github.com/vllm-project/vllm/pull/60321) — ROCm `mxfp4_mla` KV cache; [#66036](https://github.com/vllm-project/vllm/pull/66036) — ROCm per-tensor FP8 KV for DeepSeek-V4 / V4.1 (gfx950); [#67844](https://github.com/vllm-project/vllm/pull/67844) — Octave KV on RDNA4.
+- [PR #63097](https://github.com/vllm-project/vllm/pull/63097) — compressed-tensors registers a KV-cache method on `MLAAttention`; Kimi-K2.5 / K2.6 q/k/v scale names mapped.
+- [PR #66292](https://github.com/vllm-project/vllm/pull/66292) — GLM-5.3-Flash `dflash` draft inherits the target's FP8 KV dtype.
+- Fast Start weight-cache restarts for compressed-tensors CUTLASS FP8 / block-FP8 / WNA16 and ModelOpt INT8 ([#63673](https://github.com/vllm-project/vllm/pull/63673), [#63976](https://github.com/vllm-project/vllm/pull/63976), [#68328](https://github.com/vllm-project/vllm/pull/68328), [#68176](https://github.com/vllm-project/vllm/pull/68176)); direct weight reload (`VLLM_RELOAD_MODE=auto`) now covers online-quantized models ([#68041](https://github.com/vllm-project/vllm/pull/68041)).
+- b12x (SM120 / SM121) ships inside FlashInfer ≥ 0.7.2; the `vllm[b12x]` extra is a no-op.
+
+**Fixed by pins and merges:** Humming MXFP4 small scales (#66074) and Humming W4A16 odd group sizes (#66437) via `humming-kernels` 0.1.20; ModelOpt Llama-4 slow load (#31624) via #65987.
+
+**Still open at v0.35.0 (fix PRs unmerged):** the checkpoint-KV-scale landmines for ModelOpt-on-MLA, Kimi-Linear / Kimi-K3 and MiniMax-M3 (`kv-cache.md` item 12), FP8 KV with skip-layers (item 13, #66129, #65821), Marlin NVFP4 small scales with float16 activations (#66109), compressed-tensors FP4 at a TP that cuts a scale group (#66211), b12x MTP crash (#65139).
+
+---
+
+## v0.34.0 — 2026-11-16
 
 **Breaking:**
 - [PR #65230](https://github.com/vllm-project/vllm/pull/65230) — QuTLASS and `--quantization fp_quant` removed: `fp_quant` checkpoints no longer load; re-export as compressed-tensors. The QuIP NVFP4 transform now runs on Humming.
@@ -54,7 +81,7 @@ Check actual version: `vllm --version`. Release notes: [github.com/vllm-project/
 - [PR #65198](https://github.com/vllm-project/vllm/pull/65198) — GLM-5.x speculative draft KV cache follows the target's dtype.
 - `--quantization` flags 32 (was 30), `CacheDType` 22, `LinearBackend` 21 and `MoEBackend` 24 unchanged.
 
-**Known failures that persist in v0.34.0:** Humming MXFP4 small scales (#66074) and Humming W4A16 odd group sizes (#66437) — both fixed by `humming-kernels` 0.1.20, which v0.34.0 does not pin; ModelOpt Llama-4 slow load (#31624) fixed by #65987 in v0.34.1rc0; the checkpoint-KV-scale landmines (`kv-cache.md` items 12-13); #66109; #66211; #65139.
+**Known failures at v0.34.0:** Humming MXFP4 small scales (#66074) and Humming W4A16 odd group sizes (#66437) — both fixed by `humming-kernels` 0.1.20, which v0.34.0 does not pin (v0.35.0 does); ModelOpt Llama-4 slow load (#31624) fixed by #65987 in v0.34.1rc0; the checkpoint-KV-scale landmines (`kv-cache.md` items 12-13); #66109; #66211; #65139.
 
 ## v0.33.0 — 2026-11-02
 
@@ -425,7 +452,7 @@ Security / memory leak patch on top of v0.14.0. No quantization changes.
 ## Deprecation watch
 
 vLLM's own `DEPRECATED_QUANTIZATION_METHODS`
-(`layers/quantization/__init__.py`) contains exactly one entry at v0.34.0:
+(`layers/quantization/__init__.py`) contains exactly one entry at v0.35.0:
 
 - `fbgemm_fp8` — use `fp8`.
 
@@ -435,7 +462,7 @@ through `fp8` (#53585, v0.31.0), AllSpark W8A16 (#58001, v0.31.0), `--calculate-
 per-tensor-per-channel FP8 (#32700), Sparse24 (#36799), BitBlas (#32683),
 Marlin 24 (#32688), DeepSpeedFp8 (#32679), RTN (#32697).
 
-**Still present but discouraged** (not upstream-deprecated — an editorial call):
-`experts_int8` (use `int8_per_channel_weight_only`), `moe_wna16`, `torchao`.
+**Still present but discouraged** (an editorial call, except `torchao`):
+`experts_int8` (use `int8_per_channel_weight_only`), `moe_wna16`. `torchao` is deprecated upstream since v0.35.0 (warning at load, removal v0.37.0, #69066).
 `awq`/`awq_marlin` and `gptq`/`gptq_marlin` are the same config each
 (`AutoAWQConfig` / `AutoGPTQConfig`); the suffix no longer picks a kernel.

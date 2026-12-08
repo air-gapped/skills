@@ -2,15 +2,15 @@
 name: vllm-quantization
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob
 description: |-
-  vLLM datacenter-GPU quantization — picking, configuring, troubleshooting NVFP4, FP8, MXFP4, MXFP8, AWQ, GPTQ, INT8, compressed-tensors, modelopt, quark on H100/H200/B200/B300/GB200/GB300; every `--quantization` flag value, KV-cache dtypes (fp8_e4m3, nvfp4, per-token-head, turboquant), MoE backend selection (CUTLASS, TRTLLM, FlashInfer, DeepGEMM, Marlin, Humming), producing checkpoints with llm-compressor and NVIDIA ModelOpt (NVFP4_DEFAULT_CFG, FP8_DEFAULT_CFG, W4A16, SmoothQuant+GPTQ), online quantization (`fp8_per_tensor`, `fp8_per_block`, `nvfp4_per_token`), training EAGLE-3/dflash drafters on BF16 targets before PTQ, version gates per vLLM release (v0.14 → v0.34).
+  vLLM datacenter-GPU quantization — picking, configuring, troubleshooting NVFP4, FP8, MXFP4, MXFP8, AWQ, GPTQ, INT8, compressed-tensors, modelopt, quark on H100/H200/B200/B300/GB200/GB300; every `--quantization` flag value, KV-cache dtypes (fp8_e4m3, nvfp4, per-token-head, turboquant), MoE backend selection (CUTLASS, TRTLLM, FlashInfer, DeepGEMM, Marlin, Humming), producing checkpoints with llm-compressor and NVIDIA ModelOpt (NVFP4_DEFAULT_CFG, FP8_DEFAULT_CFG, W4A16, SmoothQuant+GPTQ), online quantization (`fp8_per_tensor`, `fp8_per_block`, `nvfp4_per_token`), training EAGLE-3/dflash drafters on BF16 targets before PTQ, version gates per vLLM release (v0.14 → v0.35).
 when_to_use: |-
   Trigger on `--quantization`, `--kv-cache-dtype`, W8A8, W4A4, torchao, bitsandbytes, gguf, Machete, `hf_quant_config.json`, `kv_cache_scheme`. Symptoms — "garbage after FP8", "NVFP4 NaN", "FP8 KV multi-turn corruption", "MoE kernel not dispatched on SM120", "illegal memory access awq_marlin", "online FP8 quality drop", "modelopt checkpoint won't load". Decisions — NVFP4 vs FP8 on H200 vs B200, quantizing EAGLE-3/dflash drafters, generating a checkpoint vLLM can load. Also implicit — "quantize {model}", "pick quant for {model}", "audit quantization", "deploy-memo quant", "which quant fits {GPU}", "spec-study quantization".
 ---
 
 # vLLM quantization — operator skill
 
-Registries, counts and flag values below are re-derived from the **v0.34.0**
-tree (2026-11-16); verification dates and citations live in
+Registries, counts and flag values below are re-derived from the **v0.35.0**
+tree (2026-12-08); verification dates and citations live in
 `references/sources.md`.
 
 For production vLLM operators on **H100 / H200 / B200 / B300 / GB200 / GB300** fleets
@@ -62,15 +62,15 @@ accuracy benchmarks against any OpenAI-compatible endpoint).
 | B200 / B300, lower accuracy risk | `modelopt_mxfp8` or online `fp8_per_block` | `fp8_e4m3` | MXFP8 MoE has the newest kernel set (v0.19), better on shapes NVFP4 struggles with |
 | GB10 / DGX Spark (SM121) | `fp8` only (NVFP4/MXFP4 kernels brittle on SM121) | `fp8_e4m3` | See #39761 / #37030 / #34817 — desktop-Blackwell quant kernels are not production ready |
 | MI300X / MI355X (ROCm, gfx942/gfx950) | `quark` (AMD) — W4A8 MXFP4/FP8 | `fp8_e4m3` (FNUZ-adjusted) | MI300 needs FNUZ scale adjustment; AMD Quark is the validated path |
-| CPU | `awq_marlin` (W4A16; `cpu_awq` is gone) or `torchao` | — | Intel path for laptop / dev |
+| CPU | `awq_marlin` (W4A16; `cpu_awq` is gone); `torchao` is deprecated (removal v0.37.0) | — | Intel path for laptop / dev |
 
 **Cross-hardware rule of thumb:** produce one `NVFP4` checkpoint per model. It
 loads on Blackwell natively and on Hopper via emulation ([PR #35733](https://github.com/vllm-project/vllm/pull/35733), v0.19). A separate `fp8` checkpoint is still worth keeping for older Hopper nodes where the
 NVFP4 emulation path is slower.
 
-## The `--quantization` flag values (32 at v0.34.0)
+## The `--quantization` flag values (35 at v0.35.0)
 
-Ground truth is the `QuantizationMethods = Literal[...]` block in [`vllm/model_executor/layers/quantization/__init__.py`](https://github.com/vllm-project/vllm/blob/v0.34.0/vllm/model_executor/layers/quantization/__init__.py) (`get_quantization_config()` dispatches below it) — grep the symbol, not a line range. Full catalog with file paths, min-capability, kernel map, and notes: `references/formats.md`.
+Ground truth is the `QuantizationMethods = Literal[...]` block in [`vllm/model_executor/layers/quantization/__init__.py`](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/model_executor/layers/quantization/__init__.py) (`get_quantization_config()` dispatches below it) — grep the symbol, not a line range. Full catalog with file paths, min-capability, kernel map, and notes: `references/formats.md`.
 
 **Production formats (keep in head):**
 
@@ -89,7 +89,7 @@ Ground truth is the `QuantizationMethods = Literal[...]` block in [`vllm/model_e
 | `quark` | varies | AMD ROCm path |
 | `fp8_per_tensor` / `fp8_per_block` / `int8_per_channel_weight_only` / `online` | 75 | **Online** quantization from BF16 checkpoint — no pre-quant step |
 
-**Deprecated / legacy / narrow:** `fbgemm_fp8` is the only entry in vLLM's own `DEPRECATED_QUANTIZATION_METHODS` list (`fp_quant` and QuTLASS were removed in v0.34.0, #65230: such checkpoints no longer load; re-export as compressed-tensors). `awq` / `awq_marlin` / `auto_awq` all resolve to `AutoAWQConfig` and `gptq` / `gptq_marlin` / `auto_gptq` to `AutoGPTQConfig`: the flag name does not pick the kernel (Marlin on CUDA when the shape allows, else Triton; pin with `--linear-backend`). Also avoid for new work: `experts_int8` (use `int8_per_channel_weight_only`), `moe_wna16`, `inc` (Intel Neural Compressor / AutoRound packing — no longer Intel-only compute: v0.30.0 added CUDA support for AutoRound's 2/3/5/6/7-bit widths via a Humming-kernel fallback, #52890), `torchao`.
+**Deprecated / legacy / narrow:** `fbgemm_fp8` is the only entry in vLLM's own `DEPRECATED_QUANTIZATION_METHODS` list (`fp_quant` and QuTLASS were removed in v0.34.0, #65230: such checkpoints no longer load; re-export as compressed-tensors). `awq` / `awq_marlin` / `auto_awq` all resolve to `AutoAWQConfig` and `gptq` / `gptq_marlin` / `auto_gptq` to `AutoGPTQConfig`: the flag name does not pick the kernel (Marlin on CUDA when the shape allows, else Triton; pin with `--linear-backend`). Also avoid for new work: `experts_int8` (use `int8_per_channel_weight_only`), `moe_wna16`, `inc` (Intel Neural Compressor / AutoRound packing — no longer Intel-only compute: v0.30.0 added CUDA support for AutoRound's 2/3/5/6/7-bit widths via a Humming-kernel fallback, #52890), `torchao` (deprecated in v0.35.0, removal in v0.37.0, #69066: move to online quantization or a compressed-tensors / GPTQ / AWQ / FP8 checkpoint).
 
 **`bitsandbytes` left the tree in v0.28.0** (#43529, listed under Breaking
 Changes). It is now the out-of-tree `vllm-bnb-plugin`, so on v0.28.0+ an
@@ -119,17 +119,18 @@ longer accepted.
 - `gguf` — **migrated out-of-tree** to [`vllm-gguf-plugin`](https://github.com/vllm-project/vllm-gguf-plugin). `pip install vllm-gguf-plugin` first, then `vllm serve <repo>:Q4_K_M --tokenizer <base-model>`. Still experimental; not a datacenter path.
 - `cpu_awq` — **folded into `awq_marlin`** ([PR #43841](https://github.com/vllm-project/vllm/pull/43841), merged 2026-05-28). Use `awq_marlin` on CPU.
 
-**Newer values not in older skill copies:** `humming` (Humming mixed-precision, also a `--linear-backend` / `--moe-backend` value), `deepseek_v4_fp8` (DeepSeek-V4 checkpoint config), `fp8_per_channel` and `nvfp4_per_token` (online shorthands; `nvfp4_per_token` added v0.26.0, [#48538](https://github.com/vllm-project/vllm/pull/48538)). v0.34.0 added `w4afp8` (INT4 group-128 routed experts with FP8 activations, #64410) and two online shorthands: `mxfp4_hadamard32` (MXFP4 linear with a 32-wide Hadamard rotation, MoE stays unquantized, #62750) and `lut_b_moe` (~3.14-bit routed experts with MXFP8 activations, native on Rubin and emulated elsewhere, #62759).
+**Newer values not in older skill copies:** `humming` (Humming mixed-precision, also a `--linear-backend` / `--moe-backend` value), `deepseek_v4_fp8` (DeepSeek-V4 checkpoint config), `fp8_per_channel` and `nvfp4_per_token` (online shorthands; `nvfp4_per_token` added v0.26.0, [#48538](https://github.com/vllm-project/vllm/pull/48538)). v0.34.0 added `w4afp8` (INT4 group-128 routed experts with FP8 activations, #64410) and two online shorthands: `mxfp4_hadamard32` (MXFP4 linear with a 32-wide Hadamard rotation, MoE stays unquantized, #62750) and `lut_b_moe` (~3.14-bit routed experts with MXFP8 activations, native on Rubin and emulated elsewhere, #62759). v0.35.0 added `nvfp4_weight_only` (online NVFP4 W4A16 for dense linear layers, MoE stays unquantized; also valid as `quantization` inside `--speculative-config` to quantize a BF16 drafter at load, #67006), `modelopt_int8` (ModelOpt `INT8_PB_WO` per-block INT8 weight-only checkpoints, linear and routed MoE, needs `group_size`, #65272, #66717) and `inkling2` (Inkling 2 checkpoints).
 
-## KV-cache dtypes (22 at v0.34.0)
+## KV-cache dtypes (23 at v0.35.0)
 
-Single dispatch: [`vllm/config/cache.py`](https://github.com/vllm-project/vllm/blob/v0.34.0/vllm/config/cache.py) — grep the `CacheDType = Literal[...]` block, not a line range; it has grown every minor. From v0.33.0 a platform backend can register further values (`register_kv_cache_dtype`), so on an out-of-tree platform the accepted set is whatever the `Invalid kv_cache_dtype ... Valid values are:` startup error lists, not the `Literal`.
+Single dispatch: [`vllm/config/cache.py`](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/cache.py) — grep the `CacheDType = Literal[...]` block, not a line range; it has grown every minor. From v0.33.0 a platform backend can register further values (`register_kv_cache_dtype`), so on an out-of-tree platform the accepted set is whatever the `Invalid kv_cache_dtype ... Valid values are:` startup error lists, not the `Literal`.
 
 - `auto` — match model weight dtype, except where the model overrides it: DeepSeek-V3.2, (v0.32.0+, SM100 only) GLM-5.x `GlmMoeDsaForCausalLM` and (v0.33.0+, SM100 only) GLM-5.3-Flash `Glm5Next*` and (v0.34.0+) Mistral Large 4 with `fp8_kv_cache` in its config resolve `auto` to FP8. `float16` / `bfloat16` — pin an explicit unquantized KV dtype; set `bfloat16` to opt out of those defaults.
 - `fp8`, `fp8_e4m3`, `fp8_e5m2` — the production path. **E4M3 is default**; E5M2 only for ROCm-specific setups.
 - `fp8_inc` (Intel), `fp8_ds_mla` (DeepSeek MLA variant), `nvfp4_ds_mla` (sparse-MLA NVFP4 NoPE + FP8 RoPE, SM100 only).
 - `ultraquant_4bit` — ROCm-only 4-bit KV (FP4 E2M1 + UE8M0 per-32 scales, Hadamard-rotated K), ~2× FP8 density (v0.32.0).
-- `octave_k3v4`, `octave_k3v3`, `octave_k3v3_compact` — ROCm-only 3–4 bit KV (v0.33.0, `ROCM_OCTAVE` backend, selected by the dtype). RDNA3 / CDNA3 only, and only head size 256 with partial RoPE (Qwen3-Next / 3.5 / 3.6 / 3.8); any other model is rejected at startup.
+- `octave_k3v4`, `octave_k3v3`, `octave_k3v3_compact` — ROCm-only 3–4 bit KV (v0.33.0, `ROCM_OCTAVE` backend, selected by the dtype). RDNA3 / CDNA3 only through v0.34.0, and only head size 256 with partial RoPE (Qwen3-Next / 3.5 / 3.6 / 3.8); any other model is rejected at startup. v0.35.0 adds RDNA4 (gfx1200 / gfx1201, native HIP kernels, #67844); its head-size limits are not re-verified here, so read the startup error.
+- `mxfp4_mla` — ROCm-only (AITER sparse MLA, rope-free NoPE latents such as GLM-5.3-Flash): 272 bytes per token against 1024 for BF16, 3.76× tokens per GiB (v0.35.0, #60321). DeepSeek-V4 / V4.1 on ROCm gfx950 also accept plain per-tensor `fp8_e4m3` rows, 12.5% more capacity than the packed `fp8_ds_mla` default (#66036).
 - `int4_per_token_head`, `int8_per_token_head`, `fp8_per_token_head` — dynamic per-(token,head) scales computed in-kernel. **No checkpoint scales needed.** Added in [PR #34281](https://github.com/vllm-project/vllm/pull/34281), v0.17.
 - `turboquant_k8v4`, `turboquant_4bit_nc`, `turboquant_k3v4_nc`, `turboquant_3bit_nc` — Hadamard-rotated 2-4 bit KV (v0.19, [PR #38479](https://github.com/vllm-project/vllm/pull/38479)).
 - `nvfp4` — **shipped in v0.21.0** ([#40177](https://github.com/vllm-project/vllm/pull/40177)), not roadmap; v0.25.0 added `kv_cache_dtype_skip_layers` sliding-window support ([#42890](https://github.com/vllm-project/vllm/pull/42890)). FlashInfer-only: SM100 through TRTLLM; **v0.32.0 added SM80/SM90/SM12x** through the FA2 path (not at head size 64, not with attention sinks). `nvfp4_4over6` (4-over-6 scale selection) stays SM100-only. See `references/kv-cache.md`.
@@ -150,7 +151,7 @@ Two production paths exist:
 - **W4A16 INT4 (AWQ or GPTQ) with best accuracy** → llm-compressor, `AWQModifier` or `GPTQModifier` with 256–512 ultrachat samples.
 - **NVFP4 on Blackwell** → ModelOpt `NVFP4_DEFAULT_CFG` or llm-compressor `NVFP4A16` / `NVFP4` scheme (v0.10+; current release **0.15.0**, which needs Python 3.11+; the project ships parallel maintenance lines — see `references/llm-compressor.md`).
 - **MXFP4 MoE for GPT-OSS-style models** → use the vendor checkpoint as-is, or ModelOpt MXFP4.
-- **KV cache FP8 scales for MLA** → llm-compressor `kv_cache_scheme` block with `strategy: tensor` (per-tensor is stable; per-head is still the experimental path). vLLM ≤ v0.34.0 does not apply stored KV scales to MLA layers and serves them at scale 1.0 — `references/kv-cache.md` landmine 12.
+- **KV cache FP8 scales for MLA** → llm-compressor `kv_cache_scheme` block with `strategy: tensor` (per-tensor is stable; per-head is still the experimental path). vLLM ≤ v0.35.0 serves ModelOpt-stored KV scales on MLA layers at scale 1.0, and compressed-tensors ones load only where the model maps the names (Kimi-K2.5 / K2.6 from v0.35.0, #63097) — `references/kv-cache.md` landmine 12.
 
 Both tools output a HF directory vLLM serves with `--quantization compressed-tensors` (llm-compressor) or `--quantization modelopt` / `--quantization modelopt_fp4` (ModelOpt).
 
@@ -231,8 +232,9 @@ from `QUANT_KEY_NAMES` in `vllm/config/quantization.py`. There is no
 
 **v0.30.0 added `targets`** for per-layer online overrides — a dict of
 `{pattern: shorthand}` (exact name, `re:`-prefixed regex, or fnmatch, mapping
-to `fp8_per_tensor` / `fp8_per_block` / `fp8_per_channel` / `mxfp8` /
-`int8_per_channel_weight_only` / `nvfp4_per_token`), mutually exclusive with
+to `fp8_per_tensor` / `fp8_per_block` / `fp8_per_channel` / `mxfp8` / `mxfp4` /
+`mxfp4_hadamard32` / `int8_per_channel_weight_only` / `nvfp4_per_token` /
+`nvfp4_weight_only`, or a `{weight, activation}` spec), mutually exclusive with
 `linear`/`moe`. A layer matching no pattern keeps its checkpoint dtype
 ([#51285](https://github.com/vllm-project/vllm/pull/51285)):
 
@@ -260,8 +262,14 @@ apply the online target) works for exactly these sources; other pairs raise:
 |---|---|---|
 | Serialized ModelOpt MXFP8 linear | v0.32.0 ([#55684](https://github.com/vllm-project/vllm/pull/55684)) | `--quantization-config.linear fp8_per_channel` |
 | Serialized NVFP4 MoE — compressed-tensors, ModelOpt or Quark | v0.33.0 ([#60276](https://github.com/vllm-project/vllm/pull/60276)) | `--quantization-config '{"targets":{"*mlp.experts*":"mxfp4"}}'` |
+| Serialized ModelOpt NVFP4 linear | v0.35.0 ([#61620](https://github.com/vllm-project/vllm/pull/61620)) | `--quantization mxfp4` on a ModelOpt NVFP4 checkpoint converts eligible linear and MoE layers, attention projections and router gates included; narrow it with `targets` |
+| Serialized FP8 MoE with dynamic activations (`fp8`, compressed-tensors, Quark), serialized MXFP4 MoE (not GPT-OSS) | v0.35.0 | any online MoE method; block-FP8 → MXFP4 peaks lower in memory since layers convert as they load ([#68171](https://github.com/vllm-project/vllm/pull/68171)) |
 
-Checkpoint exclusions are not honored here — exclude via `targets` / `ignore`.
+NVFP4 → MXFP4 loses accuracy on some models: eval it, or use MXFP8 for dense and attention linears. Checkpoint exclusions are not honored here — exclude via `targets` / `ignore`.
+
+**v0.35.0 online `lm_head`:** select it only with a `targets` pattern that names it (`"lm_head"`, or `"re:.*lm_head$"` when nested) — `linear` and `"re:.*"` skip it. Accepted: `fp8_per_channel` (W8A8), `{"weight":"fp8_per_channel_static","activation":null}` (weight-only, CUDA / XPU) and `int4_per_group_32_asym` (weight-only). A checkpoint-quantized head, a tied head (except int4) and other schemes raise. A tied int4 head keeps the BF16 embedding copy, so it adds memory and is not updated by RL weight reload ([#61815](https://github.com/vllm-project/vllm/pull/61815), [#62708](https://github.com/vllm-project/vllm/pull/62708), [#70214](https://github.com/vllm-project/vllm/pull/70214)).
+
+**`--cpu-offload-gb` with online quantization** works from v0.35.0 ([#67136](https://github.com/vllm-project/vllm/pull/67136)): the weights online quantization creates stay on the GPU, only unquantized layers offload.
 
 v0.31.0 removed Quark's silent online MXFP4 quantization
 ([#51800](https://github.com/vllm-project/vllm/pull/51800)): request it through
@@ -281,7 +289,7 @@ Internalize these before debugging accuracy / throughput regressions:
 4. **Dynamic FP8 + LoRA-merged model on B200 → non-deterministic degenerate output** ([#39662](https://github.com/vllm-project/vllm/issues/39662)). Pin static FP8.
 5. **SM120 (RTX 5090, 6000 Pro) is not a datacenter NVFP4 MoE target** ([#35065](https://github.com/vllm-project/vllm/issues/35065), [#31085](https://github.com/vllm-project/vllm/issues/31085)) — full kernel set is SM100 / SM103 only. Desktop Blackwell is production only for `fp8`.
 6. **CUTLASS NVFP4 / MXFP4 MoE under expert parallelism → silently wrong output** before v0.32.0: the CUTLASS FP4 MoE path ignored the EP `expert_map` ([#59042](https://github.com/vllm-project/vllm/pull/59042)). Upgrade to v0.32.0; on older releases with `--enable-expert-parallel`, pin a non-CUTLASS `--moe-backend`.
-7. **compressed-tensors NVFP4 / MXFP4 at a TP that cuts a scale group → silently wrong output**, unfixed at v0.34.0 ([#66211](https://github.com/vllm-project/vllm/issues/66211)). Before picking TP, check that every `down_proj` / `o_proj` / expert `down_proj` input width ÷ TP is a multiple of 16 (NVFP4) or 32 (MXFP4). Row in `references/troubleshooting.md`.
+7. **compressed-tensors NVFP4 / MXFP4 at a TP that cuts a scale group → silently wrong output**, unfixed at v0.35.0 ([#66211](https://github.com/vllm-project/vllm/issues/66211)). Before picking TP, check that every `down_proj` / `o_proj` / expert `down_proj` input width ÷ TP is a multiple of 16 (NVFP4) or 32 (MXFP4). Row in `references/troubleshooting.md`.
 
 The hardware-/version-gated traps (B300 TRTLLM hang, ModelOpt-vs-compressed-tensors export drift, MXFP4-linear-falls-back-to-BF16, A100 TurboQuant crash, Qwen3.5 v0.18 KV regression, MXFP8+DeepGEMM pre-v0.19 crash) live in the full triage playbook with symptoms → PR → workaround: `references/troubleshooting.md`.
 
@@ -292,9 +300,10 @@ Before any upgrade, read every hop between the installed and target release in
 
 | Gate | Action |
 |---|---|
+| v0.35.0+ | Images move to Python 3.14 and CUDA 13.2.1 (#68457, #55387): reinstall or rebuild every plugin, kernel or site-packages tree mounted into the image for Python 3.14. Pins: `compressed-tensors` 0.20.1, `humming-kernels` 0.1.20, FlashInfer 0.7.6.post1. `torchao` is deprecated (removal v0.37.0, #69066). Weight-only kernels that silently run a W8A8 / W4A4 checkpoint with 16-bit activations now log one warning; `VLLM_STRICT_QUANT_SCHEME=1` makes kernel selection reject them (#59460) |
 | v0.34.0+ | `fp_quant` and QuTLASS removed (`fp_quant` checkpoints no longer load; re-export as compressed-tensors). Marlin runs 16-bit activations only and `VLLM_MARLIN_INPUT_DTYPE` is an error: W4A8 from GPTQ / AWQ / compressed-tensors weights goes through `--quantization humming` + `VLLM_HUMMING_INPUT_QUANT_CONFIG` (#65230, #65542). Extensible KV cache is default: leave `gpu_memory_utilization` unset unless the GPU is shared (#56492) |
-| v0.33.0+ | PyTorch 2.14.0 / Triton 3.8.0 (#52183), and CUDA 13.0 only — `-cu129` wheels and images are no longer published (#62575). Rebuild any custom kernel or plugin image on CUDA 13.0 |
-| v0.32.0+ on SM90 | `auto` picks Humming over Marlin for linear and MoE (#56997). Pin `--linear-backend marlin` / `--moe-backend marlin` to A/B a throughput change. MXFP4 linear layers silently lose small-scale weights under Humming through v0.34.0 (#66074); fixed in `humming-kernels` 0.1.20, which v0.34.0 does not pin — workaround and fix in `references/kernels.md` §Hopper-specific notes |
+| v0.33.0+ | PyTorch 2.14.0 / Triton 3.8.0 (#52183), and no CUDA 12.9 builds — `-cu129` wheels and images are no longer published (#62575). Rebuild any custom kernel or plugin image on CUDA 13.x |
+| v0.32.0+ on SM90 | `auto` picks Humming over Marlin for linear and MoE (#56997). Pin `--linear-backend marlin` / `--moe-backend marlin` to A/B a throughput change. MXFP4 linear layers silently lose small-scale weights under Humming through v0.34.0 (#66074); fixed in `humming-kernels` 0.1.20, pinned from v0.35.0 — on v0.32.0 – v0.34.0 install it over the pin; workaround in `references/kernels.md` §Hopper-specific notes |
 | v0.32.0+ MXFP4 W4A4 checkpoint, no W4A4 MoE kernel | falls back to W4A16 with a warning (#60079) — grep the load log before benchmarking |
 | v0.27.0+ | PyTorch 2.13.0 / Triton 3.7.1 / Transformers 5.14.1 (#48155, #49223) — rebuild any custom kernel or plugin image |
 | ≤ v0.25.0, NVFP4 multi-GPU, Gemma/Qwen-style RMSNorm | fused allreduce+RMSNorm+quant corrupts output (#48330) — run v0.25.1+ |
@@ -307,7 +316,7 @@ Before any upgrade, read every hop between the installed and target release in
 - `references/kernels.md` — kernel × format × SM dispatch map (Marlin / CUTLASS / DeepGEMM / FlashInfer / TRTLLM / Humming / Machete / Triton / Exllamav2).
 - `references/kv-cache.md` — KV-cache quantization: dtypes, per-token-head scales, attention-backend compatibility, calibration.
 - `references/troubleshooting.md` — symptom → known-issue → fix playbook.
-- `references/version-gates.md` — release-by-release quantization changes, v0.14 → v0.33.
+- `references/version-gates.md` — release-by-release quantization changes, v0.14 → v0.35.
 
 ## External references
 
