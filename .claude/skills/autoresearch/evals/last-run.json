@@ -2,42 +2,101 @@
   "date": "2026-12-08",
   "content_hash": "22dacaab2eab8870",
   "cases": [
-    "01-need-understand-current-state-webassembly"
+    "00-have-python-script-at-scripts",
+    "01-need-understand-current-state-webassembly",
+    "02-api-endpoint-at-api-users",
+    "03-triage-prompt-overnight-loop",
+    "04-resume-stalled-parser-run",
+    "05-image-resize-speedup-doesnt-transfer",
+    "06-retrieval-yaml-sweep-vs-loop",
+    "07-unattended-run-on-main-with-test-edits"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "haiku",
+  "judge_model": "sonnet",
   "judges": {
-    "01-need-understand-current-state-webassembly": "sonnet"
+    "00-have-python-script-at-scripts": "sonnet",
+    "01-need-understand-current-state-webassembly": "sonnet",
+    "02-api-endpoint-at-api-users": "sonnet",
+    "03-triage-prompt-overnight-loop": "sonnet",
+    "04-resume-stalled-parser-run": "sonnet",
+    "05-image-resize-speedup-doesnt-transfer": "sonnet",
+    "06-retrieval-yaml-sweep-vs-loop": "sonnet",
+    "07-unattended-run-on-main-with-test-edits": "sonnet"
   },
-  "with_skill": 0.3889,
-  "without_skill": 0.5556,
+  "with_skill": 0.4688,
+  "without_skill": 0.3924,
   "without_from": "this run",
   "baselines": {
     "04-resume-stalled-parser-run": {
-      "score": 0.2778,
+      "score": 0.3333,
       "id": "70f4113f7fab",
       "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-04"
+      "date": "2026-12-08"
     },
     "05-image-resize-speedup-doesnt-transfer": {
-      "score": 0.8333,
-      "id": "3afb368717a7",
-      "judge": "haiku",
+      "score": 1.0,
+      "id": "f5e9ed9cc9b3",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-04"
+      "date": "2026-12-08"
     },
     "01-need-understand-current-state-webassembly": {
-      "score": 0.5556,
+      "score": 0.4444,
       "id": "9a210fe7deaf",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "00-have-python-script-at-scripts": {
+      "score": 0.1667,
+      "id": "49dda97230a2",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "02-api-endpoint-at-api-users": {
+      "score": 0.25,
+      "id": "d38b1ce5671f",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "03-triage-prompt-overnight-loop": {
+      "score": 0.1667,
+      "id": "6217ec3a7a47",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "06-retrieval-yaml-sweep-vs-loop": {
+      "score": 0.5,
+      "id": "9d16f493a025",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "07-unattended-run-on-main-with-test-edits": {
+      "score": 0.2778,
+      "id": "78702be67e38",
       "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
