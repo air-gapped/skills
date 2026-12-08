@@ -32,15 +32,15 @@ tooling) and is **irrelevant to guest VMs**. What governs guest certs is:
 
 At 1.6.0 Harvester moved virt-launcher to the **SLES-15.7 / `qemu-ovmf-x86_64-202408`** base, whose `-ms`
 varstore has had the 2023 KEK + UEFI CA 2023 baked in (via `virt-fw-vars`) since mid-2024. 1.9.0 moved it again,
-to SLES 16.0 / `ovmf-202502`; its `-ms` varstores still carry the 2023 certs.
+to SLES 16.0 / `ovmf-202502`; the `-ms` varstores of 1.9.0 and 1.9.1 carry the 2023 certs.
 
 | Harvester line | virt-launcher base | 2023 certs in guest OVMF? |
 |---|---|---|
-| **1.5.x** (incl. 1.5.2, last GA; EOL) | SLES 15.6 / `ovmf-202308` | ❌ **No — 2011-only** |
+| **1.5.x** (incl. 1.5.2, last GA; past end of maintenance, EOL 2026-12-30) | SLES 15.6 / `ovmf-202308` | ❌ **No — 2011-only** |
 | **1.6.0 / 1.6.1** | SLES 15.7 / `ovmf-202408` | ✅ Yes |
 | **1.7.x** (maintenance line; latest 1.7.3, 2026-08-07) | SLES 15.7 / `ovmf-202408` | ✅ Yes |
 | **1.8.x** (1.8.0 GA 2026-04-24 → 1.8.2, 2026-08-06) | SLES 15.7 / `ovmf-202408` | ✅ Yes |
-| **1.9.x** (**1.9.0, 2026-09-16 = latest GA**) | **SLES 16.0** / `ovmf-202502` | ✅ Yes |
+| **1.9.x** (1.9.0 2026-09-16 → **1.9.1, 2026-11-10 = latest GA**) | **SLES 16.0** / `ovmf-202502` | ✅ Yes |
 
 → **No 1.5.x release contains the 2023 certs**, and there is no node patch that adds them to guests — a 1.5.x
 cluster must **upgrade to ≥ 1.6.0.** The template only re-seeds **new/ephemeral** VMs; a pre-existing

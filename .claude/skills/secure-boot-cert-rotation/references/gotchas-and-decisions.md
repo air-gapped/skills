@@ -78,7 +78,8 @@
 removing `PK`/`KEK`/`db`/`Setup` entries can corrupt the store.
 
 **Dell:** roll back keys with the `ResetKeys` action types, not a BIOS downgrade. Whether a **BIOS rollback
-reverts enrolled key databases is undocumented — do not rely on it**; rollback addresses a defective BIOS
+reverts enrolled key databases is undocumented — do not rely on it**; iDRAC may also have deleted the stored
+rollback image to free space (Lifecycle log RED032), so check that one exists; rollback addresses a defective BIOS
 *update*, not an operator-made key change. (A corrupt/interrupted BIOS *flash* is a different problem —
 BIOS recovery, not key rollback.)
 

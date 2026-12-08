@@ -22,8 +22,7 @@ UEFI firmware does **not** check a certificate's `notAfter` date when validating
 sets `NO_CHECK_TIME` on PKCS#7 verification because there is no trustworthy clock at boot (the RTC drifts and
 is attacker-controllable; enforcing expiry would be a self-inflicted brick/DoS vector and would break option
 ROMs). Stated independently by Canonical ("UEFI firmware does not check the expiry date of CAs when validating
-signatures"), Red Hat ("expiration only impacts the ability to sign new binaries, not booting from existing
-ones"), fwupd ("will not stop booting"), and LWN.
+signatures"), Red Hat ("the certificate expiration affects the ability to sign new boot components, not the ability to boot with already trusted ones"), fwupd ("will not stop booting"), and LWN.
 
 **Therefore: expiry ≠ revocation.** An already-signed, already-trusted binary keeps validating forever. Only
 *signing new binaries* moves to the 2023 certs. The "machines won't boot in June 2026" headline is FUD for
@@ -36,14 +35,14 @@ running systems.
    failures / inability to install updates" once the boot-stack update chain stalls. New installs/PXE on such
    firmware also fail. Distros mitigate by shipping **dual-signed** shim (2011 **and** 2023) until cutover.
 
-   **Where the cutover actually stands (verified 2026-10-27):**
+   **Where the cutover actually stands (verified 2026-12-07):**
 
    | Distro | Shim status | Evidence |
    |---|---|---|
-   | **RHEL 8 / 9 / 10, x86_64** | **dual-signed, shipped 2026-06-10** — `shim-x64` 16.1-2 / 16.1-7 / 16.1-4 | access.redhat.com/articles/7128933 (upd. 2026-07-10) |
+   | **RHEL 8 / 9 / 10, x86_64** | **dual-signed, shipped 2026-06-10** — `shim-x64` 16.1-2 / 16.1-7 / 16.1-4 | access.redhat.com/articles/7128933 |
    | **RHEL 9.7 / 10.0, aarch64** | ⚠️ **2023-ONLY signed** — the cliff, already here | AlmaLinux wiki (states same holds for RHEL) |
-   | **SUSE SLES 15 SP6** | shim **16.1** shipped 2026-06-16 (same upstream release RHEL dual-signs; advisory does not say "dual-signed" verbatim) | SUSE-SU-2026:0741 |
-   | **Ubuntu (all LTS)** | **no new shim at all** — archive `shim-signed` is still `1.59+15.8-0ubuntu2` (2024-10-02) | archive.ubuntu.com pool listing |
+   | **SUSE SLES 15 SP6** | shim **16.1** shipped 2026-06-16 (same upstream release RHEL dual-signs; advisory does not say "dual-signed" verbatim) | SUSE-SU-2026:0741-2 |
+   | **Ubuntu (all LTS)** | **no new shim at all** — `shim-signed` is still `1.59+15.8-0ubuntu2` (first published 2024-10-02; rebuilt unchanged into newer series) | Launchpad published binaries |
 
    Two consequences. **(a) The cliff is real and has already landed on aarch64** — an ARM RHEL/AlmaLinux host
    whose `db` lacks the 2023 CA cannot validate its current shim. On **x86_64 no distro has dropped the 2011
@@ -52,7 +51,7 @@ running systems.
    LP#2156479 and BitLocker/TPM-FDE dual-boot LP#2156480, completed 06-23), pre-staging firmware trust so a
    future shim update won't strand systems. Ubuntu 26.04 point releases and new cloud images are stated to
    require the 2023 CA *later* — planned, not shipped.
-2. **Revocation freeze — partial, and widening (verified 2026-10-27).** No valid 2023 KEK → the machine can
+2. **Revocation freeze — partial, and widening (verified 2026-12-07).** No valid 2023 KEK → the machine can
    only enroll `dbx` content Microsoft still signs with the 2011 KEK. `microsoft/secureboot_objects` now
    publishes two trees (parse the signer before applying — House Rule #4):
 
