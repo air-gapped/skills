@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "80203325c818d895",
+  "cases": [
+    "01-production-storage-backend-selection",
+    "04-hybrid-path-changed-after-upgrade",
+    "06-write-and-prefetch-policy-for-p99-slo"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "01-production-storage-backend-selection": "sonnet",
+    "04-hybrid-path-changed-after-upgrade": "haiku",
+    "06-write-and-prefetch-policy-for-p99-slo": "haiku"
+  },
+  "with_skill": 0.7824,
+  "without_skill": 0.5509,
+  "without_from": "this run",
+  "baselines": {
+    "01-production-storage-backend-selection": {
+      "score": 0.2083,
+      "id": "c3b0a97ebb27",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "04-hybrid-path-changed-after-upgrade": {
+      "score": 0.7222,
+      "id": "717ea8f668d4",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "06-write-and-prefetch-policy-for-p99-slo": {
+      "score": 0.7222,
+      "id": "a44eea258392",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}

@@ -6,7 +6,7 @@ All defaults from `python/sglang/srt/server_args.py`. **The normalisation moved:
 
 | Flag | Type | Default | Effect |
 |---|---|---|---|
-| `--enable-hierarchical-cache` | flag | `False` | Required to activate any of the flags below. Mutually exclusive with `--disable-radix-cache` (asserts at `server_args.py:3825`) |
+| `--enable-hierarchical-cache` | flag | `False` | Required to activate any of the flags below. Mutually exclusive with `--disable-radix-cache` (asserts at startup) |
 | `--enable-lmcache` | flag | `False` | Use LMCache instead of HiCache. Cannot coexist with `--enable-hierarchical-cache` |
 
 ## Sizing
@@ -55,9 +55,9 @@ All defaults from `python/sglang/srt/server_args.py`. **The normalisation moved:
 | `--page-size N` | Default 1 (CUDA), 64 (MUSA). Recommended 64 for hicache + L3. DSA forces 64. SSM `no_buffer` forces 1 (incompatible with `trtllm_mha`). SSM `extra_buffer` requires `mamba_track_interval % page_size == 0` |
 | `--mem-fraction-static` | Lower (e.g. 0.85) to leave room for the L1 KV pool that L2 will mirror |
 | `--disable-radix-cache` | Mutually exclusive with `--enable-hierarchical-cache` — asserts at startup |
-| `--disaggregation-decode-enable-offload-kvcache` | Only valid when `--hicache-storage-backend` is set (server_args.py:3836) |
+| `--disaggregation-decode-enable-offload-kvcache` | Only valid when `--hicache-storage-backend` is set (asserts at startup) |
 | `--enable-cache-report --enable-metrics` | Required to see per-tier cache-hit metrics |
-| `--admin-api-key <KEY>` | Required for `POST /hicache/storage-backend/clear` (≤ v0.5.20: `/clear_hicache_storage_backend`) and recommended for `/hicache/storage-backend` PUT/DELETE (server_args.py:4890) |
+| `--admin-api-key <KEY>` | Required for `POST /hicache/storage-backend/clear` (≤ v0.5.20: `/clear_hicache_storage_backend`) and recommended for `/hicache/storage-backend` PUT/DELETE |
 | `--mamba-scheduler-strategy {extra_buffer, no_buffer}` | Required for SSM hybrid models with hicache. `extra_buffer` is the production choice |
 | `--max-mamba-cache-size N` | Required for SSM hybrid models with hicache; sizes the Mamba state pool |
 
@@ -65,7 +65,7 @@ All defaults from `python/sglang/srt/server_args.py`. **The normalisation moved:
 
 `arg_groups/hicache_hook.py::handle_hicache()` (formerly `server_args.py:_handle_hicache`) enforces compatibility, never errors, just rewrites and logs WARNING. The two rewrite rules are `resolve_layout_io_compatibility()` and `resolve_storage_layout_compatibility()`. If benchmark numbers don't match the recipe, scan the boot log for these.
 
-### Layout × IO compatibility (`_resolve_layout_io_compatibility`, server_args.py:3129-3146)
+### Layout × IO compatibility (`hicache_hook.py::resolve_layout_io_compatibility()`)
 
 ```
 page_first_direct + io=kernel    → io rewritten to direct
@@ -74,7 +74,7 @@ page_first        + io=direct    → layout rewritten to page_first_direct
 
 Log line: `"switching to {new_layout} layout for {io_backend} io backend"`.
 
-### Storage × layout compatibility (`_resolve_storage_layout_compatibility`, server_args.py:3148-3167)
+### Storage × layout compatibility (`hicache_hook.py::resolve_storage_layout_compatibility()`)
 
 Mooncake requires `page_first*`. With Mooncake + `layer_first`:
 
@@ -117,11 +117,11 @@ vendor-forked architecture, rather than for the three models above.
 
 ### Decode-side offload validation
 
-`server_args.py:3825-3843`:
+Startup validation (grep the assertion text, not a line number):
 
 - `--enable-hierarchical-cache + --disable-radix-cache` → assertion error
 - `--disaggregation-decode-enable-offload-kvcache` without `--hicache-storage-backend` → assertion error
-- (some configurations) → `enable_hierarchical_cache = False` is silently set at server_args.py:3983-3987 if a parallelism mode is incompatible
+- (some configurations) → `enable_hierarchical_cache = False` is silently set if a parallelism mode is incompatible
 
 ## Runtime attach/detach HTTP API
 

@@ -2,6 +2,18 @@
 
 Prior skill-improver runs and ceiling findings.
 
+## Resolved — 2026-12-07 (improve pass)
+
+- Mooncake called "the only" hybrid-Mamba L3 in the decision tree and
+  storage-backends.md, against 3FS support from v0.5.11; now "first".
+- Verification narration removed from the SKILL.md body (provenance stays in
+  sources.md); open bugs #39147 / #39444 moved into the open-bugs table; the
+  v0.5.14–v0.5.15 feature catalog moved to `references/architecture.md`;
+  dead `server_args.py` line citations in cli-flags.md replaced with symbols.
+- Eval case 04's root-cause assertion required the v0.5.13 hybrid path for
+  Gemma-3, which never takes it; corrected with source evidence.
+- Blind 74 -> 75; A/B comparator IMPROVED 3/3 (slight). Stop: iteration cap (6).
+
 ## Resolved — 2026-09-15 (a security floor the repo feed does not show)
 
 - **Added a v0.5.13 floor.** Two **critical** advisories cover
@@ -131,7 +143,30 @@ Prior skill-improver runs and ceiling findings.
   autoclose. The skill's decision to keep recording them as live risks was right
   and stays.
 
+## Discard guards
+
+- **Stating Gemma-2/3's code path in pitfall 4** (improve 2026-12-07, iter 3). Added
+  "with hicache they take the full-attention `HiRadixCache` path through v0.5.20,
+  and the v0.5.13 UnifiedTree switch does not change their code path" to the
+  Gemma-3 bullet. The fact holds at v0.5.12.post1 and v0.5.15.post1 (overrides set
+  `disable_hybrid_swa_memory`, `mem_cache/registry.py` routes hicache to
+  `HiRadixCache`), but case 04 fell 0.78 -> 0.67 against the old text: answers
+  stopped attributing the Gemma-3 regression to the release line. Do not re-add
+  it without also saying what else changed between those tags for full-attention
+  hicache.
+- **Reconciling cli-flags.md "RESOLVED" with SKILL.md pitfall 4** (improve
+  2026-12-07, iter 6). `references/cli-flags.md` §Hybrid SWA model handling says
+  Llama-4 / gpt-oss / Gemma-4 are resolved and not to avoid hicache for them;
+  SKILL.md pitfall 4 calls the same archs unguarded and asks for a quality eval.
+  Rewording the cli-flags header and directive to defer to pitfall 4 scored case
+  04 at 0.72 vs 0.83 for the old text. The contradiction stands: source reading settles routing (allowlisted archs go
+  through `UnifiedRadixCache` with the SWA component; only the Step3p5 predicate,
+  which at v0.5.22 also matches Step3p7, turns hybrid SWA memory off under hicache)
+  but not which directive is right; a paired hicache on/off quality eval on
+  Gemma-4 or gpt-oss decides it.
+
 ## Open
+
 
 
 

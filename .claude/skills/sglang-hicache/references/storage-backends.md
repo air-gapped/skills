@@ -20,7 +20,7 @@ Also accepted, no recipe in this skill: `sim`, `mori` (the AMD UMBP store, modul
 
 ## `mooncake`
 
-Best-supported L3 backend in 2026. Only one with shipped hybrid-Mamba support (PR [#21259](https://github.com/sgl-project/sglang/pull/21259) in v0.5.10).
+Best-supported L3 backend in 2026. First with hybrid-Mamba support (PR [#21259](https://github.com/sgl-project/sglang/pull/21259) in v0.5.10); `hf3fs` followed in v0.5.11 (PR #23241).
 
 ### Install
 

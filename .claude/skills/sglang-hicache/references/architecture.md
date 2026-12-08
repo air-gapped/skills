@@ -127,3 +127,7 @@ This overlap is what makes the L2 hit a multi-second-saver instead of a wash. Wi
 - `python/sglang/srt/server_args.py:5635-5733` — flag definitions
 - `python/sglang/srt/server_args.py:3100-3200` — `_handle_hicache` normalisation
 - `docs/advanced_features/hicache_design.md` — official design doc (read alongside this file)
+
+## HiCache features by release
+
+**v0.5.14–v0.5.15**: int8 checkpoint pool for linear-attention recurrent states in the Mamba radix cache (#28185), hybrid-pool staged H2D kernel (#28434), asymmetric pool direct-backend support (#28446), HiCache for MiMo-V2 (#27378), opt-in CP-aware LRU eviction on the `file` backend (#26670), bucketed multi-dir layout for NIXL file storage (#27672), a NIXL FILE cache cleaner (#28258), Mooncake group semantics (#26574), bulk-token-byte hash generation (#28287), and an AMD **UMBP** tiered DRAM + SSD L3 backend with a hugepage host allocator (#25377). A separate `--enable-hisparse` subsystem (hierarchical sparse attention) also landed and can target NIXL DRAM KV destinations (#27563) — distinct from HiCache, don't conflate the flags.
