@@ -7,7 +7,23 @@ but could not be applied in one atomic, score-improving iteration. Not a wishlis
 
 None.
 
-## Resolved this pass (2026-11-09)
+## Discard guards
+
+- **Rewording the SKILL.md "Rubin timing" bullet into a directive + pointer (2026-12-07):**
+  same line count, same facts, no defect fixed — Δ0 on a cold re-score. Re-propose only
+  as a cut that removes lines or moves the bullet whole into `rubin-roadmap.md`.
+
+## Resolved this pass (2026-12-07)
+
+Improve, cap reached at 6 iterations (1 discard; no ceiling mapped). Blind 78 → 79
+(baseline at fad14d1d); comparators 3/3 IMPROVED.
+- Kept: model-to-GPU sizing recipe in SKILL.md (weights, KV/token incl. MLA, KV budget, decode ceiling, startup-log check, done-when).
+- Kept: 4:2:1 FP4:FP8:FP16 derivation scoped to B100/B200 (B300 6:2:1; Rubin read from its row).
+- Kept: gpu-specs §2 bin/datasheet prose rewritten as three directives, history out (33 → 20 lines).
+- Kept: fundamentals H100 ridge 495 TF / ~148 → 989 TF dense / ~295, matching both tables.
+- Kept: two version-floor table rows re-indented into their list-item table.
+
+## Resolved — 2026-11-09
 
 Freshen at vLLM v0.33.0, every `sources.md` row probed, no exceptions; one finding per commit.
 

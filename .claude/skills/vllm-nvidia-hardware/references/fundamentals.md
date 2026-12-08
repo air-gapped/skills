@@ -16,7 +16,7 @@ LLM inference runs two fundamentally different phases:
 A recent empirical roofline study measures AI dropping ~5× from prefill to decode on
 modern GPUs, with FFN GEMMs being the dominant shifting kernel
 ([arXiv 2512.01644](https://arxiv.org/html/2512.01644v1), 2025-12). At H100 SXM5's
-495 TFLOPS FP16 / 3.35 TB/s, the ridge sits at ~148 FLOPs/byte — decode's AI≈1 is
+989 TFLOPS dense FP16 / 3.35 TB/s, the ridge sits at ~295 FLOPs/byte — decode's AI≈1 is
 nowhere near it. See also the practitioner framing in
 [Towards Data Science — "Prefill is compute-bound, decode is memory-bound"](https://towardsdatascience.com/prefill-is-compute-bound-decode-is-memory-bound-why-your-gpu-shouldnt-do-both/).
 

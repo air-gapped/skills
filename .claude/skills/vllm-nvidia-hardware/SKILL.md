@@ -35,6 +35,18 @@ Every hardware decision — FP4 vs FP8, B300's higher FLOPs with the same 8 TB/s
 - Attention backend × SM matrix, quant, KV connectors, known gotchas, release-note highlights → `references/vllm-platform-matrix.md`
 - GEMM backends (DeepGEMM vs CUTLASS, FP8 alignment, E8M0 scaling, JIT cache) → `references/gemm-backends.md`
 
+## Sizing a model onto GPUs ("can X run {model}", "which GPU for {model}")
+
+Read layer count, KV heads, head_dim and (MLA) `kv_lora_rank` / `qk_rope_head_dim` from the checkpoint's `config.json`; take HBM and bandwidth from `references/gpu-specs.md` for the exact bin.
+
+1. **Weights** = params × bytes/param: BF16 2, FP8 1, NVFP4 0.5625 (4 bit + one E4M3 scale per 16), MXFP4 0.53125 (4 bit + one E8M0 scale per 32). MoE: count every expert — all of them sit in HBM.
+2. **KV per token** = 2 × layers × KV heads × head_dim × KV bytes (FP8 KV = 1). MLA (DeepSeek-style): layers × (`kv_lora_rank` + `qk_rope_head_dim`) × KV bytes — no factor 2, no head count.
+3. **KV budget** = GPUs × HBM × `--gpu-memory-utilization` − weights − runtime overhead. Unset on v0.34.0+ it resolves to 1.0 under the extensible KV cache (the CUDA default, sized from measured memory) and 0.92 otherwise; v0.33.0 and older default to 0.92. Context tokens that fit = KV budget ÷ KV per token; divide by context length for concurrent requests.
+4. **Decode ceiling** per replica ≈ aggregate HBM bandwidth ÷ bytes read per step (weights — active experts only at batch 1, approaching all experts at large batch — plus the KV of every running sequence). Prefill is bounded by FLOPs instead.
+5. **Validate on the real server:** vLLM logs `Available KV cache memory: X GiB` and `<pool> KV cache size: N tokens, Maximum concurrency for M tokens per request: Kx` at startup — compare with step 3 before quoting capacity. The log is in GiB, datasheets in GB (279 GB = 260 GiB).
+
+Done when every figure in the answer names the SKU bin (B300 270 GB HGX vs 279 GB DGX), its TDP and the reference file it came from, and the KV fit and decode ceiling are both stated.
+
 ## The five most common operator mistakes this skill exists to prevent
 
 1. **Conflating the two B300 bins.** NVIDIA ships B300 in two bins: **DGX / GB300 Superchip = 279 GB HBM3E / 8 TB/s / 1,400 W** (launch coverage says 288 GB; size against the datasheet's 279), and **HGX B300 NVL8 SXM6 (OEM baseboards) = 270 GB / 7.7 TB/s / 1,100 W**. Dell PowerEdge XE9780/XE9780L/XE9780LAP/XE9785/XE9785L all carry the **HGX NVL8 bin** — identify it by the **1,100 W** TDP, never by the memory figure: Dell's spec sheet prints "288 GB" for it (and for XE9712), NVIDIA's datasheet says 270 GB (279 GB for the GB300 bin). Size against NVIDIA's figures. Getting this wrong puts the 8-GPU TDP budget off by 2.4 kW and the per-GPU HBM off by 9 GB. `references/gpu-specs.md` §2 has both rows.
@@ -67,8 +79,8 @@ Every hardware decision — FP4 vs FP8, B300's higher FLOPs with the same 8 TB/s
   | B300/GB300 (SM 10.3) | v0.19 | no first-class SM103 support |
   | NVFP4, multi-GPU, Gemma/Qwen-style RMSNorm | v0.25.1 | repeated `!!!!!` from the fused allreduce+RMSNorm+quant path |
   | NVFP4/MXFP4 MoE + expert parallelism, CUTLASS MoE backend | v0.32.0 | `expert_map` ignored, wrong local experts, ~0% GSM8K (#59042) |
-| NVFP4 MoE on SM100/SM103 with a hidden size the TRTLLM MoE pads (2688 → 2816), default `flashinfer_trtllm` backend | v0.33.0 | fluent but wrong text under torch.compile (#52308); `--enforce-eager` or `--moe-backend flashinfer_cutlass` avoids it |
-| NVFP4/MXFP4 compressed-tensors checkpoint at a TP where a `down_proj`/`o_proj`/expert `w2` input width ÷ TP is not a multiple of 16 (NVFP4) or 32 (MXFP4) | none — unfixed through v0.34.0 | loads clean, ranks read other groups' block scales (#66211). Pick a TP that divides evenly |
+  | NVFP4 MoE on SM100/SM103 with a hidden size the TRTLLM MoE pads (2688 → 2816), default `flashinfer_trtllm` backend | v0.33.0 | fluent but wrong text under torch.compile (#52308); `--enforce-eager` or `--moe-backend flashinfer_cutlass` avoids it |
+  | NVFP4/MXFP4 compressed-tensors checkpoint at a TP where a `down_proj`/`o_proj`/expert `w2` input width ÷ TP is not a multiple of 16 (NVFP4) or 32 (MXFP4) | none — unfixed through v0.34.0 | loads clean, ranks read other groups' block scales (#66211). Pick a TP that divides evenly |
 
 - 270 GB (HGX bin) or 279 GB (DGX bin) HBM per B300 often removes the *need* for KV offload on 70B-scale models. LMCache still earns its keep for 1M+ context and heavy prefix reuse.
 - **Crossing v0.27.0, v0.32.0 or v0.33.0 is an environment change:** torch, NCCL,

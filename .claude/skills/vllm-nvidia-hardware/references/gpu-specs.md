@@ -39,40 +39,29 @@ Primary sources:
 | **B300 — DGX / GB300 Superchip bin** | 2 chiplets (160 SMs, 208B transistors) | **279 GB HBM3E** (12-Hi; see note) | 8 TB/s | 2,500 TF | 5,000 TF | **15,000 TF** | 1.8 TB/s | **1,400 W** | NVIDIA reference, DGX B300, GB300 Superchip. +67% FP4 vs B200 |
 | **B300 — HGX NVL8 SXM6 (OEM bin)** | 2 chiplets | **270 GB HBM3E** | **7.7 TB/s** | 2,250 TF | 4,500 TF | **14,000 TF** | 1.8 TB/s | **1,100 W** | Lower-TDP HGX 8-way SKU shipped by Dell (XE9780/XE9780L/XE9785/XE9785L), Supermicro, Lenovo. **9 GB less HBM, 0.3 TB/s less bandwidth and 300 W less TDP than the DGX-bin** |
 
-**The bin split matters.** Without it, 8-GPU TDP math is off by 2.4 kW. When the
-operator refers to B300 in a Dell / Supermicro / Lenovo HGX box, default to the
-**270 GB / 1,100 W / 7.7 TB/s HGX NVL8** bin. When citing NVIDIA marketing numbers
-("288 GB B300", "15 PFLOPS FP4"), those are the DGX / Superchip bin.
+**Default the bin by chassis, confirm it by TDP.** A B300 in a Dell / Supermicro /
+Lenovo HGX box is the **270 GB / 7.7 TB/s / 1,100 W** HGX NVL8 bin; DGX B300 and the
+GB300 Superchip are the **279 GB / 8 TB/s / 1,400 W** bin. Never tell them apart by a
+memory figure: Dell's XE spec sheet prints **288 GB / 1,100 W** for HGX B300 NVL8 (its
+earlier revisions printed 270 GB). The wrong bin puts 8-GPU TDP math off by 2.4 kW.
 
-**Tell the bins apart by TDP (1,100 W vs 1,400 W), not by a "288 GB" on an OEM
-sheet.** Dell's XE spec sheet prints **288 GB / 1,100 W** for HGX B300 NVL8 (its
-earlier revisions printed 270 GB) while NVIDIA's datasheet says 270 GB / 7.7 TB/s.
-Report both figures with their source and size against 270 GB.
+**Size against 279 GB (GB300) and 270 GB (HGX), never 288.** NVIDIA's Blackwell Ultra
+datasheet gives 279 and 270; "288 GB" comes from launch coverage and raw 12-Hi stack
+arithmetic (raw vs usable is the likely reconciliation, not a datasheet statement).
+When an OEM sheet or article prints 288, quote it with its source beside NVIDIA's
+figure. The gap is 9 GB per GPU, 648 GB per NVL72 rack; 72 × 279 GB = 20.1 TB matches
+the datasheet's "> 20 TB of HBM3E".
 
-**The dense FLOPS above are NVIDIA's, not a halving of FP4.** Its datasheet marks
-each row with one of two footnotes — *"Specification in Sparse | Dense"* for FP4, and
-*"Specification in sparse. Dense is 1/2 sparse spec shown."* for the rest. Applying
-them to the GB300 column gives **FP4 15, FP8 5, FP16 2.5 PFLOPS** dense, and to the
-HGX column **14 / 4.5 / 2.25**. This skill previously carried 7,500 and 3,750 TF,
-derived by halving from FP4 on the usual two-times-per-step assumption. **Blackwell
-Ultra breaks that cadence** — it is the "1.5x more AI compute FLOPS" the datasheet
-advertises, and it lands entirely on FP4, making FP4 three times FP8 rather than
-twice. Anything sized on the old ratio overstates FP8 and BF16 throughput by 50%.
+**Read dense FLOPS from the datasheet, never by halving FP4.** NVIDIA footnotes FP4 as
+*"Sparse | Dense"* and the other formats as sparse-only (*"Dense is 1/2 sparse spec
+shown"*); applied, the GB300 bin is **FP4 15, FP8 5, FP16 2.5 PFLOPS** dense and the
+HGX bin **14 / 4.5 / 2.25**. Blackwell Ultra's "1.5x more AI compute" lands entirely on
+FP4: sizing B300 FP8 or BF16 on the B200 two-to-one cadence overstates it by 50%.
 
-**Size against 279 GB, not 288.** NVIDIA's own Blackwell Ultra datasheet — read
-2026-09-15, the primary source this skill had recorded as unreachable — states
-**279 GB HBM3E | 8 TB/s** for GB300 NVL72 and **270 GB HBM3E | 7.7 TB/s** for HGX
-B300, with max TDP 1,400 W and 1,100 W respectively. **The string "288" does not
-appear anywhere in that document.** The 288 figure here comes from launch coverage
-and matches raw 12-Hi stack arithmetic, so the likeliest reconciliation is raw versus
-usable capacity — but that is inference, not something the datasheet states. For any
-sizing decision use the datasheet number: the gap is 9 GB per GPU, 648 GB across an
-NVL72 rack, and 72 x 279 GB = 20.1 TB agrees with the datasheet's own
-"> 20 TB of HBM3E" rack figure. The HGX bin's 270 GB and 1,100 W are NVIDIA's spec,
-not a Dell-specific bin.
-
-**Compute-format ratio** is 4:2:1 FP4:FP8:FP16 dense — if only one column is cited,
-derive the others.
+**Compute-format ratio** is 4:2:1 FP4:FP8:FP16 dense on B100/B200 only — derive a
+missing column there. Blackwell Ultra is 6:2:1 (GB300 bin) and roughly 6.2:2:1 (HGX bin),
+and Rubin R100 is neither (35 / 17.5 / 4 PFLOPS dense): read every B300 and Rubin column
+from its datasheet row, never derive it from FP4.
 
 ## 3. Blackwell superchips and rack products
 
