@@ -25,7 +25,7 @@ when_to_use: |-
 | Routing / load balancing across pods | `references/routing.md` (GAIE, Agent Router (formerly Envoy AI Gateway), Istio, production-stack router, semantic-router) |
 | Air-gapped k8s or OCP | `references/openshift.md` §air-gapped + `vllm-configuration` skill for HF mirror |
 | Autoscaling (KEDA on `vllm:num_requests_waiting`, HPA, scale-to-zero) | `references/autoscaling.md` |
-| Bumping the image tag | `references/upgrading.md` (manifest-affecting changes v0.28.0–v0.34.0) |
+| Bumping the image tag | `references/upgrading.md` (manifest-affecting changes v0.28.0–v0.35.0) |
 | Upstream source path (k8s/Docker/LWS docs, example chart, launchers, `vllm/envs.py`, Dockerfiles) | `references/ecosystem.md` §vLLM in-repo deployment artifacts |
 
 ## The three load-bearing facts
@@ -131,9 +131,9 @@ The script validates pod health, `/health`, `/v1/models`, `/dev/shm` sizing, `/m
 
 ## Upgrading the image tag
 
-Current release: **v0.34.0** (2026-11-16). Write `vllm/vllm-openai:v0.34.0` (or the tag the operator runs) into every command and manifest, never `:latest` or a `<tag>` placeholder.
+Current release: **v0.35.0** (2026-12-08). Write `vllm/vllm-openai:v0.35.0` (or the tag the operator runs) into every command and manifest, never `:latest` or a `<tag>` placeholder.
 
-Before bumping the image tag, read `references/upgrading.md`: the v0.28.0–v0.34.0
+Before bumping the image tag, read `references/upgrading.md`: the v0.28.0–v0.35.0
 changes that alter a manifest or its rollout (`--gpu-memory-utilization` now best left
 unset, block size 64, a removed env var that fails or does nothing, CORS closed by
 default, deprecated `python -m` entrypoints, a YaRN `--max-model-len` that must be

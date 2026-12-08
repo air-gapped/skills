@@ -216,6 +216,7 @@ implications:
   engine's `--master-port`. On v0.30.x, PP and DP are rejected at daemon launch.
   `--enable-eplb` is rejected by daemon and engine (`does not support EPLB`) —
   drop one of the two.
+- `vllm preload --weight-cache-backend vmm_ipc` (v0.35.0; default `torch_ipc`) shares weights through CUDA/HIP VMM allocations and POSIX file descriptors.
 - `--weight-cache-health-port <p>` exposes `/health` (200 once every daemon is
   loaded, 503 otherwise; off by default) — gate the engine start on it (#58552).
 - From v0.32.0 the engine charges daemon-held weights against its
@@ -264,7 +265,7 @@ The flags an operator most often asks about when cross-checking a manifest's `ar
   GPU limits, and nodeSelector agree.
   - **DeepEPv2 is an image-only capability.** The `vllm/vllm-openai` image pins the
     NCCL DeepEPv2 needs: ≥ 2.30.4 for the GIN backend (2.30.7 from v0.27.0, #45321),
-    ≥ 2.31 for DeepEPv2 over EFA (`ARG NCCL_VERSION=2.31.2` at v0.34.0).
+    ≥ 2.31 for DeepEPv2 over EFA (`ARG NCCL_VERSION=2.31.2` at v0.35.0).
     The PyPI wheel is unchanged because DeepEP is not shipped in it — a pip-installed
     vLLM in a custom image does not get DeepEPv2 by bumping the version alone.
   - **DP+EP on an external load balancer can hang the whole cluster.** When one DP rank
@@ -276,7 +277,7 @@ The flags an operator most often asks about when cross-checking a manifest's `ar
 ## Custom tool/reasoning parser via ConfigMap
 
 Custom parser plugins ship as a single `.py` the server loads at boot — the pod-layer
-wiring is a ConfigMap mount plus one flag (`--tool-parser-plugin`, `vllm/entrypoints/common/cli_args.py:134`,
+wiring is a ConfigMap mount plus one flag (`--tool-parser-plugin`, `vllm/entrypoints/common/cli_args.py`,
 `docs/features/tool_calling.md`):
 
 ```yaml
@@ -343,6 +344,7 @@ Cleaner than `initialDelaySeconds: 600`. Available since k8s 1.20, stable since 
 | Endpoint | Returns | Source |
 |---|---|---|
 | `/health` | 200 healthy, 503 `EngineDeadError` | `vllm/entrypoints/serve/instrumentator/health.py:22-33` |
+| `/health_generate` (v0.35.0) | 200 when every engine rank can run the model; 503 with a JSON `reason` for a dead, sleeping or probe-timed-out rank. Idle ranks run a forward probe, `?timeout_s=` (default 20) bounds the wait. A readiness option; keep liveness on `/health` | same file |
 | `/v1/models` | Lists served model names | OpenAI-compatible router |
 | `/metrics` | Prometheus text (see `vllm-observability` skill) | ditto |
 | `/ping` | Alias for `/health` |   |
@@ -353,14 +355,14 @@ Don't probe `/v1/models` — it is a router endpoint that requires the engine fu
 ## Image tag discipline
 
 - Never `:latest` — every vLLM release is a breaking change in some dimension.
-- Use the SemVer tag (`v0.34.0`) and bump deliberately.
+- Use the SemVer tag (`v0.35.0`) and bump deliberately.
 - Pin by digest (`@sha256:...`) for reproducibility + image-signature gate (cosign verify).
-- Suffixes from v0.34.0: none = CUDA 13.0 on Ubuntu 24.04 with the AWS EFA userspace
+- Suffixes from v0.34.0: none = CUDA 13.2 (13.0 up to v0.34.0) and Python 3.14 (3.12 up to v0.34.0) on Ubuntu 24.04 with the AWS EFA userspace
   already installed; `-efa` = adds DeepEP built for EFA and routes NCCL over EFA by
   default (`NCCL_NET_PLUGIN=ofi`), for EFA-enabled EC2 — on a non-EFA host override with
   `-e NCCL_NET_PLUGIN= -e NCCL_TUNER_PLUGIN=`; `-x86_64-zstd` = zstd layers (≈7.9 GB vs
   10.0 GB for `-x86_64`; the runtime must support zstd). Every tag also exists as
-  `vllm/vllm:<tag>`; ROCm is `vllm/vllm-openai-rocm:<tag>` (`vllm/vllm:<tag>-rocm`).
+  `vllm/vllm:<tag>`; ROCm is `vllm/vllm-openai-rocm:<tag>` (`vllm/vllm:<tag>-rocm`, ROCm 10.1 from v0.35.0); `vllm/vllm-rocm` and `vllm/vllm-xpu` are further short aliases.
 - No CUDA 12.9 image from v0.33.0 and no `-rocm72` image from v0.34.0: `references/upgrading.md`.
 - Red Hat image tags are independently versioned and trail upstream: `rhaii/vllm-cuda-rhel9:3.5.1` is upstream `v0.24.0`, `rhaii/vllm-cuda-rhel9:3.4.1` is `v0.18.0`, `rhaiis/vllm-cuda-rhel9:3.3.0` is `v0.13.0`.
 

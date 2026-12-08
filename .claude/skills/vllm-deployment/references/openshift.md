@@ -48,7 +48,7 @@ For OpenShift-only teams: also read `references/pod-shape.md`, `references/multi
 | 3.2.5 | v0.11.2 |
 | 3.2.3, 3.2.4 | v0.11.0 |
 
-Pin the exact tag; roll forward with its release notes. The Red Hat image trails upstream by many minors (v0.24.0 in 3.5.1 against upstream v0.34.0), so any flag, default or fix this skill dates to a later upstream release is absent from it — check the mapped version before writing serve args, and read the release notes for each tag rather than assuming it tracks upstream.
+Pin the exact tag; roll forward with its release notes. The Red Hat image trails upstream by many minors (v0.24.0 in 3.5.1 against upstream v0.35.0), so any flag, default or fix this skill dates to a later upstream release is absent from it — check the mapped version before writing serve args, and read the release notes for each tag rather than assuming it tracks upstream.
 
 ## RHOAI — Red Hat OpenShift AI model serving
 

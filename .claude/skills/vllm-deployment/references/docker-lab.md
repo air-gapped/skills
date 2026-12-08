@@ -228,20 +228,20 @@ Useful for developing Grafana dashboards before handing off to k8s. See `vllm-ob
 
 ## Building a custom image
 
-Dockerfiles under `docker/` in the repo (v0.34.0):
+Dockerfiles under `docker/` in the repo (v0.35.0):
 
 | File | Purpose |
 |---|---|
-| `Dockerfile` | Main CUDA (build base `pytorch/manylinux2_28-builder:cuda13.0`, runtime `nvidia/cuda:13.0.3-base-ubuntu24.04`); targets `vllm-openai`, `vllm-openai-nonroot`, `vllm-sagemaker` |
+| `Dockerfile` | Main CUDA (build base `pytorch/manylinux2_28-builder:cuda13.2`, runtime `nvidia/cuda:13.2.1-base-ubuntu24.04`); targets `vllm-openai`, `vllm-openai-nonroot`, `vllm-sagemaker` |
 | `Dockerfile.efa` | DeepEP-for-EFA layer; needs a base built with `INSTALL_KV_CONNECTORS=true` (that build installs the EFA userspace; the published images have it) |
-| `Dockerfile.rocm` / `Dockerfile.rocm_base` | AMD ROCm 10.0 only, built with `docker-bake-rocm.hcl` |
+| `Dockerfile.rocm` / `Dockerfile.rocm_base` | AMD ROCm 10.1 only (Python 3.14), built with `docker-bake-rocm.hcl` |
 | `Dockerfile.cpu`, `Dockerfile.zen` | CPU-only; AMD Zen |
-| `Dockerfile.xpu` | Intel XPU |
+| `Dockerfile.xpu` | Intel XPU, built with `docker-bake-xpu.hcl` |
 | `Dockerfile.ppc64le`, `Dockerfile.s390x` | Non-x86 |
 | `docker-bake.hcl` | buildx bake |
 | `tools/generate_versions_json.py` → `docker/versions.json` | Version source of truth |
 
-Build args worth knowing: `CUDA_VERSION=13.0.3`, `PYTHON_VERSION=3.12`, `UBUNTU_VERSION=24.04`, `NCCL_VERSION=2.31.2`, `PIP_INDEX_URL`, `UV_INDEX_URL` (private mirror support).
+Build args worth knowing: `CUDA_VERSION=13.2.1`, `PYTHON_VERSION=3.14`, `UBUNTU_VERSION=24.04`, `NCCL_VERSION=2.31.2`, `PIP_INDEX_URL`, `UV_INDEX_URL` (private mirror support).
 
 ## Common single-node pitfalls
 
