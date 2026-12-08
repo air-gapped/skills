@@ -29,6 +29,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 GEN = (
@@ -436,8 +437,19 @@ def edges_harvester_rancher(harvester_lines):
     out = {}
     for ln in harvester_lines:
         url = f"https://www.suse.com/suse-harvester/support-matrix/all-supported-versions/harvester-v{ln.replace('.', '-')}-x/"
+        rows = []
         try:
-            rows = html_table_after(http(url), 'id="harvester-rancher-support-matrix"')
+            for attempt in range(5):
+                rows = html_table_after(
+                    http(url), 'id="harvester-rancher-support-matrix"'
+                )
+                if rows:
+                    break
+                time.sleep(
+                    4 * (attempt + 1)
+                )  # SUSE answers 202 with an empty body when throttling
+            if not rows:
+                raise OSError(f"GET {url}: no support-matrix table in the response")
         except OSError as e:
             out[ln] = {"error": str(e)}
             continue

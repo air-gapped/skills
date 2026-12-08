@@ -259,6 +259,8 @@ with an empty body: never count either as community.
   outranks the prose; the prose owns breaking changes, upgrade order and CRD migrations.
 - **Freshen (online):** run `sync --check` first. Each drift line is a work item: update the
   matching `compat/<c>.md` section, then run `sync` and commit `generated.json` with the prose.
+  A `harvester_rancher` line that drifts to `[]` or `{error}` is a failed read of the SUSE page (it
+  answers HTTP 202 with an empty body when throttled): re-run `sync`, never apply it.
 - A `WARN … no machine-read k8s window` line means read `compat/<c>.md` for that line;
   never treat it as supported. Traefik, Harbor, Tetragon, Zalando, OpenEBS, Mimir and Ceph
   windows live only in the prose.

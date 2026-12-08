@@ -6,10 +6,10 @@
 - **Truth source type:** `published_matrix`
 - **Axis type:** `multi` (axis 1: k8s / OpenShift; axis 2: managed Elastic Stack range)
 - **min_tracked_version:** 2.16
-- **Last sifted:** 2026-11-25 (release list to v3.5.0 — no newer tag; v3.4.1 notes; matrix CSV re-read; docs-content tab; open ECK bug list). Earlier: 2026-10-12 (breaking changes 3.4/3.5, upgrade path from 2.x, restart pacing)
+- **Last sifted:** 2026-12-07 (v3.6.0 release body, `docs/release-notes/*` and `Chart.yaml` at v3.6.0, `supported_versions.go` v3.5.0 = v3.6.0, matrix CSV re-read, open bug list). Earlier 2026-11-25 (release list to v3.5.0; v3.4.1 notes; docs-content tab). Earlier: 2026-10-12 (breaking changes 3.4/3.5, upgrade path from 2.x, restart pacing)
 - **CORRECTION — the probe method was broken and the inferences it produced were wrong.** This file recorded that `support/matrix` "does NOT cover ECK — verified empty", and so fell back to probing per-minor guide pages and *inferring* windows from which ones 404. Both halves failed. The matrix does cover ECK (above). And the 404 rule no longer discriminates: probed today, **2.14, 3.1, 3.3, 3.4 and 3.5 all 404 while 2.16 and 3.0 still serve** — it is not an old-vs-new split, so a 404 carries no information at all.
 - **Four inferred values were wrong**, now replaced with published ones: 3.2.x k8s **1.30–1.34** (was inferred 1.29–1.34) and OpenShift **4.15–4.20** (was 4.14–4.19); 3.4.x k8s **1.31–1.36** (was 1.31–1.35) and OpenShift **4.16–4.22** (was 4.16–4.20). The 3.0.0 release date was also wrong: **2025-04-15**, not 2025-04-22. Unlike a stale number, a wrong inference never ages into correctness — it had to be read off the source to be caught.
-- **Published matrix, CSV read 2026-11-25 (unchanged from 2026-10-27)** (release ceiling **v3.5.0**, 2026-08-04, `isLatest`):
+- **Published matrix, CSV read 2026-12-07 (3.6.x row added; rows 2.16–3.5 unchanged)** (release ceiling **v3.6.0**, 2026-12-07, `isLatest`):
 
   | ECK line | Released | Kubernetes | OpenShift |
   |---|---|---|---|
@@ -20,7 +20,8 @@
   | 3.3.x | 2026-02-03 | 1.31–1.35 | 4.16–4.20 |
   | 3.4.x | 2026-05-05 | **1.31–1.36** | **4.16–4.22** |
   | 3.5.x | 2026-07-28 | **1.32–1.36** | 4.16–4.22 |
-- **Last release-verified:** 2026-11-25 — `gh release list`: v3.5.0 (2026-08-04, `isLatest`) still newest; v3.4.1 (2026-06-22) newest 3.4 patch. Earlier 2026-09-24 — 3.5.0 confirmed via `gh api repos/elastic/cloud-on-k8s/releases/tags/v3.5.0` (published 2026-08-04, matches `generated.json`); ranges and breaking-change signal now sifted into `## 3.5.0` below.
+  | 3.6.x | 2026-12-07 | **1.32–1.37** | 4.16–4.22 |
+- **Last release-verified:** 2026-12-07 — `gh release list`: v3.6.0 (2026-12-07, `isLatest`); v3.5.0 (2026-08-04) and v3.4.1 (2026-06-22) newest of their lines. Earlier 2026-11-25 — v3.5.0 newest. Earlier 2026-09-24 — 3.5.0 confirmed via `gh api repos/elastic/cloud-on-k8s/releases/tags/v3.5.0` (published 2026-08-04, matches `generated.json`); ranges and breaking-change signal now sifted into `## 3.5.0` below.
 
 Notes on sources:
 
@@ -28,6 +29,18 @@ Notes on sources:
 - The k8s/OpenShift/Helm floors for **3.1, 3.0, and 2.16 are matrix-grounded** off the still-reachable per-version pages: 2.16 / 3.0 versioned `…/cloud-on-k8s/<ver>/k8s-supported.html` resolve directly, and the *current* page still tabulates a per-minor row for 3.1/3.2 (3.1's Stack column is collapsed there, so 3.1's Stack range is carried from the 3.2 row — same pre-3.3 shape). Only the 3.2.0 floors remain inferred (its versioned page 404s). The 3.1 versioned URL also 404s but its row survives on the current page.
 - The Helm `Chart.yaml` `kubeVersion` is permissive (`>=1.21.0-0`) across all 3.x minors — **do not trust it**, it admits k8s minors the docs page excludes. Use the docs page.
 - ~~`support/matrix` is Stack-only and does not surface ECK at all~~ — **false, retracted 2026-09-15.** See the corrected primary-source note above; it has carried the full ECK history throughout.
+
+## 3.6.0 — 2026-12-07
+
+- **k8s floor:** 1.32 – 1.37 — adds k8s 1.37, keeps the 3.5 floor (matrix CSV; the v3.6.0 e2e kind matrix gained 1.37, #9782).
+- **OpenShift:** 4.16 – 4.22 per the matrix CSV (same as 3.4.x / 3.5.x); the docs page's 3.6 tab additionally lists `5.0` — the CSV does not, so cite 4.16–4.22 for a verdict and mark 5.0 as docs-page-only.
+- **Helm floor:** chart `kubeVersion: ">=1.21.0-0"` (permissive, not the support window). Charts are now also published as signed OCI artifacts at `docker.elastic.co/eck-charts` (`oci://` URL, no repo add).
+- **Elastic Stack range:** unchanged from 3.5 (`supported_versions.go` identical at v3.5.0 and v3.6.0).
+- **Breaking:** none listed in `breaking-changes.md` at v3.6.0. The upgrade **removes the leaked `eck.k8s.elastic.co/watched` label** (fix #9787, closed #9786), which rolls every Elasticsearch and Kibana pod once more for a cluster that came through 3.5.0; a cluster hopping from ≤ 3.4.x never carried the label.
+- **Helm 4 + Server-Side Apply:** the operator now writes its own state (association config, cluster UUID, finalizers) with scoped patches. If Helm 4 applies your Elastic Stack resources with SSA, run the usual `helm upgrade` once with `--force-conflicts` after the operator upgrade; with an `ElasticsearchAutoscaler`, first remove the fields it manages (`count`, `resources` of its NodeSets) from your manifests.
+- **New, opt-in:** `--enforce-rbac-on-refs` now also checks every cross-namespace association (values `false` / `true` / `all`; `true` becomes an alias for `all` in a future release); Kibana `spec.backgroundTasks` (separate task-manager pool, Kibana ≥ 8.16 + **Enterprise**); Elasticsearch PKI client-cert auth `spec.auth.pki.enabled` (ES ≥ 9.6.0 + **Enterprise**); Logstash `pipelinesRef` accepts a ConfigMap, and Logstash ≥ 9.5.0 gets `ssl.reload.automatic: true` by default unless you set `ssl.reload.automatic`, `config.reload.automatic` or `xpack.management.enabled`.
+- **Operator probes:** the operator pod gains startup, readiness and liveness probes (ready only after the informer cache syncs).
+- **Open issue (2026-12-04, no fix tag):** #9948 — default operator limits (`1Gi`) OOMKill during `StackConfigPolicy` reconciliation on an Elasticsearch cluster with a very large cluster state; reported on 3.5.0.
 
 ## 3.5.0 — 2026-08-04
 
@@ -207,7 +220,7 @@ Notes on sources:
   - 2.16.1's only substantive change over 2.16.0 is the k8s window bump to 1.27–1.32 (#8403); functionally a compat/patch release. Run 2.16.1, not 2.16.0, on any cluster at k8s 1.31/1.32.
   - `controller-runtime` ~v0.19.x; k8s client-go ~v0.31/0.32 baked in (consistent with the 1.32 ceiling).
 
-## Operator-upgrade impact ledger (sifted 2026-11-25, through 3.5.0)
+## Operator-upgrade impact ledger (sifted 2026-12-07, through 3.6.0)
 
 **How to use.** For an operator hop *from* → *to*, take every row whose **Ver** satisfies *from* < Ver ≤ *to*. A skipped release still applies: its restarts, behaviour changes and known issues all land in the one hop (Elastic: "Stepping over one of these versions … still triggers a rolling restart"). Rows describe what the **operator upgrade** does to already-running workloads, plus behaviour that changes afterwards. Version support windows and new opt-in features live in the per-version sections above.
 
@@ -243,11 +256,15 @@ Notes on sources:
 | 3.4.0 | known-issue | Logstash ignores `set-default-security-context` → rejected under an OpenShift `anyuid` SCC. **Fixed in 3.5.0** | Skip 3.4.x on OpenShift with Logstash | known-issues 3.4.x, #9550 |
 | 3.5.0 | restart | **Fleet Server** pods roll | Plan the roll | breaking 3.5.0 |
 | 3.5.0 | restart | **All Elasticsearch and Kibana pods** roll: the operator-internal `eck.k8s.elastic.co/watched: "true"` label leaks into their StatefulSet / Deployment pod templates (bug; label is harmless, `--restrict-watched-resources` stays off by default) | Pace the roll with the pause annotation (§ Cross-cutting); budget a second roll when the fix lands | breaking 3.5.0, issue #9786 |
-| 3.5.0 | known-issue | The leaked `watched` label is removed in **ECK 3.6.0** (not yet released at 2026-11-25), which rolls all Elasticsearch and Kibana pods once more | Going 3.5.0 → 3.6.0 costs a second ES + Kibana restart | known-issues 3.5.0, #9786 |
+| 3.5.0 | known-issue | The leaked `watched` label is removed in **ECK 3.6.0** (released 2026-12-07, #9787), which rolls all Elasticsearch and Kibana pods once more | Going 3.5.0 → 3.6.0 costs a second ES + Kibana restart | known-issues 3.5.0, #9786 |
 | 3.5.0 | behaviour | Kibana readiness probe uses the status API | Pods may take longer to report Ready | index #9468 |
 | 3.5.0 | behaviour | `FLEET_SERVER_SERVICE_TOKEN` moves from a pod env var to a Secret | Nothing; security fix | index #9626 |
 | 3.5.0 | behaviour | Operator cache scoped to ECK-labelled workload resources; opt-in `--restrict-watched-resources` | Lower operator memory | index #9339 #9359 |
 | 3.5.0 | deprecation | `eck.k8s.elastic.co/managed` annotation → use `pause-orchestration` | Replace in runbooks/scripts | deprecations 3.5.0 |
+| 3.6.0 | restart | The `watched` label leaves the Elasticsearch and Kibana pod templates (only restarts clusters that carried it, i.e. came through 3.5.0) | Plan the roll; pace per Elastic's upgrade guide | #9787 |
+| 3.6.0 | behaviour | Helm 4 applies with Server-Side Apply by default; operator now patches only its own fields | Run `helm upgrade --force-conflicts` once after the operator upgrade if Helm 4 SSA owns the stack resources; strip autoscaler-managed fields first | v3.6.0 notes |
+| 3.6.0 | behaviour | `--enforce-rbac-on-refs=true` now checks every cross-namespace association (warning event for non-Elasticsearch refs); `all` removes failing ones | Review cross-namespace refs if the flag is set | v3.6.0 notes |
+| 3.6.0 | known-issue | Operator `1Gi` default limit OOMKills in `StackConfigPolicy` reconcile on huge Elasticsearch cluster state (open, reported on 3.5.0) | Raise operator memory limit if you use `StackConfigPolicy` on a very large cluster | #9948 |
 
 **Restart-trigger list** (Elastic's upgrade page, read 2026-10-12): 1.6, 1.9, 2.0, 2.1, 2.2, 2.4, 2.5, 2.6, 2.7, 2.8, 2.14, 3.1¹, 3.2¹, 3.4², plus 3.5 (Fleet Server, and Elasticsearch + Kibana via the leaked `watched` label, from breaking-changes). ¹ stack monitoring only · ² nearly every workload.
 
@@ -346,15 +363,15 @@ Practical reading for an upgrade verdict:
 - **The constraint is Stack-side EOL, not ECK.** All three ES minors are out of Elastic maintenance/support today (2026-06). Running them under a current operator works, but they receive no security patches — treat them as migration *sources*, not targets. ECK does not block reconciling an EOL Stack; it just manages whatever you declare.
 - **9.x interplay (only if these are migration sources toward 9.x):** the operator must be at **3.0+**. Elastic's path rule (corrected 2026-10-12 — this row said "stage at 8.18", which only reaches **9.0**): to reach **9.0.x** start from **8.18.x**; to reach **9.1 or later** start from **8.19.x**. 9.0 is past EOL, so in practice the staging minor is **8.19**. 8.8/8.14/8.17 cannot jump straight to 9.x.
 
-### Where to take them — supported targets and upgrade paths (sifted 2026-10-12)
+### Where to take them — supported targets and upgrade paths (sifted 2026-12-07)
 
-ECK 3.3+ manages Elasticsearch/Kibana **8.x and 9.x**, so the operator never limits the choice; Elastic's support window and upgrade-path rules do. Lines still in maintenance on 2026-10-12 (endoflife.date API, cross-checked with the 8.19 date on `elastic.co/support/eol`):
+ECK 3.3+ manages Elasticsearch/Kibana **8.x and 9.x**, so the operator never limits the choice; Elastic's support window and upgrade-path rules do. Lines still in maintenance on 2026-12-07 (endoflife.date API; 8.19 date also on `elastic.co/support/eol`):
 
-| Line | Latest patch (2026-10-12) | End of maintenance |
+| Line | Latest patch (2026-12-07) | End of maintenance |
 |---|---|---|
-| **8.19** (final 8.x) | 8.19.23 | **2027-07-15** — longer than the N+2 rule gives; it is the 8.x long-support line |
-| **9.4** | 9.4.8 | N+2 — when 9.6 GAs |
-| **9.5** (current) | 9.5.5 | N+2 — when 9.7 GAs |
+| **8.19** (final 8.x) | 8.19.26 | **2027-07-15** — longer than the N+2 rule gives; it is the 8.x long-support line |
+| **9.4** | 9.4.10 | N+2 — when 9.6 GAs |
+| **9.5** (current) | 9.5.7 | N+2 — when 9.7 GAs |
 
 Every other minor is EOL (9.0–9.3, 8.18 and older). Re-derive the patch numbers before citing them (House Rule #8); they move monthly.
 

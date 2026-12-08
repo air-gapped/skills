@@ -1,6 +1,6 @@
 # sources.md — URL index for freshen
 
-Freshened: 2026-12-07 (exceptions: 1 row, noted inline) — every row probed across all 20 components; `compat.py sync` applied 126 drift items (Rancher 2.16.0 GA, RKE2 2026-12-02 patches, Argo CD, GitLab chart, Mimir chart 6.2.3, Cilium/Harvester pre-releases).
+Freshened: 2026-12-07 — every row probed across all 20 components; `compat.py sync` applied ECK 3.6.0 and Traefik v3.8.1 / v3.7.21 / v2.11.65; Harvester–Rancher edges re-read from the SUSE per-line pages 1.5–1.9 (retry added to `compat.py`: the pages answer HTTP 202 with an empty body when throttled).
 
 One row per component. Each row carries the canonical source URL freshen
 probes, optional pin notes, and the `Last verified:` stamp.
@@ -172,7 +172,9 @@ Grounding for the 2026-09-24 compat/*.md sifts:
 **eck**
 - https://github.com/elastic/cloud-on-k8s/releases/tag/v3.5.0 — ECK 3.5.0 release notes (deprecations, mTLS scope, Fleet token fix)
 - https://github.com/elastic/cloud-on-k8s/pull/9346 — 3.5.0 spec.resources shorthand is additive, no CRD migration
-- https://github.com/elastic/cloud-on-k8s/issues/9786 — 3.5.0 leaked `watched` label rolls all ES and Kibana pods; fixed in 3.6.0. Last verified 2026-12-07
+- https://github.com/elastic/cloud-on-k8s/issues/9786 — 3.5.0 leaked `watched` label rolls all ES and Kibana pods; fixed by PR #9787 in 3.6.0 (second roll on 3.5.0 → 3.6.0). Last verified 2026-12-07
+- https://github.com/elastic/cloud-on-k8s/releases/tag/v3.6.0 — ECK 3.6.0 (2026-12-07): Helm 4 SSA `--force-conflicts`, `--enforce-rbac-on-refs=all`, OCI charts, operator probes, Kibana `backgroundTasks`, ES PKI auth. Last verified 2026-12-07
+- https://github.com/elastic/cloud-on-k8s/issues/9948 — open: operator OOMKill in `StackConfigPolicy` reconcile on a large cluster state. Last verified 2026-12-07
 **kyverno**
 - https://github.com/kyverno/kyverno/releases/tag/v1.19.0 — 1.19.0 changelog
 - https://github.com/kyverno/kyverno/releases/tag/v1.19.1 — 1.19.1 security cherry-picks (the only line with the 2026-09-10 GHSA fixes)
@@ -227,7 +229,7 @@ Grounding for the 2026-09-24 compat/*.md sifts:
 - URL: https://github.com/harvester/harvester/wiki
 - Secondary URL: https://github.com/harvester/harvester/releases
 - Probe: WebFetch the per-version compatibility wiki page; filter to community columns.
-- Last verified: 2026-12-07 — v1.9.1 still newest stable; `v1.10.0-rc4` (2026-11-28) newest pre-release; SUSE per-line pages 1.5–1.9 unchanged (no Rancher 2.16 pairing yet); #11356 / #11615 closed with verified fixes, #11741 open. Previous 2026-11-25: **v1.9.1 GA 2026-11-10** (`v1.9.0` 2026-09-16); #11356 / #11615 CLOSED and listed as fixed in the 1.9.1 notes. `v1.10.0-rc3` and `v1.8.3-rc1` are pre-releases only. SUSE per-line pages `harvester-v1-5-x` through `-v1-9-x` re-read: Node Driver RKE2 1.31–1.33 (1.6) / 1.32–1.34 (1.7) / 1.33–1.35 (1.8) / 1.34–1.36 (1.9); the 1.9 page still lists only v1.9.0 (CSI ≥ v0.1.31). Per line: v1.9.1 (2026-11-10), v1.8.2 (2026-08-06), v1.7.3 (2026-08-07, one day newer than 1.8.2 but a lower line; sorting by date picks the wrong answer).
+- Last verified: 2026-12-07 — SUSE per-line pages 1.5, 1.8, 1.9 re-read directly and 1.6–1.7 via `compat.py sync` (matrix rows and Node Driver RKE2 lists unchanged; the host answers HTTP 202 with an empty body when throttled, so an empty table is a failed read, not an empty matrix); v1.9.1 advisories GHSA-8p3v-4qq4-6rgf / GHSA-p8xv-g9x4-cfxj (published 2026-11-18, affect 1.9.0 only, already in `compat/harvester.md`); v1.9.1 still newest stable; `v1.10.0-rc4` (2026-11-28) newest pre-release; SUSE per-line pages 1.5–1.9 unchanged (no Rancher 2.16 pairing yet); #11356 / #11615 closed with verified fixes, #11741 open. Previous 2026-11-25: **v1.9.1 GA 2026-11-10** (`v1.9.0` 2026-09-16); #11356 / #11615 CLOSED and listed as fixed in the 1.9.1 notes. `v1.10.0-rc3` and `v1.8.3-rc1` are pre-releases only. SUSE per-line pages `harvester-v1-5-x` through `-v1-9-x` re-read: Node Driver RKE2 1.31–1.33 (1.6) / 1.32–1.34 (1.7) / 1.33–1.35 (1.8) / 1.34–1.36 (1.9); the 1.9 page still lists only v1.9.0 (CSI ≥ v0.1.31). Per line: v1.9.1 (2026-11-10), v1.8.2 (2026-08-06), v1.7.3 (2026-08-07, one day newer than 1.8.2 but a lower line; sorting by date picks the wrong answer).
 
 ## Cilium
 
@@ -288,7 +290,7 @@ Grounding for the 2026-09-24 compat/*.md sifts:
 - URL: https://github.com/traefik/traefik/releases
 - Probe: `gh release list --repo traefik/traefik --limit 30` (paginate — 2.11 still gets frequent security patches, pushing older 3.0.x patches past the first 100 results). Per-minor Gateway API version from each tag's `go.mod` (`sigs.k8s.io/gateway-api`).
 - Note: extract k8s API minimums from the "Kubernetes" section of release notes. **Traefik publishes no separate k8s support matrix — absence claim re-tested 2026-09-15 against the kubernetes-crd provider page, which carries no explicit "Kubernetes N.N" statement, and it holds.** (Two sibling "upstream publishes no matrix" claims in this registry turned out false the same day, so this one was checked rather than inherited.) v2→v3 migration guide: `docs/content/migrate/v3.md` + `v2-to-v3*.md`; support window: `docs/content/deprecation/releases.md`.
-- Last verified: 2026-12-07 — no new release or advisory; `deprecation/releases.md` at master now has 3.8 (Nov 23, 2026, active + security) and 3.7 "Ended Nov 23, 2026" active / Yes security; 2.11 still "Ends Sept 07, 2026". Previous 2026-11-25: v3.8.0 (GA 2026-11-23, `isLatest`; Gateway API v1.7.0, client-go v0.37.1), v3.7.20 and v2.11.64 (both 2026-11-23); floor re-derived from `gh api repos/traefik/traefik/security-advisories` (GHSA-3rh5-223h-cpwr, GHSA-9657-c2gv-wjpj, GHSA-42x2-976f-ph52 patched in v3.7.20 / v3.8.0, GHSA-9657 also v2.11.64). `deprecation/releases.md` at master has no 3.8 row and still says 2.11 security "Ends Sept 07, 2026" while 2.11 patches continued.
+- Last verified: 2026-12-07 — **v3.8.1 / v3.7.21 / v2.11.65 (2026-12-07)**: bodies and `migrate/v3.md` at v3.8.1 read (WASM mounts, unreadable CA files, post-quantum `curvePreferences`; cross-provider-reference and shared-TLS-options fixes); no advisory after 2026-11-24, floors stay v3.7.20 / v3.8.0 / v2.11.64. `deprecation/releases.md` at master (unchanged) has 3.8 (Nov 23, 2026, active + security) and 3.7 "Ended Nov 23, 2026" active / Yes security; 2.11 still "Ends Sept 07, 2026". Previous 2026-11-25: v3.8.0 (GA 2026-11-23, `isLatest`; Gateway API v1.7.0, client-go v0.37.1), v3.7.20 and v2.11.64 (both 2026-11-23); floor re-derived from `gh api repos/traefik/traefik/security-advisories` (GHSA-3rh5-223h-cpwr, GHSA-9657-c2gv-wjpj, GHSA-42x2-976f-ph52 patched in v3.7.20 / v3.8.0, GHSA-9657 also v2.11.64). `deprecation/releases.md` at master has no 3.8 row and still says 2.11 security "Ends Sept 07, 2026" while 2.11 patches continued.
 
 ## Rook (operator)
 
@@ -328,13 +330,13 @@ Grounding for the 2026-09-24 compat/*.md sifts:
 - ~~Versioned supported-versions pages: `.../cloud-on-k8s/<minor>/k8s-supported.html`, older minors 404 → infer floor~~ — **RETIRED 2026-09-15, the rule no longer discriminates**: 2.14/3.1/3.3/3.5 all 404 while 2.16/3.0 serve.
 - **WORKING PROBE:** `curl` https://www.elastic.co/support/matrix, read the `<script id="__NEXT_DATA__">` blob, take the CSV asset `support-matrix-product-and-kubernetes-elastic-cloud-on-kubernetes-and-kubernetes-distro.csv` — it carries **every ECK minor 1.0.x→3.5.x** with release date, k8s range and OpenShift range in one request. Historical note, the old rule inferred a floor from `controller-runtime`/`client-go` baked in the release, with a "verify on upgrade" caveat); in-repo `pkg/controller/elasticsearch/version/supported_versions.go` at the tag for the Stack range.
 - Probe: WebFetch supported-versions page; cross-reference stack matrix. For ES Stack EOL: endoflife.date/elasticsearch + elastic.co/support/eol.
-- Last verified: 2026-12-07 — unchanged since 2026-11-25: v3.5.0 (2026-08-04, `isLatest`) still newest; matrix CSV unchanged (3.5.x k8s 1.32–1.36, OpenShift 4.16–4.22; 3.4.x k8s 1.31–1.36, OpenShift 4.16–4.22; 3.2.x k8s 1.30–1.34, OpenShift 4.15–4.20). v3.4.1 is dependency bumps only. Known issue #9786: 3.5.0 leaks the `eck.k8s.elastic.co/watched` label and rolls all Elasticsearch and Kibana pods on upgrade; fixed in 3.6.0 (unreleased). Elastic Package Registry, Stack-compatibility tabs and 8.x/9.x EOL dates not re-probed.
+- Last verified: 2026-12-07 — **v3.6.0 (2026-12-07, `isLatest`)**; matrix CSV adds 3.6.x k8s 1.32–1.37, OpenShift 4.16–4.22 (docs-page 3.6 tab also lists OpenShift 5.0; rows 2.16–3.5 unchanged). `supported_versions.go` and `container.go` identical at v3.5.0 and v3.6.0; docs Stack-compatibility tab unchanged; chart `kubeVersion >=1.21.0-0`. #9786 (leaked `watched` label) closed 2026-10-14 by merged #9787, contained in v3.6.0 (`compare v3.5.0...v3.6.0`). 3.6.0 breaking-changes and deprecations pages list nothing new. Open: #9948 (operator OOM on huge cluster state with `StackConfigPolicy`). endoflife.date elasticsearch: 8.19 → 2027-07-15, 9.4 and 9.5 maintained, 9.3 EOL 2026-08-04.
 
 ## Zalando postgres-operator
 
 - URL: https://github.com/zalando/postgres-operator/releases
 - Probe: `gh release list --repo zalando/postgres-operator --limit 30`; sift bundled Spilo + Postgres major + `kubernetes_use_configmaps` semantics.
-- Last verified: 2026-12-07 — unchanged since 2026-11-25: v2.0.3 (2026-10-02, `isLatest`) still newest; README support table at v2.0.3: K8s `1.27+`, PG 14→18. Open issues affecting 2.0.3: #3248 operator panic after a successful in-place major upgrade, #3210 rolling-update loop when a mutating webhook injects `runAsNonRoot`, #3201 / #3229 / #3230 grant failures not retried; master (unreleased): lazy rolling updates wait for the maintenance window (#3204).
+- Last verified: 2026-12-07 — v2.0.3 (2026-10-02, `isLatest`) still newest; master #3206 (2026-12-04) reworks the maintenance-window deferral of #3204; README support table at v2.0.3: K8s `1.27+`, PG 14→18. Open issues affecting 2.0.3: #3248 operator panic after a successful in-place major upgrade, #3210 rolling-update loop when a mutating webhook injects `runAsNonRoot`, #3201 / #3229 / #3230 grant failures not retried; master (unreleased): lazy rolling updates wait for the maintenance window (#3204).
 
 ## Grafana Mimir (chart_metadata)
 
