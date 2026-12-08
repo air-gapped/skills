@@ -70,7 +70,7 @@ moving or restoring a 4.7 database, read §4.7 "Moving or restoring".
 
 3. **Don't trust the chart's superuser `api_token`.** The chart generates one
    and mounts it, but the NetBox 4.5+ image entrypoint never seeds it (v2 peppered
-   tokens can't be pre-seeded). Bootstrap real tokens via
+   tokens can't be pre-seeded; it needs both `SUPERUSER_API_TOKEN` and `SUPERUSER_API_KEY`, and the chart sets only the first). v2 tokens also need `apiTokenPeppers`, `pynetbox` 7.6.0+, and `Bearer` in `nb_inventory`. Bootstrap real tokens via
    `POST /api/users/tokens/provision/`. Details + wire format in
    `references/helm-chart-gotchas.md#api-token-bootstrap`. [source+live]
 

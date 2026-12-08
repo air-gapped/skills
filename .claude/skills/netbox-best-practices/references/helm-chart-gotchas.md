@@ -112,6 +112,16 @@ kubectl -n <ns> create secret generic netbox-api-token --from-literal=token="$CR
 # .token is shown exactly once — if the secret isn't captured here, re-provision
 ```
 
+- Bootstrap constraints [docs, source]: v2 tokens need `API_TOKEN_PEPPERS` (chart: `apiTokenPeppers`, or the
+  `api_token_peppers` key of an `existingSecret`); never remove or change a pepper once tokens exist.
+  The plaintext cannot be read back after creation (`ALLOW_TOKEN_RETRIEVAL` is gone), and on 4.7 a client
+  cannot choose the token string (the `token` field is read-only), so a fixed predefined token cannot be
+  imposed: capture the provision response.
+- Chart 8.4.4 puts only `superuser_api_token` in the superuser secret. The image creates a v2 superuser token
+  only when **both** `SUPERUSER_API_TOKEN` and `SUPERUSER_API_KEY` are set and `API_TOKEN_PEPPERS` is non-empty,
+  so `superuser.apiToken` alone yields no usable token on 4.5+.
+- Clients: `pynetbox` 7.6.0+ for v2 tokens (7.5 sends the v1 `Token` prefix); `nb_inventory` in
+  `netbox.netbox` 3.x defaults to the `Token` prefix, so give `token: {type: Bearer, value: nbt_<key>.<token>}`.
 - Failure signature worth knowing: a bare 40-char token WITHOUT the `nbt_`
   prefix is parsed as a v1 token and rejected with `Invalid v1 token` — the
   prefix, not the auth keyword, selects the version.

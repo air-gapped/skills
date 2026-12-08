@@ -255,8 +255,8 @@ writes through one of the three paths above.
 
 | Component | Version to use | Notes |
 |---|---|---|
-| `netbox.netbox` 3.24.0 | Reads (`nb_inventory`, `nb_lookup`) on any 4.x | Integration tests cover NetBox 4.0–4.5 only; on 4.6+ fields newer than 4.5 are dropped silently. Needs `pynetbox`, `packaging`, `pytz` |
-| `netbox.netbox` 4.0.0 | Writes on NetBox 4.6/4.7, once final | Only rc.2 exists. Open bug ansible_modules#1634: assigning an existing MAC creates a duplicate; lower-case `mac_address` on an interface reports a change every run. No Python dependencies beyond ansible-core |
+| `netbox.netbox` 3.24.0 | Reads (`nb_inventory`, `nb_lookup`) on any 4.x; needs ansible-core 2.16+ (3.23.1 is the last for 2.15); `pynetbox` 7.6.0+ for v2 tokens, with `nb_inventory` `token: {type: Bearer, value: nbt_…}` | Integration tests cover NetBox 4.0–4.5 only; on 4.6+ fields newer than 4.5 are dropped silently. Needs `pynetbox`, `packaging`, `pytz` |
+| `netbox.netbox` 4.0.0 | Writes on NetBox 4.6/4.7, once final; needs NetBox 4.6+ and ansible-core 2.16+; a NetBox 4.5 instance stays on `netbox.netbox:<4.0.0` | Only rc.2 exists; `ansible-galaxy` skips pre-releases unless the version is explicit (`netbox.netbox:==4.0.0-rc.2`) or `--pre` is given. Open bug ansible_modules#1634: assigning an existing MAC creates a duplicate; lower-case `mac_address` on an interface reports a change every run. No Python dependencies beyond ansible-core |
 | `netbox-branching` 1.2.x | NetBox 4.7.x only | 1.1.x for NetBox 4.4.1–4.6.x; neither line loads on the other's NetBox |
 | Diode (server 2.4.x, plugin 1.17.0+ for NetBox 4.7) | Automated ingest (discovery agent, SDKs), not reviewed edits | GA; NetBox Limited Use License 1.0, not open source |
 
