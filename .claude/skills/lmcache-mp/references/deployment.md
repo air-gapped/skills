@@ -14,7 +14,7 @@
 ```bash
 docker run --runtime nvidia --gpus all \
     --network host --ipc host \
-    lmcache/standalone:v0.5.8 \
+    lmcache/standalone:v0.5.9 \
     /opt/venv/bin/lmcache server \
     --l1-size-gb 60 --eviction-policy LRU --max-workers 4 --port 6555
 ```
@@ -25,14 +25,14 @@ Expected log line:
 LMCache INFO: LMCache cache server is running...
 ```
 
-Default ZMQ port: **5555**. Default HTTP frontend port (when using `lmcache server` rather than `python3 -m lmcache.v1.multiprocess.server`): **8080**.
+Default request port: **5555**; the transport is gRPC by default from 0.5.9 (`--transport zmq` keeps the deprecated ZMQ, the default through 0.5.8). Default HTTP frontend port (when using `lmcache server` rather than `python3 -m lmcache.v1.multiprocess.server`): **8080**.
 
 ### vLLM client
 
 ```bash
 docker run --runtime nvidia --gpus all \
     --network host --ipc host \
-    lmcache/vllm-openai:v0.5.8 \
+    lmcache/vllm-openai:v0.5.9 \
     Qwen/Qwen3-14B \
     --no-enable-prefix-caching \
     --kv-transfer-config '{"kv_connector":"LMCacheMPConnector",
@@ -93,7 +93,7 @@ spec:
           hostPath: { path: /dev/shm, type: Directory }
       containers:
         - name: lmcache-server
-          image: lmcache/standalone:v0.5.8
+          image: lmcache/standalone:v0.5.9
           command:
             - /opt/venv/bin/python3
             - -m
@@ -102,6 +102,8 @@ spec:
             - "$(HOST_IP)"         # node IP only; never 0.0.0.0 (unauthenticated transport)
             - --port
             - "6555"
+            - --transport          # name it: the default flipped ZMQ -> gRPC in 0.5.9
+            - grpc
             - --l1-size-gb
             - "60"
             - --eviction-policy
@@ -142,7 +144,7 @@ spec:
           hostPath: { path: /dev/shm, type: Directory }
       containers:
         - name: vllm
-          image: lmcache/vllm-openai:v0.5.8
+          image: lmcache/vllm-openai:v0.5.9
           volumeMounts:
             - { name: dshm, mountPath: /dev/shm }
           command:
@@ -155,7 +157,7 @@ spec:
                 --max-model-len 32768 \
                 --gpu-memory-utilization 0.85 \
                 --tensor-parallel-size 4 \
-                --kv-transfer-config "{\"kv_connector\":\"LMCacheMPConnector\", \"kv_role\":\"kv_both\", \"kv_connector_extra_config\": {\"lmcache.mp.host\": \"tcp://${HOST_IP}\", \"lmcache.mp.port\": 6555}}"
+                --kv-transfer-config "{\"kv_connector\":\"LMCacheMPConnector\", \"kv_role\":\"kv_both\", \"kv_connector_extra_config\": {\"lmcache.mp.host\": \"grpc://${HOST_IP}\", \"lmcache.mp.port\": 6555}}"
           env:
             - name: HOST_IP
               valueFrom: { fieldRef: { fieldPath: status.hostIP } }

@@ -8,12 +8,17 @@
 | `ImportError: cannot import name 'ParallelStrategy'` from lmcache adapter | vLLM main paired with bundled lmcache 0.4.3 — upgrade to 0.4.4+ |
 | `TypeError: ... got an unexpected keyword argument 'cache_salt'` | Falling through to repo-local fallback adapter (vLLM #40040). Make sure `import lmcache.integration.vllm.vllm_multi_process_adapter` succeeds. |
 | `ModuleNotFoundError: No module named 'lmcache.integration.vllm.vllm_v1_adapter'` with `LMCacheConnectorV1` | lmcache 0.5.7+ removed the in-process adapter ([vLLM#69358](https://github.com/vllm-project/vllm/issues/69358), open). Use `LMCacheMPConnector`, or pin lmcache ≤ 0.5.6 for the in-process connector (below the security floor). |
-| vLLM v0.34.0 with `LMCacheMPConnector` sizes the KV cache at `gpu_memory_utilization` 0.92 instead of 1.0 | lmcache < 0.5.8 on the vLLM side reports legacy CUDA IPC, which turns extensible KV cache off. Install lmcache 0.5.8 on both sides. |
+| vLLM v0.34.0+ with `LMCacheMPConnector` sizes the KV cache at `gpu_memory_utilization` 0.92 instead of 1.0 | lmcache < 0.5.8 on the vLLM side reports legacy CUDA IPC, which turns extensible KV cache off. Install lmcache 0.5.9 on both sides. |
+| vLLM v0.35.0 logs `External LMCacheMPConnector is not available (cannot import name 'get_kv_cache_spec_kind' …)` | The image's bundled lmcache 0.5.7.post1 predates vLLM's removal of that function (#61452); vLLM runs its in-tree fallback (no hybrid models, cache_salt bug). Install lmcache 0.5.9 in the vLLM image. |
+| vLLM v0.35.0 startup fails: `ValueError: enable_extensible_kv_cache: a KV connector (e.g. LMCacheMPConnector with lmcache.mp.use_vmm_api) imports the KV cache through POSIX file descriptors …` | lmcache 0.5.8+ exports the KV cache as file descriptors, and `--no-enable-extensible-kv-cache`, `--kv-cache-memory-bytes`, `--num-gpu-blocks-override` or elastic EP turned the extensible KV cache off. Drop that flag, or set `"lmcache.mp.use_vmm_api": false` to use legacy CUDA IPC (vLLM PR #69662, open, would fall back automatically). |
+| `MambaSpec with mamba_cache_mode='none'` at startup on a Mamba/GDN hybrid | vLLM v0.35.0 removed `--mamba-cache-mode`, and lmcache ≤ 0.5.8 reads it as `none`. Install lmcache 0.5.9 and pass `--enable-prefix-caching`. On v0.35.0 `--mamba-cache-mode` itself is an unknown flag: remove it. |
+| vLLM waits about 300 s at startup, then reports the LMCache server is not running | Transport mismatch: a lmcache ≤ 0.5.7 client (the v0.34.0/v0.35.0 image's bundled 0.5.7.post1) talking ZMQ to a 0.5.9 server that serves gRPC by default. Upgrade the vLLM-side lmcache, or start the server with `--transport zmq` for now. A 0.5.8 client fails at once with a message naming the transport. |
+| LMCache 0.5.9 server segfaults on a retrieve right after the first L2 prefetch completes (`lmcache_driven` transfer mode, the default; hang instead without `--isolated-ipc`) | Open, single report ([LMCache#7189](https://github.com/LMCache/LMCache/issues/7189), `fs` L2 with O_DIRECT, ZMQ, vLLM 0.30). No fix or workaround yet; if it matches, run without the L2 tier or stay on 0.5.8 for non-hybrid models (vLLM ≤ v0.34.0). |
 | `LMCache INFO: Registering kv caches!` never logs on vLLM side | vLLM can't reach the LMCache server — wrong host/port, or hostNetwork misconfig, or DaemonSet not on this node. (As of LMCache 0.4.5 / #3208, vLLM reconnects automatically after an LMCache restart — an LMCache pod restart no longer orphans connected vLLM pods.) |
 | `CPU_to_GPU_total_bytes=0` consistently in vLLM logs | LMCache is reachable but never serving hits — wrong prefix-cache settings, low hit rate workload, or L1 too small |
 | Eviction stutter every few seconds in LMCache logs | L1 sized too small relative to working set — increase `--l1-size-gb`, lower `--eviction-trigger-watermark`, or raise `--eviction-ratio` |
 | Cryptic CUDA errors at startup | `/dev/shm` not host-mounted on both pods, or `--ipc host` missing in Docker |
-| Hybrid model garbled output / 0% prefix hit rate | On lmcache ≤ 0.4.x: hybrids are unsupported — upgrade to 0.5.x. On 0.5.x: wrong `--chunk-size` for the model's unified block size `N` (0.5.7+ negotiates it from `N`), or a multi-object-group retrieve mismatch (on ≤ 0.5.2 and 0.5.8+ separation is on by default, so try `--no-separate-object-groups`; on 0.5.3–0.5.7 it is off by default, so `--separate-object-groups` is the lever). See the hybrid-model section in SKILL.md. |
+| Hybrid model garbled output / 0% prefix hit rate | On lmcache ≤ 0.4.x: hybrids are unsupported — upgrade to 0.5.x. On 0.5.x: wrong `--chunk-size` for the model's unified block size `N` (0.5.7+ resolves it from `N`), or a multi-object-group retrieve mismatch (on ≤ 0.5.2 and 0.5.8+ separation is on by default, so try `--no-separate-object-groups`; on 0.5.3–0.5.7 it is off by default, so `--separate-object-groups` is the lever). See the hybrid-model section in SKILL.md. |
 | Multiple vLLM pods on the same node, only one sees the cache | DaemonSet not on the same node, or `hostNetwork` missing, or vLLM pods using `Pod IP` instead of `status.hostIP` |
 
 ## Open bugs and version hazards
@@ -50,16 +55,17 @@ MP mode gained hybrid support in the 0.5 line: `LMCacheMPConnector` declares vLL
 
 ## Version compatibility matrix
 
-Current stable pair: **vLLM v0.34.0 + LMCache v0.5.8**. Every row below also needs lmcache **0.5.8+** on both server and vLLM side for MP mode (security floor, see SKILL.md); the older entries are compatibility minimums only.
+Current stable pair: **vLLM v0.35.0 + LMCache v0.5.9**. Every row below also needs lmcache **0.5.8+** on both server and vLLM side for MP mode (security floor, see SKILL.md); the older entries are compatibility minimums only.
 
 | vLLM version | Required lmcache | Notes |
 |---|---|---|
 | v0.19.0 | 0.4.0+ | Bundled image ships compatible version |
 | v0.19.1 | 0.4.0+ | Image ships 0.4.3, all imports clean |
 | v0.20.0 – v0.22.x | **0.4.4+** | `cache_salt` propagation added; verify on the released image |
-| v0.23.0 – v0.34.0 (current stable) | **0.5.x** | 0.4.x still loads, but only 0.5.x declares `SupportsHMA` — required for hybrid-attention models. `-cu129` image tags ship 0.4.4 on v0.31.0/v0.32.0 and 0.5.6 on v0.33.0/v0.34.0: use the default tag. The default v0.34.0 image ships 0.5.7.post1: upgrade to 0.5.8 |
-| v0.34.0 | **0.5.8** | Extensible KV cache stays on only with 0.5.8; lmcache 0.5.7+ breaks the in-process `LMCacheConnectorV1` |
-| main / nightly | **0.5.8+** | `ParallelStrategy` import requirement, plus the 0.5.0 renames |
+| v0.23.0 – v0.34.0 | **0.5.x** | 0.4.x still loads, but only 0.5.x declares `SupportsHMA` — required for hybrid-attention models. `-cu129` image tags (v0.31.0/v0.32.0 only; none from v0.33.0) ship 0.4.4: use the default tag. The default v0.34.0 image ships 0.5.7.post1: upgrade to 0.5.8+ |
+| v0.34.0 | **0.5.8+** | Extensible KV cache stays on only with 0.5.8+; lmcache 0.5.7+ breaks the in-process `LMCacheConnectorV1` |
+| v0.35.0 (current stable) | **0.5.9** | Bundled 0.5.7.post1 connector does not import (in-tree fallback); 0.5.8 imports but rejects Mamba/GDN groups after `--mamba-cache-mode` was removed |
+| main / nightly | **0.5.9+** | `ParallelStrategy` import requirement, plus the 0.5.0 renames |
 
 To verify a specific image, use `scripts/verify-bundling.sh <tag>`.
 

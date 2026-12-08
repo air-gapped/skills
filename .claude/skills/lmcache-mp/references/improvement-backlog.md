@@ -26,6 +26,16 @@
   for a Dim 4 (actionability) loss from indirection, so the net metric does not
   improve. Revisit only if a future restructure consolidates the version surface.
 
+## Resolved — 2026-12-08 (freshen for vLLM v0.35.0 + LMCache v0.5.9)
+
+- Current pair moved to vLLM v0.35.0 + LMCache v0.5.9; v0.6.0rc1 recorded as a prerelease that removes ZMQ.
+- The v0.35.0 image's bundled lmcache 0.5.7.post1 connector no longer imports; vLLM silently uses its in-tree fallback. `scripts/verify-bundling.sh` exited 0 on that image; it now fails when the fallback class is active, and skips the pull for a locally built image.
+- vLLM v0.35.0 removed `--mamba-cache-mode`: Mamba/GDN hybrids need lmcache 0.5.9 and `--enable-prefix-caching`; Pitfall 2 now names that exception (it conflicted with the hybrid recipe before).
+- lmcache 0.5.9 defaults to gRPC: transport-mismatch rule, `grpc://` in the manifests, `--transport` named in the DaemonSet.
+- v0.35.0 + lmcache 0.5.8+: flags that turn the extensible KV cache off now fail startup; `lmcache.mp.use_vmm_api: false` is the way out.
+- Corrected: no `-cu129` vLLM image exists from v0.33.0 (the skill said v0.33.0/v0.34.0 ones bundle 0.5.6).
+- Two new advisories (GHSA-23q8-4gq2-r274, GHSA-44q6-jx9c-gv4p) do not move the 0.5.8 floor. Open LMCache#7189 (0.5.9 segfault in `lmcache_driven` retrieve) added to troubleshooting.
+
 ## Resolved — 2026-09-15 (the bundling table, measured)
 
 - **Ran `scripts/verify-bundling.sh` against `vllm/vllm-openai:v0.29.0`.** The item

@@ -34,7 +34,7 @@ CONTAINER="lmcache-verify-$$"
 
 echo ">>> verifying $IMAGE"
 echo ">>> pulling (skipped if already cached) ..."
-docker pull "$IMAGE" >/dev/null
+docker image inspect "$IMAGE" >/dev/null 2>&1 || docker pull "$IMAGE" >/dev/null
 
 echo ">>> starting sleep-overridden container ..."
 docker run -d --rm --name "$CONTAINER" --entrypoint sleep "$IMAGE" 600 >/dev/null
@@ -111,7 +111,7 @@ try:
     import re
     lv = tuple(int(x) for x in re.match(r"(\d+)\.(\d+)\.(\d+)", md.version("lmcache")).groups())
     if lv < (0, 5, 8):
-        print(f"WARNING lmcache {md.version('lmcache')} is below the 0.5.8 security floor for LMCacheMPConnector: pip install lmcache==0.5.8")
+        print(f"WARNING lmcache {md.version('lmcache')} is below the 0.5.8 security floor for LMCacheMPConnector: pip install lmcache==0.5.9")
 except Exception:
     pass
 
@@ -143,6 +143,14 @@ for name in ("LMCacheMPConnector", "LMCacheConnectorV1", "OffloadingConnector", 
         loader = KVConnectorFactory._registry[name]
         cls = loader()  # the loader is a thunk that imports + returns the class
         print(f"{name:25s} class load: OK ({cls.__module__}.{cls.__name__})")
+        if name == "LMCacheMPConnector" and not cls.__module__.startswith("lmcache."):
+            # vLLM fell back to its in-tree class: the lmcache package's own
+            # connector did not import (e.g. lmcache 0.5.7.post1 on vLLM v0.35.0).
+            # The fallback has no SupportsHMA and the old cache_salt bug.
+            print("  FAIL external LMCacheMPConnector not loaded -> in-tree fallback "
+                  "(no hybrid-model support); see 'External LMCacheMPConnector is not "
+                  "available' above and install a matching lmcache")
+            exit_code = 1
     except Exception as e:
         print(f"{name:25s} class load FAIL  {type(e).__name__}: {e}")
         if name in ("LMCacheMPConnector", "LMCacheConnectorV1", "OffloadingConnector"):

@@ -2,8 +2,8 @@
 name: lmcache-mp
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob, WebFetch
 description: >-
-  Not actively maintained: content as of 2026-11, may be retired. LMCache multiprocess (MP) mode: LMCache as its own pod or process that vLLM
-  reaches over ZMQ (`LMCacheMPConnector`), one cache shared by several vLLM pods
+  Not actively maintained: content as of 2026-12, may be retired. LMCache multiprocess (MP) mode: LMCache as its own pod or process that vLLM
+  reaches over gRPC or ZMQ (`LMCacheMPConnector`), one cache shared by several vLLM pods
   per node. Covers the DaemonSet+Deployment pattern (the LMCache Operator is deprecated), the L1
   CPU + L2 (NIXL, fs, mooncake, s3, Redis) cascade, the `lmcache/standalone`
   image, hybrid-attention models, and production gotchas. Use when LMCache runs
@@ -14,7 +14,7 @@ description: >-
 
 # LMCache multiprocess (MP) mode
 
-> **Not actively maintained.** Content is current to 2026-11-24 (LMCache 0.5.8, vLLM v0.34.0) and is no longer freshened on a schedule; the skill may be retired. Before acting on a version, flag or security floor here, check the newest LMCache release and its security advisories (`gh release list --repo LMCache/LMCache`, `gh api repos/LMCache/LMCache/security-advisories`). For single-node CPU KV offload, prefer vLLM's native offloading (`vllm-caching`).
+> **Not actively maintained.** Content is current to 2026-12-08 (LMCache 0.5.9, vLLM v0.35.0) and is no longer freshened on a schedule; the skill may be retired. Before acting on a version, flag or security floor here, check the newest LMCache release and its security advisories (`gh release list --repo LMCache/LMCache`, `gh api repos/LMCache/LMCache/security-advisories`). For single-node CPU KV offload, prefer vLLM's native offloading (`vllm-caching`).
 
 Target audience: operators running vLLM on H100/H200/B200-class GPUs in production who need KV-cache extension beyond HBM and have outgrown the in-process LMCache path. Assumes Kubernetes or bare container deployment.
 
@@ -23,7 +23,7 @@ Target audience: operators running vLLM on H100/H200/B200-class GPUs in producti
 `vllm-caching` covers vLLM's **native** CPU-offload (`--kv-offloading-size`, `OffloadingConnector`) and the **in-process** `LMCacheConnectorV1` (LMCache linked into the vLLM worker). MP mode is structurally different:
 
 - LMCache runs in its **own process / container / pod** with its own CPU and memory budget.
-- vLLM talks to it over **ZMQ** (DEALER/ROUTER pattern, default port 5555).
+- vLLM talks to it over a **request transport**, default port 5555: **gRPC** by default from lmcache 0.5.9, **ZMQ** (DEALER/ROUTER) before. ZMQ is deprecated in 0.5.9 and removed in the 0.6.0 prerelease (`tcp://` URLs then map to gRPC).
 - One LMCache server can serve **multiple vLLM pods on the same node** — they share the L1 cache.
 - L2 cascade (NVMe, S3, Mooncake, HF3FS) is configured on the LMCache side, not vLLM side.
 
@@ -42,18 +42,18 @@ Ask in order:
 3. **Multiple vLLM pods on the same node should share a KV cache, OR you want to isolate cache CPU work from inference (no GIL contention), OR you want to scale cache CPU memory independently of GPU pods?**
    → **MP mode. This skill.**
 
-   One node, one vLLM instance, and MP wanted only for isolation or hybrid-model support (lmcache 0.5.6+)? Skip the second container: `"lmcache.mp.autostart": true` plus `"lmcache.mp.autostart.server_args": "--l1-size-gb N --eviction-policy LRU"` in `kv_connector_extra_config` makes vLLM worker 0 start a localhost server as its child. Its lifetime is tied to vLLM: never count on a warm cache across vLLM restarts, and stop a leftover server yourself. Keep autostart off (the default) for the DaemonSet pattern, several vLLM instances, or multi-node TP/PP. `server_args` must not set `--host`, `--port` or `--http-host`; give each auto-started server on one host its own `--http-port`.
+   One node, one vLLM instance, and MP wanted only for isolation or hybrid-model support (lmcache 0.5.6+)? Skip the second container: `"lmcache.mp.autostart": true` plus `"lmcache.mp.autostart.server_args": "--l1-size-gb N --eviction-policy LRU"` in `kv_connector_extra_config` makes vLLM worker 0 start a localhost server as its child. Its lifetime is tied to vLLM: never count on a warm cache across vLLM restarts, and stop a leftover server yourself. Keep autostart off (the default) for the DaemonSet pattern, several vLLM instances, or multi-node TP/PP. `server_args` must not set `--host`, `--port`, `--http-host` or (0.5.9+) `--transport`; the connector URL's scheme picks the transport; give each auto-started server on one host its own `--http-port`.
 
 4. **Disaggregated prefill across nodes (separate prefill and decode pods, KV transferred between them)?**
    → NixlConnector or MooncakeConnector. See `vllm-caching` (and `nvidia-nixl` for transport-level tuning). MP can layer on top of these via MultiConnector.
 
-Don't reach for MP mode just because it's newest — it adds operational surface (extra DaemonSet, ZMQ network path, two images to keep in sync, version-pin dance). The in-process LMCacheConnectorV1 still works fine for single-pod deployments.
+Don't reach for MP mode just because it's newest — it adds operational surface (extra DaemonSet, request-transport network path, two images to keep in sync, version-pin dance). The in-process LMCacheConnectorV1 still works fine for single-pod deployments.
 
 ## Version gates — check these FIRST
 
-Current stable pair: **vLLM v0.34.0** (2026-11-16) + **LMCache v0.5.8** (2026-11-22). v0.34.0 pins `nixl == 1.5.2` and `lmcache >= 0.5.6`; `LMCacheMPConnector`/`SupportsHMA` are unchanged. **The default `vllm/vllm-openai:v0.34.0` image bundles lmcache 0.5.7.post1, below the 0.5.8 security floor: for `LMCacheMPConnector`, run `pip install lmcache==0.5.8` in the vLLM image (or build `FROM` it), or use `lmcache/vllm-openai:v0.5.8`.** Install into the image's own Python environment and re-run `scripts/verify-bundling.sh` on the result; keep the server image on the same version. **`-cu129` vLLM tags bundle `lmcache == 0.5.6` (v0.33.0 and v0.34.0; `0.4.4` on v0.31.0 and v0.32.0) and LMCache publishes no CUDA 12.9 build from 0.5.8**: use the default CUDA 13 tag. Do not install lmcache 0.5.7+ for the in-process `LMCacheConnectorV1` ([vLLM#69358](https://github.com/vllm-project/vllm/issues/69358)).
+Current stable pair: **vLLM v0.35.0** (2026-12-08) + **LMCache v0.5.9** (2026-12-02). v0.35.0 pins `lmcache == 0.5.7.post1` and `nixl == 1.5.2` (v0.34.0: `lmcache >= 0.5.6`). LMCache v0.6.0rc1 (2026-12-07) is a prerelease: do not deploy it. **The default `vllm/vllm-openai:v0.34.0` and `v0.35.0` images bundle lmcache 0.5.7.post1, below the 0.5.8 security floor — and on v0.35.0 its connector no longer imports** (`External LMCacheMPConnector is not available (cannot import name 'get_kv_cache_spec_kind' …)`): vLLM silently runs its in-tree fallback class, which has no `SupportsHMA` (no hybrid models) and the cache_salt bug (Pitfall 4). **For `LMCacheMPConnector`, run `pip install lmcache==0.5.9` in the vLLM image (or build `FROM` it), or use `lmcache/vllm-openai:v0.5.9`.** On vLLM v0.35.0 take 0.5.9, not 0.5.8: 0.5.8 imports but rejects every Mamba/GDN group (see Hybrid model status). Install into the image's own Python environment, re-run `scripts/verify-bundling.sh` on the result (it fails when the fallback class is active), and keep the server image on the same version. **No `-cu129` vLLM image exists from v0.33.0 on** (CUDA 13 only); the v0.31.0–v0.32.0 `-cu129` images bundle `lmcache == 0.4.4`, and LMCache publishes no CUDA 12.9 build from 0.5.8: use the default CUDA 13 tag. Do not install lmcache 0.5.7+ for the in-process `LMCacheConnectorV1` ([vLLM#69358](https://github.com/vllm-project/vllm/issues/69358)).
 
-**vLLM v0.34.0 extensible KV cache and LMCache.** vLLM v0.34.0 turns extensible KV cache on by default. With lmcache **< 0.5.8** and `LMCacheMPConnector` it is switched off (the connector reports legacy CUDA IPC) and an unset `gpu_memory_utilization` resolves to 0.92; otherwise an unset value resolves to 1.0. With lmcache 0.5.8 on both sides the connector detects the extensible KV cache and exports it as file descriptors over `/dev/shm/lmcache_fd_<port>.sock`: keep `--ipc host` / the shared host `/dev/shm`, use a TCP server URL, and leave `lmcache.mp.use_vmm_api` unset unless you must override the detection. Set `--no-enable-extensible-kv-cache` or an explicit `--gpu-memory-utilization` to keep the pre-v0.34 sizing.
+**vLLM v0.34.0 extensible KV cache and LMCache.** vLLM v0.34.0 turns extensible KV cache on by default. With lmcache **< 0.5.8** and `LMCacheMPConnector` it is switched off (the connector reports legacy CUDA IPC) and an unset `gpu_memory_utilization` resolves to 0.92; otherwise an unset value resolves to 1.0. With lmcache 0.5.8 on both sides the connector detects the extensible KV cache and exports it as file descriptors over `/dev/shm/lmcache_fd_<port>.sock`: keep `--ipc host` / the shared host `/dev/shm`, use a TCP server URL, and leave `lmcache.mp.use_vmm_api` unset unless you must override the detection. Set `--no-enable-extensible-kv-cache` or an explicit `--gpu-memory-utilization` to keep the pre-v0.34 sizing. **On v0.35.0 with lmcache 0.5.8+**, `--no-enable-extensible-kv-cache`, `--kv-cache-memory-bytes`, `--num-gpu-blocks-override` or elastic EP make `vllm serve` exit at startup (`ValueError: enable_extensible_kv_cache: a KV connector (e.g. LMCacheMPConnector with lmcache.mp.use_vmm_api) imports the KV cache through POSIX file descriptors …`); add `"lmcache.mp.use_vmm_api": false` to `kv_connector_extra_config` to keep any of them (legacy CUDA IPC).
 
 | Component | What you need | Notes |
 |---|---|---|
@@ -62,25 +62,25 @@ Current stable pair: **vLLM v0.34.0** (2026-11-16) + **LMCache v0.5.8** (2026-11
 | vLLM | **v0.23.0+** for HMA-by-default | #41847 made `disable_hybrid_kv_cache_manager` tri-state; combined with LMCache 0.5.x's `SupportsHMA` declaration this is what unlocks hybrid models in MP mode. |
 | LMCache | **0.4.0+** for the MP adapter file (`lmcache.integration.vllm.vllm_multi_process_adapter`) | Moved into LMCache repo on 2026-01-07 (PR #2360). Earlier versions had it in vLLM. |
 | LMCache | **0.4.4+** for vLLM v0.20+/main | vLLM main imports `ParallelStrategy` symbol that doesn't exist in 0.4.3. Verified against tags v0.4.3 (no class) vs v0.4.4 (has class); still present at v0.5.1. |
-| LMCache | **0.5.8** is the newest release; the default v0.34.0 image ships 0.5.7.post1 | 0.5.0 brought P2P KV transfer to MP mode (#3740/#3762), Device-DAX L1 overflow, asymmetric serde (FP16 key / FP8 value), and a wave of renames. 0.5.1 added L2→L1 warm-prefetch (#3827), `HiddenStateStore` (#3221), an AMD `hipFile` GDS-L1 backend (#3843), TurboQuant serde for L2, and configurable `disk_io_threads`. 0.5.7 dropped the in-process `vllm_v1_adapter`, negotiates the chunk size from the model's KV geometry and added HTTP API-key auth; 0.5.8 added request-transport API-key auth, per-LoRA cache identity, `--separate-object-groups` on by default, and shipped the NIXL L2 connector as the separate `lmcache-nixl` package. |
+| LMCache | **0.5.9** is the newest release; the default v0.34.0 and v0.35.0 images ship 0.5.7.post1 | 0.5.0 brought P2P KV transfer to MP mode (#3740/#3762), Device-DAX L1 overflow, asymmetric serde (FP16 key / FP8 value), and a wave of renames. 0.5.1 added L2→L1 warm-prefetch (#3827), `HiddenStateStore` (#3221), an AMD `hipFile` GDS-L1 backend (#3843), TurboQuant serde for L2, and configurable `disk_io_threads`. 0.5.7 dropped the in-process `vllm_v1_adapter`, negotiates the chunk size from the model's KV geometry and added HTTP API-key auth; 0.5.8 added request-transport API-key auth, per-LoRA cache identity, `--separate-object-groups` on by default, and shipped the NIXL L2 connector as the separate `lmcache-nixl` package. 0.5.9 made gRPC the default request transport (ZMQ deprecated), moved chunk-size resolution into the connector (new `lmcache.mp.chunk_size` client minimum), added `lmcache.mp.api_key_file` for the connector's outbound key, kept Mamba hybrids working on vLLM v0.35.0 (#6808) and runs its images as uid 1000. |
 | LMCache | **0.5.x required** for hybrid-attention models | The `SupportsHMA`-declaring connector lives in `lmcache/integration/vllm/lmcache_mp_connector.py`. See the hybrid-model section. |
-| LMCache | **0.5.8+ on both sides** — the server image AND the lmcache inside the vLLM image | Security floor. 0.3.9–0.5.5 unpickle data from the MP transport: one unauthenticated message to the ZMQ port runs code as the LMCache user (critical, CVE-2026-105192, fixed 0.5.6). 0.4.6–0.5.6 also unpickle in the MP `commit_store` path (critical, GHSA-qr43-hv93-6x7p, fixed 0.5.7). 0.4.7–0.5.7 let an unauthenticated frontend proxy reach any local UNIX socket (critical, GHSA-hhqh-8jpj-27rf, fixed 0.5.8). 0.4.5–0.5.7 share KV cache across LoRA adapters and the base model (medium, GHSA-jg4p-wprm-8hph, fixed 0.5.8: clear L2 tiers written by a multi-adapter deployment before upgrading). Three more high/medium advisories (legacy `LMCacheServer`, unauthenticated KV overwrite, RESP client) are fixed in 0.5.7. The wire format changed in 0.5.6 and 0.5.7 (legacy pickle descriptors rejected): upgrade the server and every vLLM-side lmcache together, never one side alone. |
+| LMCache | **0.5.8+ on both sides** — the server image AND the lmcache inside the vLLM image | Security floor. 0.3.9–0.5.5 unpickle data from the MP transport: one unauthenticated message to the ZMQ port runs code as the LMCache user (critical, CVE-2026-105192, fixed 0.5.6). 0.4.6–0.5.6 also unpickle in the MP `commit_store` path (critical, GHSA-qr43-hv93-6x7p, fixed 0.5.7). 0.4.7–0.5.7 let an unauthenticated frontend proxy reach any local UNIX socket (critical, GHSA-hhqh-8jpj-27rf, fixed 0.5.8). 0.4.5–0.5.7 share KV cache across LoRA adapters and the base model (medium, GHSA-jg4p-wprm-8hph, fixed 0.5.8: clear L2 tiers written by a multi-adapter deployment before upgrading). Three more high/medium advisories (legacy `LMCacheServer`, unauthenticated KV overwrite, RESP client) are fixed in 0.5.7; two published after 0.5.8 are also fixed there (the `aesgcm` L2 serde not binding objects to their key, low; the in-process `remote_serde: cachegen` pickle, critical). The wire format changed in 0.5.6 and 0.5.7 (legacy pickle descriptors rejected): upgrade the server and every vLLM-side lmcache together, never one side alone. |
 
 **Renames in 0.5.0 that break old greps and docs:** `MPCacheEngine` → `MPCacheServer`, `GPUKVFormat` → `EngineKVFormat` (`gpu_kv_*` → `engine_kv_*`), `GPUTransferModule` → `LMCacheDrivenTransferModule`, `NonGPUTransferModule` → `EngineDrivenTransferModule`. The CLI was also refactored into multi-subcommand form (#3678).
 
 ### Image bundling (what's actually in the container)
 
-Contents of `vllm/vllm-openai:v0.34.0` (sleep-overridden, exec'd in):
+Contents of `vllm/vllm-openai:v0.35.0` (sleep-overridden, exec'd in; Python 3.14; v0.34.0 has the same package versions on Python 3.12):
 
-| Package | Version in v0.34.0 image | Import works? | Notes |
+| Package | Version in v0.35.0 image | Import works? | Notes |
 |---|---|---|---|
-| `vllm` | 0.34.0 | OK | — |
-| `lmcache` | 0.5.7.post1 | OK | **Below the 0.5.8 security floor**; `ParallelStrategy` present; upgrade it for MP mode |
+| `vllm` | 0.35.0 | OK | — |
+| `lmcache` | 0.5.7.post1 | OK, but its `LMCacheMPConnector` does not import on v0.35.0 | **Below the 0.5.8 security floor**; `ParallelStrategy` present; upgrade it to 0.5.9 for MP mode |
 | `nixl` | 1.5.2 | OK | — |
 | `mooncake-transfer-engine-cuda13` | 0.3.14 | OK as `import mooncake` | **Distribution carries a CUDA suffix; the module does not.** Querying `mooncake-transfer-engine` reports NOT INSTALLED for a package that is present |
 | `lmcache` CLI | — | `/usr/local/bin/lmcache` | Server entrypoint ready out of the box |
 
-All four KV-offload connector classes (`OffloadingConnector`, `LMCacheConnectorV1`, `LMCacheMPConnector`, `NixlConnector`) load through the factory's own thunk (18 connectors are registered); vLLM logs `Using external LMCacheMPConnector from lmcache.integration.vllm.lmcache_mp_connector`. `LMCacheConnectorV1` loads here but breaks at runtime on lmcache 0.5.7+ (see above).
+All four KV-offload connector classes (`OffloadingConnector`, `LMCacheConnectorV1`, `LMCacheMPConnector`, `NixlConnector`) load through the factory's own thunk (18 connectors are registered). On v0.34.0 vLLM logs `Using external LMCacheMPConnector from lmcache.integration.vllm.lmcache_mp_connector`; on v0.35.0 the bundled lmcache logs `External LMCacheMPConnector is not available … falling back to builtin implementation in vLLM` and `LMCacheMPConnector` resolves to `LMCacheMPConnectorUpstream`. With lmcache 0.5.9 installed over v0.35.0 it resolves to `lmcache.integration.vllm.lmcache_mp_connector.LMCacheMPConnector` again. `LMCacheConnectorV1` loads here but breaks at runtime on lmcache 0.5.7+ (see above).
 
 Earlier floor: `v0.19.1` shipped vllm 0.19.1 / lmcache 0.4.3 / nixl 0.9.0 / mooncake 0.3.10.post1 — below the security floor, and its lmcache predates `ParallelStrategy`.
 
@@ -88,20 +88,20 @@ But: **always verify the tag you actually deploy** with `scripts/verify-bundling
 
 ## Quick start (Docker, single node)
 
-Two containers. The LMCache server is a separate process; vLLM connects over ZMQ to localhost:6555.
+Two containers. The LMCache server is a separate process; vLLM connects to localhost:6555 over the request transport (gRPC on 0.5.9: a host without a scheme means `grpc://` on both sides).
 
 ```bash
 # Terminal 1 — LMCache server
 docker run --runtime nvidia --gpus all \
     --network host --ipc host \
-    lmcache/standalone:v0.5.8 \
+    lmcache/standalone:v0.5.9 \
     /opt/venv/bin/lmcache server \
     --l1-size-gb 60 --eviction-policy LRU --max-workers 4 --port 6555
 
-# Terminal 2 — vLLM (connects to LMCache via ZMQ)
+# Terminal 2 — vLLM (connects to LMCache over gRPC)
 docker run --runtime nvidia --gpus all \
     --network host --ipc host \
-    lmcache/vllm-openai:v0.5.8 \
+    lmcache/vllm-openai:v0.5.9 \
     Qwen/Qwen3-14B \
     --no-enable-prefix-caching \
     --kv-transfer-config '{"kv_connector":"LMCacheMPConnector",
@@ -109,7 +109,7 @@ docker run --runtime nvidia --gpus all \
                            "kv_connector_extra_config":{"lmcache.mp.port":6555}}'
 ```
 
-Docker Hub carries `v0.5.8` and `latest` for both images (`lmcache/standalone` also `v0.5.8-cu130`, `lmcache/vllm-openai` also `v0.5.8-lightweight`). Both run as uid 1000 (`lmcache`) since 0.5.7: a host path mounted for an L2 adapter must be writable by that uid.
+Docker Hub carries `v0.5.9` and `latest` for both images (`lmcache/standalone` also `v0.5.9-cu130`, `lmcache/vllm-openai` also `v0.5.9-lightweight`); `lmcache/vllm-openai:v0.6.0rc1` is a prerelease. Both run as uid 1000 (`lmcache`) since 0.5.7: a host path mounted for an L2 adapter must be writable by that uid.
 
 Required Docker flags:
 
@@ -137,6 +137,7 @@ Architecture details that bite if missed:
 - **`hostNetwork: true` on the DaemonSet** — vLLM pods discover the LMCache server via the node's `status.hostIP`. Without `hostNetwork`, the server's listening port isn't reachable from sibling pods.
 - **The request transport is unauthenticated unless you enable API keys — never bind `--host 0.0.0.0` without them.** Bind the node IP (`--host $(HOST_IP)` from `status.hostIP`) and block the port from off-node sources at the host firewall; NetworkPolicy usually ignores `hostNetwork` pods. Binding `--host 127.0.0.1` works only if the vLLM pods also run `hostNetwork: true` — a pod's own loopback is not the node's, and upstream's localhost example (v0.5.8) omits this, so its vLLM pods cannot connect.
 - **API keys (0.5.8+, opt-in).** Start the server with `--api-key-file <path>` (repeat the flag to overlap old and new keys) and give each vLLM process `LMCACHE_API_KEY_FILE` (or `LMCACHE_API_KEY`). It covers the ZMQ and gRPC request transports and the HTTP API; `/` and `/healthcheck` stay public. ZMQ servers and clients that predate 0.5.8 cannot talk to an authenticating server, so upgrade everything before enabling keys. The key travels in clear text: it is access control on a trusted network, not encryption. Do not run the optional frontend dashboard (its reverse proxy) below 0.5.8; on 0.5.8 restrict socket targets with `--uds-allowlist` and set a frontend API key.
+- **Server and clients must agree on the request transport.** lmcache 0.5.9 serves gRPC unless started with `--transport zmq`, and reads a host without a scheme as `grpc://`; 0.5.8 and earlier default to ZMQ (`tcp://`). A 0.5.7-or-older client pointed at a 0.5.9 gRPC server waits the full `lmcache.mp.mq_timeout` (300 s) and then reports the server is not running; a 0.5.8 client fails at once with a message naming the transport. Name the transport on both sides (`--transport grpc` and `grpc://`), and upgrade the vLLM-side lmcache first or start the new server with `--transport zmq` until it catches up. Plan off ZMQ: LMCache 0.6.0rc1 removes it.
 - **Both containers mount `/dev/shm` from the host** — required for CUDA IPC.
 - **GPUs are NOT requested in the DaemonSet** — the LMCache server doesn't run inference. The NVIDIA container runtime gives it just enough GPU access for IPC-based transfers. Requesting GPUs there would steal them from vLLM pods.
 - **Multiple vLLM pods on the same node automatically share** the same LMCache DaemonSet instance — that's the whole point.
@@ -167,20 +168,22 @@ Upstream ships per-model recipes (`docs/source/mp/hybrid_models.rst`, published 
 
 Sliding-window + full-attention hybrids need no special configuration — LMCache detects the model's KV cache groups at registration time.
 
-**Mamba / GDN hybrids depend on one model-specific number.** vLLM forces a single unified block size `N` across all KV cache groups so an attention page is at least as large as a Mamba state page. `N` is model-specific — **never assume a value**. On lmcache **0.5.7+** nothing has to be derived by hand: `--chunk-size` is a minimum and the connector negotiates the smallest multiple of `N` at least that large (default 256 with `N = 784` resolves to 784). On lmcache ≤ 0.5.6 the server's `--chunk-size` and vLLM's `--max-num-batched-tokens` both derive from `N`, and a wrong value raises at engine startup. vLLM prints `N` once during startup:
+**Mamba / GDN hybrids depend on one model-specific number.** vLLM forces a single unified block size `N` across all KV cache groups so an attention page is at least as large as a Mamba state page. `N` is model-specific — **never assume a value**. On lmcache **0.5.7+** nothing has to be derived by hand: `--chunk-size` is a minimum and the connector resolves the smallest multiple of `N` at least that large (default 256 with `N = 784` resolves to 784; from 0.5.9 the vLLM side may raise the minimum with `lmcache.mp.chunk_size`, and one server can serve models with different effective chunk sizes, except with CacheBlend or the Coordinator, which need an exact match). On lmcache ≤ 0.5.6 the server's `--chunk-size` and vLLM's `--max-num-batched-tokens` both derive from `N`, and a wrong value raises at engine startup. vLLM prints `N` once during startup:
 
 ```
 INFO ... interface.py:670] Setting attention block size to 784 tokens to
 ensure that attention page size is >= mamba page size.
 ```
 
-Launch vLLM far enough to emit that line (cheap settings, `--mamba-cache-mode align --enable-prefix-caching`), read `N`, then stop. On lmcache 0.5.3–0.5.7 start the LMCache server with `--separate-object-groups` as well (see below). The per-model recipe pages carry the rest.
+Launch vLLM far enough to emit that line, read `N`, then stop.
+
+**Mamba / GDN hybrids need vLLM prefix caching on**, the one exception to Pitfall 2. On vLLM ≤ v0.34.0 pass `--enable-prefix-caching --mamba-cache-mode align`. **vLLM v0.35.0 removed `--mamba-cache-mode`** (#63830): pass `--enable-prefix-caching` alone, which now selects align mode, and use lmcache **0.5.9+** on the vLLM side. lmcache 0.5.8 and older read the missing setting as `none` and reject every Mamba/GDN group at startup (`MambaSpec with mamba_cache_mode='none'`). Upstream's 0.5.9 `hybrid_models.rst` and recipes still show `--mamba-cache-mode align`; drop it on v0.35.0. On lmcache 0.5.3–0.5.7 start the LMCache server with `--separate-object-groups` as well (see below). The per-model recipe pages carry the rest.
 
 **Object-group separation (`--separate-object-groups`, default ON through v0.5.2, OFF in v0.5.3–v0.5.7, ON again from v0.5.8).** At registration LMCache buckets a hybrid model's layers into object groups — the unit it stores and retrieves as one object — one per distinct cross-chunk attention window. `--no-separate-object-groups` collapses every layer into a single full-attention object group (pre-0.5.1 behavior). `--separate-object-groups` is **required for Mamba / linear-attention hybrids** (GDN, KDA) and a no-op for non-hybrid models; the recipes for those models, DeepSeek-V4.1-Flash and GLM-5.3 all pass it. **The default flipped twice**: on v0.5.3–v0.5.7 the single full-attention group is what you get unless you pass `--separate-object-groups`; from v0.5.8 separation is on and `--no-separate-object-groups` is the opt-out (never pass it for Mamba / linear-attention models). A config or cache carried across those versions silently changes grouping, so set the flag explicitly on every upgrade across v0.5.3 and v0.5.8. A community report on [LMCache#3106](https://github.com/LMCache/LMCache/issues/3106) (2026-07-17, DeepSeek-V4-Pro on vLLM 0.25.1 + LMCache 0.5.1) uses `--no-separate-object-groups` to work around a `ValueError: Size mismatch` in the multi-group retrieve path; on v0.5.8 the flag's default is `True`, so pass `--no-separate-object-groups` only if that `ValueError` appears.
 
 [LMCache#2845](https://github.com/LMCache/LMCache/issues/2845) (the original hybrid tracker) was closed by the stale bot with no fix or maintainer answer, so its state says nothing either way; [vLLM#38261](https://github.com/vllm-project/vllm/pull/38261) (HybridOffloadPlanner) is still open. Neither blocks the documented path: the recipe pages are the authority, and verify the specific model against its recipe before production.
 
-Note the in-process `LMCacheConnectorV1` did **not** get this — it does not declare `SupportsHMA` at vLLM v0.25.1, so hybrids remain broken there (#3106). That distinction is the main reason to choose MP mode for a hybrid model.
+Note the in-process `LMCacheConnectorV1` did **not** get this — it does not declare `SupportsHMA` through vLLM v0.35.0, so hybrids remain broken there (#3106). That distinction is the main reason to choose MP mode for a hybrid model.
 
 ## Critical pitfalls
 
@@ -199,7 +202,7 @@ Source: `vllm/distributed/kv_transfer/kv_connector/v1/lmcache_mp_connector.py` i
 
 ### 2. vLLM's own prefix cache must be OFF
 
-Always set `--no-enable-prefix-caching` on the vLLM side when using LMCacheMPConnector. LMCache handles prefix caching externally. Leaving vLLM's own prefix cache on creates double-counting and inconsistent hit reporting.
+Always set `--no-enable-prefix-caching` on the vLLM side when using LMCacheMPConnector, except for Mamba / GDN hybrids, which need `--enable-prefix-caching` (see Hybrid model status). LMCache handles prefix caching externally. Leaving vLLM's own prefix cache on creates double-counting and inconsistent hit reporting.
 
 ### 3. lmcache `ParallelStrategy` version hazard
 
@@ -212,8 +215,9 @@ vLLM `main` (post-2026-03) imports `ParallelStrategy` from `lmcache.integration.
 | v0.23.0 – v0.25.1 | **0.5.x** (0.5.1+) — 0.4.x works but forfeits hybrid-model support |
 | v0.29.0 | ships **0.5.4**, `ParallelStrategy` present — below the security floor |
 | v0.32.0 | ships **0.5.6** (default CUDA 13 tag); `-cu129` tags ship **0.4.4** |
-| v0.34.0 | ships **0.5.7.post1** (default CUDA 13 tag), below the 0.5.8 floor; `-cu129` tags ship **0.5.6**; requires `lmcache >= 0.5.6` |
-| main / nightly | **0.5.8+** |
+| v0.34.0 | ships **0.5.7.post1**, below the 0.5.8 floor; requires `lmcache >= 0.5.6`; no `-cu129` tag |
+| v0.35.0 | ships **0.5.7.post1**, whose connector does not import here (fallback class); pins `lmcache == 0.5.7.post1`; install **0.5.9** (0.5.8 fails Mamba/GDN hybrids) |
+| main / nightly | **0.5.9+** |
 
 Tags not listed (v0.26.x – v0.28.x, v0.30.x, v0.31.x, v0.33.x) are unknown, not known-bad: run the check on the exact tag first.
 
