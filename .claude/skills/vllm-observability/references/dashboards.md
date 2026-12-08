@@ -128,7 +128,7 @@ vLLM's metrics say nothing about the hardware. Every production deployment needs
 | `DCGM_FI_DEV_FB_USED` / `FB_FREE` | Framebuffer memory used/free, in MiB | `kv_cache_usage_perc`. Should track. Divergence = non-KV allocation (compile cache, CUDA graphs) |
 | `DCGM_FI_DEV_MEM_COPY_UTIL` | HBM bandwidth saturation | ITL tail. Decode is BW-bound — this metric is the ITL-regression leading indicator |
 | `DCGM_FI_DEV_GPU_TEMP` + `DCGM_FI_DEV_POWER_USAGE` | Temp + power | Thermal throttling appears in ITL tail fluctuation before anywhere else |
-| `DCGM_FI_PROF_NVLINK_RX_BYTES` / `TX_BYTES` | NVLink traffic | Multi-GPU TP — saturates before compute on MoE wide-EP |
+| `DCGM_FI_PROF_NVLINK_RX_BYTES` / `TX_BYTES` (`…_BYTES_PER_SECOND` on 4.10.0+) | NVLink traffic | Multi-GPU TP — saturates before compute on MoE wide-EP |
 | `DCGM_FI_DEV_XID_ERRORS` | Gauge holding the last XID code, 0 = none. Not a counter | **Page on `!= 0`** — usually first sign of a dying GPU. `increase()` only works on the opt-in `DCGM_EXP_XID_ERRORS_TOTAL` |
 
 `DCGM_FI_PROF_SM_OCCUPANCY` and `DCGM_FI_PROF_NVLINK_*` are commented out in the exporter's default counters CSV — enable them in a custom CSV or the panels stay empty.
@@ -148,6 +148,15 @@ vLLM's metrics say nothing about the hardware. Every production deployment needs
 
 4.9.0 also renames the driver-version label (`DCGM_FI_DRIVER_VERSION` → `DCGM_FI_SYSTEM_DRIVER_VERSION`) and changes the Helm values and config-file formats — read its upgrade checklist before bumping the chart.
 
+**dcgm-exporter 4.10.0** renames four more shipped profiling fields (still bytes per second; PCIe collected by default, NVLink opt-in; custom CSVs may keep the old names):
+
+| ≤ 4.9.0 | 4.10.0+ |
+|---|---|
+| `DCGM_FI_PROF_PCIE_TX_BYTES` / `RX_BYTES` | `DCGM_FI_PROF_PCIE_TX_BYTES_PER_SECOND` / `RX_BYTES_PER_SECOND` |
+| `DCGM_FI_PROF_NVLINK_TX_BYTES` / `RX_BYTES` | `DCGM_FI_PROF_NVLINK_TX_BYTES_PER_SECOND` / `RX_BYTES_PER_SECOND` |
+
+It also removes the exporter's own `/health`: probes move to a separate plain-HTTP listener (`server.listen_health`, Helm port 9401 bound to `127.0.0.1` under `hostNetwork`) serving `/healthz` (startup, liveness) and `/readyz` (readiness). Upgrade the chart and image together; with GPU Operator, use a release that supports the new listener before overriding the exporter image.
+
 ### Deploy DCGM exporter
 
 Kubernetes: `nvidia-dcgm-exporter` Helm chart, or the NVIDIA GPU Operator (bundled).
@@ -155,7 +164,7 @@ Kubernetes: `nvidia-dcgm-exporter` Helm chart, or the NVIDIA GPU Operator (bundl
 Compose:
 ```yaml
 dcgm-exporter:
-  image: nvcr.io/nvidia/k8s/dcgm-exporter:4.9.0   # 4.9.0+ exports the renamed metrics; pin <= 4.8.4 to keep the old names
+  image: nvcr.io/nvidia/k8s/dcgm-exporter:4.10.0   # 4.9.0+ exports the renamed metrics, 4.10.0+ the PROF_*_PER_SECOND names; pin <= 4.8.4 to keep the old names
   runtime: nvidia
   environment:
     DCGM_EXPORTER_INTERVAL: "30000"   # milliseconds — 30s. NOT 30 (that's 30ms, fills TSDB fast)

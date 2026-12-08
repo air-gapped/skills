@@ -65,7 +65,7 @@ vllm serve $MODEL --otlp-traces-endpoint=grpc://otel-collector:4317
 
 `--collect-detailed-traces {model,worker,all}` — leave it unset:
 
-- **Adds nothing on V1 (v0.11.0–v0.34.0).** Only the V0 engine read it. `vllm:model_forward_time_milliseconds`, `vllm:model_execute_time_milliseconds` and the `gen_ai.latency.time_in_model_{forward,execute}` span attributes are not emitted. For queue vs prefill vs decode time read the `llm_request` span attributes (`references/tracing.md`).
+- **Adds nothing on V1 (v0.11.0–v0.35.0).** Only the V0 engine read it. `vllm:model_forward_time_milliseconds`, `vllm:model_execute_time_milliseconds` and the `gen_ai.latency.time_in_model_{forward,execute}` span attributes are not emitted. For queue vs prefill vs decode time read the `llm_request` span attributes (`references/tracing.md`).
 - **Fails startup without `--otlp-traces-endpoint`.**
 - In manifests that still carry it: space-separated only (`model worker`); the comma form `model,worker` fails startup since v0.31.0.
 
@@ -97,7 +97,8 @@ Full troubleshooting matrix (dashboard-empty, metric-gone-after-upgrade, P99 NaN
 
 ```bash
 # Basic reachability
-curl -fsS http://<endpoint>/health
+curl -fsS http://<endpoint>/health          # liveness
+curl -fsS http://<endpoint>/health_generate # v0.35.0+ readiness: 503 + JSON reason when a rank is sleeping, dead or hung
 curl -fsS http://<endpoint>/metrics | head -30
 # Confirm the load-bearing series exist
 curl -s http://<endpoint>/metrics | grep -E '^vllm:(kv_cache_usage_perc|num_requests_(waiting|running)|time_to_first_token|request_success|num_preemptions|prefix_cache_(hits|queries))'
@@ -127,8 +128,9 @@ Every name, label and release gate below is in `references/metrics-catalog.md`; 
 | v0.28.0 renamed `vllm:kv_offload_tiering_block_{queries,hits}` → `…_chunk_{queries,hits}`; on v0.28.x–v0.29.x the constants kept their `BLOCK_*` names, so a source grep finds no rename | Rewrite dashboards and alerts on the old names — they go silently empty |
 | `vllm:kv_offload_total_*` deprecated, observed only under `CPUOffloadingSpec` | Switch to the direction-split `kv_offload_{load,store}_*` set |
 | v0.31.0+: `nixl_num_failed_transfers` already includes notification failures | Never add `nixl_num_failed_notifications` to it |
-| v0.32.0+: `vllm:admission_rejections_total{reason}` counts frontend load shedding, which never reaches `num_requests_waiting` | Alert on any sustained rate |
-| dcgm-exporter 4.9.0 renames its default metrics and changes units (`GPU_UTIL` % → `GPU_UTIL_RATIO` 0–1, `FB_USED` MiB → `FB_USED_BYTES`, `XID_ERRORS` → `XID_ERROR`) | Rewrite DCGM panels, alerts and thresholds before upgrading the exporter — map in `references/dashboards.md` § DCGM pairing |
+| v0.32.0+: `vllm:admission_rejections_total{reason}` counts frontend load shedding, which never reaches `num_requests_waiting` (Rust `--grpc` frontend: v0.35.0+) | Alert on any sustained rate |
+| v0.35.0+: `vllm:num_preemptions_total` counts at preemption time, aborted-while-preempted requests included; earlier releases counted on resume | Expect a step in the rate at the upgrade; do not compare across it |
+| dcgm-exporter 4.9.0 renames its default metrics and changes units (`GPU_UTIL` % → `GPU_UTIL_RATIO` 0–1, `FB_USED` MiB → `FB_USED_BYTES`, `XID_ERRORS` → `XID_ERROR`); 4.10.0 renames the PCIe/NVLink `PROF_*_BYTES` fields to `…_BYTES_PER_SECOND` and removes the exporter's own `/health` probe (`/healthz`, `/readyz`) | Rewrite DCGM panels, alerts, thresholds and probes before upgrading the exporter — map in `references/dashboards.md` § DCGM pairing |
 | KV capacity as `num_gpu_blocks * block_size` overstates hybrid models | On v0.24.0+ read `kv_cache_size_tokens` from `vllm:cache_config_info` |
 | MFU on MLA models (DeepSeek-V2/V3/R1) before v0.24.0 overestimated KV bandwidth ~57× | Discard that MFU history |
 

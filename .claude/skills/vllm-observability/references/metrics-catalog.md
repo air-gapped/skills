@@ -1,6 +1,6 @@
 # vLLM Prometheus metrics — full catalog
 
-Names verified against vLLM **v0.34.0** (`references/sources.md`): every `"vllm:…"` string in the tree, Python and Rust, diffed against v0.33.0 — additions only. Names added in v0.31.0–v0.34.0 are marked inline with their release.
+Names verified against vLLM **v0.35.0** (`references/sources.md`): every `"vllm:…"` string in the tree, Python and Rust, diffed against v0.34.0 — additions only; one counter changed meaning (`num_preemptions_total`). Names added in v0.31.0–v0.35.0 are marked inline with their release.
 
 Load when looking up what a specific `vllm:*` metric means, its type/labels, or when debugging a dashboard/alert. Reflects V1 engine (default on current main); V0 deltas called out.
 
@@ -46,10 +46,10 @@ Additional labels appear on specific series (`finished_reason`, `reason`, `sourc
 | `vllm:num_requests_running` | Gauge | count | — | Requests in active model-execution batches |
 | `vllm:num_requests_waiting` | Gauge | count | — | Requests waiting for scheduling capacity (sum of waiting + deferred) |
 | `vllm:num_requests_waiting_by_reason` | Gauge | count | `reason={capacity,deferred}` | **V1**. `capacity` = blocked by KV/token limits; `deferred` = transient (LoRA budget, KV transfer, blocked) |
-| `vllm:num_preemptions_total` | Counter | count | — | Total scheduler preemptions (evictions). Alert on any sustained rate |
+| `vllm:num_preemptions_total` | Counter | count | — | Total scheduler preemptions (evictions). Alert on any sustained rate. **v0.35.0+** counts a preemption when the scheduler makes it, including requests aborted while preempted; on ≤ v0.34.x it was counted when the request resumed, so aborted ones were never counted and every count lagged ([#65317](https://github.com/vllm-project/vllm/pull/65317)). Do not compare rates across that upgrade |
 | `vllm:request_num_preemptions` | Histogram | count | — | Per-request preemption count, buckets 1,2,3,4,5,10,20. **New in v0.30.0** ([#49984](https://github.com/vllm-project/vllm/pull/49984)) — use it to tell "a few requests preempted repeatedly" from "many preempted once", which the counter above cannot |
 | `vllm:engine_sleep_state` | Gauge | binary | `sleep_state={awake,weights_offloaded,discard_all}` | **V1**. 1 = current state, 0 = other states |
-| `vllm:admission_rejections_total` | Counter | count | `reason={max_num_queued_reqs,max_num_queued_tokens}` | **v0.32.0+**. Requests refused at the frontend by `--max-num-queued-reqs` / `--max-num-queued-tokens`. These never reach `num_requests_waiting` — alert on any sustained rate as load shedding |
+| `vllm:admission_rejections_total` | Counter | count | `reason={max_num_queued_reqs,max_num_queued_tokens}` | **v0.32.0+**. Requests refused at the frontend by `--max-num-queued-reqs` / `--max-num-queued-tokens`. These never reach `num_requests_waiting` — alert on any sustained rate as load shedding. On the Rust frontend the limits are enforced and this counter is registered only from **v0.35.0** ([#69640](https://github.com/vllm-project/vllm/pull/69640), [#69856](https://github.com/vllm-project/vllm/pull/69856)) |
 | `vllm:num_requests_kv_fetch_by_stage` | Gauge | count | `stage={waiting_to_start,in_progress,completed_waiting}` | **v0.32.0+**, KV-consumer instances only (`kv_role` `kv_consumer`/`kv_both`). Waiting requests split by async KV-load stage — growth in `in_progress` = slow transfer; in `completed_waiting` = scheduler not admitting loaded requests |
 | `vllm:sleep_mode_operation_duration_seconds` / `vllm:sleep_mode_operations_in_flight` | Histogram / Gauge | s / count | `operation={sleep,release_kv_cache_memory,wake}` | **v0.32.0+**. Frontend sleep-mode call latency and concurrency |
 | `vllm:rl_weight_update_operation_duration_seconds` / `vllm:rl_weight_update_operations_in_flight` | Histogram / Gauge | s / count | `operation={init,shutdown,start,start_draft,update,finish}` | **v0.32.0+**. RL weight-transfer call latency and concurrency |
@@ -139,7 +139,7 @@ All latency values in **seconds**.
 | `vllm:inter_token_latency_seconds` | per-step decode | Token-to-token. Catches stalls that TPOT averages away |
 | `vllm:request_time_per_output_token_seconds` | per-request TPOT (excluding first) | Averaged decode per request |
 
-**`vllm:model_forward_time_milliseconds` and `vllm:model_execute_time_milliseconds` do not exist on V1** (v0.11.0–v0.34.0). The V0 engine emitted them under `--collect-detailed-traces`; nothing in V1 reads that flag. Use `request_prefill_time_seconds`, `request_decode_time_seconds` and `request_inference_time_seconds`.
+**`vllm:model_forward_time_milliseconds` and `vllm:model_execute_time_milliseconds` do not exist on V1** (v0.11.0–v0.35.0). The V0 engine emitted them under `--collect-detailed-traces`; nothing in V1 reads that flag. Use `request_prefill_time_seconds`, `request_decode_time_seconds` and `request_inference_time_seconds`.
 
 ## Per-request count histograms
 
@@ -209,10 +209,11 @@ increments and the ratio above is not a valid health signal there.
 
 | Rule | Detail |
 |---|---|
-| One gate | The server flag alone. No release (v0.25.0–v0.34.0) has an `include_metrics` request field — do not send or wait for one |
-| Endpoints (v0.34.0) | `/v1/chat/completions`, `/v1/completions`, `/v1/responses`. **Not `/v1/messages`** |
+| One gate | The server flag alone. No release (v0.25.0–v0.35.0) has an `include_metrics` request field — do not send or wait for one |
+| Endpoints (v0.35.0) | `/v1/chat/completions`, `/v1/completions`, `/v1/responses`. **Not `/v1/messages`** |
 | `--disable-log-stats` | Startup fails when combined with the flag |
 | `n > 1` | `metrics` is `null` by design — check the request shape before calling it a bug |
+| `time_to_first_content_token_ms` | **v0.35.0+** ([#56914](https://github.com/vllm-project/vllm/pull/56914)). Streaming only (`null` otherwise): time to the first output batch with non-empty text, excluding reasoning and tool-call output. Equals `time_to_first_token_ms` unless a reasoning parser is active — then the gap is the thinking time. Measure user-visible TTFT on reasoning models with this field, not `time_to_first_token_ms` |
 | Cost | CPU overhead at high concurrency; benchmark before enabling fleet-wide |
 
 **Spec-decode acceptance per request** (v0.29.0+, #48915): `--per-request-spec-decode-metrics summary|detailed` adds `metrics.speculative_decoding` — mean acceptance length, draft acceptance rate, accepted-length histogram; `detailed` adds per-step arrays. Independent of `--enable-per-request-metrics`; `n == 1` only; the field shape is experimental. On v0.29.0–v0.31.0 the streaming final usage chunk can omit it while the `vllm:spec_decode_*` counters keep advancing — fixed in v0.32.0 (#55708).
@@ -227,9 +228,11 @@ Enable with `--speculative-config '{"model":...,"num_speculative_tokens":N}'`.
 | `vllm:spec_decode_num_draft_tokens_total` | Counter | — | Total draft tokens |
 | `vllm:spec_decode_num_accepted_tokens_total` | Counter | — | Tokens accepted by verifier |
 | `vllm:spec_decode_num_accepted_tokens_per_pos` | Counter vector | `position=0..N-1` | Per-draft-position acceptance |
+| `vllm:spec_decode_num_verified_tokens_total` | Counter | — | **v0.35.0+**. Draft tokens the target model ran a forward pass on, bonus tokens excluded. Always `num_draft_tokens ≥ verified ≥ accepted`; smaller than `draft_tokens` when adaptive verification skips drafts or synchronous scheduling drops grammar-invalid ones |
+| `vllm:spec_decode_num_verified_tokens_per_pos` | Counter vector | `position=0..N-1` | **v0.35.0+**. Verified count per draft position |
 
 **Acceptance rate:** `rate(vllm:spec_decode_num_accepted_tokens_total[5m]) / rate(vllm:spec_decode_num_draft_tokens_total[5m])`.
-Position 0 is ~100% almost always; drop-off at higher positions tells whether draft compute is being wasted.
+On v0.35.0+ with adaptive verification (e.g. suffix decoding), `accepted / verified` is the rate the target actually judged; `accepted / draft_tokens` also counts skipped slots as misses. Position 0 is ~100% almost always; drop-off at higher positions tells whether draft compute is being wasted.
 
 ## MFU / performance
 
@@ -272,13 +275,13 @@ clamp only changes anything once `context_len > sliding_window`.
 **log-only**. Turning one on and then grepping `/metrics` for it is a wasted
 half-hour, so the first column below is the one that matters. All are read from
 `vllm/config/observability.py` and exposed as CLI flags in
-`vllm/engine/arg_utils.py` (v0.34.0).
+`vllm/engine/arg_utils.py` (v0.35.0).
 
 | Flag | Output | What it gives you |
 |---|---|---|
 | `--cudagraph-metrics` | **log only** | Padded/unpadded token counts, runtime cudagraph dispatch modes, and their observed frequencies, at every logging interval |
 | `--enable-layerwise-nvtx-tracing` | **NVTX ranges** | **Deprecated in v0.34.0**: per-layer ranges are gone with Model Runner V1; it only marks calls to the compiled model, logs a deprecation warning and is slated for removal. Do not use it for per-layer Nsight work. Does not work with CUDA graphs enabled |
-| `--enable-logging-iteration-details` | **log only** | Per-iteration context/generation request and token counts, plus elapsed CPU time |
+| `--enable-logging-iteration-details` | **log only** | Per-iteration context/generation request and token counts. **v0.35.0+**: elapsed time is GPU time from CUDA events on the output worker, absent (no elapsed field) where the worker does not time; ≤ v0.34.x logged EngineCore wall-clock time. Stat loggers also receive `scheduled_workload` and `queued_workload` summaries (custom stat loggers only, not printed). With `--api-server-count` > 1 each API server sees only part of the iterations |
 | `--jit-monitor-mode` (`warn`\|`error`) | **log only** | How to handle post-warmup JIT compilation events. `error` turns a late recompile into a failure instead of a line nobody reads |
 | `--jit-monitor-verbose` | **log only** | Every monitored JIT compile with runtime detail. Emits many logs and adds overhead — debugging only |
 
@@ -309,11 +312,11 @@ on `--grpc` deployments:
 
 | Name | Rust frontend |
 |---|---|
-| `vllm:request_num_preemptions` | v0.31.0+ |
+| `vllm:request_num_preemptions` | v0.31.0+. `vllm:num_preemptions_total` is counted from scheduler stats from v0.35.0 ([#69862](https://github.com/vllm-project/vllm/pull/69862)), as on the Python engine |
 | `vllm:mooncake_*` transfer series (not `mooncake_store_*`, there since v0.30.0) | v0.33.0+ |
 | `vllm:corrupted_requests_total`, `vllm:prompt_tokens_cached_by_source_total` | v0.32.0+ |
 | `vllm:watermark_requests_total`, `vllm:num_requests_kv_fetch_by_stage`, `vllm:engine_sleep_state`, `vllm:cache_config_info`, `vllm:umbp_transfer_*_total` | v0.34.0+ (not registered on v0.33.0) |
-| `vllm:admission_rejections_total` | **not registered** through v0.34.0 |
+| `vllm:admission_rejections_total`, `vllm:nixl_num_declined_expired_reads_total`, OffloadingConnector `vllm:kv_offload_*` | v0.35.0+ (not registered through v0.34.0) |
 | `vllm:lora_requests_info` `max_lora` label | v0.34.0+ |
 | `--custom-histogram-buckets` | v0.33.0+. On v0.32.0 the flag is ignored and Rust histograms keep default buckets |
 | Per-request `metrics` response field | v0.33.0+ |
@@ -370,6 +373,9 @@ back-pressure on the write path from stall on the read path:
 | `vllm:kv_offload_cpu_cache_read_usage_perc` | Gauge | Fraction pinned by in-flight loads (CPU→GPU) not yet complete |
 | `vllm:kv_offload_cpu_allocation_size` | — | CPU-tier allocation size |
 | `vllm:kv_offload_stores_skipped` | Counter | Stores skipped |
+| `vllm:kv_offload_cpu_chunk_evictions_total` | Counter | **v0.35.0+** ([#68178](https://github.com/vllm-project/vllm/pull/68178)). Capacity evictions, label `ever_used` (`true` = a GPU load or peer demanded the chunk before eviction). A high `false` share means stores are wasted — the tier holds chunks nobody asks for |
+| `vllm:kv_offload_cpu_chunk_lifetime_seconds` / `…_idle_before_evict_seconds` | Histogram | **v0.35.0+**. Chunk readiness → capacity eviction; last demand → eviction (not observed for unused chunks) |
+| `vllm:kv_offload_cpu_chunk_time_to_first_demand_seconds` | Histogram | **v0.35.0+**. Chunk readiness → first demand |
 
 Tiering metrics (`TieringOffloadingMetrics`), added by **v0.26.0 (#47679)** —
 note these are a *different* pair from the connector-level lookup delays above:
@@ -407,6 +413,10 @@ on them goes flat rather than erroring. Migrate to the load/store split.
 `vllm:nixl_num_failed_transfers`, `vllm:nixl_num_failed_notifications`,
 `vllm:nixl_num_kv_expired_reqs`. The two failure counters and the expired-request
 counter are the alertable ones on a disaggregated deployment.
+**v0.35.0+** adds `vllm:nixl_num_declined_expired_reads_total`: remote reads the
+consumer declined because the producer's lease ran out first; each one is a
+request that follows `kv_load_failure_policy`. Tracked on the reading (consumer)
+instance — the producer-side view is `nixl_num_kv_expired_reqs`. Alert on any increase.
 
 **Since v0.31.0 `nixl_num_failed_transfers` already includes handshake and
 notification failures**; `nixl_num_failed_notifications` is a retained subset.
@@ -514,7 +524,7 @@ V0 metrics are hidden by default on V1. Re-enable during migration with `--show-
 
 For debugging, jumping into the source is fastest:
 
-Line ranges at tag v0.34.0 (file length in parentheses):
+Anchors at tag v0.35.0:
 
 - Prometheus setup & metric definitions: `vllm/v1/metrics/loggers.py`
 - Bucket defaults: `vllm/v1/metrics/buckets.py`

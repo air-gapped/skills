@@ -229,7 +229,10 @@ Work from the top. Each step should take < 2 min.
 
 ```bash
 curl -fsS http://$EP/health   # 200 = engine alive; 503 = EngineDeadError
+curl -fsS "http://$EP/health_generate?timeout_s=10"   # v0.35.0+: 503 JSON `reason` = engine_dead | sleeping | probe_timeout | probe_failed
 ```
+
+`/health_generate` also proves every engine rank can run the model now (an idle rank runs a dummy forward pass). Use it for readiness and keep `/health` for liveness, so a sleeping or hung server leaves rotation instead of being restarted. Neither endpoint checks `--api-key`.
 
 `EngineDeadError` = the engine process crashed. Check pod logs (`kubectl logs`), look for OOM, NCCL error, or `AssertionError`. Restart.
 
@@ -261,11 +264,11 @@ Compare current hit rate to 7d ago (see PromQL template above). A cliff usually 
 
 ### Step 5 — GPU-side fault?
 
-If software metrics don't explain it (names as exported by dcgm-exporter ≤ 4.8.4; 4.9.0+ renames them — map in `dashboards.md` § DCGM pairing):
+If software metrics don't explain it (names as exported by dcgm-exporter ≤ 4.8.4; 4.9.0+ and 4.10.0+ rename them — map in `dashboards.md` § DCGM pairing):
 - `DCGM_FI_DEV_XID_ERRORS` — non-zero = the last XID code seen on that GPU (a gauge; it does not count). For counts enable the opt-in `DCGM_EXP_XID_ERRORS_TOTAL` counter in the exporter's CSV
 - `DCGM_FI_PROF_SM_OCCUPANCY` — if low while `num_requests_running` is high, scheduler stall (ebpf territory)
 - `DCGM_FI_DEV_GPU_TEMP` — thermal throttling shows up in ITL tail first
-- `DCGM_FI_PROF_NVLINK_RX_BYTES` — TP saturation on MoE wide-EP configs
+- `DCGM_FI_PROF_NVLINK_RX_BYTES` (`…_RX_BYTES_PER_SECOND` on dcgm-exporter 4.10.0+) — TP saturation on MoE wide-EP configs
 
 ### Step 6 — If all else looks fine
 
