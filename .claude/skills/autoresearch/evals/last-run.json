@@ -2,7 +2,6 @@
   "date": "2026-12-08",
   "content_hash": "30079ae5817bf4a2",
   "cases": [
-    "01-need-understand-current-state-webassembly",
     "03-triage-prompt-overnight-loop"
   ],
   "runs_per_case": 3,
@@ -12,11 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-need-understand-current-state-webassembly": "haiku",
     "03-triage-prompt-overnight-loop": "haiku"
   },
-  "with_skill": 0.75,
-  "without_skill": 0.4444,
+  "with_skill": 0.9444,
+  "without_skill": 0.5556,
   "without_from": "this run",
   "baselines": {
     "04-resume-stalled-parser-run": {
@@ -65,8 +63,8 @@
       "date": "2026-12-08"
     },
     "03-triage-prompt-overnight-loop": {
-      "score": 0.5,
-      "id": "949c538d8bdf",
+      "score": 0.5556,
+      "id": "82fb200ba555",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
