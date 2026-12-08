@@ -1,9 +1,8 @@
 {
   "date": "2026-12-08",
-  "content_hash": "166254ca79a2b2f5",
+  "content_hash": "ac1a9da26004afc2",
   "cases": [
-    "04-kafka-weighted-scaling-modifiers",
-    "05-external-metrics-provider-hijack"
+    "01-debug-stuck-hpa-conflict"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -12,11 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "04-kafka-weighted-scaling-modifiers": "haiku",
-    "05-external-metrics-provider-hijack": "haiku"
+    "01-debug-stuck-hpa-conflict": "haiku"
   },
-  "with_skill": 0.9167,
-  "without_skill": 0.8611,
+  "with_skill": 0.8,
+  "without_skill": 0.6667,
   "without_from": "this run",
   "baselines": {
     "04-kafka-weighted-scaling-modifiers": {
@@ -31,6 +29,15 @@
     "05-external-metrics-provider-hijack": {
       "score": 0.8889,
       "id": "22f5444d87f1",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "01-debug-stuck-hpa-conflict": {
+      "score": 0.6667,
+      "id": "04f757af5305",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
