@@ -13,7 +13,8 @@ security-review tooling changes.
 - URL: https://github.com/anthropics/defending-code-reference-harness
 - Probe: `gh repo view anthropics/defending-code-reference-harness --json pushedAt,isArchived`
 - Note: the skill is adapted (Apache-2.0) from this repo's `vuln-scan` skill and
-  its autonomous `find`/`recon` pipeline prompts. `HARNESS.md` points operators
+  its autonomous `find`/`recon` pipeline prompts: the focus-area recon pattern
+  and the memory-safety quality tiers, applied statically. `HARNESS.md` points operators
   here for execution-verified scanning.
 - State 2026-10-27: active, not archived, no releases or tags; last push
   2026-08-06 (`d3bea6b`, merge of anthropics/defending-code-reference-harness#44) and no commits since 2026-09-16. Next
@@ -75,7 +76,8 @@ security-review tooling changes.
   is NOT by itself a refutation"). Lenses: `SPECIALIST_HINTS`
   (`vvaharness/lang/hints.py`) through v1.4.0, replaced in v1.5.0 by 17
   per-family `vvaharness/skills/<lens>/SKILL.md` files that include the six
-  this skill reserves. s3 at v1.5.1 builds one investigation unit per threat
+  this skill reserves. The `source_ref`/`sink_ref` fields carry the
+  semantics of the s4 finding schema. s3 at v1.5.1 builds one investigation unit per threat
   id (`threat_unit_id`); through v1.4.0 each chunk cited a `threat_id`.
   Checked 2026-10-27 in a local clone at v1.5.1 (`0e6f00d`).
 

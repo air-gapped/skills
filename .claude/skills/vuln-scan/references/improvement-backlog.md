@@ -156,6 +156,24 @@ the boundary artifact. A repo-level `pushed_at` check would have flagged all
 four identically and told us nothing.
 
 
+## Resolved this pass (2026-12-07)
+
+Blind 73 → 75; comparators 3/3 IMPROVED. Five kept, one discarded; cap of 6 reached.
+- Kept: Step 3b nonces drawn with `od` on /dev/urandom, inside the Bash whitelist.
+- Kept: a failed reviewer goes to `unscanned_areas`; its uncovered threats map to `null`.
+- Kept: Step 3b fan-out capped at 10 per wave.
+- Kept: Provenance narrative moved to `sources.md`; SKILL.md keeps the license line.
+- Kept: second person and rule rationale rewritten as directives.
+
+## Discard guards
+
+- **Extending the Step 3a test-path regex with `(^|/)test_[^/]*\.py$` and
+  `_spec\.rb$`** (pytest's and RSpec's default test-file patterns, verified at
+  pytest 9.1.1 and rspec/rspec `79328fe`), 2026-12-07: scored Δ0, and no run
+  had shown such a file reaching Step 3b, so it was not a defect under the
+  keep rule. Re-propose when a scan output shows a pytest `test_*.py` or
+  RSpec `*_spec.rb` finding scored by 3b instead of gated.
+
 ## Open
 
 _None._ Nothing here is waiting on an absent ruling, credential, release, or
