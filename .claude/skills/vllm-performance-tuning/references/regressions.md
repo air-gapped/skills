@@ -1,13 +1,13 @@
 # Known regressions + vendor quirks
 
-Load when: operator reports perf regression after vLLM upgrade, deploys on AMD/Ascend/XPU, or suspects a vendor-specific bug. Issue states below track vLLM v0.34.0.
+Load when: operator reports perf regression after vLLM upgrade, deploys on AMD/Ascend/XPU, or suspects a vendor-specific bug. Issue states below track vLLM v0.35.0.
 
 ## Contents
 
 - [Version regressions](#version-regressions)
 - [Vendor quirks](#vendor-quirks)
 - [Published benchmark discrepancies](#published-benchmark-discrepancies)
-- [Execution-path changes by minor, v0.22.0 → v0.34.0](#execution-path-changes-by-minor-v0220--v0340)
+- [Execution-path changes by minor, v0.22.0 → v0.35.0](#execution-path-changes-by-minor-v0220--v0350)
 - [Defensive upgrade checklist](#defensive-upgrade-checklist)
 
 ## Version regressions
@@ -25,13 +25,13 @@ Load when: operator reports perf regression after vLLM upgrade, deploys on AMD/A
 - Mean TPOT 14.71 ms on v0.26.0 → 18.05 / 18.82 / 17.96 ms on v0.29.0 / v0.31.0 / v0.32.0; total throughput 1568 → 1288 / 1237 / 1294 tok/s. TTFT unchanged — decode only
 - Two defaults changed in that window: FlashInfer all-reduce for the TP group (#52998) and Model Runner V2 for MoE (#53183)
 - The regression may be image-specific: on pip installs (4× H100, TP4 + EP, concurrency 8) v0.29.0 ran ~8% faster than v0.26.0, `VLLM_ALLREDUCE_USE_FLASHINFER=0` returned v0.29.0 to v0.26.0 speed, and the V2 runner toggle changed nothing. Compare the official image against a pip install before bisecting
-- **Bisect** with `VLLM_ALLREDUCE_USE_FLASHINFER=0` on the same benchmark. `VLLM_USE_V2_MODEL_RUNNER=0` was the second toggle up to v0.33.0; from v0.34.0 any value but `1` fails startup. No fix has shipped through v0.34.0
+- **Bisect** with `VLLM_ALLREDUCE_USE_FLASHINFER=0` on the same benchmark. `VLLM_USE_V2_MODEL_RUNNER=0` was the second toggle up to v0.33.0; from v0.34.0 any value but `1` fails startup. No fix has shipped through v0.35.0; a third-party 4× H100 run could not reproduce it on pip installs (2026-11-10)
 
 ### v0.24.0–v0.33.x on Model Runner V1: structured-output decode ~2× slower ([#62442](https://github.com/vllm-project/vllm/issues/62442)) — open
 
 - Introduced by #45424 (first release v0.24.0); the reporter attributes it to a ~12 MB staging allocation in `apply_grammar_bitmask` on every structured decode step
 - Reporter's workload: 233 req/min on v0.21.0 → 120–121 on v0.24.0 and v0.28.0; reverting that staging change on v0.28.0 gives 242. `OMP_NUM_THREADS=4` and the worker thread fix (#49919) do not recover it
-- The cited allocation is in the Model Runner V1 `apply_grammar_bitmask` (`vllm/v1/structured_output/utils.py`); the Model Runner V2 version copies into a preallocated device buffer, and v0.34.0 removes the V1 function with the V1 runner. Fix PR #62485 is open and unmerged; no run on v0.34.0 is posted. On v0.24.0–v0.33.0 with V1 (V2 is the default for all models from v0.29.0), and before upgrading a grammar- or JSON-schema-heavy service, benchmark with a structured-output workload, not plain chat
+- The cited allocation is in the Model Runner V1 `apply_grammar_bitmask` (`vllm/v1/structured_output/utils.py`); the Model Runner V2 version copies into a preallocated device buffer, and v0.34.0 removes the V1 function with the V1 runner. Fix PR #62485 is open and unmerged (2026-12-08); the reporter's last comment says the V2 runner does not exercise the path. On v0.24.0–v0.33.0 with V1 (V2 is the default for all models from v0.29.0), and before upgrading a grammar- or JSON-schema-heavy service, benchmark with a structured-output workload, not plain chat
 
 ### v0.14.0 → v0.15.1 MiniMax latency regression ([#35048](https://github.com/vllm-project/vllm/issues/35048))
 
@@ -157,11 +157,24 @@ PRs to know:
 
 For deployments mixing spec-dec + async-sched with post-upgrade perf drop, verify [#24799](https://github.com/vllm-project/vllm/pull/24799) and [#29821](https://github.com/vllm-project/vllm/pull/29821) fixes landed in the running version.
 
-## Execution-path changes by minor, v0.22.0 → v0.34.0
+## Execution-path changes by minor, v0.22.0 → v0.35.0
 
 Execution-path changes across these minors. These move the baseline a re-tune is
 measured against — re-benchmark across any of these boundaries rather than
 comparing to numbers taken before them.
+
+**v0.34.0 → v0.35.0:**
+
+- **`--all2all-backend` defaults to `auto`**: `flashinfer_nvlink_one_sided` on GB200 / GB300 / VR200 and on one-node x86 HGX B200 / B300 with EP (BF16/FP16, ModelOpt NVFP4 or 128×128 block FP8, no LoRA), `allgather_reducescatter` elsewhere (#54268) → `moe-and-ep.md` §all2all backends. Bisect EP throughput or accuracy shifts with `--all2all-backend allgather_reducescatter`.
+- **PP>1 stage handoff uses copy engines** when every rank supports them (#65896, #66677); `VLLM_PP_TRANSPORT=nccl` restores NCCL. PP prefill chunks are sized by `--pp-microbatch-min-tokens` (4096).
+- **DBO under pure TP** (#63483): `--enable-dbo` with TP>1, one DP rank and no EP now overlaps all-reduces (`--dbo-schedule all-reduce-overlap`); it was rejected before.
+- **Lookahead block hashes are the only EAGLE/MTP prefix-cache mode** (#66234): the earlier alternative is gone; connectors without lookahead-hash support log a warning and may lose spec-decode acceptance. Re-measure acceptance with a KV connector.
+- **`--async-scheduling-depth`** (#64145, default 2) and `--max-async-kv-loads-per-step` are new scheduler knobs → `scheduler-and-compile.md`.
+- **Python 3.14 and CUDA 13.2.1 images** (#68457, #55387; NCCL 2.31.2, `flashinfer-python` 0.7.6.post1, `compressed-tensors` 0.20.1): rebuild every compile cache and any mounted site-packages.
+- **AOT compile / mega-artifact torch-version gates removed**; `torch` stays 2.14.0.
+- **Embedding and `lm_head` LoRA are opt-in** (`--lora-enable-vocab-modules`, #69354).
+- **Removed:** `--mamba-cache-mode`, `--disable-cascade-attn`, `--log-config-file`, `VLLM_ENABLE_PREGRAD_PASSES`, the lm-format-enforcer structured-output backend, Mamba1 / Jamba, DBRX, TeleChat2/3, TeleFLM, OpenPangu-VL, JinaEmbeddingsV5Model; `CompilationConfig.cudagraph_copy_inputs` is a no-op. Strip them from recipes before the upgrade; a flag that parses nowhere fails startup.
+- **Open since v0.34.0, unchanged:** extensible-KV-cache decode slowdown on ROCm RDNA (#69742: `GPU_MAX_HW_QUEUES=1` removes it per a commenter, or `--no-enable-extensible-kv-cache`); default `max_num_seqs` 1024 at very long `max_model_len` (#72161).
 
 **v0.33.0 → v0.34.0:**
 

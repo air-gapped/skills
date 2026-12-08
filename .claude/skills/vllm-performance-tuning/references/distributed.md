@@ -87,6 +87,8 @@ Metric names depend on the dcgm-exporter version: **4.9.0 (ships DCGM 4.7) renam
 | `DCGM_FI_DEV_GPU_TEMP` | `DCGM_FI_DEV_GPU_TEMP_CELSIUS` | °C | Thermal throttling risk |
 | `DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL` (MB/s) | `DCGM_FI_DEV_NVLINK_THROUGHPUT_BYTES_PER_SECOND` (bytes/s) | NVLink throughput, all lanes | Bottleneck check for MoE all-to-all |
 
+**dcgm-exporter 4.10.0 renames four more profiling metrics:** `DCGM_FI_PROF_PCIE_TX_BYTES` / `_RX_BYTES` and `DCGM_FI_PROF_NVLINK_TX_BYTES` / `_RX_BYTES` gain a `_PER_SECOND` suffix (units unchanged, bytes per second). The NVLink pair is commented out by default; the PCIe pair is on. Update PCIe-bandwidth queries when moving past 4.9.x. The saturation rows above keep their 4.9.0 names.
+
 **DCGM exporter + vLLM Prometheus + Grafana** = the standard pattern. See `vllm-observability` for dashboard setup.
 
 ## PD disaggregation (prefill/decode split)
@@ -95,7 +97,7 @@ Source: [disagg prefill docs](https://docs.vllm.ai/en/latest/features/disagg_pre
 
 ### Connector catalog
 
-`kv_connector` must be a registered name — an unregistered one fails at startup. P/D-relevant names at v0.34.0 (`vllm/distributed/kv_transfer/kv_connector/factory.py`; the offload and store connectors are in `vllm-caching`):
+`kv_connector` must be a registered name — an unregistered one fails at startup. P/D-relevant names at v0.35.0 (`vllm/distributed/kv_transfer/kv_connector/factory.py`; the offload and store connectors are in `vllm-caching`):
 
 | `kv_connector` | Transport | Use |
 |---|---|---|
@@ -157,11 +159,11 @@ Model-specific caveat: [vllm#55434](https://github.com/vllm-project/vllm/issues/
 TP-rank transfer (~4.9 GB), and `cuda_ipc` spends 57% of transfer time posting them (4.07 µs/descriptor vs
 0.20 µs on IB `rc_x`), so the intra-node MNNVL path came out slower end-to-end than RDMA. Descriptor-heavy KV
 layouts can make the same-node transport the bottleneck; check the NIXL Prometheus `postDuration` histogram
-before assuming NVLink/cuda_ipc is free. Still open at v0.34.0, and upgrading to NIXL 1.5 does not clear it (posting stayed ~63% of transfer time):
+before assuming NVLink/cuda_ipc is free. Still open at v0.35.0, and upgrading to NIXL 1.5 does not clear it (posting stayed ~63% of transfer time):
 the NIXL 1.5 SGL speed-up (`NIXL_UCX_SGL_ENABLE=1`) applies to WRITE, and `NixlConnector` pulls with READ. The same ~3.5–3.7 µs per-descriptor
 `cuda_ipc` post cost is reported for single-node H100/H200 pull transfers whenever decode-side block IDs are scattered, so it is not GLM-specific. One thread measurement of `NixlPushConnector` on the same single-node H100 TP4→TP4 Qwen3-235B FP8 workload: 4.8–7.3× slower per transfer than pull at concurrency 16 and 256; the maintainer's suggestion to try push on the MNNVL path is unanswered.
 
-No published single-node numbers exist (as of 2026-11-24) for GLM-5.x-Flash, DeepSeek, Llama-3.3-70B or SGLang.
+No published single-node numbers exist (as of 2026-12-08) for GLM-5.x-Flash, DeepSeek, Llama-3.3-70B or SGLang.
 Recipes (recipes.vllm.ai, NVIDIA Dynamo) document the 4+4 split without benchmarking it. Measure per model:
 `vllm bench serve --goodput ttft:… tpot:…` against the split vs 1× TP8 on the same node, cold prefix.
 

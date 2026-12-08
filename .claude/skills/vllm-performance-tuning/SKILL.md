@@ -8,7 +8,7 @@ when_to_use: |-
 
 # vLLM performance tuning
 
-Target: operators deploying models on new hardware, chasing throughput / latency / goodput SLOs, or diagnosing perf regressions. Verified against **v0.34.0** (2026-11-16), the latest stable.
+Target: operators deploying models on new hardware, chasing throughput / latency / goodput SLOs, or diagnosing perf regressions. Verified against **v0.35.0** (2026-12-08), the latest stable.
 
 Companion skills: `vllm-benchmarking` (measure), `vllm-caching` (KV), `vllm-nvidia-hardware` (GPU/GEMM), `vllm-configuration` (env vars), `vllm-observability` (metrics).
 
@@ -24,12 +24,13 @@ Companion skills: `vllm-benchmarking` (measure), `vllm-caching` (KV), `vllm-nvid
 **Parallelism + MoE kernels (biggest single wins):**
 - **Pick parallelism** (see `references/moe-and-ep.md`) — model-fits-1-GPU → TP=1 + replicas (DP); MoE MLA (DeepSeek/Kimi-K2) → DP-attn + EP; multi-node → TP intra + PP inter OR Wide-EP.
 - **MoE on a new SKU, model shape or dtype → run `benchmark_moe.py --tune`** — generates `E=*,N=*,device_name=*.json` configs. Without tuned configs vLLM logs "Using default MoE config. Performance might be sub-optimal!" = 20-40% throughput loss.
-- **Wide-EP** (`--enable-expert-parallel --enable-eplb --enable-dbo`) for DeepSeek/Qwen3/Kimi-K2 at ≥16 GPUs.
+- **Wide-EP** (`--enable-expert-parallel --enable-eplb --enable-dbo`) for DeepSeek/Qwen3/Kimi-K2 at ≥16 GPUs. On CUDA `--enable-dbo` asserts at startup unless `--all2all-backend` is `deepep_low_latency`, `deepep_high_throughput`, `nixl_ep` or (v0.35.0+) `mooncake_ep`; neither the v0.34.0 default `allgather_reducescatter` nor the v0.35.0 default `auto` passes (ROCm also accepts `allgather_reducescatter`). Pure-TP DBO below is exempt.
+- **`--enable-dbo` on pure TP** (v0.35.0+: TP>1, one DP rank, no EP) overlaps each microbatch's TP all-reduces with the other's compute (`--dbo-schedule all-reduce-overlap`, picked automatically). Batches above `--dbo-prefill-token-threshold` (512 tokens; `--dbo-decode-token-threshold`, 32, for decode-only batches) split into two microbatches; smaller batches run whole. Benchmark with and without it; ≤ v0.34.0 rejects this combination.
 
 **Throughput / batching:**
 - **`auto_tune.sh`** (`benchmarks/auto_tune/`) sweeps `max_num_seqs × max_num_batched_tokens`.
-- **`--gpu-memory-utilization`** — v0.34.0 on CUDA/ROCm: leave it **unset**. The extensible KV cache (default) sizes the cache from memory free after warmup and graph capture, and the unset value resolves to 1.0; an explicit value is a hard cap that only shrinks the cache (startup warns when a value in (0.8, 1.0) withholds ≥ 1 GiB). Set it only to share the GPU with other processes, on unified-memory devices (DGX Spark), for weight-transfer buffers, or for KV connectors that allocate device buffers. With the extensible cache off (`--no-enable-extensible-kv-cache`, `--kv-cache-memory-bytes`, `--num-gpu-blocks-override`, other platforms, ≤ v0.33.0): dense: raise from 0.90 toward 0.95 until the OOM margin is steady, then back off (0.92 is the safe dense value); MoE: cap at 0.85 — all-to-all staging buffers (DeepEP, NVSHMEM) are outside the memory accounting and OOM at high concurrency.
-- **Chunked prefill (on by default where supported)** — raise `--max-num-batched-tokens` if TTFT > SLO; lower if ITL > SLO. The default is gated on **both** device memory and entrypoint (`vllm/engine/arg_utils.py`, v0.34.0):
+- **`--gpu-memory-utilization`** — v0.34.0 and later on CUDA/ROCm: leave it **unset**. The extensible KV cache (default) sizes the cache from memory free after warmup and graph capture, and the unset value resolves to 1.0; an explicit value is a hard cap that only shrinks the cache (startup warns when a value in (0.8, 1.0) withholds ≥ 1 GiB). Set it only to share the GPU with other processes, on unified-memory devices (DGX Spark), for weight-transfer buffers, or for KV connectors that allocate device buffers. With the extensible cache off (`--no-enable-extensible-kv-cache`, `--kv-cache-memory-bytes`, `--num-gpu-blocks-override`, other platforms, ≤ v0.33.0): dense: raise from 0.90 toward 0.95 until the OOM margin is steady, then back off (0.92 is the safe dense value); MoE: cap at 0.85 — all-to-all staging buffers (DeepEP, NVSHMEM) are outside the memory accounting and OOM at high concurrency.
+- **Chunked prefill (on by default where supported)** — raise `--max-num-batched-tokens` if TTFT > SLO; lower if ITL > SLO. The default is gated on **both** device memory and entrypoint (`vllm/engine/arg_utils.py`, v0.35.0):
 
   | Device | `vllm serve` (OpenAI API) | Offline `LLM(...)` |
   |---|---|---|
@@ -41,8 +42,8 @@ Companion skills: `vllm-benchmarking` (measure), `vllm-caching` (KV), `vllm-nvid
 - **`--performance-mode {balanced,interactivity,throughput}`** — one flag for the whole posture; try it before hand-tuning the batching pair.
 
 **Latency / graph + compile:**
-- **CUDA graphs** — keep `FULL_AND_PIECEWISE` (default). v0.34.0 captures prefill graphs (token counts) and decode graphs (request counts) separately; `--cudagraph-capture-sizes` / `--max-cudagraph-capture-size` still parse but are deprecated and set both. Defaults: generated cap `min(max_num_seqs × (1+spec_tokens) × 2, ceiling)`, ceiling 512; on **SM100 (B200/B300/GB200)** prefill graphs go to 8192 tokens and decode graphs to `max_num_seqs` requests. Details and the new `-cc.*` keys: `references/scheduler-and-compile.md`.
-- **`--async-scheduling`** — auto-on unless: pooling model, an executor without support, or ROCm DeepEP-HT + DBO (v0.34.0). Model Runner V2 is the only runner, so the V1-only blockers (PP>1, `disable_padded_drafter_batch`, spec methods outside EAGLE/MTP/draft-model/GPU n-gram/DSpark/DFlash) are gone; on ≤ v0.33.0 they still apply.
+- **CUDA graphs** — keep `FULL_AND_PIECEWISE` (default). v0.34.0 and later capture prefill graphs (token counts) and decode graphs (request counts) separately; `--cudagraph-capture-sizes` / `--max-cudagraph-capture-size` still parse but are deprecated and set both. Defaults: generated cap `min(max_num_seqs × (1+spec_tokens) × 2, ceiling)`, ceiling 512; on **SM100 (B200/B300/GB200)** prefill graphs go to 8192 tokens and decode graphs to `max_num_seqs` requests. Details and the new `-cc.*` keys: `references/scheduler-and-compile.md`.
+- **`--async-scheduling`** — auto-on unless: pooling model, an executor without support, or ROCm DeepEP-HT + DBO (v0.34.0 and later). `--async-scheduling-depth N` (v0.35.0+, default 2) sets the steps in flight; raise it only when the host round trip is longer than one GPU step (low-batch decode across nodes with speculative decoding). Model Runner V2 is the only runner, so the V1-only blockers (PP>1, `disable_padded_drafter_batch`, spec methods outside EAGLE/MTP/draft-model/GPU n-gram/DSpark/DFlash) are gone; on ≤ v0.33.0 they still apply.
 - **`-O<n>`** — keep the default `-O2` (full compile + `FULL_AND_PIECEWISE` + fusions). For fast startup use `-O0`, not `--enforce-eager`, which also skips JIT kernel warmup (v0.31.0+). Levels and fusion gains: `references/scheduler-and-compile.md` §Optimization levels.
 - **Compile cache** — pre-bake `$VLLM_CACHE_ROOT/torch_compile_cache` on a representative pod; mount as PVC / bake into OCI layer.
 
@@ -61,7 +62,8 @@ From Red Hat's 5-step triage ([2026-03-09](https://developers.redhat.com/article
 | TPOT high, TTFT fine | decode-bound | MoE kernel not tuned, wrong attention backend, async sched off |
 | ITL spikes | CUDA-graph miss | batch sizes fall outside captured buckets |
 | Preemptions climbing | KV thrashing | raise `--watermark`, lower `--max-num-seqs`, or add replicas (`--swap-space` is gone — V1 always recomputes) |
-| TPOT up after moving to v0.34.0, config unchanged | extensible KV cache (default-on) | bisect with `--no-enable-extensible-kv-cache`; other per-minor causes: `references/regressions.md` §"Execution-path changes by minor" |
+| TPOT up after moving to v0.34.0 or later, config unchanged | extensible KV cache (default-on) | bisect with `--no-enable-extensible-kv-cache`; other per-minor causes: `references/regressions.md` §"Execution-path changes by minor" |
+| MoE-EP or PP>1 numbers moved after v0.35.0, config unchanged | `--all2all-backend auto` now picks `flashinfer_nvlink_one_sided` (GB200/GB300/VR200, or one-node HGX B200/B300); PP>1 sends stage tensors with copy engines when every rank can | bisect with `--all2all-backend allgather_reducescatter` and `VLLM_PP_TRANSPORT=nccl` |
 | `num_running` < configured concurrency | scheduler stall | check async-sched blockers, multimodal path, structured output |
 
 **DCGM signals** (not `GPU_UTIL`): `DCGM_FI_PROF_SM_OCCUPANCY`, `DCGM_FI_PROF_PIPE_TENSOR_ACTIVE`. Low tensor-core active on a GEMM-bound workload = memory-bound. dcgm-exporter ≥ 4.9.0 exports these as `DCGM_FI_PROF_SM_OCCUPANCY_RATIO` / `DCGM_FI_PROF_TENSOR_UTIL_RATIO`, and SM occupancy is commented out of the default counters file on every version — name map in `references/distributed.md` §DCGM.
@@ -80,9 +82,9 @@ From Red Hat's 5-step triage ([2026-03-09](https://developers.redhat.com/article
 
 ## Top 10 operator mistakes this skill exists to prevent
 
-1. **Assuming a tuned MoE config exists because the SKU is common.** A config matches only on the exact file name `E=<experts/rank>,N=<N>,device_name=<name>[,dtype=…][,block_shape=…].json`. v0.34.0 ships files for H100 / H200 / H20 / A100 / L40S, B200 / B300 / GB200 / GB10, RTX PRO 6000 Blackwell and MI300X–MI355X — only for the shapes someone tuned, so a new model, TP/EP split or dtype on a covered SKU still misses. GB300, GH200 and Jetson Thor ship none. Symptom: `Using default MoE config. Performance might be sub-optimal! Config file not found at <path>` — the path names the file to generate; a hit logs `Using configuration from <path> for MoE layer`. Fix: `python benchmarks/kernels/benchmark_moe.py --model <moe-model> --tp-size <N> --enable-expert-parallel --tune --save-dir ./configs`, then `export VLLM_TUNED_CONFIG_FOLDER=./configs`. Expected: 20-40% throughput recovery.
+1. **Assuming a tuned MoE config exists because the SKU is common.** A config matches only on the exact file name `E=<experts/rank>,N=<N>,device_name=<name>[,dtype=…][,block_shape=…].json`. v0.35.0 ships files for H100 / H200 / H20 / A100 / L40S / L4, B200 / B300 / GB200 / GB10, RTX PRO 6000 Blackwell and MI300X–MI355X — only for the shapes someone tuned, so a new model, TP/EP split or dtype on a covered SKU still misses. GB300, GH200 and Jetson Thor ship none. Symptom: `Using default MoE config. Performance might be sub-optimal! Config file not found at <path>` — the path names the file to generate; a hit logs `Using configuration from <path> for MoE layer`. Fix: `python benchmarks/kernels/benchmark_moe.py --model <moe-model> --tp-size <N> --enable-expert-parallel --tune --save-dir ./configs`, then `export VLLM_TUNED_CONFIG_FOLDER=./configs`. Expected: 20-40% throughput recovery.
 
-2. **`gpu_memory_utilization=0.95` on MoE, or any hand-set value on v0.34.0 CUDA/ROCm.** MoE at 0.95 with estimate-based sizing OOMs at high concurrency; a carried-over 0.9 on v0.34.0 only withholds memory from the extensible KV cache. Fix: the `--gpu-memory-utilization` lever above.
+2. **`gpu_memory_utilization=0.95` on MoE, or any hand-set value on v0.34.0+ CUDA/ROCm.** MoE at 0.95 with estimate-based sizing OOMs at high concurrency; a carried-over 0.9 on v0.34.0+ only withholds memory from the extensible KV cache. Fix: the `--gpu-memory-utilization` lever above.
 
 3. **TP not divisible by head count.** Model has 32 heads, TP=7 → shape mismatch. Rule: `num_heads % TP == 0` AND `hidden_size % TP == 0`.
 
@@ -92,7 +94,7 @@ From Red Hat's 5-step triage ([2026-03-09](https://developers.redhat.com/article
 
 6. **MLA model with TP=8.** Single KV head, TP duplicates ~84.5 GB KV cache per rank. Fix: DP-attention + EP-MoE splits KV to ~0.125 GB/GPU/request.
 
-7. **Disabling `--async-scheduling` on an old incompatibility report.** The structured-output, spec-dec, PP and vllm-ascend precision paths are fixed, and v0.34.0 auto-disables it only where it must. Symptom that tempts it: stall, latency regression, or precision loss. Fix: upgrade; set `--no-async-scheduling` only after reproducing the issue on the running version. On ≤ v0.33.0 with Model Runner V1 and preemption it can kill the engine — `references/scheduler-and-compile.md` §async-scheduling compatibility.
+7. **Disabling `--async-scheduling` on an old incompatibility report.** The structured-output, spec-dec, PP and vllm-ascend precision paths are fixed, and v0.34.0 and later auto-disable it only where they must. Symptom that tempts it: stall, latency regression, or precision loss. Fix: upgrade; set `--no-async-scheduling` only after reproducing the issue on the running version. On ≤ v0.33.0 with Model Runner V1 and preemption it can kill the engine — `references/scheduler-and-compile.md` §async-scheduling compatibility.
 
 8. **Shipping `VLLM_MOE_USE_DEEP_GEMM=1` blindly on H200.** Without the DeepGEMM MoE M<128 restriction, H200 DeepSeek-R1 EP at concurrency ≤8 has 1.5× worse TTFT. [#28882](https://github.com/vllm-project/vllm/issues/28882) is closed with no fix — treat it as open. Keep `VLLM_MOE_USE_DEEP_GEMM=0` + FlashInfer FP8 for low-concurrency decode; drop the override only after measuring TTFT at concurrency ≤8 on the running build.
 
@@ -115,8 +117,9 @@ python benchmarks/kernels/benchmark_moe.py \
 export VLLM_TUNED_CONFIG_FOLDER=./moe_configs
 
 # Step 3 — serve + verify no "default MoE config" warning in logs
+# On CUDA, --enable-dbo also needs --all2all-backend deepep_high_throughput | deepep_low_latency | nixl_ep | mooncake_ep
 vllm serve deepseek-ai/DeepSeek-V3 --tensor-parallel-size 8 \
-  --enable-expert-parallel --enable-eplb --enable-dbo
+  --enable-expert-parallel --enable-eplb --enable-dbo --all2all-backend deepep_low_latency
 ```
 
 On ≤ v0.33.0 (estimate-based KV sizing) add `--gpu-memory-utilization 0.85`.
@@ -142,7 +145,7 @@ Concurrency crossover (8× MI300X benchmarks): ≤128 concurrent → TP wins, �
 | Long-context RAG | 8192-16384 | 32-64 | `--enable-prefix-caching`, `--long-prefill-token-threshold` |
 | Wide-EP DeepSeek | 8192 | 256 | `--enable-expert-parallel --enable-eplb --enable-dbo`, `FULL_AND_PIECEWISE` |
 
-### Upgrading across v0.22.0 → v0.34.0
+### Upgrading across v0.22.0 → v0.35.0
 
 Re-benchmark after crossing any minor in this range; do not compare against numbers taken before it. Per-minor execution-path changes and the config keys that now fail validation → `references/regressions.md` §"Execution-path changes by minor".
 

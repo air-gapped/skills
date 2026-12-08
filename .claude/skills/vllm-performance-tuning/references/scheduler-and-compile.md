@@ -5,7 +5,7 @@ Load when: tuning TTFT vs TPOT tradeoffs, diagnosing "scheduler stalls", debuggi
 ## Contents
 
 - [Scheduler knobs](#scheduler-knobs) — primary flags, device-gated batching defaults, removed knobs, async-scheduling compatibility, preemption tuning, workload profiles, Red Hat 5-step triage
-- [CUDA graph modes](#cuda-graph-modes) — mode table, v0.34.0 prefill/decode capture-size split, default bucket grid, capture gotchas
+- [CUDA graph modes](#cuda-graph-modes) — mode table, v0.34.0+ prefill/decode capture-size split, default bucket grid, capture gotchas
 - [torch.compile in vLLM](#torchcompile-in-vllm) — `-O<n>` levels, fusion gains, compile cache and AOT coupling, K8s cache strategy, common mistakes
 
 ## Scheduler knobs
@@ -21,16 +21,19 @@ Chunked prefill is on by default wherever the model supports it. `--num-schedule
 | `--max-num-active-seqs` | unset (= `max_num_seqs`) | v0.31.0+. Caps RUNNING admission only, so decode batches shrink without shrinking runner/graph capacity. Must be ≤ `max_num_seqs` |
 | `--long-prefill-token-threshold` | 0 (= no cap) | Requests with prompt > threshold are treated as "long" by the chunked-prefill scheduler. v0.31.0+: the cap is skipped when the request is alone in the batch; `--long-prefill-token-threshold-adaptive` (opt-in, default off) floors it at `max_num_batched_tokens / (queued+running)` |
 | `--async-scheduling` | auto (default-on recent) | Overlap CPU scheduling with GPU compute. Resolves [v0.10.0 regression](https://discuss.vllm.ai/t/performance-degradation-report-0-9-0-1-vs-0-10-0/1368) |
+| `--async-scheduling-depth` | 2 (minimum 2) | v0.35.0+. Steps in flight: the step on the GPU plus `depth - 1` scheduled ahead (per pipeline stage beyond the first). Raise only when the host round trip (output processing, scheduling, input prep) is longer than one GPU step, as in low-batch decode across nodes with speculative decoding; ignored without async scheduling |
 | `--stream-interval N` | 1 | Token batching for SSE streaming. N=1 smooth, N≥10 less host overhead at high concurrency ([PR #27869](https://github.com/vllm-project/vllm/pull/27869)). Also settable **per request** as a sampling param ([#49754](https://github.com/vllm-project/vllm/pull/49754)) — one interactive client no longer forces N=1 server-wide |
 | `--watermark` | 0.0 | Fraction of KV blocks held free when admitting waiting/preempted requests. Raise to buy anti-thrash headroom |
 | `--cache-aware-admission-window` | 0 (off) | v0.34.0+. Within the first N waiting requests, admit those whose prefix is already cached ahead of cold ones, so a cold request does not evict blocks a resident one needs. Needs prefix caching and the `fcfs` policy; engages only above `--cache-aware-admission-threshold` KV usage (default 0.5); one prefix-cache lookup per window request per step, so keep N near the usual queue depth |
 | `--max-num-inflight-kv-loads` | unset | v0.34.0+. P/D decode side: caps requests holding KV blocks for an async KV load, and lets those loads start while the running batch is full |
+| `--max-async-kv-loads-per-step` | unset (no limit) | v0.35.0+, experimental. P/D decode side: caps how many async KV loads start in one scheduling step. Each start allocates KV blocks for the whole prompt on the main thread, and with DP every rank waits for the slowest step; `--max-num-inflight-kv-loads` bounds how many loads are held, this bounds how fast they start |
+| `--pp-microbatch-min-tokens` | 4096 | v0.35.0+, PP>1 only. Prefill chunks are sized at uncached prefill backlog / `pp_size` so every stage stays fed, but not below this value; 0 disables |
 | `--scheduler-reserve-full-isl` | `true` | Admit only if the **whole** input length fits in KV, not just the first chunk. The default that prevents over-admission |
 | `--performance-mode` | `balanced` | `balanced` \| `interactivity` \| `throughput`. One flag for the whole latency-vs-throughput posture; `throughput` doubles the *defaulted* `max_num_batched_tokens` / `max_num_seqs` (explicit values are left alone) and picks larger graphs + throughput kernels; `interactivity` picks fine-grained graphs + latency kernels. Try this **before** hand-tuning the table below |
 
 **Neither batching default is a constant — both are device-gated, and this is the
 single most common source of "my numbers don't match the docs".** `EngineArgs`
-picks from the usage context and the device. **v0.28.0 added a third tier — read all three, the branch is `if / elif / else`** (`arg_utils.py`, v0.34.0):
+picks from the usage context and the device. **v0.28.0 added a third tier — read all three, the branch is `if / elif / else`** (`arg_utils.py`, v0.35.0):
 
 | Device memory | `vllm serve` (OPENAI_API_SERVER) | `LLM`-class (offline) |
 |---|---|---|
@@ -63,7 +66,7 @@ Incompatible-or-fragile paths:
 - Structured outputs — fixed in [#26866](https://github.com/vllm-project/vllm/pull/26866)
 - Spec-dec — fixed in [#24799](https://github.com/vllm-project/vllm/pull/24799), [#29821](https://github.com/vllm-project/vllm/pull/29821)
 - Pipeline parallelism — umbrella tracker [#27679](https://github.com/vllm-project/vllm/issues/27679) closed 2025-12-29, sub-PRs merged
-- v0.34.0 auto-disables it only for pooling models, an executor without support, and ROCm DeepEP-HT + DBO (hard error if forced on in the last two). The Model Runner V1 conditions are gone with V1 ([#63373](https://github.com/vllm-project/vllm/pull/63373)); on ≤ v0.33.0 V1 + PP>1 auto-disables it, and spec methods outside EAGLE/MTP/draft-model/GPU n-gram/DSpark/DFlash or `disable_padded_drafter_batch=True` disable it (on ≤ v0.32.0 on both runners)
+- v0.34.0 and v0.35.0 auto-disable it only for pooling models, an executor without support, and ROCm DeepEP-HT + DBO (hard error if forced on in the last two). The Model Runner V1 conditions are gone with V1 ([#63373](https://github.com/vllm-project/vllm/pull/63373)); on ≤ v0.33.0 V1 + PP>1 auto-disables it, and spec methods outside EAGLE/MTP/draft-model/GPU n-gram/DSpark/DFlash or `disable_padded_drafter_batch=True` disable it (on ≤ v0.32.0 on both runners)
 - **≤ v0.33.0, Model Runner V1 + async scheduling + KV preemption can kill the engine**: `KeyError` at `req_data.all_token_ids[req_id]` in `_update_states`, then `EngineDeadError` ([#63549](https://github.com/vllm-project/vllm/issues/63549), open; the lookup exists only in the V1 worker, removed in v0.34.0). On ≤ v0.33.0 with V1 (startup logs `using the V1 model runner instead`) and preemption, set `--no-async-scheduling` or drop the feature that forces V1
 - Some multimodal paths — [#31679](https://github.com/vllm-project/vllm/issues/31679) closed 2026-01-07
 - vllm-ascend v0.11.0rc2 — precision regression **fixed**, [ascend #4649](https://github.com/vllm-project/vllm-ascend/issues/4649) closed 2026-03-13; upgrade rather than disabling
@@ -101,8 +104,10 @@ For deeper KV-tier sizing (CPU / NVMe / LMCache / GDS) see companion `vllm-cachi
 | Throughput-heavy (batch decode) | 4096-16384 | 256-512 | async-sched on, `chunked_prefill` off if possible |
 | Latency-heavy (chat) | 1024-2048 | 64-128 | async-sched on, `--stream-interval 1` |
 | Long-context RAG | 8192-16384 | 32-64 | `--enable-prefix-caching`, raise `--long-prefill-token-threshold` |
-| Wide-EP DeepSeek | 8192 | 256 | + `--enable-expert-parallel --enable-eplb --enable-dbo`, `FULL_AND_PIECEWISE` |
+| Wide-EP DeepSeek | 8192 | 256 | + `--enable-expert-parallel --enable-eplb --enable-dbo --all2all-backend deepep_low_latency` (CUDA `--enable-dbo` needs a DeepEP / `nixl_ep` / `mooncake_ep` backend), `FULL_AND_PIECEWISE` |
 | CI / smoke test | default | default | shrink `--cudagraph-capture-sizes` to `[1]` to cut capture time |
+
+**Very long `--max-model-len` (≥ 256K) on a ≥ 70 GiB GPU: set `--max-num-seqs` to what the KV cache can hold at that length.** The 1024 default is not tied to `max_model_len`, and the runner's `all_token_ids` buffer is `max_num_seqs × max_model_len` int32 — about 4 GiB of pinned host memory at 1024 × 1M tokens (GPU memory instead when the speculator is `ngram_gpu` or suffix decoding), plus activation-profiling and CUDA-graph memory that scale with `max_num_seqs`. An open report (one model, single runs) fits 15.4% more KV tokens at 1M context and 11.6% more at 262K with `--max-num-seqs 128` than with the default, at unchanged throughput ([#72161](https://github.com/vllm-project/vllm/issues/72161)); re-benchmark after lowering it.
 
 ### Red Hat 5-step triage ([2026-03-09](https://developers.redhat.com/articles/2026/03/09/5-steps-triage-vllm-performance))
 
@@ -131,7 +136,7 @@ The flag is **`--cudagraph-capture-sizes`** (plus `--max-cudagraph-capture-size`
 `v0.27.0`, and a repo-wide code search for the old symbol returns nothing. Older
 recipes and blog posts still use the old spelling; they will fail to parse.
 
-**v0.34.0 splits capture sizes by graph kind** (#63406): prefill graphs (any batch that is not a uniform decode batch) are keyed by token count, FULL decode graphs by request count. `--cudagraph-capture-sizes` and `--max-cudagraph-capture-size` still parse but are deprecated (warning); they set both kinds from one token-count list. Set the split keys through `--compilation-config` / `-cc.<key>` (no dedicated CLI flags):
+**v0.34.0 and later split capture sizes by graph kind** (#63406): prefill graphs (any batch that is not a uniform decode batch) are keyed by token count, FULL decode graphs by request count. `--cudagraph-capture-sizes` and `--max-cudagraph-capture-size` still parse but are deprecated (warning); they set both kinds from one token-count list. Set the split keys through `--compilation-config` / `-cc.<key>` (no dedicated CLI flags):
 
 | Key | Default |
 |---|---|
@@ -141,7 +146,7 @@ recipes and blog posts still use the old spelling; they will fail to parse.
 
 Wider graphs take memory from the KV cache and lengthen startup. Setting the deprecated keys together with the split keys raises `ValueError` unless they describe the same graphs; set only the split keys.
 
-Shared grid when nothing is set (`vllm/config/vllm.py` at v0.34.0):
+Shared grid when nothing is set (`vllm/config/vllm.py` and `Platform.get_cudagraph_capture_defaults` at v0.35.0; the SM100 ceiling and the SM100 prefill/decode defaults are unchanged since v0.34.0):
 ```
 [1, 2, 4] + range(8, 256, 8) + range(256, max_cudagraph_capture_size+1, 16)
 max_cudagraph_capture_size = min(max_num_seqs * (1 + num_speculative_tokens) * 2,
@@ -155,7 +160,8 @@ when you want to *shrink* capture time or pin exact buckets.
 
 ### Capture gotchas
 
-- **Breakable CUDA graphs (`VLLM_USE_BREAKABLE_CUDAGRAPH=1`) replace torch.compile piecewise graphs**: v0.34.0 sets compilation mode to NONE when they are on, so compile-cache and AOT steps do not apply to that deployment. An explicit env var wins; otherwise they auto-enable for a built-in architecture list (startup logs `Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1`; `=0` opts out) and, with `VLLM_BATCH_INVARIANT=1`, for bf16 unquantized models on tuned CUDA arches. A PIECEWISE graph mode on a model that is neither compiled nor breakable fails at capture with a `RuntimeError` naming `cudagraph_mode=NONE/FULL`. ([#56312](https://github.com/vllm-project/vllm/pull/56312) scoped the flag to PIECEWISE dispatch in v0.30.0.)
+- **Breakable CUDA graphs (`VLLM_USE_BREAKABLE_CUDAGRAPH=1`) replace torch.compile piecewise graphs**: v0.34.0 and later set compilation mode to NONE when they are on, so compile-cache and AOT steps do not apply to that deployment. An explicit env var wins; otherwise they auto-enable for a built-in architecture list (startup logs `Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1`; `=0` opts out) and, with `VLLM_BATCH_INVARIANT=1`, for bf16 unquantized models on tuned CUDA arches. A PIECEWISE graph mode on a model that is neither compiled nor breakable fails at capture with a `RuntimeError` naming `cudagraph_mode=NONE/FULL`. ([#56312](https://github.com/vllm-project/vllm/pull/56312) scoped the flag to PIECEWISE dispatch in v0.30.0.)
+- **`cudagraph_copy_inputs` is a no-op from v0.35.0** (deprecated, removal in v0.37.0; the runner already passes persistent input buffers): delete it from `-cc` / `--compilation-config` JSON.
 - **FULL_AND_PIECEWISE garbage output** `!!!` on certain configs — [#29539](https://github.com/vllm-project/vllm/issues/29539).
 - **ROCm V1 piecewise capture size** much higher than CUDA's — [#19579](https://github.com/vllm-project/vllm/issues/19579) (bot-closed, no fix).
 - **Capture time is dominant cold-start cost.** CI: use `--cudagraph-capture-sizes 1` or `-O0` ([PR #25951](https://github.com/vllm-project/vllm/pull/25951)). Prefer `-O0` over `--enforce-eager` when first-request latency matters: v0.31.0+ `--enforce-eager` also skips JIT kernel warmup.
@@ -194,17 +200,7 @@ Default dir: `$VLLM_CACHE_ROOT/torch_compile_cache` (= `~/.cache/vllm/torch_comp
 | `VLLM_USE_MEGA_AOT_ARTIFACT` | Single-file artifact. **Default resolves to ON** — see below |
 | `VLLM_CACHE_ROOT` | Override cache root (default `~/.cache/vllm`) |
 
-**Both AOT vars are opt-*out* on any current image, and one of them is coupled to
-the cache flag.** Their defaults are computed, not constant: AOT compile is on
-when torch ≥ 2.10 **and** the compile cache is enabled; the mega-artifact is on
-when torch ≥ 2.12 **and** AOT compile is on. `requirements/cuda.txt` pins
-**`torch==2.13.0`** / `torchvision==0.28.0` from v0.27.0
-([PR #48155](https://github.com/vllm-project/vllm/pull/48155)) and
-**`torch==2.14.0`** / `torchvision==0.29.0` from v0.33.0, unchanged in v0.34.0 (#52183; Triton 3.8.0
-arrives transitively — no direct `triton` pin exists), so both gates are satisfied
-out of the box. A torch bump invalidates every pre-baked compile cache: rebuild it
-on the new image. v0.33.0 wheels and images are CUDA 13.0 only — the CUDA 12.9
-wheels and `-cu129` image tags are no longer published.
+**Both AOT vars are opt-*out* on any current image, and one of them is coupled to the cache flag.** Their defaults are computed, not constant: AOT compile is on unless the compile cache is disabled; the mega-artifact is on whenever AOT compile is on. Through v0.34.0 two torch-version gates also applied (AOT needed torch ≥ 2.10, the mega-artifact torch ≥ 2.12); v0.35.0 removed them. `requirements/cuda.txt` pins **`torch==2.13.0`** / `torchvision==0.28.0` from v0.27.0 ([PR #48155](https://github.com/vllm-project/vllm/pull/48155)) and **`torch==2.14.0`** from v0.33.0 (#52183), unchanged in v0.35.0 (torchvision 0.29.0 → 0.29.2; Triton arrives transitively — no direct `triton` pin exists). A torch bump invalidates every pre-baked compile cache: rebuild it on the new image. v0.33.0 and later wheels and images have no CUDA 12.9 build and no `-cu129` image tag. v0.35.0 images move to **Python 3.14** and **CUDA 13.2.1** (the default PyPI wheel is CUDA 13.2): a compile cache baked on a v0.34.0 image is stale, and site-packages built for Python 3.12 and mounted into the image do not match its Python 3.14 interpreter.
 
 The consequence worth internalising: setting `VLLM_DISABLE_COMPILE_CACHE=1` — the
 documented Llama-4 workaround one row above — **also silently turns off AOT
