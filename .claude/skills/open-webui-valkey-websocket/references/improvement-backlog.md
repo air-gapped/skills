@@ -4,6 +4,18 @@ Carried across `skill-improver` runs. Each Open item is a finding that the
 loop attempted but couldn't apply atomically in a single iteration. Resolved
 items are an audit trail of what was fixed.
 
+## Resolved — 2026-12-07 (improve)
+
+Blind 74 → 77 (Sonnet scorer both ends); A/B comparator 3/3 for the final text. Stopped at the 6-iteration cap with zero discards: stopped early, no ceiling mapped.
+
+- #23733 section leads with current state (deltas from v0.11.1; continued reply and boundaries still send full-message frames); pre-v0.11.1 story left to `issue-23733.md`.
+- Triage-table pointers name real headings.
+- v0.11.1/v0.11.4 behaviour notes moved to `configuration.md` §Behaviour changes in v0.11.1 and v0.11.4.
+- Staging validation is a six-check done condition.
+- Migration race framed as pods starting together (`Recreate`, scale-up, drain), not rolling restart.
+
+Next pass candidates from the final blind scorer: security-class table and icons history still inline in SKILL.md (Dims 2, 6); no `evals/` (Dim 10 capped at 8).
+
 ## Resolved — 2026-09-15 (security floor + v0.11.1 multi-pod deltas)
 
 - **69 advisories in a 3.5-month window, and the advisory feed cannot give you

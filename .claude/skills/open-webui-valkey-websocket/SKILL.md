@@ -12,29 +12,24 @@ Target: deploying Open WebUI on Kubernetes with 3+ replicas, WebSocket support e
 
 Siblings in the `open-webui` plugin: driving configuration, users, and the model catalog through the REST API instead of the UI is **`open-webui-api`**; the RAG/embedding pipeline that multi-pod state has to keep consistent is **`open-webui-embeddings`**.
 
-The single most important thing to internalize before going multi-pod: **issue #23733 (Socket.IO frame amplification) is the most likely cause of "we had to turn off multi-pod and websockets" in production on any release before v0.11.1** — it is fixed from v0.11.1 on, though the GitHub issue itself stayed closed won't-fix. The mitigation is one env var either way. Read `references/issue-23733.md` first.
+## Streaming frames and the chunk-size knob (#23733)
 
-## The big bug, in 60 seconds (#23733)
+**At v0.11.1 and later, streaming frames carry deltas, not the full message.** Before v0.11.1 every token re-sent the whole accumulated message through Valkey pub/sub to every pod (O(N²) bandwidth, ~10,000× infrastructure-traffic amplification at 100 concurrent streams). That amplification is the most likely cause of "we had to turn off multi-pod and websockets" on any pre-v0.11.1 deployment. The GitHub issue stays closed won't-fix; the fix came from the v0.11.1 streaming rebuild. Mechanism, maintainer rationale and the unmerged PRs: `references/issue-23733.md`.
 
-**What it does:** Open WebUI streams assistant responses via Socket.IO. By design, **every single SSE token causes the backend to re-serialize the entire accumulated assistant message and emit it as a new Socket.IO frame**. The frame contains the full message-so-far, not the delta.
+Two paths still send full-message frames on current releases:
 
-**Why it was designed that way (maintainer's words):** *"Every Socket.IO frame carries the complete rendered content of the assistant message. […] If a WebSocket frame is dropped, the connection flaps, the user switches tabs and comes back, or the browser GC causes a missed event, the very next frame self-corrects because it contains the complete truth."* Self-healing client, fully stateless frontend.
+- **A continued reply** (Continue response, or a reply resuming after a tool approval) emits the full message on every flush, so O(N²) returns for that reply.
+- **Boundaries**: reasoning/solution/code-interpreter tag edges, tool-call steps and completion — a handful per reply.
 
-**Why it falls apart with `WEBSOCKET_MANAGER=redis` + multi-pod:** Each emit goes through `socketio.AsyncRedisManager`, which serializes the frame and broadcasts it to every pod via Valkey pub/sub. So a 4000-token response generates **4000 frames, each carrying the full accumulated message**. Total bandwidth is O(N²). With a 6-Valkey-node × 4-worker × 100-concurrent-stream setup, the issue author measured **~10,000× infrastructure-traffic amplification**. Reasoning models and tool-calling make it worse because the messages get longer and more structured.
+A reconnecting client reads a Redis-held resume snapshot (`REDIS_RESPONSE_STREAM_TTL`, default 3600s) instead of getting a full resend.
 
-**Status (re-verified 2026-11-04):** **closed NOT_PLANNED 2026-08-11** — a won't-fix, not a fix. The closing thread is unrelated memory-usage chatter and no PR landed, so the GitHub issue itself never got a linked resolution. Maintainer wants a Yjs-based redesign; the delta PR #23735, the replay PR #23736, and the Yjs PRs #24124, #24126, #24171 remain closed without merge. **No merge ETA.** 0.11.0 rewrote large parts of `socket/main.py` (+238 lines) and `utils/middleware.py` (+1074) but did **not** change the frame model — each emit still carried the full accumulated message.
-
-**But v0.11.1 fixed the amplification anyway, outside the issue thread.** "Streaming rebuilt from the ground up" (commit `a1579a01f`) replaced the `{'output': full_output()}`-per-chunk emit in `utils/middleware.py::streaming_chat_response_handler` with per-token `response.output_text.delta` events carrying only `delta: <new text>` — verified by reading the diff against v0.11.0 and the resulting code at v0.11.4. `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE` still batches N of these before emitting, but each emit is now O(chunk), not O(full message-so-far): the O(N²) growth this section describes **does not apply from v0.11.1 onward**. Full-message frames remain only at reasoning/solution/code-interpreter tag boundaries, tool-call steps and completion — a handful per reply, not one per token. **Exception: a continued reply** (Continue response, or a reply resuming after a tool approval) still emits `{'output': full_output()}` on every flush (`utils/middleware.py`, the `continuing` branch, unchanged through v0.13.0), so O(N²) returns for that reply; the chunk-size knob below still bounds it. A Redis-backed resume snapshot (`REDIS_RESPONSE_STREAM_TTL`, default 3600s) replaces the old full-resend-on-reconnect behavior; from v0.12.3 it is appended to, not rewritten, on each update. Everything below this point is accurate history for <v0.11.1 and still explains why the chunk-size knob exists.
-
-**Mitigation — set this env var (still the right default even post-fix; it also bounds emit frequency, not just legacy amplification):**
+**Set the chunk size on every release:**
 
 ```bash
 CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=10
 ```
 
-Default is `1` (emit on every token). Setting to `10` cuts total bandwidth ~10×; `20` cuts it ~20×. Maintainer-endorsed: *"cuts total bandwidth proportionally with zero code changes and zero change to the reliability model. It is still O(N²) but with a meaningfully smaller constant."*
-
-This is the single highest-leverage knob for multi-pod health. Set it before re-enabling websockets in production. Full deep-dive in `references/issue-23733.md`.
+Default is `1` (emit on every token). It batches N tokens per emit, so it bounds emit frequency on current releases and the continued-reply path, and cuts legacy amplification ~N× on pre-v0.11.1. Use `20` for reasoning-heavy traffic; above that streaming looks chunky. Read at process start: restart pods after changing it.
 
 ## Triage table
 
@@ -42,20 +37,20 @@ This is the single highest-leverage knob for multi-pod health. Set it before re-
 |---|---|---|
 | Multi-pod + WS works at 10 users, melts at 100+ on **<v0.11.1** | #23733 amplification — every token re-broadcast the full message via Valkey pub/sub; **fixed in v0.11.1** (streaming rebuild, commit `a1579a01f`) — frames now carry deltas | `references/issue-23733.md` |
 | `/api/models` response is multi-MB; reconnect storms during rollouts | Pre-0.6.37 base64 model icons in `model.meta.profile_image_url` | `references/icons-thumbnails.md` |
-| `POST /api/tasks/stop/{id}` does nothing across pods | Worker-local task tracking — fixed for Sentinel, and **fixed for RedisCluster too from v0.11.2** (#19840 / PR #29165); still broken on RedisCluster at v0.11.1 and earlier (#19840) | `references/known-issues.md` §RedisCluster |
-| "Model not found" intermittent under load | `RedisDict.set()` race (DELETE + HSET non-atomic) — fixed in 0.8.x (#22734) | `references/known-issues.md` §RedisDict-race |
-| Login loop / 401 on session validation across pods | `WEBUI_SECRET_KEY` differs across replicas | `references/configuration.md` §Secrets |
-| Direct-connection chat hangs with `workers > 1` | WS lands on one worker, API request on another (#15162); fixed in v0.11.4 | `references/known-issues.md` §direct-connection |
-| Inflated active user count, never goes down | Pre-0.6.41 socket-pool counter; fixed via DB-backed heartbeat (commit `70948f880`) | `references/known-issues.md` §user-count |
-| Sentinel readiness probe fails on 0.9.1 with `'coroutine' object is not callable` | #23987 — `pubsub()` regression; closed 2026-05-08, fix shipped in 0.9.4 | `references/known-issues.md` §sentinel-0.9.1 |
-| Admin pages take 30s to load after SSO migration | SSO avatar sync stuffs base64 into user records (#12325) | `references/icons-thumbnails.md` §SSO |
-| WS stable for hours, then mass disconnect after firewall idle | No TCP keepalive on Redis pool — set `REDIS_SOCKET_KEEPALIVE=True`, `REDIS_HEALTH_CHECK_INTERVAL=60` (added 0.9.0+) | `references/configuration.md` §Robustness |
-| Migration races on rolling restart | Multiple pods running migrations simultaneously — set `ENABLE_DB_MIGRATIONS=false` on all but one | `references/configuration.md` §Migrations |
+| `POST /api/tasks/stop/{id}` does nothing across pods | Worker-local task tracking — fixed for Sentinel, and **fixed for RedisCluster too from v0.11.2** (#19840 / PR #29165); still broken on RedisCluster at v0.11.1 and earlier (#19840) | `references/known-issues.md` §#19840 |
+| "Model not found" intermittent under load | `RedisDict.set()` race (DELETE + HSET non-atomic) — fixed in 0.8.x (#22734) | `references/known-issues.md` §#22734 |
+| Login loop / 401 on session validation across pods | `WEBUI_SECRET_KEY` differs across replicas | `references/configuration.md` §Secrets — must be identical |
+| Direct-connection chat hangs with `workers > 1` | WS lands on one worker, API request on another (#15162); fixed in v0.11.4 | `references/known-issues.md` §#15162 |
+| Inflated active user count, never goes down | Pre-0.6.41 socket-pool counter; fixed via DB-backed heartbeat (commit `70948f880`) | `references/known-issues.md` §Inflated active user count |
+| Sentinel readiness probe fails on 0.9.1 with `'coroutine' object is not callable` | #23987 — `pubsub()` regression; closed 2026-05-08, fix shipped in 0.9.4 | `references/known-issues.md` §#23987 |
+| Admin pages take 30s to load after SSO migration | SSO avatar sync stuffs base64 into user records (#12325) | `references/icons-thumbnails.md` §SSO avatars |
+| WS stable for hours, then mass disconnect after firewall idle | No TCP keepalive on Redis pool — set `REDIS_SOCKET_KEEPALIVE=True`, `REDIS_HEALTH_CHECK_INTERVAL=60` (added 0.9.0+) | `references/configuration.md` §Core Valkey/Redis |
+| Migration races when several pods start at once (`Recreate` upgrade, scale-up) | Multiple pods running migrations simultaneously — set `ENABLE_DB_MIGRATIONS=false` on all but one | `references/configuration.md` §Database |
 | Pods crash/500 mid-rollout on a version upgrade | **Rolling updates across a schema change are unsupported** — old and new pods cannot share a schema. Take the deployment down and replace all pods at once | this file, §Version upgrades |
 | No live chat updates after enabling Valkey ACLs on 0.12.x; log shows `Redis denied publishing` / `Redis denied subscribing` | `WEBSOCKET_REDIS_ROOM_CHANNELS` (v0.12.0+ default) needs `+publish +subscribe +unsubscribe +ping` and channels `&socketio &socketio#*` | `references/configuration.md` §WebSocket-specific |
-| Every Redis call fails with `No master found` under Sentinel | Pre-v0.12.1: a master name with capitals in `REDIS_URL` was lowercased, and the URL's credentials were not sent to password-protected Sentinels. Upgrade (≥v0.12.1) | `references/configuration.md` §Core |
+| Every Redis call fails with `No master found` under Sentinel | Pre-v0.12.1: a master name with capitals in `REDIS_URL` was lowercased, and the URL's credentials were not sent to password-protected Sentinels. Upgrade (≥v0.12.1) | `references/configuration.md` §Core Valkey/Redis |
 | New browser connections hang after a Valkey blip, until the pod restarts | v0.12.3 regression with `retry_on_timeout` in `WEBSOCKET_REDIS_OPTIONS`; fixed in v0.12.4 | `references/configuration.md` §WebSocket-specific |
-| Helm chart bundled Redis loses state on restart | Bundled Redis is a no-PVC Deployment; unsuitable for production | `references/helm-chart.md` §Bundled-redis |
+| Helm chart bundled Redis loses state on restart | Bundled Redis is a no-PVC Deployment; unsuitable for production | `references/helm-chart.md` §Bundled Redis is not for production |
 | Pods fail to start on 0.11.0 with a non-root securityContext | #27651 — `runAsNonRoot: true` broke on 0.11.0; **fixed in v0.11.1** | this file, §Version upgrades |
 | Idle cluster showed constant DB load on 0.11.0 | #27622 — chat-timer polling scanned the chat table every second while idle; **fixed in v0.11.1** (PR #27663) | this file, §Version upgrades |
 
@@ -122,7 +117,7 @@ Every variable in that block still exists and is still read in v0.13.0 (verified
 
 `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE` is not the only lever. The same knob exists as a **model/request param**, `stream_delta_chunk_size` (`utils/payload.py`), and the effective value is `max(env, per_request or 1)` (`utils/middleware.py`, `delta_chunk_size = max(...)`; unchanged at v0.13.0). The env var is therefore a **floor**, and a per-model param can raise it further but never lower it.
 
-Practical use: keep the global at `10`, and set `stream_delta_chunk_size: 20` (or higher) in `params` on the reasoning and long-output models specifically — those are the ones whose O(N²) constant hurts most — without coarsening streaming for short chat models. This predates 0.11.0 (present in 0.10.2) but is absent from most deployment guides.
+Practical use: keep the global at `10`, and set `stream_delta_chunk_size: 20` (or higher) in `params` on the reasoning and long-output models specifically — those produce the most emits per reply — without coarsening streaming for short chat models. This predates 0.11.0 (present in 0.10.2) but is absent from most deployment guides.
 
 ## Security floor: v0.13.0, and the advisory feeds trail the release
 
@@ -189,53 +184,9 @@ Migrations" warning (the GitHub release body can omit it — v0.12.0's does) or 
 `backend/open_webui/migrations/versions/` between the two tags before assuming a
 rolling update is safe.
 
-### What v0.11.1 changed for a multi-pod deployment
+### Behaviour that changed in v0.11.1 and v0.11.4 and still holds
 
-- **`ENABLE_REALTIME_CHAT_SAVE` is now a no-op.** Verbatim: *"The
-  `ENABLE_REALTIME_CHAT_SAVE` setting no longer has any effect, because a reply
-  in progress is now held outside the database and written once when it
-  finishes."* If your values file sets it either way, it is doing nothing — and
-  the write pattern it used to control changed underneath you.
-- **`THREAD_POOL_SIZE` now sizes both pools**, where it previously governed only
-  one while the other carried most of the blocking work. A value tuned as a
-  ceiling under the old meaning now applies somewhere it never did; re-check it.
-- **Two new tunables**: `WEBSOCKET_HEARTBEAT_INTERVAL` (the per-tab check-in was
-  hardcoded at 30s, so a large deployment can cut background traffic) and
-  `REDIS_RESPONSE_STREAM_TTL` (expires the saved state of a reply that never
-  finished, so a server killed mid-answer stops leaking that state permanently).
-- **Password change revokes other sessions only when Redis is configured**
-  (v0.11.1–v0.11.4). Without Redis nothing is revoked and a warning is logged.
-  From v0.12.0 a password change rotates a database `session_stamp` and signs
-  the account out everywhere, Redis or not.
-
-### What v0.11.4 changed for a multi-pod deployment
-
-- **Redis-held revocation fails open on a Redis error.** `is_valid_token()`
-  (`utils/auth.py`) catches `RedisError` and accepts the token, logging a
-  warning. On v0.11.4 that covers every revocation; from v0.12.0 the
-  account-wide check (password change) reads the database `session_stamp`
-  first and fails closed, so only per-token sign-out and per-user `revoked_at`
-  (OIDC back-channel logout) still lapse while Redis is failing over.
-- **Sign-in rate limiting no longer blocks the whole worker.** The limiter's
-  Redis calls are async now (PR #29977); a slow Redis used to freeze every
-  request on that worker, not just the one signing in.
-- **The websocket session-pool reaper survives a Redis error** instead of
-  dying for the life of the process on the first `ConnectionError` (PR
-  #29976) — previously silent beyond one "Task exception was never
-  retrieved" log line at shutdown.
-- **`REDIS_TASK_TTL`** (default `300`, floored at `60`) expires a background
-  task's Redis bookkeeping once its owning worker stops renewing it, so a
-  killed worker no longer leaves orphaned task state behind permanently.
-- **The shared model registry (`MODELS`) is cached per worker** and only
-  refetched when its signature changes (PR #28176), and that signature no
-  longer flaps on every refresh from Ollama's `expires_at` countdown (commit
-  `649c012e`) — a chat request no longer pulls the whole model hash from
-  Redis just to answer about one or two models.
-- **Direct-connection replies stream across workers.** A reply over a user's
-  direct connection used to go quiet mid-stream when its events landed on
-  another worker; they now travel through the Redis manager like other chat
-  events (commit `0180efec`). Pre-v0.11.4 with direct connections enabled:
-  expect stalled replies on multi-pod.
+Re-check a values file carried from an older release against `references/configuration.md` §Behaviour changes in v0.11.1 and v0.11.4: `ENABLE_REALTIME_CHAT_SAVE` is a no-op, `THREAD_POOL_SIZE` sizes both thread pools, Redis-held token revocation fails open on a Redis error, `REDIS_TASK_TTL` expires orphaned task state, and direct-connection replies stream across workers only from v0.11.4.
 
 ## Custom model icons / thumbnails — was this our problem?
 
@@ -260,10 +211,19 @@ The full audit of fixes (PR #19097 Nov 2025, tjbck commit drops `meta.profile_im
 
 These are the few things that will sink a deployment if missed. The env block above and the references cover the full configuration; this list is the irreducible minimum to internalize.
 
-- **≥v0.13.0.** It is the security floor (§Security floor), it carries the v0.12.1 Sentinel fixes (case-sensitive master names, password-protected Sentinels), and v0.12.4's fix for the v0.12.3 websocket-reconnect hang. Read §Version upgrades before the hop: 0.11.0, 0.11.1, 0.12.0, 0.12.1 and 0.13.0 all forbid rolling updates. Load-test the target on staging (below) before production; release notes are not a scaling test.
-- **`CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=10`.** The single highest-leverage knob until #23733 lands. See `references/issue-23733.md` for why.
+- **≥v0.13.0.** It is the security floor (§Security floor) and carries the v0.12.1 Sentinel fixes and the v0.12.4 websocket-reconnect fix. Plan the hop with §Version upgrades (`Recreate`, not a rolling update), then run §Staging validation; release notes are not a scaling test.
+- **`CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=10`.** Bounds emit frequency and the continued-reply full-message path (§Streaming frames).
 - **Identical `WEBUI_SECRET_KEY` on every pod.** Different keys → login loops and OAuth-token decryption failures across pods.
-- **One pod runs migrations** (or a separate Job). Other pods set `ENABLE_DB_MIGRATIONS=false`. Concurrent migrations on rolling restart corrupt schema state.
+- **One pod runs migrations** (or a separate Job). Other pods set `ENABLE_DB_MIGRATIONS=false`. Pods that start together otherwise migrate concurrently and corrupt schema state — `Recreate` upgrades start them together.
 - **No bundled chart Redis in production.** It is a no-PVC single-pod Deployment. Set `websocket.redis.enabled: false` and point at external Valkey Sentinel. See `references/helm-chart.md`.
 
-Validate on staging before production: load-test 100+ concurrent reasoning-model streams to exercise #23733; roll once and watch for session drops; force a Sentinel failover (`valkey-cli -p 26379 SENTINEL FAILOVER <master-name>`, then watch `kubectl get endpoints <owui-svc>` for a brief NotReady on readiness-probe trip and recovery); spot-check the admin endpoints in `references/icons-thumbnails.md`.
+## Staging validation — done when every check passes
+
+Run each on staging before production. A failing check goes to the triage table.
+
+1. **Shared secret:** `kubectl exec <pod> -- sh -c 'printf %s "$WEBUI_SECRET_KEY" | sha256sum'` on every pod prints one hash.
+2. **Chunk size in effect:** during a long (>500-token) streaming reply, `scripts/check-amplification.sh <ws-valkey-master:6379> 30` exits 0 and reports the bracket of the configured `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE` (divide by concurrent streams). Exit 3 or 4 is not a pass.
+3. **Load:** 100+ concurrent reasoning-model streams finish with no websocket disconnects; Valkey master CPU, the first metric to saturate, stays flat.
+4. **Pod replacement:** delete one pod while users are connected; their browsers reconnect to another pod and stay signed in, and streams on the other pods continue.
+5. **Sentinel failover:** `valkey-cli -p 26379 SENTINEL FAILOVER <master-name>`; every pod in `kubectl get endpoints <owui-svc>` is Ready again, no pod logs `No master found`, and a new chat streams end to end.
+6. **Admin endpoints:** the spot-checks in `references/icons-thumbnails.md` §What to verify on the upgrade target pass.

@@ -55,7 +55,7 @@ These default to the `REDIS_*` versions if unset, but separating them is documen
 | `DATABASE_URL` | SQLite | **Postgres mandatory for multi-pod.** SQLite-on-shared-storage corrupts under concurrent writes. |
 | `DATABASE_POOL_SIZE` | `0` (no pool) | Set to `15` per replica. With 6 replicas → 90 conns base. |
 | `DATABASE_POOL_MAX_OVERFLOW` | `0` | Set to `20` per replica. With 6 replicas → 120 conns max overflow. Bump Postgres `max_connections` to ≥ `(replicas × 35) + 50` to leave headroom for migrations and ad-hoc tools. |
-| `ENABLE_DB_MIGRATIONS` | `True` | **Set `False` on every pod except one designated migration pod.** Or run migrations as a separate Job before rolling update. Without this, simultaneous migrations on rolling restart will race and corrupt schema state. Added 0.6.34 (`9824f0e33`). |
+| `ENABLE_DB_MIGRATIONS` | `True` | **Set `False` on every pod except one designated migration pod.** Or run migrations as a separate Job before the pods start. Without this, pods that start together (a `Recreate` upgrade, a scale-up, a node drain) run migrations concurrently, race, and corrupt schema state. Added 0.6.34 (`9824f0e33`). |
 
 ## Vector DB
 
@@ -184,6 +184,58 @@ When `WEBSOCKET_MANAGER=redis`, the keys present (with prefix `open-webui:`):
 Profile images are explicitly excluded from `SESSION_POOL` since 0.6.37 (`socket/main.py::connect` excludes `profile_image_url`, `profile_banner_image_url`, `date_of_birth`, `bio`, `gender`). Session state is small.
 
 Total working-set estimate for 1000 users: <500 MB even at peak. Sizing constraint is usually CPU under #23733 fan-out, not memory.
+
+## Behaviour changes in v0.11.1 and v0.11.4
+
+Both hold on every current release. Check a values file carried from an older release against them.
+
+### v0.11.1
+
+- **`ENABLE_REALTIME_CHAT_SAVE` is now a no-op.** Verbatim: *"The
+  `ENABLE_REALTIME_CHAT_SAVE` setting no longer has any effect, because a reply
+  in progress is now held outside the database and written once when it
+  finishes."* If your values file sets it either way, it is doing nothing — and
+  the write pattern it used to control changed underneath you.
+- **`THREAD_POOL_SIZE` now sizes both pools**, where it previously governed only
+  one while the other carried most of the blocking work. A value tuned as a
+  ceiling under the old meaning now applies somewhere it never did; re-check it.
+- **Two new tunables**: `WEBSOCKET_HEARTBEAT_INTERVAL` (the per-tab check-in was
+  hardcoded at 30s, so a large deployment can cut background traffic) and
+  `REDIS_RESPONSE_STREAM_TTL` (expires the saved state of a reply that never
+  finished, so a server killed mid-answer stops leaking that state permanently).
+- **Password change revokes other sessions only when Redis is configured**
+  (v0.11.1–v0.11.4). Without Redis nothing is revoked and a warning is logged.
+  From v0.12.0 a password change rotates a database `session_stamp` and signs
+  the account out everywhere, Redis or not.
+
+### v0.11.4
+
+- **Redis-held revocation fails open on a Redis error.** `is_valid_token()`
+  (`utils/auth.py`) catches `RedisError` and accepts the token, logging a
+  warning. On v0.11.4 that covers every revocation; from v0.12.0 the
+  account-wide check (password change) reads the database `session_stamp`
+  first and fails closed, so only per-token sign-out and per-user `revoked_at`
+  (OIDC back-channel logout) still lapse while Redis is failing over.
+- **Sign-in rate limiting no longer blocks the whole worker.** The limiter's
+  Redis calls are async now (PR #29977); a slow Redis used to freeze every
+  request on that worker, not just the one signing in.
+- **The websocket session-pool reaper survives a Redis error** instead of
+  dying for the life of the process on the first `ConnectionError` (PR
+  #29976) — previously silent beyond one "Task exception was never
+  retrieved" log line at shutdown.
+- **`REDIS_TASK_TTL`** (default `300`, floored at `60`) expires a background
+  task's Redis bookkeeping once its owning worker stops renewing it, so a
+  killed worker no longer leaves orphaned task state behind permanently.
+- **The shared model registry (`MODELS`) is cached per worker** and only
+  refetched when its signature changes (PR #28176), and that signature no
+  longer flaps on every refresh from Ollama's `expires_at` countdown (commit
+  `649c012e`) — a chat request no longer pulls the whole model hash from
+  Redis just to answer about one or two models.
+- **Direct-connection replies stream across workers.** A reply over a user's
+  direct connection used to go quiet mid-stream when its events landed on
+  another worker; they now travel through the Redis manager like other chat
+  events (commit `0180efec`). Pre-v0.11.4 with direct connections enabled:
+  expect stalled replies on multi-pod.
 
 ## See also
 
