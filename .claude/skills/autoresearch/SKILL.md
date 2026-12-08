@@ -71,6 +71,13 @@ ambiguous — but if the project structure makes the answers obvious, just proce
 Read `references/experiment-loop.md` for auto-detection heuristics when the user
 doesn't specify these explicitly.
 
+**A subjective metric** (an LLM-as-judge score, a 1-5 rubric average, "is it
+better?"): replace it before the baseline, not as a fallback. Write 3-5 binary
+pass/fail checks per input ("Does the output contain X?", "Is the response under
+N tokens?", "Does it compile?", "Does the label match the human one?"), and use
+the pass rate as the metric, higher is better. A fuzzy 1-5 rubric drifts toward
+lenient scores over an unattended run, and a check either passes or it doesn't.
+
 **When to suggest classical tools instead:** For pure numeric parameter sweeps
 (no code logic — YAML thresholds, hyperparameters), mention that Optuna or BOHB
 may converge faster. Autoresearch's edge is mutating arbitrary code and algorithms.
@@ -345,11 +352,8 @@ pitfalls, what the state of the art looks like, and specific techniques that hav
 worked for others. Present the findings to the user as a brief summary (not the
 full report) and propose a metric + verifier grounded in them.
 
-**If the metric is subjective** (quality scores, "is it better?", LLM-as-judge),
-recommend converting to 3-5 binary pass/fail assertions instead. Binary evals
-(e.g., "Does the output contain X?", "Is the response under N tokens?", "Does it
-compile?") resist drift and enable truly autonomous operation. Fuzzy 1-5 rubrics
-cause the agent to score itself leniently over time. A test either passes or doesn't.
+**If the metric is subjective**, convert it to binary checks as Mode 1 Step 1
+says before proposing it.
 
 ### Phase 2: Optimize
 
