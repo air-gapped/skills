@@ -35,13 +35,11 @@ argument-hint: "[decide|paths|manifest|backup|cutover|airgap] (optional focus ar
 Migrate PostgreSQL clusters from the Zalando postgres-operator (Spilo +
 Patroni) to CloudNativePG with data intact, indexes trustworthy, backups
 restorable at every phase, and no dependency left on maintenance-mode
-artifacts. Facts below were verified 2026-07-24 against primary sources
-(both operator repos at HEAD, release manifests, maintainer statements);
-re-verify anything version-gated before relying on it in a later year.
-Version anchor (2026-10-27): Zalando v2.0.3 (Spilo-18 4.1-p2, PG 14–18;
-v2.0.0 and v2.0.1 are both defective), CNPG 1.30.1 (2026-09-23; PG
-14–18; 1.29 EOL 2026-09-29, 1.31 due ~Dec 2026 — target 1.30.x),
-plugin-barman-cloud v0.15.1.
+artifacts. Version anchor: Zalando v2.0.3 (Spilo-18 4.1-p2, PG 14–18;
+v2.0.0 and v2.0.1 are both defective), CNPG 1.30.1 (PG 14–18; 1.29 EOL
+2026-09-29, 1.31 due ~Dec 2026 — target 1.30.x), plugin-barman-cloud
+v0.15.1. Check each against its upstream release list before pinning;
+where each claim comes from: `references/sources.md`.
 
 ## Why this migration exists
 
