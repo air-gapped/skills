@@ -253,6 +253,23 @@ Patterns):
 - What are the competing approaches?
 - What are the failure modes and edge cases?
 
+**No web tools.** Before spawning, check that WebSearch and WebFetch are in
+your tool list. When they are absent (air-gapped site, a session that denies
+them), spawn no researchers and still deliver the report: withholding it leaves
+the user with nothing. Work each angle yourself from what is reachable, meaning
+documents the user points to and your own knowledge, and write the Standard
+Report template (`references/deep-research.md`) with:
+
+- a header line saying no live source was consulted, with your knowledge cut-off
+- every claim naming what it rests on (spec, project, paper, vendor doc, with
+  version and date where known) or tagged `(recall, no source)`
+- Competing Perspectives filled from the angles that disagree
+- Gaps listing each load-bearing claim that needs a live check, as the first
+  questions for a later run with web access
+
+Skip recursion. Then offer the re-run with web access; do not ask before
+writing the report.
+
 Spawn one subagent per angle — all in one message, `subagent_type:
 "deep-researcher"` (plugin installs: `agent:deep-researcher`). The research
 instructions are that agent definition's system prompt, shared and
