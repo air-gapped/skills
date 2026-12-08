@@ -1,9 +1,9 @@
 {
   "date": "2026-12-08",
-  "content_hash": "38b01846e1681431",
+  "content_hash": "af5878b49f7ffec3",
   "cases": [
-    "03-moe-cold-boot-cache-manifest",
-    "07-aggressive-liveness-probe-guard"
+    "00-multinode-segfault",
+    "06-control-plane-choice-12-node"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -12,11 +12,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "03-moe-cold-boot-cache-manifest": "haiku",
-    "07-aggressive-liveness-probe-guard": "haiku"
+    "00-multinode-segfault": "haiku",
+    "06-control-plane-choice-12-node": "sonnet"
   },
   "with_skill": 0.9167,
-  "without_skill": 0.8333,
+  "without_skill": 0.6944,
   "without_from": "this run",
   "baselines": {
     "01-openshift-root-and-route": {
@@ -47,17 +47,26 @@
       "date": "2026-11-24"
     },
     "06-control-plane-choice-12-node": {
-      "score": 0.7222,
-      "id": "252291ca80a0",
-      "judge": "haiku",
+      "score": 0.8333,
+      "id": "8022179bdcee",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-08"
     },
     "07-aggressive-liveness-probe-guard": {
       "score": 0.6667,
       "id": "24704d8e5327",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "00-multinode-segfault": {
+      "score": 0.5556,
+      "id": "076b75735f74",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
