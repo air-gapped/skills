@@ -165,4 +165,3 @@ regardless — on 1.9+ the UI can batch-migrate VMs concurrently; never put two 
   `NodeSelector` pinning — pinned VMs are force-stopped pre-eviction). Full design + must-test caveats:
   `controlled-flow-and-node-order.md` §6. (The Harvester *witness* node protects Harvester's own etcd, not the
   guest's.)
-</content>

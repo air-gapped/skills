@@ -1,5 +1,13 @@
 # The version ladder, the edition reality, the target, and version detection
 
+## Contents
+1. The ladder (no minor skipping) + per-minor bundled stack
+2. Release state
+3. Security advisories on the ladder
+4. Editions — community vs Prime
+5. Choosing the target ("latest stable")
+6. Version detection on an air-gapped cluster (kubectl-only)
+
 ## The ladder (no minor skipping)
 
 Authoritative: Harvester docs `docs.harvesterhci.io/v1.9/upgrade/index` (source file `upgrade/automatic.md`; unversioned docs URLs 404 — use `/latest/` or a `/v1.N/` path) (supported-paths table + component table + the k8s
@@ -44,6 +52,17 @@ day after v1.8.2 and held "latest" until v1.9.0) or a release upstream warns
 against (v1.9.0 now). Enumerate and reason per minor line; never take `latest`
 as the target. Never plan a hop against an RC or a `prime-v…` build tag.
 
+## Security advisories on the ladder
+
+Re-run per campaign: `gh api repos/harvester/harvester/security-advisories`.
+
+| Advisory | Severity | Affected → patched | Action on the ladder |
+|---|---|---|---|
+| **CVE-2025-62877** / GHSA-6g8q-hp2j-gvwv | **CRITICAL** | installer `1.5.0 – 1.5.2`, `1.6.0 – 1.6.1` → no patch on those lines | The interactive installer **exposes the OS default SSH login password**. A node built by an affected installer stays exposed after any upgrade — rotate the password on every such node, including nodes added mid-campaign. |
+| **CVE-2025-71261** / GHSA-pgh9-mpwc-8jjf | HIGH | `< 1.8.0` → **1.8.0** (the advisory's extra `<= 1.7.1`/`<= 1.6.1`/`<= 1.5.2` entries do not make 1.7.2+ fixed — it names 1.8.0+ only) | Registration client skips TLS verification (MITM/DoS). Until on ≥ 1.8.0, let only cluster admins modify the `cluster-registration-url` setting. |
+
+Aim each hop at the minor's latest patch for its bug fixes, but advisory exposure ends only at 1.8.0.
+
 ## Editions — community vs Prime (corrected; House Rule #1)
 
 **Patch releases are community.** SUSE's "SUSE Virtualization" / Prime is a **paid support subscription on the
@@ -63,10 +82,6 @@ same bits** — not a separate, paywalled artifact set. Evidence (verify the rea
 → A community operator **can and should run the latest patch of each minor**. The path is **not `.0`-only**:
 `1.5.x → 1.6.1 → 1.7.3`, not `1.5.0 → 1.6.0 → 1.7.0`.
 
-> **Note for maintainers:** `k8s-components-checker/references/compat/harvester.md` historically claimed
-> "`x.y.0`=community, `x.y.[1..z]`=Prime (paid)". That *mechanism* is wrong (its rough EOL dates may be fine).
-> If that file still says this, fix it — verdicts that treat 1.6.1/1.7.1 as Prime-only will misdirect operators.
-
 ## Choosing the target ("latest stable")
 
 "Latest stable" usually means the **newest minor that already has a patch released** and a settled Rancher
@@ -76,7 +91,7 @@ pair — **not** a fresh `.0`. For a controlled upgrade off EOL hardware hosting
 - Landing one minor lower often **also** keeps the external Rancher one minor lower, dodging the newest Rancher
   minor's churn (e.g. a Rancher minor that removes embedded CAPI / flips CRDs one-way / bumps Fleet to Helm v4).
 - Ground the actual latest patch of each minor via `gh` (House Rule #2, anti-confirmation), and apply
-  look-ahead (House Rule #5): pick the target that also covers the next planned hop; re-evaluate a fresh `.0`
+  look-ahead (House Rule #3): pick the target that also covers the next planned hop; re-evaluate a fresh `.0`
   once its `.1` ships.
 
 State the chosen target with its grounded GA/patch evidence; do not assert a patch number from memory.
@@ -108,4 +123,3 @@ kubectl get uiplugins.catalog.cattle.io -A \
 
 The exact 1.5 patch does not change the path (any 1.5.x → 1.6.x) but confirms the floor and whether a
 patch-specific note applies. Map the result onto the ladder, then read `per-hop-runbook.md` for the first hop.
-</content>

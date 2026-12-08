@@ -2,6 +2,24 @@
 
 Carries ceiling findings across `skill-improver` runs. Read in Phase 0; updated in Phase 6.
 
+## Resolved this pass (2026-12-07, improve)
+
+- **Stray `</content>` closing line removed from all nine Markdown files** (tool residue after the last section).
+- **SKILL.md gained exhaustive done criteria** — what a plan names per hop, and the four checks that close a
+  hop (pre-flight passed, every node `Succeeded` + `server-version` at target, guest etcd quorum, guest RKE2 in
+  the next hop's range). Lifted Dim 4 (blind baseline 7 → 8).
+- **Advisory table moved from SKILL.md fact 1 to `version-ladder-and-detection.md` § Security advisories**;
+  SKILL.md keeps the two actions and the per-campaign `gh api` command, without the dated latest-stable list.
+- **Stale maintainer note dropped** from `version-ladder-and-detection.md`: `compat/harvester.md` now states
+  the corrected edition rule.
+- **`releases/latest` warning** in workflow step 2 states the rule; the dated example stays in the reference.
+- **House rules 3, 4, 6 dropped** (restated facts 2, 3–4, 5); remaining rules renumbered, pointers updated.
+
+Blind (Sonnet 5.5) 76 → 76; self 79 → 83; A/B comparator 3 of 3 for the final text (slight margin).
+SKILL.md 180 → 175 lines. Stop: **stopped early** — 6-iteration cap of this pass, zero discards; no ceiling
+mapped. Remaining blind flag: Dim 6 (load-bearing facts vs workflow overlap; description density). After the loop,
+outside the score accounting: `version-ladder-and-detection.md` (now over 100 lines) got a contents list.
+
 ## Resolved — 2026-09-15 (advisory-derived patch floors on the ladder)
 
 - **The skill's own patch-skipping example landed on a vulnerable release.**
@@ -99,4 +117,3 @@ measurement nobody can run.
 Self-score 84 → ~89; baseline blind 86. Stop: **ceiling mapped** (2 discards across 2 categories). Remaining
 headroom (Dim 7 no-scripts, Dim 9 volatile-leaves, Dim 4 version-deferral) is structural-by-design — changing
 it would make the skill worse, not better.
-</content>

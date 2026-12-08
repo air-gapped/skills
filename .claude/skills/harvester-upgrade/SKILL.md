@@ -50,19 +50,14 @@ explicitly defers Harvester host→guest coordination here). Respect the boundar
    upstream). Intermediate **patches** within a jump *may* be skipped — land on each
    minor's latest patch. **Never hand-edit embedded RKE2** — it is locked to the Harvester version.
 
-   **Two advisories cover every rung below 1.8 — no 1.5/1.6/1.7 patch escapes them.**
-   Checked 2026-10-27 (`gh api repos/harvester/harvester/security-advisories`; re-run per campaign):
-
-   | Advisory | Severity | Affected → patched | Action on the ladder |
-   |---|---|---|---|
-   | **CVE-2025-62877** / GHSA-6g8q-hp2j-gvwv | **CRITICAL** | installer `1.5.0 – 1.5.2`, `1.6.0 – 1.6.1` → no patch on those lines | The interactive installer **exposes the OS default SSH login password**. A node built by an affected installer stays exposed after any upgrade — rotate the password on every such node, including nodes added mid-campaign. |
-   | **CVE-2025-71261** / GHSA-pgh9-mpwc-8jjf | HIGH | `< 1.8.0` → **1.8.0** (the advisory's extra `<= 1.7.1`/`<= 1.6.1`/`<= 1.5.2` entries do not make 1.7.2+ fixed — it names 1.8.0+ only) | Registration client skips TLS verification (MITM/DoS). Until on ≥ 1.8.0, let only cluster admins modify the `cluster-registration-url` setting. |
-
-   Aim each hop at the minor's latest patch for its bug fixes, but treat the 1.5–1.7 rungs as
-   transit: advisory exposure ends only at 1.8.0. Latest stables at this check (2026-10-27):
-   **1.8.2** (2026-08-06), **1.7.3** (2026-08-07);
-   **1.9.0** (2026-09-16) is GA but upstream advises against upgrading to it until 1.9.1 ships
+   **Every rung below 1.8.0 is inside a published advisory; no 1.5/1.6/1.7 patch escapes it.** Rotate the OS
+   login password on every node built by a 1.5.0–1.5.2 or 1.6.0–1.6.1 installer, including nodes added
+   mid-campaign (CVE-2025-62877, critical; an upgrade does not fix it). Until on ≥ 1.8.0, let only cluster admins
+   modify the `cluster-registration-url` setting (CVE-2025-71261). Treat the 1.5–1.7 rungs as transit and re-run
+   `gh api repos/harvester/harvester/security-advisories` per campaign. Advisory table and release state:
+   `references/version-ladder-and-detection.md` § Security advisories. Hold the 1.9 rung until 1.9.1 ships
    (`references/per-hop-runbook.md` § Hop 1.8.x → 1.9.x).
+
 2. **External Rancher leads every hop.** When Harvester is imported into an external Rancher, each hop is a
    three-step sequence in order: **upgrade Rancher → upgrade the Harvester UI extension → upgrade Harvester.**
    The pairing is required (1.6↔Rancher 2.12, 1.7↔2.13, 1.8↔2.14, 1.9↔2.15); a mismatch yields "VM tab missing" /
@@ -93,15 +88,12 @@ patch. Commands + version→minor map: `references/version-ladder-and-detection.
 "Latest stable" usually means the newest minor **that has a patch released** and a settled Rancher pair — not a
 fresh `.0`. Avoid a first-of-minor release for a controlled upgrade off EOL hardware; landing one minor lower
 often also avoids the newest Rancher minor's churn. Ground the actual latest patch of each minor via `gh`
-(House Rule #2) and apply look-ahead (House Rule #5). `references/version-ladder-and-detection.md`.
+(House Rule #2) and apply look-ahead (House Rule #3). `references/version-ladder-and-detection.md`.
 
-**Do not use `releases/latest` to find the newest version here.** Harvester
-patches several minors in parallel, so GitHub's date-ranked "latest" regularly
-points at a *lower* minor (from 2026-08-07 until v1.9.0 shipped it resolved to
-**v1.7.3** while **v1.8.2** was the highest GA). Even when it names the top
-minor it can name a release upstream warns against (v1.9.0, verified
-2026-10-27). Enumerate the tag list, drop prereleases and non-`v` build tags
-(`prime-v…`), and derive the top patch **per minor line**:
+**Do not use `releases/latest` to find the newest version.** It ranks by publish date, and Harvester
+patches several minors in parallel, so it can name a lower minor or a release upstream warns against.
+Enumerate the tags, drop prereleases and non-`v` build tags (`prime-v…`), and derive the top patch **per minor
+line**:
 
 ```bash
 gh release list -R harvester/harvester --limit 40 \
@@ -118,6 +110,16 @@ Per-hop breaking changes + ordered runbook: `references/per-hop-runbook.md`. Pre
 Set up the structural protection (anti-affinity spread, N+1, MAC-pinned IPs, migratable VMs) BEFORE starting;
 use the v1.7.0+ pause-map only where available. `references/controlled-flow-and-node-order.md` +
 `references/guest-rke2-survivability.md`.
+
+### 5. Done criteria
+A **plan** is done when every hop from the detected version to the target names: the Rancher target, the
+UI-extension version and its `ui-plugin-catalog` image, each breaking change from `per-hop-runbook.md` with its
+pre-step, the backup to take, and the between-host gate (PDB on 1.5/1.6, pause-map on 1.7+).
+A **hop** is done only when all hold:
+- every pre-flight gate passed on that hop's `check.sh` run;
+- every node is `Succeeded` in the `Upgrade` CR's `.status.nodeStatuses` and `server-version` reads the target;
+- every guest control plane has all etcd members healthy with one leader and every CP node `Ready`;
+- guest RKE2 sits inside the next hop's Node-Driver range.
 
 ## Pre-flight gates (run before EVERY hop)
 
@@ -144,16 +146,10 @@ Full gate table with thresholds + sources: `references/landmines-and-rollback.md
    specific latest-patch numbers, GA dates, and "fixed in vX" claims are volatile — state them only if
    cluster-reported, freshly `gh`-grounded (anti-confirmation: enumerate tags, derive per-minor latest, never
    ask "does vX exist"), or marked UNVERIFIED. Run `gh` with valid auth (enumeration exhausts anonymous).
-3. **Rancher leads, no minor skips** (both axes; fact 2). Cite `rancher-upgrade` for the Rancher chain — don't
-   re-derive it.
-4. **Structural safety over the pause button** (facts 3–4): the pause knob is v1.7.0+ and field-flaky, so design
-   in anti-affinity spread + serial interlock + MAC-pinned IPs (and N+1 where possible) before the first host.
-5. **Look-ahead version targeting.** Recommend the target that also covers the *next* planned hop, not the bare
+3. **Look-ahead version targeting.** Recommend the target that also covers the *next* planned hop, not the bare
    immediate minimum — and don't land on a fresh `.0`/a minor at its support ceiling. (Same rule as
    k8s-components-checker House Rule #9 / rancher-upgrade House Rule #4.)
-6. **No downgrade — back up before every hop** (fact 5): VM Backup to NFS/S3 (filesystem-consistent via
-   qemu-guest-agent) + a guest etcd snapshot; in-cluster VM snapshots are NOT DR.
-7. **Cite the real source per claim.** Pairing/Node-Driver numbers → `compat/harvester.md`; Rancher-side →
+4. **Cite the real source per claim.** Pairing/Node-Driver numbers → `compat/harvester.md`; Rancher-side →
    `rancher-upgrade`; everything else → the reference file that carries the doc/issue evidence.
 
 ## References
@@ -177,4 +173,3 @@ Full gate table with thresholds + sources: `references/landmines-and-rollback.md
   (with issue numbers), Longhorn-as-#1-blocker, and the no-downgrade backup/rollback reality.
 - `references/sources.md` — primary sources (Harvester docs, release notes, controller source, upgrade-helpers,
   CSI/CCM) with a freshness ledger.
-</content>

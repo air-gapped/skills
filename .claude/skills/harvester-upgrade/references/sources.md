@@ -100,4 +100,3 @@ Per-source verification dates (run `freshen harvester-upgrade` to re-probe and r
 - Distilled from a 2026-06-01 multi-agent deep-research pass (6 parallel agents + a verification recurse that
   pinned the edition correction and the controlled-flow source-level facts). The report itself is not shipped
   (autoresearch `results/` is untracked); every claim it fed is cited to a primary source in the rows above.
-</content>

@@ -78,4 +78,3 @@ Issue numbers are point-in-time — re-check status via `gh` before trusting a "
   `/oem/90_custom.yaml`, grubenv, NAD/VLAN/network defs, settings CRs), **and a guest-cluster etcd snapshot
   taken inside the guest** (a Harvester rebuild loses the guest VMs).
 - **If Phase 4 fails: stop, collect logs, do NOT restart** without SUSE guidance.
-</content>

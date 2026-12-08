@@ -98,4 +98,3 @@ minor jump. Ground exact patch numbers / fix versions via `gh` at run time (Hous
 Air-gapped upgrade is the **built-in** path on every minor: stage the ISO/images on an internal HTTP server and
 register a `version.yaml` (UI: Advanced → Settings → server-version → Upgrade), then drive it per
 `controlled-flow-and-node-order.md`.
-</content>

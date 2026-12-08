@@ -91,4 +91,3 @@ Rancher concern is managing the **Harvester** cluster itself.
 **Exception:** the *Harvester* upgrade (not the Rancher upgrade) touches guests indirectly — moving guest RKE2
 to 1.35 hits harvester#10188 (CNI Pending; need RKE2 ≥1.35.4 / Rancher 2.14.1), and guest RKE2 must stay within
 the Harvester minor's CSI/CCM Node-Driver range (`guest-rke2-survivability.md`).
-</content>

@@ -144,4 +144,3 @@ kubectl -n harvester-system get upgrades -l harvesterhci.io/latestUpgrade=true -
 - The 1.8 stand-alone **Upgrade Manager** add-on (UpgradePlan CRD) is **experimental, not on the ISO, and does
   not support air-gapped** (harvester#10471), mutually exclusive with the built-in path, with no finer per-node
   control. Air-gapped → always use the **built-in** ISO/UI upgrade, even on 1.8.
-</content>
