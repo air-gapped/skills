@@ -1,6 +1,6 @@
 {
-  "date": "2026-11-24",
-  "content_hash": "6a6adbba34f0b162",
+  "date": "2026-12-08",
+  "content_hash": "1e09a720d05e6d7a",
   "cases": [
     "00-gb300-deepseek-multiturn-garbage"
   ],
@@ -24,7 +24,7 @@
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-08"
     }
   }
 }
