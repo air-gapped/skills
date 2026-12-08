@@ -21,6 +21,21 @@ Release ceilings and the Rancher/RKE2/Harvester pairings that can be read mechan
 § Machine-owned data. These files are **read at use time** during a survey. They are **maintained at
 freshen time** by `skill-improver freshen`.
 
+## generated.json keys
+
+| Key | What `sync` parses |
+|---|---|
+| `components.<c>.lines` | Every stable release, newest patch per line. Rancher and RKE2: community edition only; `top_tag` = newer Prime patch, `unclassified` = empty release body (edition unknown — never count it as community). `upcoming` = unreleased lines above the newest GA. |
+| `edges.rancher_mgmt_k8s` | `kubeVersion` in `chart/Chart.yaml` at the Rancher tag — the k8s the Rancher management cluster may run. |
+| `edges.rancher_provisions_rke2` | KDM `data.json` on `release-v2.X` — RKE2 versions that Rancher line can provision (min/max channel server version). |
+| `edges.rancher_logging` | `catalog.cattle.io/kube-version` + `rancher-version` annotations in `rancher/charts` `index.yaml`. |
+| `edges.rke2_bundles` | Component tables in the RKE2 release body (k8s, etcd, containerd, CNIs, ingress, charts). |
+| `edges.harvester_embeds` | "Component Versions" table in the Harvester release body (embedded RKE2, Rancher, KubeVirt, Longhorn). |
+| `edges.harvester_rancher` | SUSE per-line support matrix `…/harvester-vX-Y-x/` — the Rancher line that manages each Harvester line and the RKE2 versions its Node Driver provisions. The `all-supported-versions/` index lags the per-line pages. |
+| `edges.gitlab_k8s` | GitLab chart `doc/installation/cloud/_index.md` at the newest chart tag: status + minimum GitLab per k8s minor; chart→GitLab from `version_mappings.md`. |
+| `edges.k8s_windows.<c>.<line>` | Vendor k8s window, `[min, max]`: Cilium `compatibility.rst`, Argo CD `tested-kubernetes-versions.md`, Rook `prerequisites.md` (each at the line's tag); KEDA `keda-docs`, cert-manager `website` releases table, Kyverno `website` `version.ts`, ECK support-matrix CSV (`elastic.co/support/matrix`); NVIDIA version-pinned `platform-support.html`. `k8s: null` = not machine-readable for that line — the prose owns it. |
+
+
 ## File shape
 
 ```markdown
@@ -65,12 +80,11 @@ fabricate signal to fill sections.
 
 ## Version grounding — no invented releases
 
-Specific version numbers are the #1 fabrication risk in these files. Sifting
-release notes into prose invites plausible-but-nonexistent patches — this skill
-once wrote Argo CD `v3.2.10` / `v3.2.12` and "CVE fixed in 3.2.10" (the 3.2 line
-ended at `v3.2.6`). The opposite also happened: Harbor `## 2.15` was wrongly
-struck as "not released" because `releases/latest` was `v2.14.4` — but 2.15.x is
-a real, *higher* line (`releases/latest` is recency, not rank).
+Specific version numbers are the #1 fabrication risk in these files, in both
+directions: sifting release notes into prose invents plausible patches, and a
+"correction" from recall strikes real ones. Argo CD `v3.2.10`–`v3.2.12` are real
+(the 3.2 line runs to `v3.2.12`, `argo-cd.md`); Harbor 2.15.x is a real line
+above an older `releases/latest`.
 
 Rules (full protocol: `references/version-verification.md`, House Rule #8):
 

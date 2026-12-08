@@ -155,7 +155,7 @@ because tags can lie; cross-reference with a `kubectl exec ... -- <binary>
 ### Component-version merge
 
 After 2a + 2b + 2c, produce a deduplicated list of `(component, version)`
-tuples covering the 19 registry entries that are present. Prefer Helm chart
+tuples covering the 20 registry entries that are present. Prefer Helm chart
 version when available (most authoritative for what the operator deployed);
 fall back to CRD-bearing pod's image tag; last fall back to label inspection.
 

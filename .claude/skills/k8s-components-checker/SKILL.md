@@ -64,7 +64,7 @@ must not — record what's actually running where.
 | Which kubectl/helm/pluto commands to run, and how to parse output | `references/cluster-survey.md` |
 | Which deprecated-API tools to trust and how | `references/tooling.md` |
 | Verify a version exists / find the real latest patch (online) | `references/version-verification.md` |
-| Source URLs + last-verified timestamps (read-only — `freshen` writes here) | `references/sources.md` |
+| Source URLs + freshness stamps (read-only — `freshen` writes here) | `references/sources.md` |
 | Pairing + k8s-window verdict for a target stack (offline) | `python3 scripts/compat.py check --rancher 2.15 --mgmt-k8s 1.36 --downstream-rke2 1.37 --harvester 1.9 --with cilium=1.20 --with keda=2.21` — exit 0 no BLOCK, 1 BLOCK, 3 unknown input (nothing evaluated) — § Machine-owned data |
 | Is anything upstream newer than the registry? (online) | `python3 scripts/compat.py sync --check` — § Machine-owned data |
 
@@ -97,6 +97,12 @@ ordering the action plan by the compat files' upgrade-ordering rules).
 For a *drift review* (no target), the survey still runs; the verdict reports
 against the current k8s minor only, flagging components whose installed version
 is approaching or past upstream EOL.
+
+**Done when** every registry component the survey detected has exactly one row
+(`✓`, `⚠`, `✗` or abstain), every `⚠` and `✗` row carries a `source:`
+line, every `BLOCK` and `WARN` from `compat.py check` appears in a row, and
+every specific version cited is cluster-reported, grounded or marked
+`UNVERIFIED` (House Rule #8).
 
 ## Verdict format
 
@@ -188,25 +194,19 @@ These are non-negotiable; encode them into every verdict.
 8. **Never invent versions; ground or abstain.** k8s support *windows* are
    registry methodology (cite the compat file). Specific version *numbers* —
    latest patch, newest minor, "CVE fixed in vX.Y.Z", a recommended target patch
-   — are volatile and recall gets them wrong in both directions (a past pass
-   declared Argo CD `v3.2.10`–`v3.2.12` fabricated and deleted them; all are real,
-   the 3.2 line runs to `v3.2.12`). State a
-   specific release only if it is (a) cluster-reported, (b) grounded against a
-   freshly fetched release listing, or (c) explicitly marked `UNVERIFIED`. When
-   internet + `gh` are available, grounding is **mandatory** and uses the
-   *anti-confirmation* method — enumerate the real tag list (naming no candidate)
-   and derive the latest patch **per minor line**, and **never ask "does vX
-   exist?"** (a named guess biases you toward confirming it). **`releases/latest`
-   is recency, not rank** — it's the most-recently-published / maintainer-pinned
-   release, NOT the highest version, so **never reject a higher enumerated minor
-   because it exceeds `releases/latest`** (that misfire struck the real Harbor
-   `2.15.x` while `releases/latest` was `2.14.4` — a back-ported patch to an old
-   line outranks a newer minor by date). **Existence is not edition:**
-   for a vendor with a community/Prime (or OSS/EE) split that ships both to one feed
-   (Rancher), a *real, older* patch can be **Prime-only** and will rubber-stamp as
-   community — `sort -V | tail -1` returns a Prime patch for any non-current minor.
-   Apply the release-notes edition discriminator, don't trust version order. Full
-   protocol + component→repo map + edition discrimination:
+   — are volatile; recall gets them wrong in both directions. State a specific
+   release only if it is (a) cluster-reported, (b) grounded against a freshly
+   fetched release listing, or (c) explicitly marked `UNVERIFIED`. When
+   internet + `gh` are available, grounding is **mandatory**:
+   - Enumerate the real tag list without naming a candidate and derive the
+     latest patch **per minor line**. Never ask "does vX exist?".
+   - **`releases/latest` is recency, not rank.** Never reject a higher
+     enumerated minor because it exceeds `releases/latest`.
+   - **Existence is not edition.** Where community and Prime ship to one feed
+     (Rancher), `sort -V | tail -1` returns a Prime patch for any non-current
+     minor; apply the release-notes edition discriminator.
+
+   Protocol, component→repo map, edition discriminator:
    `references/version-verification.md`.
 9. **Target furthest coverage, not the immediate-hop minimum.** When a row needs
    a bump, recommend the *lowest version whose support window also covers every
@@ -220,12 +220,11 @@ These are non-negotiable; encode them into every verdict.
    or (b) skipping stacks breaking changes too aggressively — and even then, name
    the **end-state** target version, not just the next step. Always ask "what is
    the operator's *next* hop after this one, and does my recommended version
-   already cover it?" before emitting a `→ ≥ <target>`. *(Encoded after a real
-   miss: a k8s 1.32 → 1.33 handoff recommended KEDA 2.18.3 — CVE-patched and
-   1.33-valid but at the 2.18 ceiling, even though the handoff itself noted "1.34
-   would need ≥ 2.19 later" — while KEDA 2.19.0 (k8s 1.32–1.34, same CVE fix)
-   already existed and would have covered the very next 1.33 → 1.34 hop in one
-   bump. The look-ahead was known and not acted on.)*
+   already cover it?" before emitting a `→ ≥ <target>`.
+   Example: k8s 1.32 → 1.33 with 1.34 queued next. KEDA 2.18 (window
+   1.31–1.33) clears 1.33 but sits at its ceiling; 2.19 (1.32–1.34) covers both
+   hops in one bump. The compat file's security floor can raise the target
+   further; take the higher of the two.
 
 ## Truth-source-type — branch the lookup
 
@@ -247,17 +246,10 @@ and at use time (the verdict cites a different kind of evidence per row).
 `references/compat/generated.json` holds what can be read without judgment. Never
 edit it by hand; regenerate it.
 
-| Key | Source read by `sync` |
-|---|---|
-| `components.<c>.lines` | Every stable release, newest patch per line. Rancher and RKE2: community edition only; `top_tag` = newer Prime patch, `unclassified` = empty release body (edition unknown — never count it as community). `upcoming` = unreleased lines above the newest GA. |
-| `edges.rancher_mgmt_k8s` | `kubeVersion` in `chart/Chart.yaml` at the Rancher tag — the k8s the Rancher management cluster may run. |
-| `edges.rancher_provisions_rke2` | KDM `data.json` on `release-v2.X` — RKE2 versions that Rancher line can provision (min/max channel server version). |
-| `edges.rancher_logging` | `catalog.cattle.io/kube-version` + `rancher-version` annotations in `rancher/charts` `index.yaml`. |
-| `edges.rke2_bundles` | Component tables in the RKE2 release body (k8s, etcd, containerd, CNIs, ingress, charts). |
-| `edges.harvester_embeds` | "Component Versions" table in the Harvester release body (embedded RKE2, Rancher, KubeVirt, Longhorn). |
-| `edges.harvester_rancher` | SUSE per-line support matrix `…/harvester-vX-Y-x/` — the Rancher line that manages each Harvester line and the RKE2 versions its Node Driver provisions. The `all-supported-versions/` index lags the per-line pages. |
-| `edges.gitlab_k8s` | GitLab chart `doc/installation/cloud/_index.md` at the newest chart tag: status + minimum GitLab per k8s minor; chart→GitLab from `version_mappings.md`. |
-| `edges.k8s_windows.<c>.<line>` | Vendor k8s window, `[min, max]`: Cilium `compatibility.rst`, Argo CD `tested-kubernetes-versions.md`, Rook `prerequisites.md` (each at the line's tag); KEDA `keda-docs`, cert-manager `website` releases table, Kyverno `website` `version.ts`, ECK support-matrix CSV (`elastic.co/support/matrix`); NVIDIA version-pinned `platform-support.html`. `k8s: null` = not machine-readable for that line — the prose owns it. |
+Each key and the upstream file `sync` parses for it:
+`references/compat/README.md` § generated.json keys. In `components.<c>.lines`
+(Rancher, RKE2), `top_tag` is a newer Prime patch and `unclassified` a release
+with an empty body: never count either as community.
 
 - **Use time (offline):** `check` prints `OK`/`BLOCK`/`WARN`/`INFO` per pairing. Exit 0 = no
   `BLOCK` (a `WARN` still needs the prose), 1 = any `BLOCK`, 3 = `UNKNOWN` input — a component,
@@ -274,12 +266,12 @@ edit it by hand; regenerate it.
 
 ## References
 
-- `references/components.md` — the 19-entry registry (table for single-axis, stanzas for multi-axis). Carries `axis_type`, `truth_source_type`, source URL, `min_tracked_version`. The lookup table the survey reads.
+- `references/components.md` — the 20-entry registry (table for single-axis, stanzas for multi-axis). Carries `axis_type`, `truth_source_type`, source URL, `min_tracked_version`. The lookup table the survey reads.
 - `references/cluster-survey.md` — the canonical command set: kubectl/helm/pluto/apiserver-metric. Detection patterns for mapping running workloads onto registry entries.
 - `references/tooling.md` — apiserver `apiserver_requested_deprecated_apis` metric (primary), pluto (static manifest scan), kubent dead.
 - `references/compat/README.md` — file-format spec for per-component compat files.
 - `references/compat/generated.json` + `scripts/compat.py` — machine-owned release ceilings, Rancher/RKE2/Harvester pairings and vendor k8s windows; § Machine-owned data.
 - `references/compat/<comp>.md` — one per component. The load-bearing per-version compatibility signal. Air-gap-complete.
 - `references/version-verification.md` — anti-fabrication protocol (House Rule #8): how to ground every cited version against real releases via `gh` (the anti-confirmation method + component→repo map). Read whenever the workstation is online.
-- `references/sources.md` — URL index with `Last verified:` timestamps. Maintained by `skill-improver freshen`; read at use time only to surface staleness in the verdict if a row is past 90 days.
+- `references/sources.md` — URL index. The `Freshened:` header stamp dates the last full check; a row's own `Last verified` note is newer where present. Maintained by `skill-improver freshen`; read at use time only to surface staleness in the verdict when a row's date is past 90 days.
 - `references/report-format.md` — pre-upgrade report layout: fixed section skeleton (header table, exec summary, survey, verdict, diff vs prior, action plan, methodology) with dynamic content. Used when the operator asks for a *report* rather than a verdict.

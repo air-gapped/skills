@@ -2,6 +2,26 @@
 
 Ceiling findings from skill-improver runs.
 
+## Resolved this pass (2026-12-08)
+
+Improve: blind 75 → 76; comparators 3/3 IMPROVED (slight). Six keeps, zero discards; stopped at the six-iteration cap.
+- Kept: registry count reads 20 in SKILL.md, cluster-survey.md, report-format.md.
+- Kept: House Rule 8 keeps three grounding directives; anecdotes live in version-verification.md.
+- Kept: House Rule 9 post-mortem replaced by a window-based KEDA example plus "take the higher of coverage target and security floor".
+- Kept: survey workflow has an exhaustive "Done when" bound.
+- Kept: generated.json key table moved to compat/README.md § generated.json keys.
+- Kept: compat/README.md no longer repeats the false "Argo CD 3.2 ended at v3.2.6".
+- Kept (after the loop, outside scoring): SKILL.md describes the sources.md `Freshened:` stamp instead of per-row timestamps only.
+
+## Decided
+
+- Keep the full `description` + `when_to_use` although the skill is slash-only (`disable-model-invocation: true`): harnesses that ignore the flag still route on that text, and the human picker shows it. Re-open if the repo adopts one-line descriptions for slash-only skills.
+
+## Discard guards
+
+- 2026-05-28: adding apiserver-metric caveats to SKILL.md — rejected as redundancy (Pattern 6.1).
+- 2026-05-28: adding a source-disagreement decision tree to SKILL.md — rejected as redundancy (Pattern 6.1).
+
 ## Resolved — 2026-09-15 (GitLab grounding, done rather than pending)
 
 - **The item asked for chart versions to be grounded through the GitLab API since
