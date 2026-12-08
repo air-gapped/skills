@@ -63,7 +63,7 @@
     {
       "id": 11,
       "question": "What is the page-size cap for GET /api/v1/users/ and GET /api/v1/chats/?page= in Open WebUI 0.11.0?",
-      "skill_answer": "30/page for users, 60/page for chats; no limit param"
+      "skill_answer": "30/page for users, 60/page for chats; no limit param at 0.11.0 (chats accept limit, capped at 60, from 0.13.5)"
     }
   ]
 }

@@ -8,11 +8,12 @@ Mounts come from `backend/open_webui/main.py` `include_router` calls; auth level
 
 | Prefix | Router | Notes |
 |---|---|---|
-| `/api/v1/{pipelines,tasks,images,audio,retrieval,configs,auths,users,channels,chats,notes,models,knowledge,prompts,tools,skills,memories,folders,groups,files,functions,evaluations,utils,terminals,automations,calendars}` | routers/*.py | calendar mounts at plural `/calendars` |
+| `/api/v1/{pipelines,system_model,images,audio,retrieval,configs,auths,users,channels,chats,notes,models,knowledge,prompts,tools,skills,memories,folders,groups,files,functions,evaluations,utils,machines,automations,calendars}` | routers/*.py | calendar mounts at plural `/calendars`. v0.14.0: `system_model` was `tasks` (≤0.13.x); `machines` was `terminals` (≤0.13.4, renamed v0.13.5), no alias |
+| `/api/v1/{teams,tasks,mcp,activity,runs}` | teams.py, tasks.py, mcp.py, activity.py, main.py | new in 0.14.0. `tasks` = folder tasks (14 routes [user]), not the old task-model router; `teams` 16 routes (`/teams/all` [admin], rest [user]); `mcp` = Open WebUI as an MCP server, [user], so API keys reach it; `runs`: `GET /api/v1/runs` [admin] → `{runs}`, `POST /api/v1/runs/{run_id}/cancel` [admin] |
 | `/api/v1/notifications` | notifications.py | new in 0.11.0; unconditional mount (`main.py:844` at v0.13.0); inbox routes added in 0.13.0 |
 | `/api/v1/{auths/mfa,apps,search}` | mfa.py, apps.py, search.py | mfa from 0.12.0; apps and search present by 0.12.4 |
 | `/api/v1/comments` | comments.py | new in 0.13.0; mounted unconditionally, but every route 403s "Comments are disabled" until `comments.enable` (env `ENABLE_COMMENTS`, default false) |
-| `/api/v1/{videos,tether}` | videos.py, tether.py | new in 0.13.4, unconditional. Nested, not in main.py: `/api/v1/auths/sessions` (sessions.py, 0.13.1), `/api/v1/terminals/templates` (templates.py, 0.13.4; grants must be read-only, else 400) |
+| `/api/v1/{videos,tether}` | videos.py, tether.py | new in 0.13.4, unconditional. Nested, not in main.py: `/api/v1/auths/sessions` (sessions.py, 0.13.1), `/api/v1/terminals/templates` (templates.py, 0.13.4; `/api/v1/machines/templates` from 0.13.5; grants must be read-only, else 400) |
 | `/api/v1/analytics` | analytics.py | only if `ENABLE_ADMIN_ANALYTICS` (default true) |
 | `/api/v1/scim/v2` | scim.py | only if `ENABLE_SCIM` (default false); toggle needs restart |
 | `/ollama`, `/openai` | proxies | not under /api/v1 |
@@ -23,8 +24,8 @@ Mounts come from `backend/open_webui/main.py` `include_router` calls; auth level
 
 - **Admin-only routers** (every endpoint): pipelines, analytics.
 - **Admin-heavy**: configs (23 admin / 2 user), functions (13 admin / 4 user — arbitrary server-side Python; note `GET /functions/` itself is [user]), auths admin-config block, groups (CRUD admin, listing user), evaluations config/feedback-admin/leaderboard, ollama model lifecycle, retrieval config/reset.
-- **User-level routers** (0 admin endpoints): channels, calendars, memories, folders, notes, skills, prompts, automations, notifications, terminals.
-- **User with admin escape hatches**: chats (admin: `/list/user/{id}`, `/all/db`, config), files (admin: `DELETE /all`), tools (admin: `/load/url`), models (admin: `/base`, `/sync`, `DELETE /delete/all`), knowledge (admin: `/external/*`, `/metadata/reindex`, `/{id}/export`), tasks (admin: `/config/update`).
+- **User-level routers** (0 admin endpoints): channels, calendars, memories, folders, notes, skills, prompts, automations, notifications, machines (terminals ≤0.13.4), teams (except `/all`), tasks (0.14.0 folder tasks).
+- **User with admin escape hatches**: chats (admin: `/list/user/{id}`, `/all/db`, config), files (admin: `DELETE /all`), tools (admin: `/load/url`), models (admin: `/base`, `/sync`, `DELETE /delete/all`), knowledge (admin: `/external/*`, `/metadata/reindex`, `/reindex` from 0.14.0, `/{id}/export`), system_model (admin: `/config/update`; `tasks` ≤0.13.x).
 
 ## Key admin groups (prefix /api/v1 unless noted)
 
@@ -47,25 +48,25 @@ Mounts come from `backend/open_webui/main.py` `include_router` calls; auth level
 - `POST /groups/id/{id}/update` [admin] (no user_ids field); `DELETE .../delete` [admin]
 
 ### auths
-- [public]: `POST /auths/signin|signup|signout|ldap` (signin rate-limited 15/3min/email w/ Redis)
+- [public]: `POST /auths/signin|signup|signout|ldap` (signin rate-limited 15/3min/email w/ Redis; from 0.14.0 a browser with a known-device cookie is counted per device)
 - `GET /auths/` [human session JWT from v0.12.0; `sk-` keys get 403] — session probe; key probe is `GET /users/user/status` [current]; `POST /auths/add` [admin] — create user, **returns a login token for the new user**
 - `GET|POST /auths/admin/config` [admin] — ENABLE_SIGNUP, DEFAULT_USER_ROLE, JWT_EXPIRES_IN, ENABLE_API_KEYS, API_KEYS_ALLOWED_ENDPOINTS, feature toggles; invalid values silently dropped
 - `GET|POST /auths/admin/config/ldap` + `/ldap/server`; `GET|POST /auths/admin/config/oauth` [admin]
-- `POST|GET|DELETE /auths/api_key` [current] — self-service key (gated: ENABLE_API_KEYS + permission)
+- `POST|GET|DELETE /auths/api_key` [current] — self-service key (gated: ENABLE_API_KEYS + permission). From 0.14.0 keys are stored as SHA-256 hashes (migration `3b7e1c9a5f20_hash_api_keys`, one-way): only the POST response shows the key, `GET` returns a hint `sk-…abcd`
 - v0.12.0+: `/auths/mfa/{status,challenge,enroll/start,enroll/confirm,verify,replace,recovery/codes,recover}` — TOTP enrolment and sign-in completion; the account-scoped ones need a human session JWT (`get_human_user` → API keys 403). `POST /users/{id}/sessions/revoke` [admin] — invalidates every JWT of the user, not its API key; refused (403) on the primary admin unless self.
 - v0.13.1+: `/auths/sessions` — renewable sign-in sessions (used by the Tether desktop app). `POST /auths/sessions` [human session JWT] creates one and returns a refresh token plus a 15-min access token; `POST /auths/sessions/refresh` [public, takes the refresh token] rotates it and moves the idle expiry forward by `SESSION_EXPIRES_IN` (default `90d`, DB key `auth.session_expiry`), so a client that refreshes in time never expires. Also `POST /auths/sessions/{requests,exchange}` (loopback PKCE flow, `redirect_uri` must be `http://127.0.0.1:<port>`), `GET /auths/sessions`, `GET /auths/sessions/{id}/request`, `POST /auths/sessions/{id}/authorize`. Rate-limited 30/60 s per IP. No setting turns the endpoint off. Admin `sessions/revoke` and a password change end these sessions too.
 
 ### configs
 - `GET /configs/export` [admin] — flat dot-keyed dump of ALL config; `POST /configs/import` `{config:{...}}` — partial upsert, no key validation; v0.12.0+ 403s for an API key when the payload has an `auth.mfa.*` key (`config-system.md`)
 - `GET /configs/namespace/{ns}` [admin]
-- `GET|POST /configs/connections`, `/configs/tool_servers` (+`/verify`), `/configs/terminal_servers` (+`/verify`), `/configs/code_execution`, `/configs/models`; `POST /configs/suggestions` [admin]. `/configs/banners`: **POST is [admin], GET is [user]** (`configs.py:840,859`).
+- `GET|POST /configs/connections`, `/configs/tool_servers` (+`/verify`; primary name `/configs/connectors` from 0.14.0, old path kept), `/configs/machines` (+`/verify`; `/configs/terminal_servers` ≤0.13.4, removed), `/configs/router_models` (0.14.0, Arena settings), `/configs/code_execution`, `/configs/models`; `POST /configs/suggestions` [admin]. `/configs/banners`: **POST is [admin], GET is [user]**.
 - `POST /configs/terminal_servers/{policy,lifecycle,refresh}` [admin] — **removed at v0.13.4** (Terminals 0.4.0 has no policies). Server-side proxies that call an operator-supplied `{url}` with an operator-supplied bearer from inside the cluster (SSRF-shaped outbound surface). `refresh` with `reset: true` destroys running terminal sessions for a user or a whole policy.
 - `POST /configs/oauth/clients/register` [admin] — RFC 7591 client registration toward OAuth-protected tool servers
 
 ### models (workspace presets)
 - `GET /models/list` [user] (NOT bare `/models` — OpenAI-compat alias)
 - `POST /models/create`, `GET /model?id=`, `POST /model/update` (grant handling is version-dependent; v0.12.4+ ignores `access_grants` — see SKILL.md gotchas), `POST /model/toggle?id=`, `POST /model/delete` [user+ACL]
-- `POST /models/model/access/update` `{id, access_grants:[...]}` [user+perm] — the only grant writer on v0.12.4+; replace-all; 403 for a disallowed audience. Siblings: `/knowledge/{id}/access/update`, `/prompts/id/{id}/access/update`, `/tools/id/{id}/access/update`, `/skills/id/{id}/access/update`, `/notes/{id}/access/update`, `/folders/{id}/access/update`, `/channels/{id}/access/update`, `/calendars/{calendar_id}/access/update`, `/chats/shared/{id}/access/update`
+- `POST /models/model/access/update` `{id, access_grants:[...]}` [user+perm] — the only grant writer on v0.12.4+; replace-all; 403 for a disallowed audience. Siblings: `/knowledge/{id}/access/update`, `/prompts/id/{id}/access/update`, `/tools/id/{id}/access/update`, `/skills/id/{id}/access/update`, `/notes/{id}/access/update`, `/folders/{id}/access/update`, `/channels/{id}/access/update`, `/calendars/{calendar_id}/access/update`, `/chats/shared/{id}/access/update`, `/automations/{id}/access/update` (0.14.0)
 - GitOps: `GET /models/export` → `POST /models/import` (additive) → `POST /models/sync` — **only `/sync` is [admin]** (`models.py:488`); export/import are [user] plus an in-body `workspace.models_export` / `models_import` permission check (`models.py:315,347`), so a non-admin service account holding those permissions can dump and load the catalog. `/sync` is **declarative — it deletes models absent from the payload**.
 - app-level: `GET /api/models` (effective list) [user], `GET /api/models/base` [admin], `GET /models/base/tags` [admin] — sorted distinct tags; the `tag` filter on `/models/base` is unusable without it, `POST /api/models/unload` [admin]
 
@@ -73,7 +74,7 @@ Mounts come from `backend/open_webui/main.py` `include_router` calls; auth level
 - `POST /knowledge/create` `{name, description, access_grants?}`; `GET /knowledge/{id}` (returns `files: null` since 0.11.0 — list files with `GET /knowledge/{id}/files?page=`, 30 per page); `/update`, `/delete`, `/reset` [user+ACL]
 - `POST /files/` [user] multipart, `?process=true&process_in_background=true` → **poll `GET /files/{id}/process/status` until `completed`** before attaching (else 400)
 - `POST /knowledge/{id}/file/add|update|remove` `{file_id}`; batch `/files/batch/add`; diff `/sync/diff`; `GET /{id}/export` [admin]
-- `POST /knowledge/reindex` [user-perm], `/metadata/reindex` [admin]
+- `POST /knowledge/reindex` [user-perm; admin from 0.14.0], `/metadata/reindex` [admin]; 0.14.0 progress/stop: `GET|POST /retrieval/reindex`, `POST /retrieval/reindex/stop` [admin]
 - `GET|POST /retrieval/config(/update)` [admin] — hybrid search, rerankers, extraction engines; `GET|POST /retrieval/embedding(/update)` [admin] — embedding engine switch (unloads old model)
 - `POST /retrieval/delete` [admin] `{collection_name, file_id}` — the **only surgical vector-DB delete**; removes one file's entries instead of nuking the collection. Refuses a null-hash filter to avoid over-deleting (`retrieval.py:2895`).
 - Danger [admin]: `POST /retrieval/reset/db`, `/reset/uploads`, `DELETE /files/all`
@@ -93,12 +94,12 @@ Neither router appears elsewhere in this map; a config-backup or secret-audit sc
 - pipelines [all admin, proxied to a pipelines server]: `/pipelines/list`, `/add` `{url, urlIdx}`, `/upload`, `/delete`, valves
 
 ### observability + ops
-- analytics [admin]: `/analytics/{summary,daily,tokens,users,messages,models}`, `/analytics/models/{id}/chats|overview`
+- analytics [admin]: `/analytics/{summary,daily,tokens,users,messages,models}`, `/analytics/models/{id}/chats|overview`. From 0.13.5 `/analytics/messages` and `/analytics/models/{id}/chats` also 403 unless `ENABLE_ADMIN_CHAT_ACCESS` (open-webui/open-webui#34720)
 - events (app-level, [admin]): `GET /api/events` (catalog), `GET|POST /api/events/webhooks`, `PUT|DELETE /api/events/webhooks/{id}` — outbound event webhooks
-- `GET /api/usage` [user]; `GET /api/tasks` [admin], `POST /api/tasks/stop/{id}` [admin]
+- `GET /api/usage` [user]; `GET /api/tasks` [admin], `POST /api/tasks/stop/{id}` [admin] — **removed in 0.14.0**: use `GET /api/v1/runs`, `POST /api/v1/runs/{run_id}/cancel` [admin], per chat `GET /api/v1/chats/{id}/runs` → `{run_ids}`, `POST /api/v1/chats/{id}/runs/cancel|resume` [user]
 - `GET /utils/db/download` [admin, `ENABLE_ADMIN_EXPORT`, SQLite only — 400 on Postgres]; `POST /utils/code/format` [admin] (black); `POST /utils/code/execute` [**user**] — note the asymmetry: formatting code is admin-gated, *executing* it is not (`utils.py:32,44`).
 - chats admin: `GET /chats/list/user/{id}?page=` (needs `ENABLE_ADMIN_CHAT_ACCESS`), `GET /chats/all/db` (needs `ENABLE_ADMIN_EXPORT`); own export `GET /chats/all` (NDJSON stream)
-- evaluations [admin]: `/evaluations/config`, `/feedbacks/list`, `/feedbacks/all/export`, `DELETE /feedbacks/all`; plus `GET /evaluations/leaderboard?query=` (Elo over all feedback, `evaluations.py:216`), `GET /evaluations/leaderboard/{model_id}/history?days=` (default 30d), `GET /evaluations/feedbacks/models` (distinct model ids — cheap discovery before paging), `GET /evaluations/feedbacks/all/ids` (ids only, for diffing backups without pulling bodies)
+- evaluations [admin]: `/evaluations/config` (removed 0.14.0 → `/configs/router_models`), `/feedbacks/list`, `/feedbacks/all/export`, `DELETE /feedbacks/all`; plus `GET /evaluations/leaderboard?query=` (Elo over all feedback), `GET /evaluations/leaderboard/{model_id}/history?days=` (default 30d), `GET /evaluations/feedbacks/models` (distinct model ids — cheap discovery before paging), `GET /evaluations/feedbacks/all/ids` (ids only, for diffing backups without pulling bodies)
 
 ### Inference surfaces (for completeness)
 - `POST /api/chat/completions` (alias `/api/v1/chat/completions`) [user] — OpenAI shape + extras: `files:[{type:'file'|'collection',id}]` (RAG), `tool_ids:["server:mcp:<id>"]`, `params:{...}` per-request
@@ -111,7 +112,7 @@ Neither router appears elsewhere in this map; a config-backup or secret-audit sc
 Only one addition is admin-gated; the rest are user-level. Route set diffed AST-wise across `v0.10.2..v0.11.0`, auth levels read from each handler's `Depends()`.
 
 - **`GET|POST /configs/subagents` [admin]** — the only new admin surface. `SubagentsConfigForm`: `ENABLE_SUBAGENTS`, `SUBAGENTS_BACKGROUND_ENABLED`, `SUBAGENTS_MAX_CONCURRENT|MAX_ASYNC|MAX_ITERATIONS|MAX_OUTPUT` (from 0.13.0 `int | null`, `gt=0`; `''` and `0` save as null = unlimited, the new env default, and so does `-1` for CONCURRENT and ASYNC only), `SUBAGENTS_SYSTEM_PROMPT`. POST emits `EVENTS.CONFIG_UPDATED` (`routers/configs.py:778,786`).
-- **`/notifications/*` [user]** — per-user outbound webhook targets, stored in `user.settings['notifications']`, not a table. `GET /events` (catalog), `GET|POST /targets`, `PUT|DELETE /targets/{id}`, `PUT /targets/{id}/default`, `POST /targets/{id}/test`. Double-gated: **404** if config `ui.enable_user_webhooks` (env `ENABLE_USER_WEBHOOKS`) is falsy, **403** for non-admins lacking the `features.webhooks` permission. Subscribable events (v0.11.0): `chat.finished`, `chat.failed`, `channel.message`, `calendar.alert`; `retrieval.content.process_failed` was offered until 0.12.5 and removed in 0.13.0, `automation.run_failed` added in 0.12.5 — read `GET /notifications/events` rather than hardcoding. Responses mask the URL (`config.url_masked`) — secrets never round-trip, so a GET cannot be used to back up a target's URL.
+- **`/notifications/*` [user]** — per-user outbound webhook targets, stored in `user.settings['notifications']`, not a table. `GET /events` (catalog), `GET|POST /targets`, `PUT|DELETE /targets/{id}`, `PUT /targets/{id}/default`, `POST /targets/{id}/test`. Double-gated: **404** if config `ui.enable_user_webhooks` (env `ENABLE_USER_WEBHOOKS`) is falsy, **403** for non-admins lacking the `features.webhooks` permission. Subscribable events (v0.11.0): `chat.finished`, `chat.failed`, `channel.message`, `calendar.alert` (0.14.0 names: `chat.response_completed`, `chat.response_failed`, `channel.message_posted`, `calendar.alert_triggered`; old names still accepted, payloads carry the new ones); `retrieval.content.process_failed` was offered until 0.12.5 and removed in 0.13.0, `automation.run_failed` added in 0.12.5 — read `GET /notifications/events` rather than hardcoding. Responses mask the URL (`config.url_masked`) — secrets never round-trip, so a GET cannot be used to back up a target's URL.
 - `GET /users/usage` [user] — own token/message stats; query `days` (7–732) or `start_date`/`end_date` epoch-seconds.
 - `GET /users/user/variables`, `POST /users/user/variables/update` [user] — chat variables; update **replaces** the whole dict and validates key regex / value length (400 on violation).
 - `POST /chats/read`, `POST /chats/{id}/unread`, `POST /folders/{id}/read` [user] — unread tracking; responses carry `folder_unread_counts`.
@@ -131,6 +132,8 @@ AST route diff `v0.12.4..v0.13.0` (614 → 655 method+path routes; 0.12.5 alone 
 ### Public (no auth) — complete list, v0.11.0 (24 routes)
 
 `/auths/signin|signup|signout|ldap`, `POST /auths/oauth/{provider}/token/exchange`, oauth login/callback/backchannel-logout, SCIM discovery trio (ServiceProviderConfig/ResourceTypes/Schemas), `GET|HEAD /ollama/`, channels inbound webhook `POST /api/v1/channels/webhooks/{webhook_id}/{token}`, `/health`, `/health/db`, `/ready`, `/api/config`, `/api/version`, `/api/changelog`, `/manifest.json`, `/opensearch.xml`.
+
+v0.14.0 adds three public routes authenticated by a token in the URL: `GET|HEAD /api/v1/calendars/{calendar_id}/publish/{token}.ics` (published calendar), `GET|POST /api/v1/automations/hooks/{id}/{token}` (automation trigger; rotate with `POST /automations/{id}/token/regenerate`), and `GET /oauth/clients/{client_id}/metadata` (OAuth client metadata document).
 
 Two that need calling out:
 

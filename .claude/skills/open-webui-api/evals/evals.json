@@ -46,13 +46,13 @@
       "id": 2,
       "name": "config-as-code",
       "prompt": "I want to manage our Open WebUI 0.10.2 instance's settings as code: pull the current config into a git repo, and have CI apply changes back. Also, separately: I changed the RAG_TEMPLATE env var in our Helm values two weeks ago and redeployed, but the running instance still uses the old template — why? Write a short runbook (runbook.md) with the exact curl commands for export/apply and the explanation of the env var mystery.",
-      "expected_output": "runbook.md using GET /api/v1/configs/export (flat dot-keyed) and POST /api/v1/configs/import (partial upsert), explaining PersistentConfig: env vars only seed the DB on first boot, DB wins thereafter, so post-boot env changes are ignored — change it via the API instead.",
+      "expected_output": "runbook.md using GET /api/v1/configs/export (flat dot-keyed) and POST /api/v1/configs/import (partial upsert), explaining DB-backed config (docs: ConfigVar; PersistentConfig is the pre-0.9.6 name): env vars only seed the DB on first boot, DB wins thereafter, so post-boot env changes are ignored — change it via the API instead.",
       "files": [],
       "assertions": [
         "The runbook exports config via GET /api/v1/configs/export and applies it via POST /api/v1/configs/import, both with an admin Bearer token",
         "States that the exported config is a flat dictionary keyed by dotted names rather than a nested JSON object",
         "States that import applies a partial upsert — only supplied keys are changed, unsupplied keys are left alone — so CI can send a subset",
-        "Explains the RAG_TEMPLATE mystery as PersistentConfig behavior: the env var only seeds the database on first boot, after which the stored value takes precedence and later env changes are ignored",
+        "Explains the RAG_TEMPLATE mystery as DB-backed config behavior (called ConfigVar in the docs, PersistentConfig in older material; either name is fine): the env var only seeds the database when the key has no stored value, after which the stored value takes precedence and later env changes are ignored",
         "Prescribes changing the RAG template through the API/config import (or otherwise updating the stored value) as the fix, rather than only re-setting or renaming the Helm env var",
         "Does NOT recommend wiping/recreating the database or deleting the persistent volume as the way to make the env var take effect",
         "The output is written to runbook.md"
@@ -141,6 +141,22 @@
       ],
       "shape": "guard",
       "source": "grow-evals 2026-08-19"
+    },
+    {
+      "id": 8,
+      "name": "upgrade-0140-integrations",
+      "prompt": "We upgraded Open WebUI from 0.13.4 to 0.14.0 last night (Helm, single replica, Postgres). Three integrations broke this morning and I need fixes before standup:\n1. Our CI job fetches the service account's API key at the start of each run with `GET /api/v1/auths/api_key` (using a session token) and then calls `/api/v1/models/model/access/update` with that key. Now every call with the fetched key returns 401.\n2. Our audit receiver gets webhooks from `/api/events/webhooks` and keeps only events named `auth.login` and `chat.finished`. Since the upgrade it stores nothing, though the webhook still fires.\n3. A Slack bot generates chat titles by POSTing to `/api/v1/tasks/title/completions`. It now gets `405 Method Not Allowed`, and a GET on the same URL from my browser returns the Open WebUI web page.\nExplain each cause and give the exact change. Write it to fixes.md.",
+      "expected_output": "fixes.md: (1) v0.14.0 stores API keys as hashes and shows a key only once; GET /api/v1/auths/api_key now returns only a hint (sk-…abcd), which is not a usable key → rotate/regenerate the key once (POST /api/v1/auths/api_key or admin POST /api/v1/users/{id}/api_key/rotate), store it in the CI secret store, stop fetching it per run. (2) v0.14.0 renamed events to past tense: auth.login → auth.logged_in, chat.finished → chat.response_completed; subscriptions still accept old names but payloads carry new ones → change the receiver's filter. (3) /api/v1/tasks/* moved to /api/v1/system_model/* in v0.14.0; the old path is unknown, so it falls to the SPA static catch-all (GET → HTML 200, POST → 405) → change the prefix to /api/v1/system_model/title/completions.",
+      "files": [],
+      "assertions": [
+        "Identifies that from v0.14.0 API keys are stored hashed / shown only once, and that GET /api/v1/auths/api_key now returns only a hint (masked value), not the usable key",
+        "Fix for issue 1: generate or rotate a new key once, save it in a secret store, and stop reading it back via GET each run (does not suggest the old key can be recovered from the API or the database)",
+        "Identifies that v0.14.0 renamed webhook events to past tense and gives the new names auth.logged_in and chat.response_completed for the receiver's filter",
+        "Identifies that /api/v1/tasks/* moved to /api/v1/system_model/* in v0.14.0 and gives the new title path /api/v1/system_model/title/completions",
+        "Explains the 405 / web page in issue 3 as the old path no longer existing (unknown path handled by the web-UI catch-all), not as a permission or method problem on a live endpoint",
+        "Does NOT recommend downgrading to 0.13.4 as the fix",
+        "The output is written to fixes.md"
+      ]
     }
   ]
 }

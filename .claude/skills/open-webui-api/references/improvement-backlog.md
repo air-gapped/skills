@@ -59,6 +59,14 @@ Blind 76 → 76 (Sonnet scorer both ends); A/B comparator 3/3 final, margin slig
 
 - Kept: floor section says how to re-derive the floor (dated narration to sources.md); version gate matches the published floor (below 0.12.2 upgrade, below 0.11.1 audits invalid); inline provenance dropped from SKILL.md; advisory-class section folded into the floor section.
 
+## Resolved this pass — 2026-12-08 (freshen, v0.13.4 → v0.14.0)
+
+24 findings from a claim-by-claim read at v0.14.0 (source, CHANGELOG 0.13.5 and 0.14.0, AST route diff), all applied. Floor unchanged (v0.12.2).
+
+- **Old name retired:** "PersistentConfig" (a class only in v0.9.0–v0.9.5) replaced by the docs term `ConfigVar` and the v0.10.0+ `Config` registry; kept as a trigger word because users and older posts still say it. Eval case 02 accepts either name.
+- **v0.14.0 changes an agent would otherwise get wrong:** API keys hashed and shown once; `/api/v1/tasks` → `/api/v1/system_model`; `/api/tasks` → `/api/v1/runs`; webhook events renamed to past tense; renamed and dropped config keys replay as no-ops; Terminals → Machines (v0.13.5); `team` grants; `knowledge/reindex` admin-only; chats `limit`; three token-in-URL public routes; Connectors alias; `RAG_` env names.
+- New eval case 08 (upgrade-0140-integrations), keyed from the upstream 0.14.0 CHANGELOG "Changed" items.
+
 ## Discard guards
 
 - 2026-12-08: do not append "snapshot current `access_grants` before a bulk change; `read` makes a resource visible, never `write` to `*`" to the SKILL.md sharing gotcha. Case 07 --against: 0.44 new vs 0.39 old; the snapshot assertion still failed 3 of 3 with the sentence present. Re-propose only with a different mechanism (e.g. a bundled grant-snapshot step in `scripts/`).

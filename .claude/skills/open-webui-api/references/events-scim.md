@@ -8,11 +8,11 @@ Nearly every admin-relevant action publishes a typed event; webhooks push them t
 curl $B/api/events -H "Authorization: Bearer $T"          # event catalog for this version
 curl -X POST $B/api/events/webhooks -H "Authorization: Bearer $T" -H "Content-Type: application/json" \
   -d '{"name":"audit-sink","url":"https://collector.example.com/owui","enabled":true,
-       "events":["auth.login","auth.signup","auth.api_key.created","chat.deleted_all"],"targets":[]}'
+       "events":["auth.logged_in","auth.signed_up","auth.api_key.created","chat.all_deleted"],"targets":[]}'
 # PUT /api/events/webhooks/{id} to edit, DELETE to remove
 ```
 
-Event names are dot-namespaced strings (registry: `backend/open_webui/events.py`). Families as of 0.10.2: `auth.*` (login, logout, signup, password_changed, api_key.created/deleted, oauth_session.deleted), `chat.*` (created, deleted, deleted_all, imported, shared, archived, pinned, cloned, compacted, tag_added/removed, folder_updated), `channel.*` (+member/webhook subevents), `automation.*` (created/updated/deleted, run_started/completed/failed, enabled/disabled), `calendar.*` (+event subevents), plus model/config/user families; 0.13.0 adds `comment.created`, `comment.updated`, `tool.enabled`, `tool.disabled`. Pull the live catalog from `GET /api/events` rather than hardcoding — the registry grows per release.
+Event names are dot-namespaced strings (registry: `backend/open_webui/events.py`). Families as of 0.10.2: `auth.*` (login, logout, signup, password_changed, api_key.created/deleted, oauth_session.deleted), `chat.*` (created, deleted, deleted_all, imported, shared, archived, pinned, cloned, compacted, tag_added/removed, folder_updated), `channel.*` (+member/webhook subevents), `automation.*` (created/updated/deleted, run_started/completed/failed, enabled/disabled), `calendar.*` (+event subevents), plus model/config/user families; 0.13.0 adds `comment.created`, `comment.updated`, `tool.enabled`, `tool.disabled`. Pull the live catalog from `GET /api/events` rather than hardcoding — the registry grows per release. **v0.14.0 renamed events to past tense** (`auth.login` → `auth.logged_in`, `auth.logout` → `auth.logged_out`, `auth.signup` → `auth.signed_up`, `chat.deleted_all` → `chat.all_deleted`, `chat.finished` → `chat.response_completed`, `chat.failed` → `chat.response_failed`, `channel.message` → `channel.message_posted`, `calendar.alert` → `calendar.alert_triggered`, `config.terminal_servers.updated` → `config.machines.updated`, among others; map: `LEGACY_EVENT_NAMES` in `events.py`). Old names are still accepted when subscribing and stored subscriptions are migrated, but **payloads carry the new names**, so a receiver that matches on the event name must change. New families: `team.*`, `auth.mfa.*`.
 
 Inbound (different feature): channels accept unauthenticated posts at `POST /api/v1/channels/webhooks/{webhook_id}/{token}` (token-in-URL).
 
@@ -33,7 +33,7 @@ LOG_FORMAT=json               # structured lines
 ENABLE_AUDIT_LOGS_FILE=False  # optional: skip the ephemeral file
 ```
 
-All audit vars are env-only (not PersistentConfig).
+All audit vars are env-only (not DB-backed config).
 
 ## SCIM 2.0 (experimental, 0.6.19+)
 

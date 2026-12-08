@@ -1,8 +1,8 @@
-# Config system — dot-keys, PersistentConfig, connections, params (v0.11.0)
+# Config system — dot-keys, env-vs-DB precedence (ConfigVar), connections, params (v0.11.0–v0.14.0)
 
 ## Storage model
 
-Since 0.10.0 config is per-key rows (`config` table: key TEXT PK, value JSON), dot-namespaced: `ui.default_models`, `openai.api_base_urls`, `auth.enable_api_keys`, `ldap.enable`, `rag.template`, … No published key registry — the authoritative list is a live `GET /api/v1/configs/export`, or the `DEFAULT_CONFIG` dict in `config.py` (468 keys at v0.13.4). Every key in `DEFAULT_CONFIG` is seeded from its env var on first start and read from the DB afterwards; an env var that is not in it is read from the environment on every start. The docs env reference (`docs.openwebui.com/reference/env-configuration/`) marks the same set per variable with "Persistence: This environment variable is a `ConfigVar` variable" — `ConfigVar` is a docs label only, no such class exists in the code. There is no schema and no validation on import: an unknown or misspelled key is stored and never read.
+Since 0.10.0 config is per-key rows (`config` table: key TEXT PK, value JSON), dot-namespaced: `ui.default_models`, `openai.api_base_urls`, `auth.enable_api_keys`, `ldap.enable`, `rag.template`, … No published key registry — the authoritative list is a live `GET /api/v1/configs/export`, or the `DEFAULT_CONFIG` dict in `config.py` (480 keys at v0.14.0, 459 at v0.13.4). Every key in `DEFAULT_CONFIG` is seeded from its env var on first start and read from the DB afterwards; an env var that is not in it is read from the environment on every start. The docs env reference (`docs.openwebui.com/reference/env-configuration/`) marks the same set per variable with "Persistence: This environment variable is a `ConfigVar` variable" — `ConfigVar` is a docs label only: the code had a `PersistentConfig` class up to v0.9.5 and a `ConfigVar` class in v0.9.6–v0.9.x, and since v0.10.0 a per-key `Config` registry (`models/config.py`), so "PersistentConfig" in a post or answer means pre-0.10 code. Env names changed too, keys did not: from v0.14.0 the retrieval env vars drop `RAG_` (`RAG_TEMPLATE` → `RETRIEVAL_PROMPT_TEMPLATE`, `RAG_EMBEDDING_MODEL` → `EMBEDDING_MODEL`; old names still read), while the key stays `rag.template`. There is no schema and no validation on import: an unknown or misspelled key is stored and never read. **Renamed keys are the same trap:** v0.14.0 renamed `task.*` → `system_model.*` and `terminal_server.connections` → `machines.connections`, and dropped `evaluation.arena.*` (Arena became routers, `GET|POST /configs/router_models`). A ≤0.13.x export replays those keys with a 200 and no effect, so re-export from the upgraded instance before committing it as the source of truth.
 
 ```bash
 curl $B/api/v1/configs/export -H "Authorization: Bearer $T" > config-backup.json   # ALL keys, flat
@@ -42,10 +42,10 @@ jq -e --slurpfile want config/owui.json '. as $got | $want[0] | to_entries | all
 - `ENABLE_PERSISTENT_CONFIG=false` is the alternative (env always wins) but loses UI edits at restart and cannot manage keys that have no env var. Prefer import.
 - Credential for the pipeline: `references/admin-workflows.md` section "Credential for a CI pipeline".
 
-## PersistentConfig precedence (the #1 "env var ignored" mystery)
+## Env-vs-DB precedence (the #1 "env var ignored" mystery; docs: ConfigVar, old name PersistentConfig)
 
-- Env vars only populate defaults; at first boot every key is seeded into the DB. **From then on the DB wins and env changes are silently ignored** (`ENABLE_PERSISTENT_CONFIG=true`, the default).
-- `ENABLE_PERSISTENT_CONFIG=false` inverts it: env always wins, API config writes only mutate in-memory state (lost on restart).
+- Env vars only populate defaults (`DEFAULT_CONFIG`); at startup `Config.seed_defaults` inserts a key only when its row is missing. **From then on the DB wins and env changes are silently ignored** (`ENABLE_PERSISTENT_CONFIG=true`, the default). (`models/config.py` at v0.14.0.)
+- `ENABLE_PERSISTENT_CONFIG=false` inverts it: env always wins, and an API config write changes only the memory of the worker that served it — other workers and replicas keep the env value, and a restart loses the write.
 - Exception: `oauth.*` keys are env-driven unless `ENABLE_OAUTH_PERSISTENT_CONFIG=true`.
 - Not ConfigVars at all (env-only, restart to change): `WEBUI_SECRET_KEY`, `ENABLE_SCIM`/`SCIM_TOKEN`, `ENABLE_PASSWORD_AUTH`, `AUDIT_LOG_*`, `ENABLE_ADMIN_EXPORT`, `ENABLE_ADMIN_CHAT_ACCESS`, `CUSTOM_API_KEY_HEADER`, DB/Redis URLs.
 - Known 0.10.0-refactor regressions (rule these out when a config write appears not to apply): open-webui/open-webui#27061 (web-loader reads frozen env; closed "addressed in dev" with no release named — still suspect on 0.11.0), open-webui/open-webui#26761 (boolean DB values ignored), open-webui/open-webui#24743 (connections lost after restart), open-webui/open-webui#24346 (stale Redis overwrites imports).
@@ -90,7 +90,7 @@ Per-connection config fields: `model_ids` (allowlist; empty = all), `prefix_id` 
 
 Admin can read keys back via `GET /openai/config` — useful for debugging the upstream directly.
 
-Tool servers (OpenAPI + MCP): `GET|POST /api/v1/configs/tool_servers` — entries `{url, path, type:'openapi'|'mcp', auth_type, headers, key, config, info}`; validate with `/api/v1/configs/tool_servers/verify` before saving (a dead server can hang the UI and crash-loop workers — open-webui/open-webui#22543, open-webui/open-webui#24330).
+Tool servers (OpenAPI + MCP; "Connectors" in the UI from v0.14.0, primary path `/api/v1/configs/connectors`, old path kept as an alias): `GET|POST /api/v1/configs/tool_servers` — entries `{url, path, type:'openapi'|'mcp', auth_type, headers, key, config, info}`; validate with `/api/v1/configs/tool_servers/verify` before saving (a dead server can hang the UI and crash-loop workers — open-webui/open-webui#22543, open-webui/open-webui#24330).
 
 ### Forwarding user identity upstream (per-user attribution)
 
@@ -145,7 +145,7 @@ With `api_type: "responses"` on the connection, Open WebUI converts chat request
 ## Defaults, ordering, task models
 
 - `POST /api/v1/configs/models` — `{DEFAULT_MODELS: "<csv>", DEFAULT_PINNED_MODELS, MODEL_ORDER_LIST, DEFAULT_MODEL_METADATA, DEFAULT_MODEL_PARAMS}`
-- Task models (title/tags/query generation): `GET /api/v1/tasks/config` [user], `POST /api/v1/tasks/config/update` [admin]
+- System model (title/tags/query generation; "Task model" before v0.14.0): `GET /api/v1/system_model/config` [user], `POST /api/v1/system_model/config/update` [admin]. On ≤0.13.x the prefix is `/api/v1/tasks`; from v0.14.0 `/api/v1/tasks` is an unrelated folder-tasks router.
 - Banners: `GET|POST /api/v1/configs/banners`; prompt suggestions: `POST /api/v1/configs/suggestions`
 
 ## Permissions object shape (used by groups + default permissions)

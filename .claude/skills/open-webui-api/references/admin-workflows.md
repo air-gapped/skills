@@ -35,7 +35,7 @@ Cleaner long-term alternative: set `ENABLE_API_KEYS=true` and grant the `feature
 
 ## Credential for a CI pipeline
 
-- **API key path.** An `sk-` key is accepted only when config key `auth.enable_api_keys` is true (env `ENABLE_API_KEYS`, default false, seed-only; with it off every key, an admin's included, gets 403). Non-admins also need `features.api_keys` (env `USER_PERMISSIONS_FEATURES_API_KEYS`, default false); admins skip that check. A group can grant `features.api_keys`, so audit group permissions too. The owning account mints the key: `POST /api/v1/auths/api_key`, read back with `GET`. Enabling `ENABLE_API_KEYS` does not give ordinary users keys. With `API_KEYS_ALLOWED_ENDPOINTS` restrictions on, add `/api/v1/configs` to the allowed list or the import returns 403.
+- **API key path.** An `sk-` key is accepted only when config key `auth.enable_api_keys` is true (env `ENABLE_API_KEYS`, default false, seed-only; with it off every key, an admin's included, gets 403). Non-admins also need `features.api_keys` (env `USER_PERMISSIONS_FEATURES_API_KEYS`, default false); admins skip that check. A group can grant `features.api_keys`, so audit group permissions too. The owning account mints the key: `POST /api/v1/auths/api_key`. Store the key from that response: before v0.14.0 `GET` reads it back, from v0.14.0 keys are stored hashed and `GET` returns only a hint (`sk-…abcd`). Enabling `ENABLE_API_KEYS` does not give ordinary users keys. With `API_KEYS_ALLOWED_ENDPOINTS` restrictions on, add `/api/v1/configs` to the allowed list or the import returns 403.
 - **Session token path.** `POST /api/v1/auths/signin` (email + password) returns a JWT that expires after `JWT_EXPIRES_IN` (`auth.jwt_expiry`, default `4w`), so a job signs in on every run. Use it to mint the key once, or when API keys must stay off.
 - **OIDC sites: a local password account coexists with OIDC users.** `ENABLE_PASSWORD_AUTH` (env only, default true, read every start): when false, `POST /auths/signin` returns 403, so it must stay true for this route. `ENABLE_LOGIN_FORM` (`ui.enable_login_form`): when false it only hides the UI form and blocks signup; the signin endpoint does not check it.
 - **Creating the account.** New install: `WEBUI_ADMIN_EMAIL`/`WEBUI_ADMIN_PASSWORD` create an admin at first start only while the user table is empty (`create_admin_user`). Existing install: an admin calls `POST /api/v1/auths/add` with role `admin`.
@@ -58,7 +58,7 @@ curl -X DELETE $B/api/v1/users/{user_id} -H "Authorization: Bearer $T"
 
 Deactivate = set role `"pending"`. The first-created user is protected: not modifiable/deletable by other admins, cannot self-demote.
 
-Service-account pattern (recommended over admin keys): create a `user`-role account, grant `features.api_keys` (via group or default permissions), sign in once (`POST /api/v1/auths/signin` → token), then `POST /api/v1/auths/api_key` as that user to mint its key. Scope with `API_KEYS_ALLOWED_ENDPOINTS` if the workload allows.
+Service-account pattern (recommended over admin keys): create a `user`-role account, grant `features.api_keys` (via group or default permissions), sign in once (`POST /api/v1/auths/signin` → token), then `POST /api/v1/auths/api_key` as that user to mint its key (from v0.14.0 the response is the only time the full key is shown). Scope with `API_KEYS_ALLOWED_ENDPOINTS` if the workload allows.
 
 ## Groups + permissions
 
