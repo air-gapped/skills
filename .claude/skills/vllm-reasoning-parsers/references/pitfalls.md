@@ -50,6 +50,7 @@ Every item has a repro condition, observed symptom, root cause, and fix.
 - `qwen3` (`enable_thinking=True`, default): `(model_output, None)` — all reasoning, no content.
 - `qwen3` (`enable_thinking=False`): `(None, model_output)` — all content.
 - `deepseek_r1`: `(model_output, None)` — all reasoning.
+- `k2_horizon`: all reasoning from v0.35.0 ([#60969](https://github.com/vllm-project/vllm/pull/60969)); through v0.34.x the unfinished reasoning came back as `content`.
 - `nemotron_v3` with `enable_thinking=False` OR `force_nonempty_content=True`: fields swapped if content ended up None — ensures at least one field non-empty.
 - `granite`: if "Here is my response:" never appeared, `(None, model_output)` — all content.
 - `mistral`: depends on which of BOT/EOT appeared. If only `[THINK]`: `(post_bot, prev_bot if non-empty else None)`. If neither: `(None, model_output)`.
@@ -58,11 +59,11 @@ Every item has a repro condition, observed symptom, root cause, and fix.
 
 **Fix.** Bound the reasoning segment, not the response: set `thinking_token_budget` in the request body to cap reasoning tokens, so the run leaves reasoning through the parser's normal path instead of being cut mid-CoT ([#46727](https://github.com/vllm-project/vllm/pull/46727)). It is a port to Model Runner V2 from v0.28.0; MRV2 is the default for all models from v0.29.0 and the only runner from v0.34.0 ([#63373](https://github.com/vllm-project/vllm/pull/63373) removed V1), so on an older build confirm which runner is live before relying on it. `/v1/responses` accepts the field from v0.34.0 ([#63896](https://github.com/vllm-project/vllm/pull/63896)). It matters most on quantized checkpoints, whose long reasoning traces are the PR's stated motivation.
 
-**Where the budget silently does nothing (open at v0.34.0).**
+**Where the budget silently does nothing (open at v0.35.0).**
 
 - `--reasoning-parser mistral` with `--tokenizer-mode mistral` on a `[THINK]`/`[/THINK]` model: the budget's start/end ids come from `tokenizer.encode("[THINK]")`, which the Mistral tokenizer encodes as literal text (several ids), not the control token the model emits. The budget never sees a reasoning start and never forces the end; the request is accepted without a warning ([#64309](https://github.com/vllm-project/vllm/issues/64309)). Bound these models with `max_tokens` instead.
 
-**Where the budget turns reasoning off (open at v0.34.0).** A system, user or tool message containing the literal text `<think>` (an instruction such as "think inside `<think>` tags", a pasted transcript) tokenizes to the reasoning-start id. The budget takes the *last* start marker anywhere in the prompt as still-open reasoning and charges every prompt token after it; once that count reaches `thinking_token_budget`, `</think>` is forced as the first generated token — `reasoning` comes back empty with no error ([#66055](https://github.com/vllm-project/vllm/issues/66055)). `/v1/messages` `thinking.budget_tokens` maps to the same field. Not affected: `enable_thinking=False`. Fix: keep the literal tag out of earlier messages (reword or escape it), or raise the budget above the token count that follows it.
+**Where the budget turns reasoning off (open at v0.35.0).** A system, user or tool message containing the literal text `<think>` (an instruction such as "think inside `<think>` tags", a pasted transcript) tokenizes to the reasoning-start id. The budget takes the *last* start marker anywhere in the prompt as still-open reasoning and charges every prompt token after it; once that count reaches `thinking_token_budget`, `</think>` is forced as the first generated token — `reasoning` comes back empty with no error ([#66055](https://github.com/vllm-project/vllm/issues/66055)). `/v1/messages` `thinking.budget_tokens` maps to the same field. Not affected: `enable_thinking=False`. Fix: keep the literal tag out of earlier messages (reword or escape it), or raise the budget above the token count that follows it.
 
 ## 5. Nested `<think>` in output splits wrong
 
@@ -74,7 +75,7 @@ Every item has a repro condition, observed symptom, root cause, and fix.
 
 **Fix for split.** No general fix — at the split level, the first `</think>` is authoritative. Filter the content for stray end tokens if downstream tooling chokes.
 
-**Adapter path, non-streaming (open at v0.34.0).** `DelegatingParser.parse` receives `model_output_token_ids` and ignores them: it runs `extract_reasoning` and tool extraction on the decoded text. A marker the model wrote with ordinary tokens — quoting `</think>` or a `<tool_call>` block, or echoing one from the prompt — decodes to the same string as the special token and is parsed as structure. Affects every adapter-path name (`glm45`/`glm47`, `qwen3`, `deepseek_v4`, `kimi_k2`, `minimax_m2`, …). Streaming feeds token ids to the engine and gets the reasoning boundary right, so the same output splits differently by `stream`. No fixed release ([#64326](https://github.com/vllm-project/vllm/issues/64326)); use streaming where the split must be exact.
+**Adapter path, non-streaming (open at v0.35.0).** `DelegatingParser.parse` receives `model_output_token_ids` and ignores them: it runs `extract_reasoning` and tool extraction on the decoded text. A marker the model wrote with ordinary tokens — quoting `</think>` or a `<tool_call>` block, or echoing one from the prompt — decodes to the same string as the special token and is parsed as structure. Affects every adapter-path name (`glm45`/`glm47`, `qwen3`, `deepseek_v4`, `kimi_k2`, `minimax_m2`, …). Streaming feeds token ids to the engine and gets the reasoning boundary right, so the same output splits differently by `stream`. No fixed release ([#64326](https://github.com/vllm-project/vllm/issues/64326)); use streaming where the split must be exact.
 
 **Upstream.** [Discussion #12708](https://github.com/vllm-project/vllm/discussions/12708).
 
@@ -214,3 +215,27 @@ So `include_reasoning: false` is a display-only toggle, not a performance win.
 **Symptom.** Non-streaming returns `"\n\n<b>hello</b>"`, streaming returns `"<b>hello</b>"` — text the engine held back at the reasoning boundary is dropped.
 
 **Fix.** Upgrade to v0.32.0 ([#58911](https://github.com/vllm-project/vllm/pull/58911) emits it as content), or configure a tool parser, which already received the held-back text.
+
+## Bonus: special tokens in `content` on adapter-path parsers (open at v0.35.0)
+
+**Repro.** Adapter-path parser (reported on `qwen3` with `chat_template_kwargs={"enable_thinking": false}`) and a generation that continues past the end-of-turn token (`ignore_eos: true`, or a model that keeps sampling after `<|im_end|>`).
+
+**Symptom.** `content` contains the text of special tokens (`<|im_end|>`, `<|endoftext|>`), streaming and non-streaming, even with `skip_special_tokens: true`. The same request without `--reasoning-parser` is clean.
+
+**Cause.** `ParserEngine.adjust_request` sets `request.skip_special_tokens = False` for every request, over an explicit `true`; with thinking off, `qwen3` returns the output unchanged, so nothing removes them.
+
+**Fix.** Leave `ignore_eos` off, or strip the special-token strings client-side. No fix in a release ([#70373](https://github.com/vllm-project/vllm/issues/70373); PR [#70405](https://github.com/vllm-project/vllm/pull/70405) open).
+
+## Bonus: `force_nonempty_content` ignored when set server-wide (open at v0.35.0)
+
+**Symptom.** `nemotron_v3` and `granite_thinking_parser`: with `--default-chat-template-kwargs '{"force_nonempty_content": true}'`, a reasoning block cut by `max_tokens` still returns `content: null` and the whole trace in `reasoning`. The same flag in the request's `chat_template_kwargs` swaps the fields.
+
+**Cause.** `NemotronV3Parser._should_force_content` reads only `request.chat_template_kwargs`, while `enable_thinking` is read from the merged server-plus-request kwargs at construction.
+
+**Fix.** Send `force_nonempty_content` in every request's `chat_template_kwargs` ([#70398](https://github.com/vllm-project/vllm/issues/70398)).
+
+## Bonus: `ernie45` streaming leaks `<response>` tags (open at v0.35.0)
+
+**Symptom.** `stream: true` returns `<response>…</response>` raw in `content` after `</think>`, because the serving layer stops calling the reasoning parser once reasoning has ended; non-streaming strips the tags. When `</think>`, `<response>` and `</response>` arrive in one delta (speculative decoding, MTP), a `</response` stub remains.
+
+**Fix.** Use `stream: false`, or strip the tags client-side ([#72305](https://github.com/vllm-project/vllm/issues/72305), reported on v0.32.0; `ernie45_reasoning_parser.py` is unchanged at v0.35.0).

@@ -30,7 +30,7 @@
     },
     {
       "id": 4,
-      "question": "How many built-in reasoning parsers are registered in vLLM v0.34.0?",
+      "question": "How many built-in reasoning parsers are registered in vLLM v0.35.0?",
       "skill_answer": "44"
     },
     {
