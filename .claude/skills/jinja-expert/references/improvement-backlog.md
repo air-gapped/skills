@@ -5,6 +5,29 @@ attempted as a hypothesis but not landable in a single atomic iteration (or
 deliberately deferred with rationale). `## Resolved this pass` records changes
 the metric actually registered.
 
+## Resolved this pass (2026-12-07)
+
+Blind 75 → 80; comparators 3/3 IMPROVED (slight, medium confidence). Stop: 6-iteration cap set for this pass (4 kept, 2 discarded) — not a mapped ceiling.
+- Kept: one dialect-routing table; the task table lists chat-template references only.
+- Kept: narration cut from section intros ("roughly 90%", "the map", helm-jinja history).
+- Kept: Ansible `!unsafe` rule names all three escape scopes (`{% raw %}` region, inline `{{ '{{' }}`, never define the inner template's vars).
+- Kept: "Out of scope" folded into the dialect table's not-covered row.
+
+## Discard guards
+
+- **A "Done when" table per dialect in SKILL.md** (render every fixture in
+  `apply_chat_template`; `ansible-lint` + `--check --diff`; `--strict` +
+  `yaml.safe_load_all` + `helm template`). Discarded 2026-12-07: cases 02 and 07
+  fell (0.86 vs 0.95, 0.89 vs 0.94 on the old text). In a session with no shell or
+  Write tool, answers spent their length on "not rendered, unverified" caveats
+  instead of the template. Re-propose only as a rule that applies when a render
+  tool exists.
+- **`--strict` + `yaml.safe_load` sentences in the SKILL.md Helm list, item 2**
+  (the reason lenient rendering is dangerous). Discarded 2026-12-07: case 07 0.83
+  vs 0.94 on the old text; the strict-mode justification assertion did not improve
+  and the CI-snippet assertion fell. The detail stays in
+  `references/helm-and-jinja.md` §4.
+
 ## Resolved — 2026-09-15 (two conditional decisions closed; neither was blocked)
 
 - **`scripts/render-parity.py` — CLOSED, decided against for now.** Its own text

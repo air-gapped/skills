@@ -37,11 +37,10 @@ wrong. That one owns *which file wins* and what the loader does with it:
 which class actually instantiates. "My template renders the wrong text" is
 here; "my template isn't the one being used" is there.
 
-Jinja2 shows up in three mostly-disjoint ecosystems in 2026. Each has its
-own dialect — different sandbox, different extensions, different filters,
-different failure modes. Using chat-template idioms in an Ansible playbook
-will silently misbehave. Using Ansible `!unsafe` in a chat template is a
-syntax error. This skill is the map.
+Each of the three Jinja ecosystems has its own dialect — sandbox, extensions,
+filters, failure modes. Chat-template idioms silently misbehave in an Ansible
+playbook; Ansible `!unsafe` in a chat template is a syntax error. Identify the
+dialect first.
 
 ---
 
@@ -56,7 +55,7 @@ points to the next file to read.
 | File ends in `.j2`; inside an Ansible playbook/role/collection; `{{ ansible_managed }}`, `hostvars`, `lookup(...)`, `| default(omit)`; `when:` bare expressions | **Ansible Jinja** (recursive templating, native-types flag, `!unsafe`) | `references/ansible-dialect.md` |
 | `values.yaml.j2` / `deployment.yaml.j2` feeding Helm or `kubectl`; `jinja2-cli`; `kubernetes.core.helm` / `kubernetes.core.k8s`; ArgoCD config management plugin | **Helm-adjacent Jinja** (Jinja *around* Helm, not inside) | `references/helm-and-jinja.md` |
 | File inside a Helm chart (`templates/*.yaml`, `_helpers.tpl`, `Chart.yaml`); `{{ .Values.x }}`, `{{ toYaml ... }}`, `{{ include "mychart.name" . }}`, Sprig functions | **Go `text/template` + Sprig** — *not Jinja* | Reach for the **`helm` skill** instead |
-| Syntax looks like `{{ }}` but something else — `.gotmpl`, `helmfile.yaml`, Flask, Saltstack state, dbt model, Home Assistant config | Not covered here; use the core-language cheatsheet | `references/language-surface.md` + upstream docs |
+| Syntax looks like `{{ }}` but something else — `.gotmpl`, `helmfile.yaml`, Flask, Saltstack state, dbt model, Home Assistant config; or engine internals (custom `ext.Extension`, `enable_async`, bytecode caching, custom loaders) | Not covered here; use the core-language cheatsheet | `references/language-surface.md` + <https://jinja.palletsprojects.com/> |
 
 When the dialect is uncertain, start at `references/language-surface.md` —
 dialect-neutral, covers the statements, expressions, filters, tests,
@@ -64,23 +63,16 @@ globals, and whitespace rules shared by every Jinja deployment.
 
 ---
 
-## Quick decision guide (chat-template default)
-
-Chat templates are the dialect most likely to bring someone here, so the
-body below stays biased toward them. When the task is Ansible or
-Helm-adjacent, branch to the matching reference and ignore the rest.
+## Chat-template references by task
 
 | Task | Go to |
 |---|---|
-| Look up a statement, filter, test, or global | `references/language-surface.md` |
+| Look up a statement, filter, test, or global (any dialect) | `references/language-surface.md` |
 | Understand the exact env `apply_chat_template` builds | `references/chat-template/transformers-dialect.md` |
 | Diagnose a specific category of chat-template bug | `references/chat-template/seven-failure-categories.md` |
 | Write a new chat template (or patch an existing one) | `references/chat-template/authoring-patterns.md` |
 | Find a "clean" chat template to study, or a broken one to learn from | `references/chat-template/exemplars-and-antiexemplars.md` |
 | Debug a chat template or set up coverage/parity testing | `references/chat-template/debugging-and-testing.md` |
-| Write Ansible playbooks or `.j2` files — filters, lookups, `!unsafe`, native types, k8s manifests | `references/ansible-dialect.md` |
-| Jinja around Helm — `values.yaml.j2`, raw manifests, post-renderers, the Helm-is-Go disambiguation | `references/helm-and-jinja.md` |
-| Author a Helm chart (Go templates, `_helpers.tpl`, Sprig) | cross to the `helm` skill |
 
 ---
 
@@ -108,8 +100,7 @@ Full env config, sandbox rules, and canonical skeleton →
 
 ## The seven chat-template failure categories
 
-Roughly 90% of real chat-template bugs. Templates written against these
-defensive idioms survive the next model release.
+Write every chat template against these defensive idioms.
 
 | # | Category | Symptom | Defensive idiom |
 |---|---|---|---|
@@ -129,14 +120,13 @@ incidents → `references/chat-template/seven-failure-categories.md` +
 
 ## The Ansible dialect at a glance
 
-Ansible is the largest Jinja-in-production deployment outside web frameworks.
-It adds a long list of things to stock Jinja — recursive templating, lazy
+Ansible adds to stock Jinja: recursive templating, lazy
 variable resolution, the `!unsafe` tag, native-types mode, `hostvars`,
 conditional expressions without delimiters (`when:`, `failed_when:`,
 `changed_when:`, `until:`), custom filter/test/lookup plugins, and a 22-level
 variable precedence system. None of it lives in Pallets Jinja.
 
-Four rules carry most of the distance:
+Four rules:
 
 1. **`when:` takes a bare expression, not a Jinja template.** `when: "{{ foo
    }}"` is always wrong; write `when: foo`. Same for `failed_when:`,
@@ -144,8 +134,11 @@ Four rules carry most of the distance:
    real boolean — `when: some_string` errors; write `some_string | bool` or
    `some_string | length > 0`.
 2. **`!unsafe` is all-or-nothing.** It disables templating for the whole
-   value — *including lookups*. For mixed literal + templated content, use
-   `{% raw %}...{% endraw %}`.
+   value — *including lookups*. For mixed literal + templated content, wrap
+   only the literal region in `{% raw %}...{% endraw %}` and keep Ansible
+   variables outside it; for a single literal delimiter, escape it inline
+   (`{{ '{{' }}`). Never define the inner template's variables as Ansible
+   vars to silence `AnsibleUndefinedVariable`.
 3. **Nested templating amplifies errors.** A variable whose value is
    itself Jinja-looking renders when referenced, and an undefined name
    inside it fails at the outer use. On ansible-core ≥ 2.19 only trusted
@@ -164,8 +157,7 @@ custom plugins, `ansible_managed`, debugging with `ansible-playbook
 ## Helm and Jinja — what really runs where
 
 **Helm charts do not use Jinja.** They use Go's `text/template` + Sprig. Any
-`{{ ... }}` inside a chart is Go syntax. The two languages look identical
-for the first ten seconds and diverge hard after that — `.` semantics,
+`{{ ... }}` inside a chart is Go syntax. The two diverge on `.` semantics,
 pipe argument shape (`default 3` vs `default(3)`), Sprig's `toYaml` /
 `required` / `lookup`, range rebinding. Chart authoring is owned by the
 **`helm` skill**, not this one.
@@ -183,20 +175,10 @@ Where Jinja *does* show up in Kubernetes workflows:
    usually the better fit here.
 5. **kluctl** — actually Jinja-native for Kubernetes GitOps. One of the
    few 2026 tools that isn't Go underneath.
-6. **`helm-jinja` plugins** — historically tried to swap Helm's engine;
-   never thrived. Don't adopt in 2026. Use patterns 1/2/3 instead.
+6. **`helm-jinja` plugins** — do not adopt: Helm has no pluggable template
+   engine. Use patterns 1/2/3 instead.
 
 Full patterns, decision matrix, and the ten Go-vs-Jinja gotchas (`default`
 arity, `.` scope, `toYaml`, `required` vs `mandatory`, `lookup`, CRD
 ordering, `genCA` / `genSignedCert`, whitespace trim, double-templating)
 → `references/helm-and-jinja.md`.
-
----
-
-## Out of scope
-
-Generic Flask web templating, custom `ext.Extension` authoring, async Jinja
-(`enable_async`), bytecode caching, custom loaders, and Helm chart authoring
-itself (Go `text/template` + Sprig — use the **`helm` skill**). For anything
-in this list, the Pallets docs at <https://jinja.palletsprojects.com/> are
-authoritative for the core language.

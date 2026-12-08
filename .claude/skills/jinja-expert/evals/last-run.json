@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "e69ff840cd48ad5a",
+  "cases": [
+    "00-diagnose-loop-scope-escape",
+    "01-fix-content-format-bifurcation",
+    "02-write-tool-calling-template",
+    "03-diagnose-ansible-when-delimiters",
+    "04-ansible-unsafe-vs-raw",
+    "05-helm-vs-jinja-disambiguation",
+    "06-ansible-k8s-templated-manifest",
+    "07-values-yaml-jinja-preprocessor"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "00-diagnose-loop-scope-escape": "haiku",
+    "01-fix-content-format-bifurcation": "sonnet",
+    "02-write-tool-calling-template": "haiku",
+    "03-diagnose-ansible-when-delimiters": "haiku",
+    "04-ansible-unsafe-vs-raw": "haiku",
+    "05-helm-vs-jinja-disambiguation": "haiku",
+    "06-ansible-k8s-templated-manifest": "sonnet",
+    "07-values-yaml-jinja-preprocessor": "haiku"
+  },
+  "with_skill": 0.9343,
+  "without_skill": 0.8079,
+  "without_from": "this run",
+  "baselines": {
+    "05-helm-vs-jinja-disambiguation": {
+      "score": 0.9333,
+      "id": "58c07de903db",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "04-ansible-unsafe-vs-raw": {
+      "score": 0.5333,
+      "id": "01a553047a1e",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "00-diagnose-loop-scope-escape": {
+      "score": 1.0,
+      "id": "e59e3351bfcc",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "01-fix-content-format-bifurcation": {
+      "score": 0.8333,
+      "id": "c03545716bfa",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "02-write-tool-calling-template": {
+      "score": 0.9524,
+      "id": "c8f9cd90e209",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "03-diagnose-ansible-when-delimiters": {
+      "score": 0.6,
+      "id": "48c687c27278",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "06-ansible-k8s-templated-manifest": {
+      "score": 0.7778,
+      "id": "d90bae7736c5",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "07-values-yaml-jinja-preprocessor": {
+      "score": 0.8333,
+      "id": "4462a429171d",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}
