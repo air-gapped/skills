@@ -222,14 +222,16 @@ spec:
 - **Every release ≤ 2.20.2 is exposed to GHSA-637c-6jxx-4rwm (critical):** a
   tenant with `create` on TriggerAuthentication + ScaledObject in its own
   namespace receives the operator's ServiceAccount token (cluster admin).
-  Fixed only in 2.21.0; no 2.20 backport.
+  Fixed only in 2.21.0; no 2.20 backport. Install **2.21.1**: 2.21.0 also lets a
+  principal with `create` on ScaledObjects delete another HPA through
+  `horizontalPodAutoscalerConfig.name` (GHSA-gr7g-84gh-82fg).
 - **2.21 breaks Vault Kubernetes auth and `boundServiceAccountToken` auth**
   until each token gets an approved audience; 2.20 needs `events.k8s.io` RBAC
   and removed four scaler fields.
 - Before choosing a target version or upgrading, read
   `references/operations.md` § Upgrade notes by version: the audience
   migration, removed fields, Kubernetes tested window, and open defects (a busy
-  workload scaled to zero on 2.20.0–2.21.0, CloudEventSource deadlock, stuck
+  workload scaled to zero on 2.20.0–2.21.1, CloudEventSource deadlock, stuck
   finalizers).
 
 ## Gotchas that bite in production

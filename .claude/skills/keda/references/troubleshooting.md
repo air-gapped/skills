@@ -74,7 +74,9 @@ A manually created HPA on the same target is **not** a `Ready` reason: the
 admission webhook rejects the ScaledObject at apply time (`... is already
 managed by the hpa '<name>'`). If the webhook is absent, nothing catches it and
 the two HPAs fight. Fix: delete the manual HPA, or adopt it with annotation
-`scaledobject.keda.sh/transfer-hpa-ownership: "true"`.
+`scaledobject.keda.sh/transfer-hpa-ownership: "true"`. On 2.21.1+ the same
+applies to an HPA found under a configured custom name: it is left untouched and
+the webhook rejects the ScaledObject whatever the HPA's target.
 
 ### HPA not created at all
 
@@ -105,8 +107,8 @@ KEDA's metrics apiserver.
    kubectl get pods -n keda -l app=keda-operator-metrics-apiserver
    kubectl logs -n keda deploy/keda-operator-metrics-apiserver --tail=100
    ```
-   Through 2.21.0, `Ready` does not cover its gRPC link to `keda-operator:9666`
-   (readiness check added after 2.21.0, kedacore/keda#8226): a replica that
+   Through 2.21.1, `Ready` does not cover its gRPC link to `keda-operator:9666`
+   (readiness check merged to main after 2.21.0, not in 2.21.1, kedacore/keda#8226): a replica that
    lost it stays in the APIService and fails every request. Look for gRPC
    connection errors.
 
@@ -179,8 +181,8 @@ no API to pin a specific pod as "in use".
   QPS (`--kube-api-qps=50 --kube-api-burst=75`).
 - **OOM**. Operator default limits are 1GiB; raise to 2-4Gi for large
   clusters (100+ ScaledObjects).
-- **OpenTelemetry metrics enabled** (seen on 2.21.0, unfixed —
-  kedacore/keda#8282): racy OTel metric buffers crash the operator about daily
+- **OpenTelemetry metrics enabled** (seen on 2.21.0 and 2.21.1; fixed on
+  main for 2.22 — kedacore/keda#8282): racy OTel metric buffers crash the operator about daily
   with a nil deref in an OTel callback or
   `fatal error: runtime: name offset base pointer out of range`.
   Set `opentelemetry.operator.enabled=false`; Prometheus metrics are unaffected.
@@ -244,6 +246,13 @@ If the chart's RBAC has been customized, confirm these.
   breaks Vault Kubernetes / `boundServiceAccountToken` auth until audiences are
   configured (SKILL.md § Upgrading). Until then, restrict who can
   create/modify TriggerAuthentication.
+- **GHSA-gr7g-84gh-82fg** (medium): a principal with only `create` on
+  ScaledObjects deletes an unrelated HPA via
+  `horizontalPodAutoscalerConfig.name` on a paused ScaledObject. ≤ 2.21.0; fixed
+  in 2.21.1.
+- **GHSA-f6xw-jfx5-w9hc, GHSA-frxw-5wpx-g76f, GHSA-6jmr-75q7-f832** (medium):
+  Vault tokens in webhook logs, unbounded Vault token-file read, external-scaler
+  gRPC cache ignoring TLS settings. All fixed in 2.20.0.
 - Keep an eye on https://github.com/kedacore/keda/security/advisories for
   newer issues.
 

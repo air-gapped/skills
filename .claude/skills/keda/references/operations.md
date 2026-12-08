@@ -84,7 +84,7 @@ Pin `KEDA_VERSION` to the release being installed and reuse it in both URLs so
 the version never drifts between the full and core manifests:
 
 ```bash
-KEDA_VERSION=2.21.0   # latest release; check github.com/kedacore/keda/releases
+KEDA_VERSION=2.21.1   # latest release; check github.com/kedacore/keda/releases
 kubectl apply --server-side -f \
   "https://github.com/kedacore/keda/releases/download/v${KEDA_VERSION}/keda-${KEDA_VERSION}.yaml"
 ```
@@ -114,8 +114,26 @@ kubectl apply --server-side -f \
 
 ### Upgrade notes by version (2.19 → 2.21)
 
-Latest stable is **v2.21.0** (2026-09-23). Read the 2.21 breaking changes in
-full before choosing a target.
+Latest stable is **v2.21.1** (2026-11-15), a patch with no breaking changes. Read
+the 2.21 breaking changes in full before choosing a target. Install 2.21.1, not
+2.21.0.
+
+**2.21.1 closes GHSA-gr7g-84gh-82fg (medium, ≤ 2.21.0).** A principal with only
+`create` on ScaledObjects could make the operator delete an unrelated HPA by
+setting `advanced.horizontalPodAutoscalerConfig.name` to its name on a paused
+ScaledObject. 2.21.1 manages a named HPA only when the ScaledObject owns it (or
+ownership transfer is requested for the same workload); otherwise the HPA is left
+untouched, the conflict shows in `Ready`, and the webhook rejects the object.
+Also fixed in 2.21.1: Splunk Observability scaler ignored trigger `metricType`,
+InfluxDB scaler masked query errors as an empty result (now an error), ArangoDB
+connection leak, MySQL `sql.DB` leak on failed ping.
+
+**Three medium advisories are fixed in 2.20.0 and hit every earlier release:**
+webhook logs inline Vault tokens of `(Cluster)TriggerAuthentication` at info
+level (≥ 2.12); unbounded read of a user-supplied Vault service-account token path
+can OOM the operator (≥ 2.1); the `external` scaler caches its gRPC connection by
+address only, so a tenant can inherit another tenant's TLS settings for the same
+`host:port` (≥ 2.8). On ≤ 2.19, upgrading to 2.20+ closes them.
 
 **Every release ≤ 2.20.2 is exposed to GHSA-637c-6jxx-4rwm (critical).** A
 tenant with `create` on TriggerAuthentication + ScaledObject in its own
@@ -180,11 +198,12 @@ minors: v2.21 covers **1.34–1.36**, v2.20 covers 1.33–1.35, v2.19 covers
   removing the finalizer clears it.
 - **CloudEventSource can deadlock the operator** with two or more sources
   registered (kedacore/keda#8039), while still passing its liveness probe.
-  Unfixed through 2.21.0: the stale bot closed the issue, the fix PR
-  (kedacore/keda#8040) is unmerged.
-- **A busy workload can be scaled to zero** on 2.20.0–2.21.0
+  Unfixed through 2.21.1: the stale bot closed the issue, and the fix PR
+  (kedacore/keda#8040) was closed unmerged.
+- **A busy workload can be scaled to zero** on 2.20.0–2.21.1
   (kedacore/keda#8298, open): a scalers cache closed mid-poll (e.g.
-  `useCachedMetrics: true` on `metrics-api`) reads as inactive, so with
+  `useCachedMetrics: true` on `metrics-api`, or an HPA metrics request that times
+  out) reads as inactive, so with
   `minReplicaCount: 0` a metrics outage longer than `cooldownPeriod` ends at 0
   replicas. Suspect this before retuning cooldown.
 
@@ -396,8 +415,9 @@ Example alert rules:
 KEDA 2.12+ emits OTel traces/metrics. Enable with Helm
 `opentelemetry.operator.enabled=true` and point
 `opentelemetry.collector.uri=<collector-endpoint>` at the collector. Useful for
-tying KEDA decisions to downstream scaling latency. On 2.21.0 OTel metrics crash
-the operator about daily (kedacore/keda#8282, unfixed) — see
+tying KEDA decisions to downstream scaling latency. On 2.21.0 and 2.21.1 OTel metrics crash
+the operator about daily (kedacore/keda#8282; fixed on main, not in a 2.21 patch,
+so it ships with 2.22) — see
 `troubleshooting.md` § Operator CrashLoopBackOff.
 
 ### Probing the external metrics API
