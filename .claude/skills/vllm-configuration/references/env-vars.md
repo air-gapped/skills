@@ -1,8 +1,8 @@
 # vLLM environment variables — full catalog
 
-Load when the operator needs to look up a specific env var or survey what's configurable. Source of truth is `vllm/envs.py` (verify against the installed version — this table reflects **v0.18–v0.34**, re-diffed against `envs.py` at tag `v0.34.0`). Model- and hardware-specific kernel knobs are outside this catalog; removals are in §Removed and renamed.
+Load when the operator needs to look up a specific env var or survey what's configurable. Source of truth is `vllm/envs.py` (verify against the installed version — this table reflects **v0.18–v0.35**, re-diffed against `envs.py` at tag `v0.35.0`). Model- and hardware-specific kernel knobs are outside this catalog; removals are in §Removed and renamed.
 
-**Every vLLM minor adds and deletes env vars** (v0.34.0: 2 removed, 17 added).
+**Every vLLM minor adds and deletes env vars** (v0.35.0: 2 removed, 11 added).
 Check a name against the installed `vllm/envs.py` before writing it into a manifest.
 
 The docs page at https://docs.vllm.ai/en/stable/configuration/env_vars/ is literally generated from `vllm/envs.py` via an `--8<--` include, so both are the same list.
@@ -15,7 +15,7 @@ only spelling every one of them accepts.
 | Parser | `=true` does | Catalogued vars |
 |---|---|---|
 | `== "1"` | **silently nothing** | `VLLM_NO_USAGE_STATS`, `VLLM_DO_NOT_TRACK`, `DO_NOT_TRACK`, `VLLM_SKIP_P2P_CHECK`, `VLLM_USE_AOT_COMPILE`, `VLLM_USE_MEGA_AOT_ARTIFACT` |
-| `bool(int(...))` | raises `ValueError: invalid literal for int()` when read | `VLLM_SERVER_DEV_MODE`, `VLLM_CONFIGURE_LOGGING`, `VLLM_ALLOW_INSECURE_SERIALIZATION`, `VLLM_DISABLE_COMPILE_CACHE`, `VLLM_USE_RUST_FRONTEND`, `VLLM_USE_RUST_BENCH`, `VLLM_USE_DEEP_GEMM`, `VLLM_USE_DEEP_GEMM_E8M0`, `VLLM_ALLREDUCE_USE_FLASHINFER` |
+| `bool(int(...))` | raises `ValueError: invalid literal for int()` when read | `VLLM_SERVER_DEV_MODE`, `VLLM_CONFIGURE_LOGGING`, `VLLM_ALLOW_INSECURE_SERIALIZATION`, `VLLM_DISABLE_COMPILE_CACHE`, `VLLM_USE_RUST_FRONTEND`, `VLLM_USE_RUST_BENCH`, `VLLM_USE_DEEP_GEMM`, `VLLM_USE_DEEP_GEMM_E8M0`, `VLLM_ALLREDUCE_USE_FLASHINFER`, `VLLM_STRICT_QUANT_SCHEME` |
 | `in ("1", "true")` | works | `VLLM_USE_MODELSCOPE`, `VLLM_ALLOW_LONG_MAX_MODEL_LEN`, `VLLM_ALLOW_RUNTIME_LORA_UPDATING` |
 
 `VLLM_NO_USAGE_STATS=true` leaves telemetry **on**.
@@ -49,6 +49,7 @@ only spelling every one of them accepts.
 | `VLLM_PORT` | unset (auto) | **Internal** base port; each worker takes an incremented port | Port conflicts / firewall rules |
 | `VLLM_ENGINE_READY_TIMEOUT_S` | `600` | Max time to wait for engine startup | Large models (70B+) on slow storage |
 | `VLLM_HTTP_TIMEOUT_KEEP_ALIVE` | `5` (s) | API server keep-alive | Tuning |
+| `VLLM_PP_TRANSPORT` | `auto` | v0.35.0+: how a pipeline stage sends activations onward: `auto`, `nccl` or `copy_engine`. `auto` uses copy engines (CUDA over NVLink, one node or one multi-node NVLink domain with an IMEX channel) when every rank can, else NCCL; ROCm stays on NCCL. `copy_engine` fails startup where the GPUs are not directly connected | PP over NVLink: leave `auto`; pin `nccl` to compare or to opt out |
 | `VLLM_WORKER_MULTIPROC_METHOD` | `fork` as a library; the `vllm` CLI sets `spawn` when unset | `fork` or `spawn` | Forcing `fork` under `vllm serve`, or `spawn` when embedding vLLM |
 
 **Critical:** `VLLM_HOST_IP` / `VLLM_PORT` are **not** the API server host/port. Use `--host` / `--port` on the CLI for the OpenAI-compat server.
@@ -86,7 +87,7 @@ live:
 
 `VLLM_ENGINE_ITERATION_TIMEOUT_S` is gone too — see §Removed and renamed.
 
-## Removed and renamed (v0.29 – v0.34)
+## Removed and renamed (v0.29 – v0.35)
 
 Delete these from manifests on upgrade. A removed env var is read by nothing; the
 only trace is a startup warning `Unknown vLLM environment variable detected: <NAME>`
@@ -107,7 +108,11 @@ only trace is a startup warning `Unknown vLLM environment variable detected: <NA
 | `VLLM_ROCM_AITER_MLA_DCP_VERIFY`, `VLLM_ROCM_AITER_MEGA_MOE_FUSE_SHARED_EXPERTS` | removed v0.33.0 (#61628, #61345) | nothing |
 | `VLLM_USE_V2_MODEL_RUNNER` | removed v0.34.0 (#63373): Model Runner V1 is gone, V2 is the only runner | unset it — `=1` only warns; any other value raises `ValueError` at startup |
 | `VLLM_MARLIN_INPUT_DTYPE` | removed v0.34.0 (#65542), fails startup | Marlin no longer takes INT8/FP8 activations: `--quantization humming` plus `VLLM_HUMMING_INPUT_QUANT_CONFIG='{"dtype":"int8"}'` |
-| `python -m vllm.entrypoints.grpc_server` | deprecated v0.30.0 (#56746), `DeprecationWarning` | `vllm serve <model> --grpc` |
+| `python -m vllm.entrypoints.grpc_server` | deprecated v0.30.0 (#56746), `DeprecationWarning`; file removal announced for v0.37.0 (#66688) | `vllm serve <model> --grpc` |
+| `python -m vllm.entrypoints.openai.api_server`, `python -m vllm.entrypoints.openai.run_batch` | `DeprecationWarning`; removal announced for v0.37.0 (#66688) | `vllm serve <model>`, `vllm run_batch` |
+| `VLLM_XPU_FORCE_N_CONTIG_WEIGHT` | removed v0.35.0 (#67864) | nothing |
+| `VLLM_ENABLE_PREGRAD_PASSES` | removed v0.35.0 (#69572) | nothing |
+| `VLLM_OBJECT_STORAGE_SHM_BUFFER_NAME` | deprecated v0.35.0, removal announced for v0.36.0 | `--mm-shm-cache-buffer-name` (the config field defaults to a generated unique name) |
 
 Added in v0.29.0: `VLLM_ALLREDUCE_USE_FLASHINFER` (default on) — set `0` to opt
 out of FlashInfer all-reduce.
@@ -128,10 +133,14 @@ out of FlashInfer all-reduce.
 | Variable | Default | Purpose |
 |---|---|---|
 | `VLLM_API_KEY` | unset | Bearer token the server requires; equivalent to CLI `--api-key` |
-| `VLLM_SERVER_DEV_MODE` | `0` | Enables dev-only endpoints (`/server_info`, `/reset_prefix_cache`, sleep, RPC), none behind `--api-key`. **Never set in production.** |
+| `VLLM_SERVER_DEV_MODE` | `0` | Enables dev-only endpoints (`/server_info`, `/reset_prefix_cache`, sleep, RPC), none behind `--api-key`; from v0.35.0 it also turns `--enable-scale-out` on unless `--disable-scale-out` is passed. **Never set in production.** |
 | `VLLM_ALLOW_RUNTIME_LORA_UPDATING` | `0` | Allows runtime `load_lora_adapter` via admin endpoint |
 | `VLLM_CHAT_TEMPLATE_RENDER_TIMEOUT` | `30.0` (s) | v0.32.0+: chat-template render timeout (#50300 — template DoS fix); raise only for templates that legitimately render slowly |
 | `VLLM_MAX_MEDIA_REQUEST_DOWNLOAD_SIZE_MB` | `256` | v0.33.0+: total remote media bytes one request may download, retries included. Over budget → request rejected, error names the variable. `0` disables |
+| `VLLM_MAX_MEDIA_PREPROCESSING_BYTES` | `715827880` (~683 MiB) | v0.35.0+: estimated bytes one prompt may spend in the Python multimodal processors that check it (tensors produced plus scratch). `0` disables. Independent of the decode budget below; the Rust frontend accepts only `0` or less |
+| `VLLM_MAX_TOKENIZE_TOKENS` | unset → `max(max_model_len × 2, 131072)` | v0.35.0+: token cap for `/tokenize`, `/detokenize` and `/v1/messages/count_tokens`; `<= 0` disables; `--max-tokenize-tokens` wins |
+| `VLLM_MAX_STOP_TOKEN_IDS` | `128` | v0.35.0+: most `stop_token_ids` one request may carry; more is a validation error |
+| `VLLM_MAX_COMPLETION_PROMPTS` | `1024` | Most prompts one batched request may carry; from v0.35.0 it also bounds `/score`, `/rerank`, `/pooling`, `/classify` and batched chat |
 | `VLLM_MAX_MEDIA_REQUEST_DECODE_BYTES` | `715827880` (~683 MiB) | v0.33.0+: aggregate decoded image / video-frame / audio bytes per request (images charged 4 bytes per pixel). `0` disables. Raise both for legitimate many-image or long-video requests; they close GHSA-5r3c-5x4v-8gjh (HIGH, `>= 0.6.0, < 0.33.0`) |
 | `VLLM_USE_RUST_FRONTEND` | `0` | Serve the OpenAI-compat API from the `vllm-rs` binary instead of the Python API-server process(es) |
 | `VLLM_USE_RUST_BENCH` | `0` | Opt in to the Rust `vllm bench serve` client; Python remains the default |
@@ -139,13 +148,14 @@ out of FlashInfer all-reduce.
 | `VLLM_HTTP_MAX_REQUEST_BODY_SIZE` | `33554432` (32 MiB) | v0.33.0+, **Rust frontend only**: largest accepted request body in bytes; `0` removes the limit. The Python frontend enforces none |
 | `VLLM_CHAT_TEMPLATE_FUEL` | `500000` | v0.33.0+, **Rust frontend only**: instruction budget for a request-supplied chat template (`--trust-request-chat-template`); `0` disables. The server's own template is unlimited |
 
-**Rust frontend failure modes** — check all three before setting `VLLM_USE_RUST_FRONTEND=1`:
+**Rust frontend failure modes** — check each before setting `VLLM_USE_RUST_FRONTEND=1`:
 
 | Setup | Result |
 |---|---|
 | `VLLM_RUST_FRONTEND_PATH` set, neither `VLLM_USE_RUST_*` flag set | Warning; the path is ignored |
 | A flag set, path `auto`, image ships no `vllm-rs` next to the package | `FileNotFoundError` at startup ("Build with setuptools-rust or set the path explicitly") |
-| A frontend flag or YAML key `vllm-rs` does not implement, at a non-default value | Startup fails: `The following arguments are not implemented in Rust frontend yet`. At v0.34.0 that covers `log-config-file`, `middleware`, `uvicorn-log-level`, `otlp-traces-endpoint`, `collect-detailed-traces`, `enable-offline-docs`, `allowed-local-media-path`, `tokens-only`; `root-path` and `max-log-len` are implemented from v0.34.0 and were refused through v0.33.0. Older releases ignored some of them silently. Remove the key or stay on the Python frontend |
+| A frontend flag or YAML key `vllm-rs` does not implement, at a non-default value | Startup fails: `The following arguments are not implemented in Rust frontend yet`. At v0.35.0 that covers `middleware`, `otlp-traces-endpoint`, `collect-detailed-traces`, `allowed-local-media-path`, `allowed-media-domains`, `enable-prompt-embeds`, `reasoning-parser-plugin`, `tool-parser-plugin`, `max-tokenize-tokens`; `uvicorn-log-level` and `enable-offline-docs` only warn. Implemented from v0.34.0: `root-path`, `max-log-len`; from v0.35.0: `tokens-only`, `override-generation-config`, `default-mm-loras`, `hf-token`, `kv-sharing-fast-prefill`, `max-num-queued-reqs`, `max-num-queued-tokens`. Remove the key or stay on the Python frontend |
+| An env-only setting `vllm-rs` does not implement (v0.35.0+; through v0.34.0 these were ignored silently) | Startup fails naming the variable: `VLLM_USE_MODELSCOPE=true` (pattern C needs the Python frontend), `VLLM_MAX_TOKENIZE_TOKENS`, `VLLM_LORA_RESOLVER_CACHE_DIR`, `VLLM_LORA_RESOLVER_HF_REPO_LIST`, `VLLM_MAX_IMAGE_PIXELS`, `VLLM_MAX_AUDIO_DECODE_DURATION_S`, `VLLM_MAX_AUDIO_DECODE_BYTES`, `VLLM_MAX_MEDIA_PREPROCESSING_BYTES` above 0, `VLLM_MEDIA_FETCH_MAX_RETRIES` above 1, `VLLM_MEDIA_URL_ALLOW_REDIRECTS=0`, a non-default `VLLM_VIDEO_LOADER_BACKEND` or `VLLM_MEDIA_CONNECTOR`. Unset it or stay on the Python frontend |
 
 ## Hugging Face integration (inherited)
 
@@ -205,15 +215,17 @@ Belt-and-braces: set **both** `VLLM_NO_USAGE_STATS=1` and `VLLM_DO_NOT_TRACK=1` 
 | `VLLM_USE_MEGA_AOT_ARTIFACT` | **on** (see below) | Single-file precompiled bundle |
 | `VLLM_TRITON_USE_TD` | unset (auto) | Tri-state override for the Triton tensor-descriptor path — unset lets the backend auto-select (currently XPU only), `1` forces on, `0` off. Renamed from `VLLM_TRITON_ATTN_USE_TD`, which is now warn-and-ignore ([PR #42436](https://github.com/vllm-project/vllm/pull/42436)) |
 | `VLLM_TARGET_DEVICE` | `cuda` | `cuda` / `cpu` / `tpu` / `xpu` / `rocm` |
-| `VLLM_MAIN_CUDA_VERSION` | `13.0` | CUDA version of precompiled wheels (bumped from 12.9 to 13.0 in 2026 wheels; follows PyTorch, overridable) |
+| `VLLM_MAIN_CUDA_VERSION` | `13.2` | CUDA version of precompiled wheels (13.2 from v0.35.0; 13.0 at v0.33.0 – v0.34.0, 12.9 before; follows PyTorch, overridable) |
+| `VLLM_STRICT_QUANT_SCHEME` | `0` | v0.35.0+: `1` fails startup instead of warning when a kernel would run a different activation quantization than the checkpoint requests (e.g. Marlin running FP8 W8A8 layers as W8A16) |
 | `VLLM_USE_DEEP_GEMM` | `1` on Hopper+ | Enable DeepGEMM FP8 kernel path. See `vllm-nvidia-hardware` → `gemm-backends.md` |
 | `VLLM_USE_DEEP_GEMM_E8M0` | `1` | Pack FP8 scales as E8M0 (Hopper FP8 E4M3 only — faster, tiny accuracy cost); set `0` to opt out |
 | `DG_JIT_CACHE_DIR` | `~/.cache/deep_gemm` | DeepGEMM JIT kernel cache. **Mount as PVC** — avoids per-pod warm-up tax (200-800 ms/shape) |
 
 **The two AOT vars are opt-*out* on any current image.** Their defaults are
-computed: `VLLM_USE_AOT_COMPILE` is on when torch ≥ 2.10 **and** the compile cache
-is enabled; `VLLM_USE_MEGA_AOT_ARTIFACT` is on when torch ≥ 2.12 **and** AOT compile
-is on. vLLM pins `torch==2.13.0` from v0.27.0 and `torch==2.14.0` at v0.33.0 and v0.34.0, so
+computed: `VLLM_USE_AOT_COMPILE` is on when the compile cache is enabled;
+`VLLM_USE_MEGA_AOT_ARTIFACT` is on when AOT compile is on. Through v0.34.0 each also
+needed torch ≥ 2.10 / ≥ 2.12; v0.35.0 dropped those gates, and vLLM pins
+`torch==2.13.0` from v0.27.0 and `torch==2.14.0` at v0.33.0 – v0.35.0, so
 both hold out of the box — set them to `0` to disable. `VLLM_DISABLE_COMPILE_CACHE=1`
 also turns AOT compile off, and the mega-artifact with it. Triton has no direct pin
 to grep for; it arrives through torch.

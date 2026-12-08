@@ -10,7 +10,7 @@ Load when the deployment can't reach `huggingface.co` directly. Covers the three
 - [Disabling every phone-home](#disabling-every-phone-home)
 - [Benchmark datasets offline](#benchmark-datasets-offline)
 - [Common failure modes](#common-failure-modes)
-- [Mirror dependency floors (v0.27 – v0.34)](#mirror-dependency-floors-v027--v034)
+- [Mirror dependency floors (v0.27 – v0.35)](#mirror-dependency-floors-v027--v035)
 - [Container image considerations](#container-image-considerations)
 - [References](#references)
 
@@ -188,25 +188,29 @@ Usage stats opt-out wasn't applied. Set `VLLM_NO_USAGE_STATS=1` or the alternati
 - Token expired (refresh on https://huggingface.co/settings/tokens)
 - Offline mode is caching the failure — clear `$HF_HOME/hub/.locks`
 
-## Mirror dependency floors (v0.27 – v0.34)
+## Mirror dependency floors (v0.27 – v0.35)
 
 Stage these in the mirror before the image bump, not after. Read every range
 from `requirements/common.txt` at the target tag — release-note "bumps" (#51668
 → 5.15.0, #53905 → 5.16.1) touch only the CI pins in `requirements/test/*`.
 
-| Dependency | v0.34.0 | Earlier |
+| Dependency | v0.35.0 | Earlier |
 |---|---|---|
 | Python | `>= 3.11, < 3.15` (from v0.32.0, #60402) — drop 3.10 wheels; a 3.10 base image cannot install it | 3.10 allowed through v0.31.0 |
-| `transformers` | `>= 5.16.1, < 5.23.0` (#64529) | `>= 5.16.1, < 5.21.0` v0.33.0 (#61983); `>= 5.16.1, < 5.20.0` v0.32.0 (#57387, #59762); `>= 5.10.4, < 5.18.0` v0.31.0 (upper bound new, #59614); `>= 5.10.4` v0.29–v0.30; `>= 5.5.3` v0.27–v0.28 |
-| `tokenizers` | `>= 0.23.3` (#64779) | `>= 0.23.2` v0.32.0–v0.33.0 (#59796); `>= 0.21.1` v0.31.0 |
-| `huggingface_hub` | `>= 2.0.0` (#64779); 2.x depends on `httpx2 >= 2.0.0, < 3` where 1.x used `httpx` — stage it | `>= 1.31.0` v0.30.0–v0.33.0 (#56460); `>= 1.28.0` v0.29.0 (#52797) |
-| `mistral_common[image]` | `>= 1.13.0` (#64169) | `>= 1.11.6` v0.33.0 |
+| `transformers` | `>= 5.16.1, < 5.26.0` (#71120) | `>= 5.16.1, < 5.23.0` v0.34.0 (#64529); `>= 5.16.1, < 5.21.0` v0.33.0 (#61983); `>= 5.16.1, < 5.20.0` v0.32.0 (#57387, #59762); `>= 5.10.4, < 5.18.0` v0.31.0 (upper bound new, #59614); `>= 5.10.4` v0.29–v0.30; `>= 5.5.3` v0.27–v0.28 |
+| `tokenizers` | `>= 0.23.3` (#64779, since v0.34.0) | `>= 0.23.2` v0.32.0–v0.33.0 (#59796); `>= 0.21.1` v0.31.0 |
+| `huggingface_hub` | `>= 2.0.0` (#64779, since v0.34.0); 2.x depends on `httpx2 >= 2.0.0, < 3` where 1.x used `httpx` — stage it | `>= 1.31.0` v0.30.0–v0.33.0 (#56460); `>= 1.28.0` v0.29.0 (#52797) |
+| `mistral_common[image]` | `>= 1.13.0` (#64169, since v0.34.0) | `>= 1.11.6` v0.33.0 |
 | `certifi` | `>= 2026.10.19` (#62868) | unpinned |
 | `pillow` / `aiohttp` / `multidict` / `mcp` | `>= 13.0.0` / `>= 3.14.4` / `>= 6.9.1` / `>= 2.2.0, < 3.0.0` (#62835) | `>= 12.3.0` / `>= 3.14.3` / unpinned / `>= 2.0.0, < 3.0.0` v0.32.0 |
-| `torch` / `torchvision` (CUDA) | `== 2.14.0` / `== 0.29.0` (unchanged from v0.33.0, #52183) | `== 2.13.0` / `== 0.28.0` v0.27–v0.32 |
-| FlashInfer / NIXL | `flashinfer-python == 0.7.3` / `nixl == 1.5.2`; the NIXL connector needs NIXL 1.5+ (#61032) | `0.7.2.post1` / `1.5.0` v0.33.0; v0.29.0 floors 0.6.18 (#54313) / 1.3.2 (#51777) |
-| CUDA variant | CUDA 13.0 wheels and images only (#62575); no `-cu129` wheel or image tag | cu129 variants through v0.32.0 |
-| Runtime image | Ubuntu 24.04 (#51058, from v0.28.0) | — |
+| `torch` / `torchvision` / `torchaudio` / `torchcodec` (CUDA) | `== 2.14.0` / `== 0.29.2` / `== 2.11.1` / `>= 0.16` | torch `== 2.14.0` since v0.33.0 (#52183), torchvision `== 0.29.0` v0.33–v0.34, torchaudio `== 2.11.0`, torchcodec `>= 0.14`; `== 2.13.0` / `== 0.28.0` v0.27–v0.32 |
+| `xgrammar` / `compressed-tensors` | `== 0.2.9` / `== 0.20.1` (#66691, #61666) | `== 0.2.8` / `== 0.17.0` v0.34.0 |
+| `PyNvVideoCodec` (CUDA) | `>= 2.2.4` (#68991) | `== 2.0.4` v0.34.0 |
+| `lm-format-enforcer` | dropped with its structured-output backend (#69564) | `== 0.11.3` v0.34.0 |
+| KV connector extras (`requirements/kv_connectors.txt`) | `lmcache == 0.5.7.post1`, `mooncake-transfer-engine == 0.3.14` | `lmcache >= 0.5.6`, `mooncake-transfer-engine >= 0.3.14` v0.34.0 |
+| FlashInfer / NIXL | `flashinfer-python == 0.7.6.post1` with `nvidia-cudnn-frontend >= 1.33.0` / `nixl == 1.5.2`; the NIXL connector needs NIXL 1.5+ (#61032) | `0.7.3` (cudnn `>= 1.31.0`) v0.34.0; `0.7.2.post1` / `1.5.0` v0.33.0; v0.29.0 floors 0.6.18 (#54313) / 1.3.2 (#51777) |
+| CUDA variant | CUDA 13.2 wheels and images only (default image CUDA 13.2.1, #55387); no `-cu129` wheel or image tag (#62575) | CUDA 13.0 v0.33.0 – v0.34.0; cu129 variants through v0.32.0 |
+| Runtime image | Ubuntu 24.04 (#51058, from v0.28.0); Python 3.14 (#68457) | Python 3.12 through v0.34.0 |
 
 - **The `transformers` upper bound is the trap:** a mirror holding only the
   newest release no longer satisfies the engine.

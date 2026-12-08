@@ -6,7 +6,7 @@ Work-not-done log from skill-improver passes. Open = attempted but not applicabl
 
 - Trim generic implicit triggers (`audit model X`, `deploy-memo`) from `when_to_use` — Dim 1, SKILL.md frontmatter (L7). Not applied: removing these risks under-triggering on the implicit per-model deploy-recipe contexts they were added for. Validating the trade-off needs trigger-mode measurement (60/40 split, 3 runs/query, blinded test scores), which has not been run. A 35-query eval set with sibling-skill negatives is in `references/trigger-evals.json` (written 2026-11-10, unmeasured).
 - Shrink or delete the per-parser table — `references/env-vars.md` §Boolean values, and the boolean-word check in `scripts/check-config.sh`.
-  Blocker: upstream issue #66493 is open and neither candidate fix (#66536, #66543) is merged; neither is in v0.34.0. When a release carries one parser for all boolean vars, re-read `vllm/envs.py` at that tag and keep only what still differs.
+  Blocker: upstream issue #66493 is open and neither candidate fix (#66536, #66543) is merged; neither is in v0.35.0. When a release carries one parser for all boolean vars, re-read `vllm/envs.py` at that tag and keep only what still differs.
 
 ## Resolved this pass (2026-12-07)
 

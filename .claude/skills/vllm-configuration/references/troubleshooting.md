@@ -110,7 +110,7 @@ Verify three things:
 ### Chat template behaviour unexpected
 
 - Check `chat_template.jinja` file in the model dir
-- Render a request without generating: `POST /v1/chat/completions/render` with the chat body (v0.30.0+ needs `--enable-scale-out`); or read the raw `tokenizer_config.json`
+- Render a request without generating: `POST /v1/chat/completions/render` with the chat body (v0.30.0+ needs `--enable-scale-out`, which `VLLM_SERVER_DEV_MODE=1` turns on from v0.35.0); or read the raw `tokenizer_config.json`
 - To override: `--chat-template /path/to/template.jinja`
 
 ### `--reasoning-parser` / `--tool-call-parser` not firing

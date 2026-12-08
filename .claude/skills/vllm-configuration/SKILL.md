@@ -70,8 +70,8 @@ Full catalog in `references/env-vars.md`. The ones that matter most in productio
 - `VLLM_USE_MODELSCOPE=true` — route model downloads to ModelScope. A LoRA adapter given as a repo id follows it from v0.15.0; below v0.15.0 it still fetches from HuggingFace — download the adapter and pass `--lora-modules name=/local/path`.
 - `HF_TOKEN` — **still required offline for gated repos** (meta-llama/*, google/gemma*). vLLM validates access through the hub config layer before weight loading even when weights are local (issue #9255).
 
-**Upgrades (v0.28.0 – v0.34.0):**
-- Stage the new dependency floors in the mirror **before** the image bump; take each range from `requirements/common.txt` at the target tag, never from release-note "bumps". Per-version table: `references/air-gapped.md` §Mirror dependency floors. Traps at v0.34.0: `transformers` has an upper bound (`< 5.23.0`), so a mirror holding only the newest release fails; `huggingface_hub >= 2.0.0` pulls `httpx2`, not `httpx`; wheels and images are CUDA 13.0 only (`-cu129` tags stop at v0.32.0).
+**Upgrades (v0.28.0 – v0.35.0):**
+- Stage the new dependency floors in the mirror **before** the image bump; take each range from `requirements/common.txt` at the target tag, never from release-note "bumps". Per-version table: `references/air-gapped.md` §Mirror dependency floors. Traps at v0.35.0: `transformers` has an upper bound (`< 5.26.0`), so a mirror holding only the newest release fails; `huggingface_hub >= 2.0.0` pulls `httpx2`, not `httpx`; wheels and images are CUDA 13.2 only (`-cu129` tags stop at v0.32.0); images run Python 3.14, so a mounted Python 3.12 site-packages or compiled extension breaks.
 - Delete removed env vars from manifests — the feature they controlled is simply off, and the only trace is a startup warning `Unknown vLLM environment variable detected: <NAME>` (v0.17.0+). Add `--fail-on-environ-validation` in CI or a canary to make any unknown `VLLM_*` name fatal. Exception from v0.34.0: `VLLM_MARLIN_INPUT_DTYPE` (any value) and `VLLM_USE_V2_MODEL_RUNNER` (any value but `1`) abort startup with a `ValueError`. Table with replacements: `references/env-vars.md` §Removed and renamed.
 
 **Telemetry (disable in air-gap):**
@@ -81,7 +81,7 @@ Full catalog in `references/env-vars.md`. The ones that matter most in productio
 - `VLLM_HOST_IP` — **internal inter-worker bind IP for distributed (TP/PP/DP) init**. NOT the API server host. Use `--host` on the CLI for the API server.
 - `VLLM_PORT` — internal base port for distributed; auto-increments for each worker. NOT the API server port. Use `--port`.
 
-**Server auth — `VLLM_API_KEY` (= `--api-key`) is not an authentication boundary.** It gates only `/v1`, `/v2`, `/inference` and `/cohere` (`/invocations` stays open), and below v0.22.0 a crafted `Host:` header bypasses it. Run v0.22.0+, put an authenticating proxy that validates `Host:` in front, and treat the key as client wiring. Advisories (including a pre-auth RCE for video models below v0.14.1), floors and how to read an unbounded affected range: `references/security.md`.
+**Server auth — `VLLM_API_KEY` (= `--api-key`) is not an authentication boundary.** It gates only `/v1`, `/v2`, `/inference` and `/cohere` (`/invocations` stays open), and below v0.22.0 a crafted `Host:` header bypasses it; below v0.35.0 a `--root-path` that is not a whole-segment prefix of a guarded route (`--root-path /v` against `/v1/…`) skips it too. Run v0.35.0+, put an authenticating proxy that validates `Host:` in front, and treat the key as client wiring. Advisories (including a pre-auth RCE for video models below v0.14.1), floors and how to read an unbounded affected range: `references/security.md`.
 
 **CORS defaults to no origins from v0.32.0** (#61009; was `*`). Browser clients
 fail until `--allowed-origins '["https://app.example.com"]'` is set. Do not
@@ -93,7 +93,7 @@ restore `["*"]` to make them work.
 
 **Logging:**
 - `VLLM_LOGGING_LEVEL=DEBUG|INFO|WARNING|ERROR`, `VLLM_LOGGING_PREFIX="rank0: "`, `VLLM_CONFIGURE_LOGGING=0` (let the host app own config).
-- v0.31.0+: the env vars only seed `LoggingConfig` defaults. `--log-level` and `--logging-config '{"formatter": "json"}'` override them; `--log-config-file` is deprecated but still accepted with a warning at v0.34.0 → `--logging-config.pylogging_config_file`.
+- v0.31.0+: the env vars only seed `LoggingConfig` defaults. `--log-level` and `--logging-config '{"formatter": "json"}'` override them; `--log-config-file` was removed in v0.35.0 (argparse rejects it) → `--logging-config.pylogging_config_file` (default `VLLM_LOGGING_CONFIG_PATH`).
 
 ## Air-gapped operation
 

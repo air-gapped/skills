@@ -83,6 +83,9 @@ ray-workers-use-nsight: false
 # max-num-seqs:                    # omit → usage-context default (see note)
 max-num-scheduled-tokens: null      # ≤ max-num-batched-tokens; spec-dec appends beyond it
 max-num-active-seqs: null           # v0.31.0+; ≤ max-num-seqs; caps RUNNING admission without shrinking CUDA-graph capacity
+max-num-queued-reqs: null           # in-flight (waiting + running) requests across all DP ranks; over the cap → HTTP 503. null = unbounded
+max-num-queued-tokens: null         # prompt tokens in prefill across all DP ranks; over the cap → HTTP 503
+async-scheduling-depth: 2           # v0.35.0+; ≥ 2; steps in flight under async scheduling, raise for low-batch decode across nodes with spec-dec
 long-prefill-token-threshold: 0     # 0 disables the long-prompt cap
 # enable-chunked-prefill:          # omit → auto-enabled where the model supports it
 scheduler-reserve-full-isl: true    # admit only if the full ISL fits in KV — anti-thrash
@@ -138,7 +141,7 @@ logging-config:
 log-level: INFO                     # shortcut; overrides logging-config.log_level
 ```
 
-`log-config-file` is deprecated — still accepted with a warning at v0.34.0; use `logging-config: {pylogging_config_file: /path.json}`.
+`log-config-file` was removed in v0.35.0 (#67679) — argparse rejects it; use `logging-config: {pylogging_config_file: /path.json}` (default from `VLLM_LOGGING_CONFIG_PATH`).
 
 Request logging is opt-**in**: `enable-log-requests: true`. `disable-log-requests`
 is rejected through v0.32.0; from v0.33.0 it parses again and means "off", the default.
@@ -235,7 +238,7 @@ tool-call-parser: llama3_json
 - **Start from an upstream recipe** (source tree, v0.28.0+): `python3 tools/recipes/recipe_json_to_vllm_config.py --model <repo-id> --hardware <key>` writes `config.yml` + `env.sh` from recipes.vllm.ai; then `source env.sh && vllm serve --config config.yml`. Needs only PyYAML. Air-gapped: download `https://recipes.vllm.ai/<repo-id>/hw/<key>.json` on a connected host and pass the file path as the argument.
 - **Precedence escape:** to override one YAML value at runtime, pass the corresponding CLI flag after `--config`: `vllm serve --config prod.yaml --max-num-seqs 1024`.
 
-## Keys that no longer exist (as of v0.34.0)
+## Keys that no longer exist (as of v0.35.0)
 
 A YAML key that vLLM no longer recognises is not ignored — argparse rejects it
 and the server refuses to start. Config dataclasses use `extra="forbid"`, so a
@@ -256,18 +259,20 @@ fails validation the same way.
 | `speculative-config.disable_by_batch_size`, `.speculative_model_quantization` | v0.17.0 / v0.8.3 | Drop the first; use `speculative-config.quantization` for the second. |
 | `kv-transfer-config.kv_buffer_size`, `.kv_rank`, `.kv_parallel_size`, `.kv_ip`; `ec-transfer-config.ec_rank`, `.ec_parallel_size` | v0.32.0 ([PR #59781](https://github.com/vllm-project/vllm/pull/59781)) | Delete them — old 1P1D connector fields; `kv_port` remains. |
 | `speculative-config.method: medusa` / `mlp_speculator` | v0.33.0 ([PR #61701](https://github.com/vllm-project/vllm/pull/61701)) | Another method (`eagle3`, `draft_model`, `ngram`, …) — see `vllm-speculative-decoding`. |
+| `log-config-file` | v0.35.0 ([PR #67679](https://github.com/vllm-project/vllm/pull/67679)) | `logging-config: {pylogging_config_file: …}` |
+| `mamba-cache-mode` | v0.35.0 ([PR #63830](https://github.com/vllm-project/vllm/pull/63830)) | Nothing — Mamba prefix caching follows `enable-prefix-caching`. |
+| `disable-cascade-attn` | v0.35.0 ([PR #68789](https://github.com/vllm-project/vllm/pull/68789)) | Nothing — it had no effect since cascade attention was removed. |
 | `speculative-config.method: custom_class` | v0.34.0 ([PR #63373](https://github.com/vllm-project/vllm/pull/63373), Model Runner V1 removal) | A plugin method registered with `register_speculative_method` — see `vllm-speculative-decoding`. |
 
-Still accepted at v0.34.0 but dead — delete on sight:
+Still accepted at v0.35.0 but dead — delete on sight:
 
 | Key | Status | Why |
 |---|---|---|
-| `mamba-cache-mode` | deprecated, warns, no effect (#60043); removal postponed (#64838) | Mamba prefix caching follows `enable-prefix-caching`. |
-| `ir-op-priority` | deprecated (#63371); the warning's "removed in v0.34.0" did not happen, still registered at v0.34.0 | vLLM IR is being removed. |
+| `ir-op-priority` | deprecated (#63371); the warning's "removed in v0.34.0" did not happen, still registered at v0.35.0 | vLLM IR is being removed. |
 
 ## Version notes
 
-- Section catalog above re-read key-by-key against tag `v0.34.0`
+- Section catalog above re-read key-by-key against tag `v0.35.0`
 - YAML config support: stable since v0.5.0
 - Nested dict-to-JSON conversion: enhanced in v0.11 to handle `compilation-config`, `speculative-config`, `kv-transfer-config` reliably
 - Boolean handling: pre-v0.10 was inconsistent; current parser requires explicit `true`/`false`
