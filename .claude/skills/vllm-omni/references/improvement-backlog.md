@@ -12,6 +12,17 @@ measurement nobody can run.
 
 - **Frontmatter `description` still advertises now-historical pitfall specifics** (Dim 1 / Dim 9, SKILL.md frontmatter `description`): the description ends with "release pitfalls (v0.19.0rc1 FLUX regression, GLM-Image transformers>=5.0, Qwen3-TTS enforce-eager)". These are no longer current *features* — but they remain valuable *trigger phrases* (an operator hitting the v0.19.0rc1 FLUX bug or searching "enforce-eager" should still match). Rewording risks lowering Trigger Precision (Dim 1=9) for a marginal Dim 9 gain; a taste trade-off rather than a clean win. Settle it with a `trigger`-mode run, not an `improve` iteration.
 
+## Resolved this pass (2026-12-07, improve)
+
+Blind 76 → 77; A/B comparator IMPROVED 3 of 3 (slight margin, medium confidence). Six iterations, all kept, zero discards: stopped by the iteration cap, ceiling not mapped.
+- Kept: `references/realtime-tts.md` table of contents.
+- Kept: v0.30/v0.32/v0.34 startup-break bullets moved to `references/upgrades.md` (version | change | symptom | fix).
+- Kept: deploy procedure with an exhaustive done condition (every output endpoint returns an artifact).
+- Kept: container launch (empty CUDA-image entrypoint, `--ipc=host` / memory-backed `/dev/shm`).
+- Kept: realtime contract table and PCM bullet collapsed to one bullet pointing at `realtime-tts.md`.
+- Kept: duplex material co-located in `realtime-tts.md`; constraint 4 names `qwen3_omni_duplex_mrv2.yaml`.
+- Post-loop: LTX bullet points to `models.md` for pipeline names; paper-claim row and the citation-policy sentence cut.
+
 ## Resolved this pass (2026-10-18, improve)
 
 Blind baseline 72 (snapshot of the omni freshen); self 72 → 79 over 5 iterations, cap reached, zero discards (stopped by cap, ceiling not mapped). Final blind score and A/B comparator are run by the operator.

@@ -2,6 +2,8 @@
 
 Load when serving Qwen3-Omni with `/v1/realtime`, serving Qwen3-TTS via `/v1/audio/speech`, or debugging audio output. Source: `vllm_omni/entrypoints/openai/realtime/connection.py`, `examples/online_serving/qwen3_omni/README.md`, `vllm_omni/entrypoints/openai/serving_speech.py`.
 
+**Contents:** Qwen3-Omni realtime (constraints · serve · wire contract · turn detection · client templates · gotchas · full-duplex sessions) · Qwen3-TTS via `/v1/audio/speech` (constraints · task types · serve · tokenizer rates · request shapes · voice upload · streaming · batch) · MiMo-Audio · Voxtral TTS · Stable-Audio-Open.
+
 ## Qwen3-Omni realtime (`/v1/realtime`)
 
 ### Hard constraints
@@ -12,7 +14,7 @@ Load when serving Qwen3-Omni with `/v1/realtime`, serving Qwen3-TTS via `/v1/aud
 
 3. **Audio is headerless PCM16 mono** at the rate in the table. Stereo, the wrong rate, 24-bit or WAV-with-header → garbage or silence.
 
-4. **Turn vs duplex.** Plain `/v1/realtime` on `qwen3_omni_moe.yaml` is turn mode. `?duplex=1` needs a duplex deployment (`qwen3_omni_duplex.yaml`, `session_mode: duplex`); against a turn deployment it returns `unsupported` and closes with 1008. On a duplex deployment plain `/v1/realtime` opens a duplex session.
+4. **Turn vs duplex.** Plain `/v1/realtime` on `qwen3_omni_moe.yaml` is turn mode. `?duplex=1` needs a duplex deployment (`qwen3_omni_duplex_mrv2.yaml`, `session_mode: duplex`; see Full-duplex sessions below); against a turn deployment it returns `unsupported` and closes with 1008. On a duplex deployment plain `/v1/realtime` opens a duplex session.
 
 ### Serve command
 
@@ -87,6 +89,14 @@ python examples/online_serving/qwen3_omni/openai_realtime_client.py \
 
 - **Over-generation on incomplete input**: if Thinker runs before input audio is fully committed, it may ramble past the intended end. Cap `max_output_tokens` (v0.32.0 `session.update` / `response.create`) or the stage's `max_tokens`.
 - **Voice**: no session voice field in turn mode. Ask in the prompt ("Reply with Ethan's voice: ..."); the talker voice defaults to Ethan (v0.32.0 and v0.34.0).
+
+### Full-duplex sessions
+
+- Engine-owned duplex framework (v0.30.0, #7413) for MiniCPM-o 4.5, PersonaPlex and Qwen3-Omni. On v0.34.0 the PersonaPlex profile is unavailable (it needs the removed Model Runner V1).
+- Connect to `/v1/realtime?duplex=1`; `/v1/duplex` is an alias. The server needs a duplex plugin and a deploy YAML with `session_mode: duplex`. The default `qwen3_omni_moe.yaml` is a turn deployment; on v0.34.0 use `qwen3_omni_duplex_mrv2.yaml` (`qwen3_omni_duplex.yaml` still resolves to V1 and fails at startup).
+- With `--api-server-count` > 1 a duplex connection is accepted only when the deployment sets `replica_policy: least_sessions`, and session resume is unsupported; otherwise the socket closes with 1008 `multi_api_duplex_unsupported` (v0.34.0).
+- Client contract since v0.30.0: `native_duplex` and the experimental client params are gone; send `auto_response` (the `full_duplex` alias was removed). Rewrite clients written against v0.26–v0.28.
+- Supports streaming audio in and out with cancel, barge-in, playback-aware session state and session resume. Wire contract: `docs/serving/realtime_duplex_api.md`.
 
 ## Qwen3-TTS via `/v1/audio/speech`
 

@@ -21,6 +21,7 @@ Citation anchors backing every claim in this skill. Use to verify — or to feed
 | vLLM ROCm wheel index for 0.30.0 (200; `vllm-0.30.0+rocm723-cp312-cp312-manylinux_2_39_x86_64.whl` only) | <https://wheels.vllm.ai/rocm/0.30.0/rocm723/> |
 | vLLM ROCm wheel index for 0.33.0 and 0.34.0 (`/rocm/0.33.0/rocm723/` and `/rocm/0.34.0/rocm723/` return 404; the version indexes list only `rocm72` / `rocm100`) | <https://wheels.vllm.ai/rocm/0.34.0/> |
 | vLLM ROCm wheel index for 0.32.0 (200; `vllm-0.32.0+rocm723-cp312-cp312-manylinux_2_39_x86_64.whl` only). vllm-omni v0.34.0 `docs/getting_started/installation/gpu/rocm.inc.md`: prebuilt ROCm instructions still install the 0.30.0 pair; the source build targets vLLM 0.34.0 built from its tag ("the older 0.32.0 ROCm wheel does not provide the 0.34 APIs"), ROCm runtime validation pending | <https://wheels.vllm.ai/rocm/0.32.0/rocm723/> |
+| CUDA container launch (v0.34.0): `docker/Dockerfile.cuda` sets `ENTRYPOINT []`; `docs/getting_started/installation/gpu/cuda.inc.md` runs `docker run … --ipc=host vllm/vllm-omni:<tag> vllm serve <model> --omni`; `shm_connector.py` sets `shm_directory = "/dev/shm"` | <https://github.com/vllm-project/vllm-omni/blob/v0.34.0/docs/getting_started/installation/gpu/cuda.inc.md> |
 
 ## Paper
 

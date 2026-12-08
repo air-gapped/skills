@@ -31,6 +31,16 @@ vllm-omni layers on upstream vLLM: upstream's own CLI hands `vllm serve <model> 
 
 Release-by-release history and channel evidence: `references/sources.md` §Releases.
 
+## Deploy or audit a deployment
+
+1. **Choose the server.** Output modality is non-text, or the model name ends `-Omni` / `-Image` / `-TTS` / `-Video` → vllm-omni. Otherwise use stock vLLM: omni adds overhead for features a text-only model never exercises.
+2. **Pin the pair** from the table above. Confirm with `uv pip show vllm vllm-omni`: both on the same minor. Bumping an existing deployment → apply `references/upgrades.md` first.
+3. **Check the model** in `references/models.md` (platform column for the target hardware). Multi-stage model → start from its shipped YAML in `vllm_omni/deploy/` and size each stage with `--stage-overrides` (`references/stage-config.md`).
+4. **Serve**, then wait for `GET /health` → `{"status":"healthy"}` and the model in `GET /v1/models`.
+5. **Smoke-test every output endpoint the model serves**, with the requests in `references/endpoints.md`: an image decodes from `data[0].b64_json`; `file out.wav` reports RIFF WAVE; an async video job reaches `completed` and `/content` returns MP4 bytes; a realtime turn returns `response.output_audio.delta` events.
+
+Done when the pair shares one minor, `/health` is healthy, and every endpoint from step 5 returned a non-empty artifact of the right type.
+
 ## Quick-answer router
 
 **Serving a specific endpoint** → `references/endpoints.md`
@@ -58,40 +68,21 @@ Release-by-release history and channel evidence: `references/sources.md` §Relea
   - Quantization: FP8 (Flux #1640), INT8 (Z-Image/Qwen-Image #1470) per-component via `ComponentQuantizationConfig`; **GGUF moved out of tree in v0.26.0** (#4769) to `vllm-project/vllm-gguf-plugin`
   - Ulysses / Ring sequence parallel, CFG-parallel merged-batch TP
 
-**Full-duplex realtime** — unified engine-owned duplex framework in v0.30.0 (#7413); MiniCPM-o 4.5, PersonaPlex, Qwen3-Omni (`qwen3_omni_duplex.yaml`)
-  - `/v1/realtime?duplex=1`; `/v1/duplex` is an alias of it. Needs a duplex plugin and a deploy YAML with `session_mode: duplex` — the default `qwen3_omni_moe.yaml` is a turn deployment; on v0.34.0 use `qwen3_omni_duplex_mrv2.yaml` (`qwen3_omni_duplex.yaml` still resolves to V1)
-  - With `--api-server-count` > 1 a duplex connection is accepted only when the deployment sets `replica_policy: least_sessions` and session resume is unsupported; otherwise the socket closes with 1008 `multi_api_duplex_unsupported` (v0.34.0)
-  - **v0.30.0 client contract break:** `native_duplex` and the experimental client params are gone; use `auto_response` (the `full_duplex` alias was removed). Update clients written against v0.26–v0.28
-  - Streaming audio in/out with cancel, barge-in, playback-aware session state, session resume. `docs/serving/realtime_duplex_api.md` is the wire contract
+**Upgrading to a newer omni minor** → `references/upgrades.md` (per-version removals that fail at startup)
 
 **Qwen3-Omni realtime + Qwen3-TTS** → `references/realtime-tts.md`
   - Turn-mode wire contract per version: v0.32.0 and v0.34.0 take PCM16 mono 24 kHz and need `response.create`; v0.30.0 takes 16 kHz and emits `transcription.*`
   - Qwen3-TTS CustomVoice / VoiceDesign / Base modes, 12 Hz / 25 Hz tokenizers
+  - Full-duplex sessions (`/v1/realtime?duplex=1`, `/v1/duplex`): deploy YAML, multi-API-server limit, client contract
   - Voice-upload surface (`name` + `consent` + audio ≤10 MB or a speaker embedding; persisted under `SPEAKER_SAMPLES_DIR`)
 
 ## The top operator mistakes this skill exists to prevent
 
 - **`async_chunk` and realtime**. Default `qwen3_omni_moe.yaml` ships `async_chunk: true` and serves `/v1/realtime`; do not turn it off for realtime. `--no-async-chunk` / `--async-chunk` override the YAML.
 
-- **Realtime client written for another server version**. v0.32.0 rewrote turn-mode `/v1/realtime` on the OpenAI Realtime GA event set (#8339); v0.34.0 keeps that contract. A client that worked on v0.30.0 hangs on v0.32.0 and later, and the reverse writes silence:
+- **Realtime client written for another server version.** v0.32.0 and v0.34.0 turn mode takes headerless PCM16 mono **24 kHz** and replies only after `input_audio_buffer.commit` **plus `response.create`**; v0.30.0 takes 16 kHz and replies on commit. A v0.30.0 client hangs on v0.32.0+, and the reverse writes silence. Stereo, the wrong rate, 24-bit or WAV-with-header input gives garbage or silence. Event-by-event table, server VAD and client templates: `references/realtime-tts.md`.
 
-  | | v0.30.0 | v0.32.0 and v0.34.0 |
-  |---|---|---|
-  | Input | PCM16 mono 16 kHz | PCM16 mono **24 kHz** |
-  | Start a reply | `input_audio_buffer.commit` | `input_audio_buffer.commit`, then **`response.create`** |
-  | Audio event | `response.output_audio.delta`, base64 in `audio` | `response.output_audio.delta`, base64 in **`delta`** |
-  | Transcript | `transcription.delta` / `.done` | `response.output_audio_transcript.delta` / `.done` |
-  | Turn end | `response.output_audio.done` | `response.done` |
-
-  Server VAD, tools and limits: `references/realtime-tts.md`.
-
-- **v0.30.0 config removals that fail at load.** `diffusion_batch_size` is gone — use `max_num_seqs` (#6484). Unknown diffusion config fields now raise with the field name and stage id instead of being silently dropped (#5172) — a stale or misspelled key that used to be ignored now stops the server. First-party Dynin-Omni and dots.tts support was removed (#7655).
-
-- **v0.34.0 removes Model Runner V1 (#10365).** Any stage that resolves to `model_runner: v1` — a custom YAML, a platform override, or a shipped profile — fails at startup; there is no fallback. Unavailable profiles: `qwen3_omni_duplex.yaml` (use `qwen3_omni_duplex_mrv2.yaml`), PersonaPlex, VibeVoice, LFM3-Omni, Fish Audio Drama 3 and the MUSA overrides of Qwen3-TTS and Qwen3-Omni. Drop `model_runner: v1` and `--shm-threshold-bytes` (CLI option removed, #9992). JoyAI-Image-Edit and Kokoro-82M are gone from the registry (#10393).
-
-- **v0.32.0 changes that fail at startup.** An LLM stage's `engine_output_type` must be exactly `text`, `image`, `audio`, `latent` or `token_ids`, joined by `+` or `,` (#7843); a legacy alias, case variant or padded value raises `Unknown modality` when the output processor initialises. First-party HiDream-I1-Full (`HiDreamImagePipeline`) is gone from the registry (#9065). Python 3.10 is no longer accepted.
-
-- **PCM format on `/v1/realtime`**. Send headerless **16-bit PCM mono** at the rate the server version expects (24 kHz on v0.32.0 and v0.34.0, 16 kHz through v0.30.0); output is 24 kHz PCM16. Stereo, the wrong rate, 24-bit, or WAV-with-header inputs produce garbage or silence. Client templates: v0.32.0+ `examples/online_serving/realtime_web` (`--profile qwen3-turn`); through v0.30.0 `examples/online_serving/qwen3_omni/openai_realtime_client.py` (removed at v0.32.0). Turn mode also accepts `semantic_vad` on v0.34.0.
+- **Upgrading omni across minors.** Removed config keys, runners and registry entries stop the server at startup; nothing is silently ignored. Before a bump, apply every row of `references/upgrades.md` between the installed and the target version. On v0.34.0 any stage that resolves to `model_runner: v1` fails with no fallback.
 
 - **Prefix caching on a stage that emits latents**. `enable_prefix_caching` is a flat per-stage key in the deploy YAML. v0.34.0 enables it by default only on the Qwen3-Omni Thinker and the MiniCPM-o 4.5 turn profile on CUDA (#9203). Keep it `false` on every other latent-emitting stage, on the MRv2, duplex, ROCm, NPU and XPU profiles, and on a stage that uses LMCache offload. On v0.32.0 and older set it `false` on every latent stage; the shipped YAML did.
 
@@ -99,9 +90,7 @@ Release-by-release history and channel evidence: `references/sources.md` §Relea
 
 - **Orphan processes after a Wan2.2 crash** (#2768). Killing one worker leaves sibling stage processes alive. Launch in a process group and `kill -- -<PGID>` on failure, or run under `systemd` with `KillMode=control-group`. PR #3214 (v0.22.0+) makes the inline diffusion engine propagate worker death so the server exits; killing the serve process itself was the reporter's last, unfixed case, so keep the process-group launch.
 
-- **LTX registry names and GGUF.** `LTX2Pipeline` is the single one-stage entry for LTX-2 and LTX-2.3, T2V and I2V (checkpoint metadata picks the version, `image=` picks I2V); `LTX2ImageToVideoPipeline`, `LTX23Pipeline` and `LTX23ImageToVideoPipeline` no longer resolve. Supported names on v0.32.0 and v0.34.0: `LTX2TwoStagePipeline`, `LTX2DistilledOneStagePipeline`, `LTX2DistilledTwoStagePipeline`, `LTX2TextToAudioPipeline` (`LTX2DistilledPipeline` is still registered); distilled rows cover LTX-2.3 and LTX-2.5 only (`rootonchair/LTX-2-19b-distilled` was removed, #9065). The official guidance recipe runs up to four transformer passes per denoise step. A GGUF DiT deployment needs `vllm-project/vllm-gguf-plugin`; the in-core path is gone.
-
-- **Assuming vllm-omni serves text-only models**. If the model has no multimodal output, use stock vLLM — vllm-omni adds overhead for features a text-only model won't exercise, and the community skill explicitly recommends against it. The decision rule: output modality is non-text OR the model name ends `-Omni`/`-Image`/`-TTS`/`-Video` → vllm-omni; otherwise stock vLLM.
+- **LTX registry names and GGUF.** `LTX2Pipeline` is the single one-stage entry for LTX-2 and LTX-2.3, T2V and I2V (checkpoint metadata picks the version, `image=` picks I2V); `LTX2ImageToVideoPipeline`, `LTX23Pipeline` and `LTX23ImageToVideoPipeline` no longer resolve. Take every other LTX pipeline name and checkpoint from `references/models.md`. The official guidance recipe runs up to four transformer passes per denoise step. A GGUF DiT deployment needs `vllm-project/vllm-gguf-plugin`; the in-core path is gone.
 
 ## Operator cheat sheet
 
@@ -123,6 +112,18 @@ uv pip install vllm-omni==0.30.0
 ```
 
 Resulting CUDA stack (vLLM v0.34.0 `requirements/cuda.txt` + omni `requirements/common.txt`): PyTorch 2.14.0, FlashInfer 0.7.3, torchvision 0.29.0, `transformers >= 5.16.1, < 5.23.0`, `diffusers==0.42.0`. Keep transformers inside the range of the omni version installed. Python 3.11–3.13 is declared; use 3.12 (quickstart default, and the ROCm wheel is cp312-only). The `vllm==0.32.0+rocm723` wheel does not provide the APIs omni v0.34.0 uses, and there is no ROCm image after v0.30.0: for v0.34.0 on ROCm build vLLM 0.34.0 from its source tag, then `VLLM_OMNI_TARGET_DEVICE=rocm uv pip install -e .` (runtime validation pending upstream). Docker model tags (`minimax-h3`, `qwen-image21`, `cosmos3`, …) and `nightly*` tags are not releases.
+
+### Container launch
+
+```bash
+docker run --runtime nvidia --gpus 2 --ipc=host -p 8091:8091 \
+  -v ~/.cache/huggingface:/root/.cache/huggingface --env "HF_TOKEN=$HF_TOKEN" \
+  vllm/vllm-omni:v0.34.0 \
+  vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct --omni --port 8091
+```
+
+- The CUDA image sets an empty entrypoint: write the full `vllm serve <model> --omni …` after the image name. Arguments copied from a `vllm/vllm-openai` manifest (model id first) do not start a server.
+- Keep `--ipc=host` (Kubernetes: an `emptyDir` with `medium: Memory` mounted at `/dev/shm`). The default `SharedMemoryConnector` passes every inter-stage payload through `/dev/shm`, and a container's default `/dev/shm` is 64 MB.
 
 ### Serving canonical forms
 
@@ -178,7 +179,6 @@ vllm serve Wan-AI/Wan2.2-T2V-A14B-Diffusers --omni \
 | Qwen3-TTS tokenizer rate | 12 Hz or 25 Hz |
 | `/v1/videos/sync` timeout | 600 s default; `VLLM_OMNI_VIDEO_SYNC_TIMEOUT` overrides |
 | Voice upload size cap | 10 MB |
-| Paper claim | up to 91.4% JCT reduction vs "baseline" (unspecified) |
 
 ## Paired skills
 
@@ -189,6 +189,6 @@ vllm serve Wan-AI/Wan2.2-T2V-A14B-Diffusers --omni \
 
 ## Source policy
 
-All claims are cited with file:line, release-note PR refs, or issue IDs. Full anchor list, version history, community channels and third-party plugin catalog in `references/sources.md`.
+Verify a claim, or find its source, in `references/sources.md`.
 
 `references/models.md` mirrors upstream's list at v0.34.0 only — on any other tag, read `docs/models/supported_models.md` at that tag before calling a model unsupported.
