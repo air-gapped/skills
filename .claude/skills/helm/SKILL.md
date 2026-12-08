@@ -26,8 +26,9 @@ distribution, OpenShift compatibility, and production patterns from Bitnami,
 Cilium, cert-manager, and ArgoCD.
 
 **Scope.** Authoring a chart: all of the below. Consuming one: only the values
-file — merge semantics (Gotcha #5) and carrying yours across a chart bump
-(`references/values-porting.md`). Both are the same machinery either way.
+file — how a null default survives the values merge (Gotcha #5), and carrying
+yours across a chart bump or finding a key that never applied
+(`references/values-porting.md`).
 
 Route elsewhere: delivering a chart through GitOps → **`argo-cd-apps`**; making
 one survive OpenShift SCCs and arbitrary UIDs → **`openshift-app`**; checking a
@@ -50,7 +51,7 @@ does value X do in chart Y" → that chart's own documentation.
 | Manage CRDs properly | `references/chart-structure.md` § CRDs |
 | Multi-chart management (Helmfile) | `references/testing-ci.md` § Helmfile |
 | Carry a values file onto a new chart version | `references/values-porting.md` |
-| A values key was accepted but never applied | `references/values-porting.md` § helm lint |
+| A values key was accepted but never applied | `references/values-porting.md` § `helm lint` Does Not Catch a Misspelled Key |
 
 ## Critical Gotchas
 
