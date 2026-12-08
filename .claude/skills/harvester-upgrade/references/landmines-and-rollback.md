@@ -3,7 +3,7 @@
 ## Pre-flight gates (enforced — run before EVERY hop)
 
 Harvester **blocks** an upgrade that fails these. The union of controller-enforced gates + the official
-pre-check script `bash pre-check/v1.x/check.sh -v -l log.txt` (harvester/upgrade-helpers, version-aware — run
+pre-check script `bash pre-check/v1.x/check.sh -v -l log.txt -t v<target>` (harvester/upgrade-helpers, version-aware — run
 it on a control-plane node and clear every failure).
 
 | Gate | Condition | Source |
@@ -12,12 +12,17 @@ it on a control-plane node and clear every failure).
 | **Cert expiry** | No node cert expiring within **7 days** (check.sh already warns at 10). Override: `harvesterhci.io/minCertsExpirationInDay`. | webhook |
 | **Nodes Ready** | All `Ready`, none cordoned/unschedulable. | check.sh |
 | **Witness (if any)** | ≤1 witness; must carry `node-role.kubernetes.io/etcd=true:NoExecute`. | check.sh |
-| **CAPI healthy** | `clusters.cluster.x-k8s.io/local` = `Provisioned`; machine-count == node-count; all machines `Running`. | check.sh |
+| **CAPI healthy** | `clusters.cluster.x-k8s.io/local` = `Provisioned`; machine-count == node-count; all machines `Running`; `spec.paused` not `true` (a paused cluster stalls the upgrade). | check.sh |
 | **Longhorn volumes** | No degraded/faulted; attached → `robustness=healthy`; detached multi-replica → live replicas == `numberOfReplicas`; **single-replica volumes flagged** (block drain). | check.sh |
 | **No stale volumes** | No volume attached without a running workload. | check.sh |
 | **Pods Ready** | No pod `Ready=False` (except `PodCompleted`); rancher-logging healthy (#9644); Fleet bundles `desiredReady`. | check.sh |
 | **Backing images** | ≥1 copy (fail if 0; warn if <3) — VMs won't boot post-upgrade otherwise. | check.sh |
-| **VM migratability** | Running VMs with CD-ROM/hostDevices fail unless `restoreVM=true`. | check.sh |
+| **VM migratability** | Running VMs with CD-ROM/hostDevices fail unless `restoreVM=true`; the admission webhook rejects the Upgrade while any non-migratable VM runs and `restoreVM` is `false` (power them off first). | check.sh; webhook |
+| **Stale hot-plug state** (`restoreVM=false` only) | No VM with pending `status.volumeRequests`; no running VMI with a hot-plugged volume missing from the VM spec. Stop and start the VM, or remove the volume. | webhook |
+| **Image volume size** | No volume smaller than the virtual size of the VM image it came from; expand it. | check.sh |
+| **Network free IPs** | Storage-network range holds one free IP per Longhorn instance-manager and backing-image-manager pod (plus one when RWX shares it); a dedicated RWX network needs one. | check.sh |
+| **COS_STATE size** (1.7 source) | Partition ≥ 15 GB; smaller corrupts the OS image on the 1.8 swap. | check.sh |
+| **VMI CPU topology** (1.8 source, target 1.9.0 only) | Fails on running VMs with `cores * threads > 1`; skipped with `-t v1.9.1` or later. | check.sh |
 | **Housekeeping** | Disable recurring Longhorn snapshot/backup jobs; NTP in sync; only one upgrade at a time. | automatic.md |
 
 ## Longhorn — why volume health is the #1 blocker
@@ -47,8 +52,13 @@ instance-manager PDB (harvester#7366, #8977, longhorn#11605).
 | 1.7→1.8 | RWX storage-net race (1.8.0 target only) | stuck Post-draining | target 1.8.1+; on 1.8.0 re-patch setting + share-mgr | #10532 |
 | 1.7→1.8 | CP node won't rejoin | upgrade wedged | no clean fix (open) | #10513 |
 | 1.7→1.8 | guest RKE2 1.35 CNI | guest provisioning stuck | RKE2 ≥1.35.4 / Rancher 2.14.1 | #10188 |
-| 1.8→1.9 | QEMU-10 migration regression | VMs shut down, not migrated | hold for 1.9.1; else common `cpuModel` + pre-shutdown `cores*threads>1` VMs | #11356, #11615 |
+| 1.8→1.9 | QEMU-10 migration regression (1.9.0 target only) | VMs shut down, not migrated | target 1.9.1+ (fixed) | #11356, #11615 |
 | 1.8→1.9 | `pendingOSImage` race | stuck "Images preloaded" | reset node state to `Waiting Reboot` | #11543 |
+| 1.8→1.9 | node joined after external-Rancher import | promotion never completes | add and promote nodes before the import | #11741 |
+| 1.9.1+, 1.8.3+ | failed live migration blocks the node upgrade | waits, no timeout | fix the migration, stop the VM, or set `shutdownVMOnMigrationFailure: true` first | #12036 |
+| 1.7→1.8 | COS_STATE < 15 GB (first installed ≤1.4.1) | OS image corrupt, TLS fails on the node | reinstall node, or delete `cOS/passive.img` before the hop | #10687 |
+| 1.7→1.8 | SUC plan not retried | stalled at image preloading | restart `system-upgrade-controller` | #9880 |
+| 1.7.x patch | `upgrade-repo` volume stuck Attaching | stalled Post-draining | delete that volume's replica on the drained node | #9597 |
 | any | single-replica/degraded volume | drain blocked | raise replicas, heal first | check.sh |
 | any | orphan Longhorn IM PDB | stuck "Pre-drained" | delete the IM PDB | #7366 |
 | any (air-gap, 1.7+) | manual pause/unpause stuck | upgrade halts at 0% | have job logs; lean on structural safety | #10099 |

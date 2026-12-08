@@ -38,18 +38,21 @@ version-skew note). The only supported paths are one minor at a time:
 The OS base bump lands at **1.7 (5.5→6.1)** and again at **1.8 (6.1→6.2)** — none at 1.5→1.6 or 1.8→1.9. The Rancher pair
 is what couples this to the external Rancher (`external-rancher-coupling.md`).
 
-## Release state — verified 2026-10-27
+## Release state — verified 2026-12-07
 
 | Line | Latest GA | Published |
 |---|---|---|
-| 1.9 | **v1.9.0** — upgrading NOT recommended until v1.9.1 (`per-hop-runbook.md` § Hop 1.8.x → 1.9.x); v1.9.1 is at rc4 (2026-10-21) | 2026-09-16 |
-| **1.8** | **v1.8.2** | 2026-08-06 |
+| 1.9 | **v1.9.1** — the 1.9 target; v1.9.0 (2026-09-16) is superseded, never land on it (`per-hop-runbook.md` § Hop 1.8.x → 1.9.x) | 2026-11-10 |
+| **1.8** | **v1.8.2** (v1.8.3 exists only as a release candidate) | 2026-08-06 |
 | 1.7 | **v1.7.3** | 2026-08-07 |
+| 1.6 | **v1.6.1** | 2025-10-16 |
+
+v1.10.0 is a release candidate: not a ladder target.
 
 **⚠ `releases/latest` ranks by publish date, not version.** Harvester patches
 several minors in parallel, so it can name a **lower minor** (v1.7.3 shipped a
-day after v1.8.2 and held "latest" until v1.9.0) or a release upstream warns
-against (v1.9.0 now). Enumerate and reason per minor line; never take `latest`
+day after v1.8.2 and held "latest" until v1.9.0) or a superseded
+release (v1.9.0). Enumerate and reason per minor line; never take `latest`
 as the target. Never plan a hop against an RC or a `prime-v…` build tag.
 
 ## Security advisories on the ladder
@@ -60,8 +63,12 @@ Re-run per campaign: `gh api repos/harvester/harvester/security-advisories`.
 |---|---|---|---|
 | **CVE-2025-62877** / GHSA-6g8q-hp2j-gvwv | **CRITICAL** | installer `1.5.0 – 1.5.2`, `1.6.0 – 1.6.1` → no patch on those lines | The interactive installer **exposes the OS default SSH login password**. A node built by an affected installer stays exposed after any upgrade — rotate the password on every such node, including nodes added mid-campaign. |
 | **CVE-2025-71261** / GHSA-pgh9-mpwc-8jjf | HIGH | `< 1.8.0` → **1.8.0** (the advisory's extra `<= 1.7.1`/`<= 1.6.1`/`<= 1.5.2` entries do not make 1.7.2+ fixed — it names 1.8.0+ only) | Registration client skips TLS verification (MITM/DoS). Until on ≥ 1.8.0, let only cluster admins modify the `cluster-registration-url` setting. |
+| **CVE-2026-109910** / GHSA-8p3v-4qq4-6rgf | HIGH | `1.9.0` → **1.9.1** | VM action API enforced only read-level authorization: a read-only user could stop, migrate, reconfigure or roll back VMs. Land the 1.9 rung on 1.9.1. |
+| **CVE-2026-94289** / GHSA-p8xv-g9x4-cfxj | HIGH | `>= 1.9.0, < 1.9.1` → **1.9.1** | Image-clone webhook skipped the source-image read check (cross-project image copy, decrypted when encrypted). Land the 1.9 rung on 1.9.1. |
 
-Aim each hop at the minor's latest patch for its bug fixes, but advisory exposure ends only at 1.8.0.
+Aim each hop at the minor's latest patch for its bug fixes, but advisory exposure ends only at 1.8.0. Land 1.8 on
+1.8.2, not 1.8.1 (1.8.1 was withheld from the upgrade responder for a virt-handler privilege-escalation CVE fixed
+in 1.8.2).
 
 ## Editions — community vs Prime (corrected; House Rule #1)
 
@@ -69,8 +76,8 @@ Aim each hop at the minor's latest patch for its bug fixes, but advisory exposur
 same bits** — not a separate, paywalled artifact set. Evidence (verify the real artifact, never infer):
 
 - Every patch ISO downloads publicly: `curl -I releases.rancher.com/harvester/<tag>/harvester-<tag>-amd64.iso`
-  → **HTTP 200**, multi-GB, for v1.5.2 / v1.6.1 / v1.7.1 / v1.8.0. Re-verified 2026-10-27 on the
-  current patches: **v1.9.0**, **v1.8.2**, **v1.7.3**, **v1.6.1 → 200**.
+  → **HTTP 200**, multi-GB, for v1.5.2 / v1.6.1 / v1.7.1 / v1.8.0. Re-verified 2026-12-07 on the
+  current patches: **v1.9.1**, **v1.8.2**, **v1.7.3**, **v1.6.1 → 200**.
 - All are real GA releases (`gh release ... --json isPrerelease` → `prerelease=false`).
 - Zero Prime-gating language in patch release notes. The only edition-ish line is v1.5.2's advisory: *"Only
   SUSE Virtualization customers affected by issues listed in the Bug Fixes section must install this patch"* —

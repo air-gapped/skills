@@ -22,7 +22,8 @@ Spread the 3 etcd VMs across **3 distinct Harvester hosts** so a one-host-at-a-t
   it lands under `spec.template.spec.affinity.podAntiAffinity`. Give the CP VMs a shared label and use
   `topologyKey: kubernetes.io/hostname`.
 - **Strict (required) anti-affinity trap:** if it can't be satisfied, the VM becomes **non-migratable**, and in
-  pre-drain Harvester will **force-shut** it. With **3 hosts + 3 CP VMs + required anti-affinity**, the draining
+  pre-drain Harvester will **force-shut** it (from 1.9.1 / 1.8.3 only with `shutdownVMOnMigrationFailure: true`;
+  otherwise the upgrade waits until the VM is stopped by hand). With **3 hosts + 3 CP VMs + required anti-affinity**, the draining
   host's CP VM has nowhere to migrate → it is force-shut for that host's window (~10–15 min) — still only one
   member, so quorum holds. With **N+1 hosts (4+)** that VM **live-migrates** → **zero** etcd downtime.
   **Recommend N+1 for zero member downtime.**
@@ -64,9 +65,12 @@ running VM: `cloud-init clean --logs --reboot`. Verify connected:
 Both install **standalone via Helm** for a hand-rolled (non-Rancher) cluster, using a cloud-config token minted
 from Harvester — no Rancher required.
 - **CCM** (`docs/rancher/cloud-provider.md`): gives the guest **LoadBalancer Services** (Harvester-side LB with
-  DHCP/IP-Pool/Share-IP IPAM) + node lifecycle. Generate the token with `generate_addon.sh <sa> <namespace>`
-  against the Harvester kubeconfig (VIP) → creates a SA + `harvesterhci.io:cloudprovider` rolebinding in the VM
-  namespace and emits a cloud-config; set kubelet `--cloud-provider=external` and
+  DHCP/IP-Pool/Share-IP IPAM) + node lifecycle. Generate the cloud-config on Harvester 1.9+ with `POST /v1/harvester/kubeconfig` (admin bearer token; JSON body
+  `namespace`, `serviceAccountName` = the guest cluster name, `outputFormat: yaml` → cloud-init user data); the older
+  `generate_addon.sh <sa> <namespace>` still works but is slated for deprecation. Either creates a SA +
+  `harvesterhci.io:cloudprovider` rolebinding in the VM namespace. Newer RKE2 (e.g. ≥ v1.33.11) reads the file at
+  `/var/lib/rancher/rke2/etc/config-files/cloud-provider-config`; set the chart value `cloudConfigPath` to the path
+  actually written (legacy: `/etc/kubernetes/cloud-config`). Set kubelet `--cloud-provider=external` and
   `helm install harvester-cloud-provider` (chart from `charts.harvesterhci.io`, pass `global.cattle.clusterName`).
   DHCP-mode LB needs the **`macvlan` kernel module** inside the VM (absent from *minimal* SLE cloud images —
   install `kernel-default`; harvester#6418).
@@ -125,7 +129,7 @@ loses the race.
   scoped to the etcd VMs (works, not reconciled away) or accept defaults and use path (B).
 - **Never `allowPostCopy: true` for etcd.** Post-copy "guarantees completion" by running the VM on the target
   and faulting pages back — but a network blip mid-post-copy **crashes the VM with no recovery** (kubevirt#15924,
-  open). For a Raft voter that's a data/quorum risk, not just downtime. Scope it to non-etcd VMs only, if at all.
+  closed without a fix). For a Raft voter that's a data/quorum risk, not just downtime. Scope it to non-etcd VMs only, if at all.
 
 ### B) Don't live-migrate etcd — take one member down cleanly (recommended for busy prod etcd)
 The protection for etcd is **Raft quorum + anti-affinity**, not live migration. A 3-member cluster tolerates one
@@ -157,7 +161,7 @@ regardless — on 1.9+ the UI can batch-migrate VMs concurrently; never put two 
 - **runStrategy `Always`** on CP VMs so a force-shut member auto-restarts after the host reboots.
 - **VM Backup (to NFS/S3) of each CP VM** before the campaign (filesystem-consistent with qemu-ga) + a
   **guest-cluster etcd snapshot** taken inside the guest.
-- Optional **virtual-machine-auto-balance** add-on (experimental, ≥1.7.0) to re-spread CP VMs onto 3 hosts
+- Optional **virtual-machine-auto-balance** add-on (experimental on 1.7/1.8, GA in 1.9.1) to re-spread CP VMs onto 3 hosts
   after an upgrade collapses them — enable deliberately (it live-migrates VMs).
 - **A PDB CAN gate the upgrade** — the host drain is eviction-based and honors PodDisruptionBudgets. A PDB
   (`minAvailable: 2`) over the etcd virt-launcher pods + a VMI readinessProbe tied to etcd health is a native

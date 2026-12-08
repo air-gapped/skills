@@ -55,7 +55,7 @@ explicitly defers Harvester host→guest coordination here). Respect the boundar
    mid-campaign (CVE-2025-62877, critical; an upgrade does not fix it). Until on ≥ 1.8.0, let only cluster admins
    modify the `cluster-registration-url` setting (CVE-2025-71261). Treat the 1.5–1.7 rungs as transit and re-run
    `gh api repos/harvester/harvester/security-advisories` per campaign. Advisory table and release state:
-   `references/version-ladder-and-detection.md` § Security advisories. Hold the 1.9 rung until 1.9.1 ships
+   `references/version-ladder-and-detection.md` § Security advisories. Land the 1.9 rung on 1.9.1 or later, never 1.9.0
    (`references/per-hop-runbook.md` § Hop 1.8.x → 1.9.x).
 
 2. **External Rancher leads every hop.** When Harvester is imported into an external Rancher, each hop is a
@@ -72,7 +72,10 @@ explicitly defers Harvester host→guest coordination here). Respect the boundar
    member migrates or is cleanly stopped. **Do not assume a busy etcd VM will live-migrate** — write-heavy VMs
    often *never converge* in pre-copy (Harvester ships auto-converge off and a self-throttling `bandwidthPerMigration:
    0`), so for production etcd plan to take one member down **cleanly** per host and let quorum cover it, rather
-   than relying on live migration. `references/guest-rke2-survivability.md`.
+   than relying on live migration. From v1.9.1 (and v1.8.3, still a release candidate) a failed live migration no
+   longer shuts the VM down: the upgrade waits, with no timeout, until the migration succeeds or the VM is stopped.
+   Stop each etcd VM by hand when its host's turn comes, or set `shutdownVMOnMigrationFailure: true` in
+   `upgrade-config` before the hop. `references/guest-rke2-survivability.md`.
 5. **There is no downgrade.** A bricked host = rebuild + restore. Back up **VMs to NFS/S3** (not in-cluster
    snapshots) **and** take a **guest-cluster etcd snapshot** before each hop. Volume health (single-replica /
    degraded Longhorn) is the #1 thing that blocks a node drain — heal it first.
@@ -123,15 +126,19 @@ A **hop** is done only when all hold:
 
 ## Pre-flight gates (run before EVERY hop)
 
-Harvester **blocks** an upgrade that fails these. Run the official pre-check (`bash pre-check/v1.x/check.sh -v`
-from `harvester/upgrade-helpers`) on a control-plane node and clear every failure. The high-value gates:
+Harvester **blocks** an upgrade that fails these. Run the official pre-check (`bash pre-check/v1.x/check.sh -v -t v<target>`
+from `harvester/upgrade-helpers`; `-t` skips checks the target already fixes) on a control-plane node and clear
+every failure. The high-value gates:
 
 - **Free system space:** the webhook blocks when (used + 13 GiB) exceeds 85% (kubelet
   `imageGCHighThresholdPercent`) of the node filesystem — free ≥ 15% of capacity + 13 GiB, which is more than
   the docs' "30 GiB" on any disk over ~113 GiB. Fix with `crictl rmi --prune`.
 - **All Longhorn volumes `healthy`** — no degraded/faulted, **no single-replica volumes** (they block drain),
   no stale attachments.
-- **All nodes Ready** (none cordoned); **CAPI `local` Provisioned**, machine-count == node-count, all `Running`.
+- **All nodes Ready** (none cordoned); **CAPI `local` Provisioned and not paused**, machine-count == node-count,
+  all `Running`.
+- **No stale hot-plug volume state** and no running non-migratable VM while `restoreVM` is `false`: the webhook
+  refuses the Upgrade. **Free IPs** in the storage / RWX network ranges. **1.7 source: COS_STATE partition ≥ 15 GB.**
 - **Certs > 7 days** from expiry; **NTP in sync**; **pods Ready** (rancher-logging healthy, Fleet bundles ok).
 - **Back up first** (VM Backup to NFS/S3 + guest etcd snapshot); **disable recurring Longhorn jobs**.
 

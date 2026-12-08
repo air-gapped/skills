@@ -57,8 +57,9 @@ host-N+1 takes member-N+1 down. "No outage" ≡ "no overlap" ≡ **a gate betwee
 **`restoreVM` is NOT a gate — and `false` is a footgun for etcd.** Verified: the pre-drain detector *always*
 stops non-migratable VMs (`virtctl stop`); `restoreVM` only governs a post-host `restore-vm` job
 (`sendRestoreVMJob` → `IsRestoreVM`). `true` = each stopped VM auto-restarts **after its own host** (the wanted
-behavior). `false` = stopped VMs are **left down** → as the upgrade marches, member1 down, then member2 down →
-1/3 → the exact outage being avoided. The upgrade-side `restoreVM` setting **does not exist on 1.5.x** (1.6+ only).
+behavior). `false` = the admission webhook refuses the Upgrade while any non-migratable VM runs (on 1.5.x it always does), so
+the VMs are powered off by hand beforehand and **stay down** → every member down at once → the exact outage
+being avoided. The upgrade-side `restoreVM` setting **does not exist on 1.5.x** (1.6+ only).
 **Set `restoreVM: true`.**
 
 ## 5. The guaranteed no-outage procedure (1.7.0+ pause-map)
@@ -109,7 +110,8 @@ next host's drain until the rebooted member has **rejoined quorum**. Native, ver
 
 **Caveats — VALIDATE on a scratch cluster before trusting in prod:**
 - On 3 hosts an anti-affinity VM has no migration target, so its eviction ends in KubeVirt **force-shutting** it
-  (the member still goes down for *its own* host — expected; the PDB's job is blocking the *next* one).
+  (the member still goes down for *its own* host — expected; the PDB's job is blocking the *next* one). From
+  1.9.1 / 1.8.3 it instead waits until the operator stops it, or `shutdownVMOnMigrationFailure: true` is set.
 - Harvester evacuates via a `kubevirt.io/drain` taint + KubeVirt's node-drain controller, which makes its *own*
   evacuation PDBs. Whether a **custom** PDB is consulted on this exact taint-driven, no-target path is the one
   thing not provable from source — test it: run a real upgrade on a 3-host scratch cluster and confirm host-N+1
@@ -126,7 +128,9 @@ Before a node drains, the pre-drain detector (`vm-live-migrate-detector --shutdo
   **`virtctl stop`-ped in pre-drain** (bypassing any PDB), then handled by `restoreVM` (§4): `true` = restarted
   after the host; `false` = left stopped (footgun for etcd).
 - **Migratable VMs** are left for the drain → evicted → KubeVirt live-migrates them (taint-driven). A busy etcd
-  often **won't converge** and a migration with no valid target (3 hosts) is **force-shut** to unblock — see
+  often **won't converge** and a migration with no valid target (3 hosts) is **force-shut** to unblock on ≤1.9.0 and
+  ≤1.8.2; from 1.9.1 / 1.8.3 the VM keeps running and the upgrade **waits with no timeout** unless
+  `shutdownVMOnMigrationFailure: true` (`per-hop-runbook.md` § Hop 1.8.x → 1.9.x) — see
   `guest-rke2-survivability.md` §5 for the migration-tuning vs clean-shutdown decision.
 - **`maintain-mode-strategy` does NOT apply to upgrades.** That label governs only manual *Maintenance Mode*
   (Enable Maintenance Mode on a host); the upgrade path ignores it (verified — the string appears nowhere in the

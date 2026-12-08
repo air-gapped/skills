@@ -27,11 +27,12 @@ only the **order** is mandatory.
 | 1.6.x | 2.12.0 | 1.6.x | 4.1.0 |
 | 1.7.x | 2.13.0 | 1.7.x | 4.34.0 (carries ext 1.7.0–1.7.3) |
 | 1.8.x | 2.14.0 | 1.8.x | 4.34.0 (carries ext 1.8.0–1.8.2) |
-| 1.9.x | 2.15.0 | 1.9.x | 4.45.0 (ext 1.9.0) |
+| 1.9.x | 2.15.0 | 1.9.x | 4.58.0 (carries ext 1.9.0–1.9.1; 4.45.0 carries only 1.9.0) |
 
 Each image tag carries a range of extension patches; mirror the tag whose range includes the extension patch
 being installed. The Harvester docs' `airgap.md` lists older tags (1.7 → 4.32.0, 1.8 → 4.30.0) that lack the
-newest extension patch — take the tag from the SUSE per-line matrix.
+newest extension patch — take the tag from the SUSE per-line matrix. When the matrix lacks the extension patch,
+take the first `ui-plugin-charts` release tag whose `charts/harvester/` folder holds it.
 
 - The **UI extension is the join of both axes** — its minor must match the Harvester minor *and* be supported
   by the Rancher minor. An external Rancher requires **installing/upgrading it manually** (the embedded path
@@ -57,7 +58,7 @@ Debug a stuck extension: `kubectl get uiplugins -A` and check `ui-plugin-catalog
 Rancher 2.11→2.12  →  UI-ext →1.6.x  →  Harvester 1.5.x→1.6.x
 Rancher 2.12→2.13  →  UI-ext →1.7.x  →  Harvester 1.6.x→1.7.x
 ( + Rancher 2.13→2.14 → UI-ext →1.8.x → Harvester 1.7.x→1.8.x  — only if going to 1.8 )
-( + Rancher 2.14→2.15 → UI-ext →1.9.x → Harvester 1.8.x→1.9.x  — only if going to 1.9; hold for 1.9.1 )
+( + Rancher 2.14→2.15 → UI-ext →1.9.x → Harvester 1.8.x→1.9.x  — only if going to 1.9; land on 1.9.1 )
 ```
 
 Each Harvester step is gated on the external Rancher *already being at* the paired minor. Neither axis may skip
