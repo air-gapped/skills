@@ -14,11 +14,12 @@ description: >-
 
 # OpenShell best practices (0.1.x)
 
-Snapshot: OpenShell **0.1.7** (2026-11-03), from the v0.1.7 tag, release notes, GitHub issues
+Snapshot: OpenShell **0.1.12** (2026-12-08), from the v0.1.7 tag, release notes through v0.1.12, GitHub issues
 filed since 0.1.0, and practitioner write-ups (history in `references/sources.md`). OpenShell releases about
 weekly and breaks things between minors — **check the installed and latest versions before
-advising** (`openshell --version`, `gh release list --repo NVIDIA/OpenShell`) and read every
-release note in between. When this skill and the code at the user's tag disagree, the code wins.
+advising** (`openshell --version`, `gh release list --repo ai-openshell/openshell`) and read every
+release note in between. The project moved from `NVIDIA/OpenShell` to `ai-openshell/openshell`
+in 0.1.10: images and the Helm chart now come from `quay.io/ai-openshell`. When this skill and the code at the user's tag disagree, the code wins.
 
 ## Mental model
 
@@ -40,15 +41,15 @@ wrong: `inference.local` / `openshell inference set`; built-in provider profiles
 `claude`/`gh`; `--from base` or `--from ./Dockerfile`; `sandbox create -- claude` expecting a
 preinstalled agent; `ghcr.io/nvidia/openshell-community/*` images (archived 2026-10-07, broken
 on 0.1.x); gateway.toml `version = 1` / `compute_drivers`; `tls: terminate`; `openshell gateway
-start`. NemoClaw still pins OpenShell 0.0.116, so its docs describe the old model. Full mapping
+start`. NemoClaw up to v0.0.140 pinned OpenShell 0.0.116, so its older docs describe the old model. Full mapping
 in `references/versions.md`.
 
 ## Best practices
 
 1. **Pin versions and read every hop.** CLI, gateway, supervisor and sandbox runtime should be
-   the same release (0.1.6 requires supervisor/runtime pairing). Security fixes ship as plain
-   "bug fixes" and the GHSA page is empty — read release notes and NVIDIA product-security
-   bulletins. Upgrade off 0.0.x only by clean reinstall.
+   the same release (0.1.6 pairs supervisor and runtime; 0.1.12 pairs gateway and supervisors).
+   Security fixes often ship as plain "bug fixes": read release notes and the repo's GitHub
+   security advisories. Upgrade off 0.0.x only by clean reinstall.
 2. **Build your own agent images**: glibc base, non-root `USER`, `WORKDIR /sandbox`, agents and
    their runtime downloads (ripgrep, MCP servers, toolchains) baked in, agent config baked in.
    Pass the start command after `--`.
@@ -93,13 +94,13 @@ in `references/versions.md`.
 
 ## Working method
 
-- Verify against the source at the user's tag: a local clone of `NVIDIA/OpenShell`
+- Verify against the source at the user's tag: a local clone of `ai-openshell/openshell`
   (`git show <tag>:docs/...`) or `gh` — docs on `main` run ahead of releases, and in-repo
   examples lag (some still assume built-in profiles).
 - Before claiming a bug is fixed or open, check the issue and the release notes; open fixes
   often wait as unmerged PRs (external PRs are auto-closed until the author is vouched for).
 - Name commands with the exact 0.1.x shape (`--rule-name` and `--binary` on `policy update`,
   `-g <gateway>` in scripts, `--workspace` in SDK calls). There is no `openshell policy validate`;
-  the offline checker is `openshell-prover check`.
-- Upstream skills for depth: `npx skills add NVIDIA/OpenShell` installs `openshell-cli`,
+  the offline checks are `openshell policy lint` (0.1.10+) and `openshell-prover check`.
+- Upstream skills for depth: `npx skills add ai-openshell/openshell` installs `openshell-cli`,
   `debug-openshell-cluster`, `generate-sandbox-policy`, `debug-inference`.

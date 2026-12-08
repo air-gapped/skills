@@ -12,9 +12,9 @@ Verified against `v0.1.7` (`docs/about/installation.mdx`, `docs/how-it-works/san
 
 ## Install
 
-`curl -LsSf https://raw.githubusercontent.com/NVIDIA/OpenShell/main/install.sh | sh` picks a
+`curl -LsSf https://raw.githubusercontent.com/ai-openshell/openshell/main/install.sh | sh` picks a
 package for the host: **RPM** (Fedora/RHEL), **deb** (Debian/Ubuntu), **Homebrew** (macOS);
-`OPENSHELL_INSTALL_METHOD=snap` for the snap, `OPENSHELL_VERSION=v0.1.7` to pin. For
+`OPENSHELL_INSTALL_METHOD=snap` for the snap, `OPENSHELL_VERSION=v0.1.12` to pin. For
 reproducible or air-gapped installs, download the release assets and verify them against
 `openshell-checksums-sha256.txt` / `openshell-gateway-checksums-sha256.txt` instead of piping
 `main/install.sh` (the RPMs are unsigned; trust comes from the checksum file).

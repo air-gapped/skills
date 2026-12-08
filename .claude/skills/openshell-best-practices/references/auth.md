@@ -84,8 +84,9 @@ forces a fresh login prompt next time).
 
 Scripts a person starts on their own machine reuse that person's login; the confidential
 client is only needed when nobody is present. SDKs (Python/TS/Go) also do client credentials
-directly, holding the secret and token in memory. Known open bug: CLI client-credentials
-logins stop working when the access token expires (#4287).
+directly, holding the secret and token in memory. CLI client-credentials logins stopped
+working when the access token expired up to 0.1.7 (#4287); 0.1.8 repeats the grant, given
+`OPENSHELL_OIDC_CLIENT_SECRET`.
 
 ## Tokens: lifetimes and the TUI
 

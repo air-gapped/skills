@@ -62,12 +62,14 @@ Landlock, seccomp or host networking (#4133, #3694).
 | `ConfigurationInvalid` → `ProvisioningTimedOut` after 300 s | Invalid image-baked or supplied policy (e.g. `tls: terminate` from the archived community `base` image, #4467); the reason is only in `openshell logs` (`Image policy is invalid`). Docs: a *changed* valid `policy set` within the 300 s window repairs it (an unchanged write doesn't count); after `ProvisioningTimedOut`, fix it, then `sandbox start`. Most reliable: recreate with an explicit `--policy` |
 | `IdentityResolutionFailed … UID or GID zero` | Image runs as root (#4030): add a non-root `USER` |
 | Kubernetes: a pod and PVC keep reappearing for a sandbox the CLI says is deleted | A `--no-keep` run left its `Sandbox` object behind and the controller re-creates the pod (seen 2026-10-28). `kubectl get sandboxes.agents.x-k8s.io -n <ns>`; delete objects `openshell sandbox get` reports as not found |
-| `ProvisioningTimedOut` with a large local image (VM driver) or slow runtime (Kata/CoCo) | Hard-coded 5-minute deadlines (#4364, #4771); warm the image cache with a throwaway sandbox |
+| `ProvisioningTimedOut` with a large local image (VM driver) or slow runtime (Kata/CoCo) | 5-minute deadlines (#4364, #4771): 0.1.9+ can raise them (`kubernetes-gateway.md`); warm the image cache with a throwaway sandbox |
 | All sandboxes `Error (StartFailed)` after a gateway restart | #4910: `sandbox stop` + `sandbox start` each (workspace kept) |
 | Sandbox stuck `Error` after a startup failure | 0.1.5+: stop/start recovers it; earlier versions needed delete |
 | `missing field socket_loopback_confinement` after a gateway upgrade | Stale bootstrap image (fixed 0.1.4, #4376); upgrade supervisor and sandbox runtime together |
 | Old sandboxes vanish after changing `compute_driver` | #4769: the new driver deletes the old driver's stopped sandboxes |
 | `connect`/`exec`: `sandbox is not ready` | Main program exited (Completed/Error); use `download` or SSH (#4949), and detach next time instead of quitting |
+| SSH, `sandbox connect` or an editor refuses the sandbox after upgrading to 0.1.11 | Clients now verify the sandbox host key: regenerate `sandbox ssh-config` entries, restart old `openshell`/`openshell term` processes, stop/start sandboxes that publish no fingerprint |
+| Sandbox egress fails with `EIO` on RHEL 9 / RHCOS 9.6 nodes (kernel < 6.4) | 0.1.10 regression, fixed in 0.1.11 (#6076) |
 | Orphaned shells pile up, then `failed to start boundary exec` | Dropped SSH sessions via `ssh-proxy` leave shells running (#4946); kill orphans |
 
 ## Auth
@@ -78,7 +80,9 @@ Landlock, seccomp or host networking (#4133, #3694).
 | `grpc-status: 16 missing authorization header` through an ingress | Expected when unauthenticated — the route works; register the CLI with OIDC |
 | `Unauthenticated` behind a TLS-terminating proxy with mTLS users | Client certificates don't survive termination; use OIDC or TLS passthrough |
 | TUI: `invalid token: ExpiredSignature` minutes after start | The TUI never refreshes its token (`auth.md`); restart it or lengthen the CLI client's access-token lifespan |
-| CI: `OIDC token refresh failed: no refresh token available` | Client-credentials renewal bug (#4287): re-run `gateway login` |
+| CI: `OIDC token refresh failed: no refresh token available` | 0.1.7 and older (#4287): re-run `gateway login`. 0.1.8+: `OPENSHELL_OIDC_CLIENT_SECRET` is missing from the job's environment |
+| Upstream answers 401/403 after a 0.1.8+ upgrade, credential sent in a custom header (`x-api-key`), query or path | Placement is enforced: declare `auth_style` + `header_name`/`query_param`/`path_template` in the profile and re-import it (`rare-settings.md`) |
+| Every OIDC login refused at once on 0.1.11+ | A failed JWKS refresh makes the gateway reject all tokens (#6254, open, PR #6266 unmerged): keep the issuer's JWKS endpoint reachable |
 | Login works, every call refused | User has neither `admin_role` nor `user_role`, or token lacks the audience (`aud`) |
 | OAuth callback in the browser fails for a login inside an agent | Redirect goes to your machine's 127.0.0.1 — use device-code login or `openshell forward start <port>` |
 

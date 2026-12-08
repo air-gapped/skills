@@ -50,19 +50,20 @@ openshell sandbox download job-42 /sandbox/out ./out
 A person's browser login doesn't fit cron/CI. Create a **confidential** OIDC client
 (client credentials, service account, audience mapper for the gateway audience, a role such as
 `openshell-user` on its service-account user), register the gateway with
-`--oidc-client-id <that client>`, and set `OPENSHELL_OIDC_CLIENT_SECRET`. Open bug: the CLI
-can't renew client-credentials tokens when they expire (#4287, PR #4389) — re-run
-`openshell gateway login` before each job or keep jobs shorter than the token lifetime. The
-SDKs handle client credentials in memory and renew within 30 s of expiry.
+`--oidc-client-id <that client>`, and set `OPENSHELL_OIDC_CLIENT_SECRET`. From 0.1.8 the CLI
+renews an expired client-credentials token by repeating the grant, which needs
+`OPENSHELL_OIDC_CLIENT_SECRET` in the job's environment; on 0.1.7 and older re-run
+`openshell gateway login` before each job. The SDKs handle client credentials in memory and
+renew within 30 s of expiry.
 
 ## SDKs
 
 | Language | Install | Notes |
 |---|---|---|
-| Python ≥ 3.11 | `uv add openshell` | `SandboxClient.from_active_cluster(client_credentials=ClientCredentialsAuth(client_secret=lambda: ...))`; `create(workspace=, name=, labels=)`, `wait_ready`, `exec_stream` (`ExecChunk` … `ExecResult`), `list_all(label_selector=)`, `sandbox_templates()`, `create_from_template`, `delete` + `wait_deleted`. PyPI can lag a release |
-| TypeScript | `@nvidia/openshell-sdk` from GitHub Packages (`.npmrc` `@nvidia:registry=https://npm.pkg.github.com`, token with `read:packages`) | `execStream`, `execInteractive`, `forward()`, `rawSpec` escape hatch (e.g. `runtimeClassName: 'gvisor'`), `client.raw`; no upload/download |
-| Go ≥ 1.25 | `go get github.com/NVIDIA/OpenShell/sdk/go@<tag>` | client-go style, watches, `fake.Client`; `oidc.NewClientCredentialsAuth`. Token file incompatible with the CLI's (#4508): log in via the CLI only; edge token cached for client lifetime (#4515) |
-| Rust | `cargo add openshell-sdk --git https://github.com/NVIDIA/OpenShell --tag <tag>` | |
+| Python ≥ 3.11 | `uv add openshell` | `SandboxClient.from_active_cluster(client_credentials=ClientCredentialsAuth(client_secret=lambda: ...))`; `create(workspace=, name=, labels=)`, `wait_ready`, `exec_stream` (`ExecChunk` … `ExecResult`), `list_all(label_selector=)`, `sandbox_templates()`, `create_from_template`, `delete` + `wait_deleted`. Published from `ai-openshell/sdk-python` since 0.1.8; the `python3-openshell` RPM is gone in 0.1.12 |
+| TypeScript | `@ai-openshell/sdk` from npmjs.org (0.1.10+). The old `@nvidia/openshell-sdk` on GitHub Packages ended at 0.1.10 | `execStream`, `execInteractive`, `forward()`, `rawSpec` escape hatch (e.g. `runtimeClassName: 'gvisor'`), `client.raw`; no upload/download |
+| Go ≥ 1.25 | `go get github.com/ai-openshell/sdk-go@<tag>` (0.1.9+; `github.com/NVIDIA/OpenShell/sdk/go` ended at v0.1.8) | client-go style, watches, `fake.Client`; `oidc.NewClientCredentialsAuth`. Shares `oidc_token.json` with the CLI since 0.1.8 — run `openshell gateway login` once to replace token files older Go SDKs wrote; edge token cached for client lifetime (#4515) |
+| Rust | `cargo add openshell-sdk --git https://github.com/ai-openshell/openshell --tag <tag>` | |
 
 API rules since 0.1.0: always pass the **workspace** (omission no longer means `default`);
 page tokens, not offsets; `DeletionOutcome.ACCEPTED` is asynchronous; mutations are not

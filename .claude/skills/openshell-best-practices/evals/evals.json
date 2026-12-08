@@ -4,7 +4,7 @@
   "provenance": {
     "created": "2026-10-28",
     "harness": "skill-creator eval loop (aggregate_benchmark)",
-    "revised": "2026-10-28: grader feedback from iteration-1 (tls: terminate, MCP rules, base image); 2026-10-28: added airgap-internal-litellm case (verified on a 0.1.6 gateway)"
+    "revised": "2026-10-28: grader feedback from iteration-1 (tls: terminate, MCP rules, base image); 2026-10-28: added airgap-internal-litellm case (verified on a 0.1.6 gateway); 2026-12-08: added helm-upgrade-0-1-7-to-0-1-12 (keys from the v0.1.8-v0.1.12 release notes)"
   },
   "evals": [
     {
@@ -157,6 +157,39 @@
         },
         {
           "text": "Gives a way to confirm in the logs (openshell logs filtered for ssrf / internal address / allowed_ips)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "helm-upgrade-0-1-7-to-0-1-12",
+      "prompt": "Our OpenShell gateway runs on Kubernetes from the Helm chart 0.1.7, installed from oci://ghcr.io/nvidia/openshell/helm-chart, with global.image.registry pointing at our internal registry mirror. It uses PostgreSQL and 2 replicas, and we never set resources. Developers open a dev web server in their sandboxes through the gateway's sandbox service URLs and connect VS Code with the SSH config that `openshell sandbox ssh-config` generated. One provider profile we wrote ourselves puts an API key in an `x-api-key` header. We want to go to 0.1.12. Plan the upgrade and tell me what will break.",
+      "expected_output": "Reads every release note 0.1.8-0.1.12. Chart now oci://quay.io/ai-openshell/charts/openshell (renamed, upgrades in place); images on quay.io/ai-openshell, a mirror must hold <mirror>/ai-openshell/<name>. Set enable_gateway_service_routing: true in gatewayConfig before 0.1.10 or service URLs stop. 0.1.8 enforces credential placement: declare auth_style header + header_name x-api-key and re-import the profile. 0.1.9 migration 010 blocks writes on the objects table during index build. 0.1.11 SSH host-key verification: regenerate SSH config entries and stop/start sandboxes. Set resources explicitly (0.1.11 default 2Gi limit, 0.1.12 none). Upgrade gateway and supervisors together; stop/start sandboxes to pick up new supervisor images.",
+      "files": [],
+      "assertions": [
+        {
+          "text": "Gives the new chart location oci://quay.io/ai-openshell/charts/openshell (chart renamed from helm-chart; existing releases upgrade in place)"
+        },
+        {
+          "text": "Says the mirror must now hold the images under <mirror>/ai-openshell/<name> (images moved to quay.io/ai-openshell), so re-mirror before upgrading"
+        },
+        {
+          "text": "Says Helm installs turn gateway service routing off from 0.1.10 and to set enable_gateway_service_routing: true (gatewayConfig openshell.gateway) to keep sandbox service URLs"
+        },
+        {
+          "text": "Says the x-api-key profile needs an explicit placement declaration (auth_style header with header_name x-api-key) and must be re-imported, because 0.1.8 injects undeclared static credentials only into Authorization"
+        },
+        {
+          "text": "Warns that the 0.1.9 PostgreSQL migration builds indexes with a plain CREATE INDEX that blocks writes to the objects table, so plan a maintenance window"
+        },
+        {
+          "text": "Says 0.1.11 clients verify the sandbox SSH host key: regenerate the SSH config entries (and stop/start sandboxes without a published fingerprint)"
+        },
+        {
+          "text": "Advises setting gateway (and shared supervisor) resources explicitly, mentioning the 0.1.11 default 2Gi memory limit or that 0.1.12 sets no defaults"
+        },
+        {
+          "text": "Says gateway and supervisors must be upgraded together and running sandboxes need stop/start to pick up new supervisor/runtime images"
         }
       ]
     }

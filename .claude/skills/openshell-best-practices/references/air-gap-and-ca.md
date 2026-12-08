@@ -24,16 +24,16 @@ site CAs on agent egress (#3292); the 0.1.6 routes below stay for older gateways
 | Kubelet | Every image below | Mirror |
 | Sandboxes | Whatever policy + providers allow | Default policy denies all network |
 
-No update checks. The chart itself comes from `oci://ghcr.io/nvidia/openshell/helm-chart` —
-mirror it or vendor the `.tgz`.
+No update checks. The chart itself comes from `oci://quay.io/ai-openshell/charts/openshell`
+(0.1.10+; earlier `oci://ghcr.io/nvidia/openshell/helm-chart`) — mirror it or vendor the `.tgz`.
 
 ## Images to mirror
 
 | Image | Set by |
 |---|---|
-| `ghcr.io/nvidia/openshell/gateway:<ver>` | `global.image.*` (also used by the certgen hook) |
-| `ghcr.io/nvidia/openshell/supervisor:<ver>` | `global.image.*` |
-| `ghcr.io/nvidia/openshell/sandbox:<ver>` | `global.image.*`. Rendered into `gateway.toml` as soon as `global.image.registry` or `.tag` is set; with stock values the gateway binary's built-in default applies |
+| `quay.io/ai-openshell/gateway:<ver>` | `global.image.*` (also used by the certgen hook). 0.1.10 moved every image from `ghcr.io/nvidia/openshell/*`; with `global.image.registry` set the chart now pulls `<mirror>/ai-openshell/<name>`, so re-mirror under that path |
+| `quay.io/ai-openshell/supervisor:<ver>` | `global.image.*` |
+| `quay.io/ai-openshell/sandbox:<ver>` | `global.image.*`. Rendered into `gateway.toml` as soon as `global.image.registry` or `.tag` is set; with stock values the gateway binary's built-in default applies |
 | `nvcr.io/nvidia/base/ubuntu:24.04` | `sandbox.image.*`: the default workload image, a full reference **not** prefixed by `global.image.registry`. Empty tag → `latest`; null pull policy → Kubernetes default (`Always` for `:latest`), also for the `workspace-init` init container |
 | `registry.k8s.io/agent-sandbox/agent-sandbox-controller:<ver>` | Edit in the Agent Sandbox manifest |
 | Your agent images | Per `sandbox create --from` (the old `openshell-community` images are archived and break on 0.1.x — see `sandboxes-and-agents.md`) |
@@ -128,7 +128,7 @@ internal HTTPS service is made by the **supervisor**, not the agent image.
 
 | Path | Mechanism |
 |---|---|
-| Gateway → OIDC issuer | `server.oidc.caConfigMapName` (key `ca.crt`) → `SSL_CERT_FILE`. **Replaces** the system roots for the whole gateway process — include every root it needs. Still so in 0.1.7: the scoping fix (PR #3673) is unmerged |
+| Gateway → OIDC issuer | `server.oidc.caConfigMapName` (key `ca.crt`). **0.1.9+**: used only for OIDC discovery and JWKS; outside Helm `[openshell.gateway.oidc] ca_bundle`, `--oidc-ca-bundle` or `OPENSHELL_OIDC_CA_BUNDLE`. **0.1.8 and older**: becomes `SSL_CERT_FILE`, which **replaces** the system roots for the whole gateway process — include every root it needs |
 | Gateway → Vault | `credentialDrivers.vault.caConfigMapName` (top level; `server.credentialDrivers.vault.*` is the legacy fallback) |
 | CLI → gateway | CLI pins `~/.config/openshell/gateways/<name>/mtls/ca.crt` if present, else the OS trust store |
 | Supervisor → internal HTTPS upstream (Kubernetes) | **0.1.7+**: `supervisor.network.additionalCaConfigMapName` — a ConfigMap you own in the release namespace, key `ca.crt` (no key option), certificates only; added to the default roots. The gateway reads it **only at startup** and refuses to start on a bad bundle. After any change: restart the gateway (the chart's config checksum does not cover this ConfigMap), then `sandbox stop` + `start` every sandbox. The chart grants the gateway ConfigMap `get`/`create` (cluster-wide in managed/operator workspace mode); a `gatewayConfig."openshell.supervisor.network"` table alongside it fails the render. **0.1.6**: no dedicated setting — proxy-CA route or rebuilt image (below). The image route reads only the **first non-empty** of `/etc/ssl/certs/ca-certificates.crt`, `/etc/pki/tls/certs/ca-bundle.crt`, `/etc/ssl/ca-bundle.pem`, `/etc/ssl/cert.pem`, plus bundled Mozilla roots — a CA in a later file is ignored |
@@ -159,7 +159,7 @@ With cert-manager **trust-manager** distributing site CAs, point at its target C
 the release namespace: `caBundle.key` selects any PEM key, and the file is re-read for every
 new sandbox ("rotating the file needs no restart", `driver.rs`). The Bundle must hold only
 site CAs, not the default public set (256 KiB cap). `server.oidc.caConfigMapName` has no key
-option — `SSL_CERT_FILE` points at `ca.crt` — so give it a target whose key is `ca.crt`; the
+option — it reads `ca.crt` — so give it a target whose key is `ca.crt`; the
 same holds for 0.1.7's `additionalCaConfigMapName`, whose rotation needs the restart sequence.
 JKS/PKCS12 targets don't help inside sandboxes: Java there must trust the per-sandbox
 OpenShell CA (`/run/openshell-supervisor-ca/material/ca.crt`), not the site CAs.

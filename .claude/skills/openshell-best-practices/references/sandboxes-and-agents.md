@@ -129,5 +129,8 @@ The child seccomp filter and namespace hardening break some common tools (open a
   `exec` or `connect`.
 - `openshell forward start <port> <sb> -d` / `forward list` / `forward stop`; SSH reverse
   forwarding is unsupported by design (#4379) — use `host.openshell.internal` for host services.
-- `--editor vscode|cursor` or `sandbox ssh-config <sb>` for remote editors.
+- `--editor vscode|cursor` or `sandbox ssh-config <sb>` for remote editors. From 0.1.11 clients
+  verify the sandbox SSH host key and refuse unverifiable ones: regenerate SSH config entries
+  written by older releases, and stop/start sandboxes that publish no fingerprint.
+  `OPENSHELL_SSH_REQUIRE_HOST_KEY=0` connects without verification (with a warning).
 - Every transfer goes through the gateway's single gRPC endpoint (one port).

@@ -1,6 +1,6 @@
 # Kubernetes gateway — deployment reference (0.1.x)
 
-Verified against the `v0.1.7` tag (chart `helm-chart` 0.1.7, `deploy/helm/openshell`,
+Verified against the `v0.1.7` tag, upgrade notes read through `v0.1.12` (chart `openshell`, `deploy/helm/openshell`,
 `docs/kubernetes/*.mdx`). Re-read the chart's `values.yaml` and the docs at the tag you
 deploy: the chart has ~220 values plus a free-form `gatewayConfig`, and weekly releases move
 them.
@@ -59,8 +59,8 @@ Helm chart is not published and does not upgrade its CRD — use the manifest.
 
 | Chart | Purpose |
 |---|---|
-| `oci://ghcr.io/nvidia/openshell/helm-chart` | The gateway. Literally named `helm-chart`; `helm pull` writes `helm-chart-<ver>.tgz`. By default also creates the sandbox namespace's ServiceAccount/Role/NetworkPolicy |
-| `oci://ghcr.io/nvidia/openshell/openshell-workspace` | Only those per-namespace pieces, for platform-managed namespaces (`workspaceMode: operator`) where the gateway must not get cluster-wide rights. Install with `workspaceResources.enabled=false` on the gateway. README says **Experimental**; multi-tenant proxy (#2385) is a GA blocker in #4218 |
+| `oci://quay.io/ai-openshell/charts/openshell` | The gateway. Before 0.1.10 named `helm-chart` at `oci://ghcr.io/nvidia/openshell/helm-chart`; such releases upgrade in place from the new location. By default also creates the sandbox namespace's ServiceAccount/Role/NetworkPolicy |
+| `oci://quay.io/ai-openshell/charts/openshell-workspace` | Only those per-namespace pieces, for platform-managed namespaces (`workspaceMode: operator`) where the gateway must not get cluster-wide rights. Install with `workspaceResources.enabled=false` on the gateway. README says **Experimental**; multi-tenant proxy (#2385) is a GA blocker in #4218 |
 
 Workspace modes (`server.drivers.kubernetes.workspaceMode`): `shared` (default, one
 namespace), `managed` (gateway creates `openshell-{gateway_id}-{workspace}` namespaces, needs
@@ -74,7 +74,7 @@ cluster RBAC), `operator` (pre-provisioned allowlisted namespaces + workspace ch
 | `server.dataStorageClass`, `server.dataStorageSize` | Feed the StatefulSet's **immutable** `volumeClaimTemplates`: set at install. Use block storage, not NFS |
 | `gatewayConfig."openshell.gateway.oidc"` `{issuer, audience, roles_claim, admin_role, user_role}` | OIDC user auth; set both roles or neither (auth-only mode). `server.oidc.*` still works as a deprecated alias |
 | `server.tls.clientCaSecretName: ""` | HTTPS-only transport when users authenticate with OIDC. Use `""`, never `null` |
-| `server.oidc.caConfigMapName` | Chart-owned (not an alias). Issuer behind a private CA (key `ca.crt`); becomes `SSL_CERT_FILE`, which **replaces** the gateway's trust roots |
+| `server.oidc.caConfigMapName` | Chart-owned (not an alias). Issuer behind a private CA (key `ca.crt`). 0.1.9+: OIDC discovery and JWKS only; 0.1.8 and older: process-wide `SSL_CERT_FILE`, which **replaces** the gateway's trust roots |
 | `server.credentialStorage.existingSecret` | Required for GitOps/`helm template` workflows: without Helm's `lookup`, the chart regenerates the credential key-encryption key on every render and stored credentials become unreadable |
 | `global.image.registry` / `.tag` | Mirror for gateway, supervisor and sandbox runtime. Keep supervisor and sandbox runtime on the same release — a mismatch fails at sandbox start |
 | `sandbox.image.*` | Default workload image (`nvcr.io/nvidia/base/ubuntu:24.04`); a full reference, not rewritten by `global.image.registry` |
@@ -166,7 +166,7 @@ the gateway refuses to start with no user authentication unless
   appear inside the `gateway.toml` ConfigMap (`supervisor_image`, `default_image`).
   `sandbox_runtime_image` is written only when `sandboxRuntime.image` or
   `global.image.registry`/`.tag` is set (a mirrored values file renders it); with stock values
-  the gateway binary's default `ghcr.io/nvidia/openshell/sandbox:<version>` applies — derive it
+  the gateway binary's default `quay.io/ai-openshell/sandbox:<version>` (0.1.10+) applies — derive it
   from the supervisor (same registry and tag) for the image list. Full mirror set: gateway,
   supervisor, sandbox, default workload, agent-sandbox-controller, plus every agent image users
   run (`air-gap-and-ca.md`).
@@ -176,9 +176,18 @@ the gateway refuses to start with no user authentication unless
 - 0.1.x → 0.1.y: `helm upgrade` with the new version and the same values; read every
   release's "Upgrade notes" in between (0.1.5: OCSF log file rename `.log`→`.jsonl`,
   annotation/label allowlists; 0.1.6: auth required, supervisor/sandbox runtime pairing,
-  connection direction; 0.1.7: OCSF 1.8.0 only, `server.ocsfLog.schemaVersion` ignored). Running sandboxes keep their supervisor and runtime images until
+  connection direction; 0.1.7: OCSF 1.8.0 only, `server.ocsfLog.schemaVersion` ignored; 0.1.8–0.1.12:
+  `versions.md`, Kubernetes items below). Running sandboxes keep their supervisor and runtime images until
   `sandbox stop` + `start` (workspace kept). To change a sandbox's own workload image without
   recreating it (0.1.7+), see `sandboxes-and-agents.md` "Image update".
+- Kubernetes traps in 0.1.8–0.1.12: 0.1.9's Postgres migration `010` blocks writes to the
+  `objects` table while its indexes build, and `service.metricsPort: 0` no longer renders
+  (use `metrics.enabled=false`); 0.1.10 moves chart and images to `quay.io/ai-openshell`
+  and turns gateway service routing **off** in Helm (`gatewayConfig."openshell.gateway".enable_gateway_service_routing: true`
+  keeps sandbox service URLs), and tests Kubernetes 1.33+ only; 0.1.11 adds a 2Gi gateway
+  memory limit and a read-only gateway root filesystem (custom output paths need
+  `server.extraVolumes`/`extraVolumeMounts`); 0.1.12 removes the default resources again and
+  needs gateways and supervisors upgraded together.
 - From 0.0.x: not in place. Remove every sandbox, back up the DB, migrate `gatewayConfig` to
   schema v2 (`docs/kubernetes/migrate-gateway-config.mdx`), export provider profiles, then
   install 0.1.x and recreate sandboxes (`docs/upgrade/0-1-0.mdx`).
@@ -215,16 +224,17 @@ the gateway refuses to start with no user authentication unless
   per subject. For hard tenant separation run separate gateways. No IdP-group → workspace
   mapping yet (#4286).
 
-## Known Kubernetes issues (open at 0.1.7)
+## Known Kubernetes issues (unfixed at 0.1.12)
 
 | Symptom | Issue | Workaround |
 |---|---|---|
-| Admission (Kyverno/Gatekeeper) rejects the agent pod: no `readOnlyRootFilesystem`; "timed out waiting for gated workload Pod" | #4290 | Exempt sandbox pods from that rule; the driver overwrites securityContext |
+| Admission (Kyverno/Gatekeeper) rejects the agent pod: no `readOnlyRootFilesystem`; "timed out waiting for gated workload Pod" | #4290 (stale-closed, unfixed) | Exempt sandbox pods from that rule; the driver overwrites securityContext |
 | Supervisor pod evicted under memory pressure (BestEffort QoS), sandbox dies | #3415 (stale-closed, unfixed) | Namespace `LimitRange` with default requests |
 | `openshell policy set --global` makes every sandbox start fail ("policy is managed globally") | #4299 | Clear the global policy; pass `--policy` per sandbox |
 | Gateway restart leaves sandboxes in `Error (StartFailed)` | #4910 | `sandbox stop` + `sandbox start` each (workspace kept) |
 | Sandbox stuck `Provisioning` with replicas 0 after node reboot or fast stop/start | #4371 | None supported |
-| Slow backends (Kata/CoCo peer-pods) killed by hard-coded 5-minute deadlines | #4364 | None in release images |
+| Slow backends (Kata/CoCo peer-pods) killed by 5-minute deadlines | #4364 | 0.1.9+: raise `provisioning_repair_window_seconds`, `runtime_bootstrap_grace_seconds`, `sandbox_attach_request_timeout_seconds`, and `sandbox create --timeout` |
+| A Ready sandbox and its workspace PVC are deleted when its node or the gateway fails early | #6362 (open, PR #6368 unmerged) | Back up `/sandbox` data you can't lose |
 | v1beta1 stop/start hangs on supervisor readiness socket | #3566 | Recreate |
 | No default StorageClass | — | Set `server.workspaceStorageClass` |
 

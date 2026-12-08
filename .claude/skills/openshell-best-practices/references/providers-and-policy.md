@@ -3,7 +3,7 @@
 Verified against `v0.1.7` docs (`docs/how-it-works/providers/*.mdx`,
 `docs/how-it-works/policies/*.mdx`, `providers/*.yaml`). For exhaustive CLI flags and policy
 generation, upstream ships the `openshell-cli` and `generate-sandbox-policy` skills
-(`npx skills add NVIDIA/OpenShell`).
+(`npx skills add ai-openshell/openshell`).
 
 ## Contents
 
@@ -111,8 +111,9 @@ sandbox; only providers keep secrets out. Prefer providers for anything shared.
 - Offline check: `openshell-prover check --boundary boundary.yaml policy.yaml` (covers
   filesystem, L4, REST, process, Landlock; GraphQL/WebSocket/MCP/JSON-RPC return
   `unsupported`; doesn't resolve hostnames; not run automatically at sandbox start). The snap
-  package lacked the prover before 0.1.6. There is no `openshell policy validate` command —
-  agents frequently invent it (#4492).
+  package lacked the prover before 0.1.6. 0.1.10 adds `openshell policy lint policy.yaml`
+  (offline schema check; passing it does not guarantee the sandbox starts). There is no
+  `openshell policy validate` command — agents frequently invent it (#4492).
 
 ## What policy does not protect
 
@@ -128,4 +129,5 @@ sandbox; only providers keep secrets out. Prefer providers for anything shared.
 - Isolation is a shared kernel (Landlock + seccomp + network namespace). For stronger
   boundaries, layer a VM/Kata runtime (`server.defaultRuntimeClassName`, or the VM driver).
 - Landlock and process events go to the workload container log only, not the gateway or
-  supervisor OCSF stream; `exec`/SSH session output is not logged.
+  supervisor OCSF stream; 0.1.12 adds OCSF Process Activity for entrypoint and exec/SSH
+  session start and exit (with exit codes). `exec`/SSH session output is not logged.

@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "716ac5197e217741",
+  "cases": [
+    "01-k8s-airgap-keycloak-traefik",
+    "04-airgap-internal-litellm-allowed-then-blocked",
+    "05-helm-upgrade-0-1-7-to-0-1-12"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "01-k8s-airgap-keycloak-traefik": "haiku",
+    "04-airgap-internal-litellm-allowed-then-blocked": "haiku",
+    "05-helm-upgrade-0-1-7-to-0-1-12": "haiku"
+  },
+  "with_skill": 0.9815,
+  "without_skill": 0.1667,
+  "without_from": "this run",
+  "baselines": {
+    "01-k8s-airgap-keycloak-traefik": {
+      "score": 0.1111,
+      "id": "99d3df9891b7",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "04-airgap-internal-litellm-allowed-then-blocked": {
+      "score": 0.3889,
+      "id": "7b8829a2167d",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "05-helm-upgrade-0-1-7-to-0-1-12": {
+      "score": 0.0,
+      "id": "55825564a4b4",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}
