@@ -37,17 +37,10 @@ allowed-tools:
 
 Last leg of the defending-code loop (`/threat-model` → `/vuln-scan` →
 `/triage` → **`/patch`**). Turns a ranked list of verified findings into
-candidate diffs. Nothing consumes this skill's output automatically — a human
-reviews and applies the diffs.
-
-The skill **never applies a diff** to the target repo. Output is inert text
-in `./PATCHES/` for a human to review and apply out-of-band — see § "Reviewing
-generated patches" at the end of this file. There is no `--apply` or
+candidate diffs: inert text in `./PATCHES/` that a human reviews and applies
+out-of-band (§ "Reviewing generated patches"). There is no `--apply` or
 `--approve` flag by design: the capability isn't present, so it can't be
 prompt-injected into use.
-
-Invoke with `/patch <findings-path> [--repo PATH] [--top N] [--id fNNN]
-[--model M] [--fresh]`.
 
 **Arguments** (parse from `$ARGUMENTS`):
 - findings path (first positional, required): `TRIAGE.json`,
@@ -231,11 +224,14 @@ Forks on `mode`.
 
 ### 2A. Execution-verified mode — delegate to the pipeline
 
-The pipeline already implements the build → reproduce → regress → re-attack
-ladder with executable oracles. Do not reimplement it.
+The pipeline (`../vuln-scan/HARNESS.md`) already implements the build →
+reproduce → regress → re-attack ladder with executable oracles. Do not
+reimplement it. First run `vuln-pipeline patch --help`: command not found →
+stop and tell the user the harness isn't installed; never fall back to static
+mode.
 
-For each finding (or once for the whole directory if no `--id`/`--top`
-filter), Bash:
+Once for the whole directory, or once with `--bug <bug_id>` when `--id` picks
+a finding (`--top` is static-mode only), Bash:
 
 ```
 vuln-pipeline patch <findings_path> --model <--model arg> [--bug <bug_id>]
@@ -284,11 +280,10 @@ tail.
 
 #### Spawn
 
-For each finding in `findings[]`, build a Agent call with the tail above
-(substituting `{REPO_PATH}`, `{id}`, `{file}`, `{line}`, `{category}`,
-`{severity}`, `{title}`, `{description}`, `{recommendation}`, and a fresh
-`{nonce}` per spawn — see the `references/prompts.md` preamble; it isolates the
-attacker-influenced finding text). `description: "patch {id}"`.
+For each finding in `findings[]`, build an Agent call with the tail above,
+filling every `{...}` slot that tail lists (`{source_ref}`/`{sink_ref}`
+included) and a fresh `{nonce}` per spawn (`references/prompts.md`
+preamble). `description: "patch {id}"`.
 
 If `len(findings) > ~40`, shard into sequential batches of ~40 (each batch
 one message). Per-finding shard checkpoint after each result is parsed.
@@ -404,7 +399,7 @@ For each finding (both modes), Write
   "variants_checked": "...",
   "bypass_considered": "...",
   "test_note": "...",
-  "review_reason": "...",
+  "review_reason": "...", "error": "...|null (exec: CLI stderr)",
   "verdict": { "t0_builds": true, "...": "(exec mode only, from pipeline)" }
 }
 ```
@@ -483,8 +478,8 @@ In exec mode, also Read the pipeline's
 
 Then `checkpoint.py append ./PATCHES.md --from ./.patch-state/_chunk.tmp`.
 
-**Step 3 — footer.** Append a `## Skipped` table for findings with no `file`
-or `status == "no_patch"`, one line each with the reason.
+**Step 3 — footer.** Append a `## Skipped` table, one line per finding with
+no `file`, `status == "no_patch"` or an `error`, giving the reason or stderr.
 
 **Checkpoint (final):** Bash:
 `python3 .claude/skills/patch/scripts/checkpoint.py done ./.patch-state 4`
@@ -525,33 +520,8 @@ End of the defending-code loop. No skill applies these; a human does.
 - **All Agent calls for a phase in ONE message.** Serial spawning is correct
   but N× slower.
 - **Checkpoint before starting the next phase**, every time.
-- **Exec mode delegates, never reimplements.** The execution-verified ladder
-  belongs to an external harness (the defending-code reference pipeline; see
-  `../vuln-scan/HARNESS.md`). If its `vuln-pipeline patch` binary isn't on
-  PATH, stop and tell the user the harness isn't installed; don't fall back to
-  static mode silently.
-
----
-
-## Testing this skill
-
-Static mode against any repo with known findings — run the loop end to end:
-
-```
-/vuln-scan <target-dir>
-/triage <target-dir>/VULN-FINDINGS.json --repo <target-dir> --auto
-/patch TRIAGE.json --repo <target-dir> --top 3
-```
-
-Expected: one diff per top finding under `PATCHES/bug_NN/`, each
-`verified: "static_review_only"` with a `review` ACCEPT/REJECT verdict and a
-style score. Spot-check that ACCEPTed diffs are minimal, root-cause fixes that
-match surrounding style.
-
-Execution-verified mode requires an external harness (see
-`../vuln-scan/HARNESS.md`). Point `/patch` at a harness `results/<target>/<ts>/`
-directory; it delegates to `vuln-pipeline patch`, surfaces
-`verified: "ladder_passed"` per bug, and copies diffs into `./PATCHES/`.
+- **Exec mode delegates to `vuln-pipeline patch`, never reimplements the
+  ladder, and never falls back to static mode** (Phase 2A).
 
 ---
 
@@ -610,3 +580,6 @@ no-new-vulns / best-practices, skip-as-abstention) and its
 anti-manipulation prologue are adapted (Apache-2.0) from
 [`visa/visa-vulnerability-agentic-harness`](https://github.com/visa/visa-vulnerability-agentic-harness)'s
 s11 validation personas.
+
+End-to-end smoke tests for both modes, after editing this skill:
+`references/testing.md`.

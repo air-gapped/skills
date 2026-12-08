@@ -3,6 +3,20 @@
 Carries ceiling findings across `skill-improver` runs. Read in Phase 0;
 updated in Phase 6.
 
+## Resolved this pass (2026-12-07, improve)
+
+Blind 69 → 74; comparators 3/3 IMPROVED (slight). Six iterations, all kept,
+zero discards: stopped at the pass's 6-iteration cap, ceiling not mapped.
+SKILL.md 612 → 585 lines.
+- Kept: Phase 2B spawn fills every tail slot (`{source_ref}`/`{sink_ref}` were missing).
+- Kept: maintainer smoke tests moved to `references/testing.md`.
+- Kept: exec-mode CLI `error` carried into patch_result.json and the Skipped footer.
+- Kept: `vuln-pipeline patch --help` probe opens Phase 2A; guard rail points there.
+- Kept: intro's restated never-apply rule and "Invoke with" line collapsed. Two
+  comparators named the dropped usage line as a minor loss; `argument-hint`
+  and the Arguments list still carry it.
+- Kept: Phase 2A runs per directory or per `--id`; `--top` is static-only.
+
 ## Resolved — 2026-09-15
 
 - **Four second-person slips converted to the directive register.** Three
