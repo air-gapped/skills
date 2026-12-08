@@ -74,6 +74,14 @@ there too. Choose **C** only with an explicit owner for its failures.
 - Custom scripts, `nbshell` and plugin jobs that change an object without
   calling `obj.snapshot()` first leave no before-image; conflict detection
   silently skips that object at merge.
+- Install on the official image: build a derived image `FROM` the official NetBox image with
+  `RUN uv pip install netboxlabs-netbox-branching` (PyPI name is `netboxlabs-netbox-branching`;
+  `netbox-branching` does not exist on PyPI; no `pip`, no install at container start). Release 1.2.x
+  needs NetBox 4.7.0+; NetBox 4.6.x needs the 1.1.x line, or upgrade NetBox first.
+  Config: `GRANT CREATE ON DATABASE <db> TO <role>;` (a schema per branch);
+  `DATABASES = DynamicSchemaDict({...})` from `netbox_branching.utilities`;
+  `DATABASE_ROUTERS = ['netbox_branching.database.BranchAwareRouter']`;
+  `netbox_branching` is the **last** entry in `PLUGINS`.
 - Withhold the "Merge branch changes into main" permission from agents and
   automation; a human merges.
 - No plugin setting confines a token to branches. A token with write
