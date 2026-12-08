@@ -24,20 +24,26 @@ None.
   `trigger-evals.json`. Re-open if the rollout question falls below 4/7 with
   the siblings installed.
 
-## Resolved this pass (2026-11-10 — trigger)
+## Discard guards
 
-Baseline train 21/22, test 13/14 → final train 21/22, test 13/14 on
-`claude-sonnet-5-5` at 7 runs per query; 1 iteration, 1 kept, 0 discarded;
-`description` + `when_to_use` 1454 → 1217 characters.
-- Kept: nine `when_to_use` phrasings that restate the description, and the
-  description's closing author note, removed. Mean trigger rate: train should
-  1.00 → 1.00, should-not 0.10 → 0.10; test should 0.86 → 0.89, should-not
-  0.00 → 0.00. The 12 train should-trigger queries with the siblings installed:
-  83/84 → 82/84 runs.
-- Eval set 18 → 36 queries: negatives for eight `vllm-*` siblings, `keda`, a
-  non-model Kubernetes manifest and a generic request; the rollout mirror of
-  the spec-decode negative; eight more should-trigger queries. Two negatives
-  whose handler is not a skill in this tree removed.
-- The one failing train query is the benchmarking negative under Decided. One
-  contextual should-trigger query fails in the held-out set; it is not named
-  here so the set stays blind.
+- **No SKILL.md pitfall for a stuck `RollingUpdate` on a fully allocated GPU
+  fleet** (2026-12-08). Tried a pitfall 13 plus a "Rollout" review row (Recreate,
+  or `maxSurge: 0, maxUnavailable: 1`, capacity cost per step). Case
+  05-rollout-stuck-no-spare-gpus scored 1.00 with it, 0.94 on the old text and
+  0.94 without the skill; the one failed vote was a judge split on an answer
+  that did state the point. The model already solves the case, and
+  `references/pod-shape.md` §`strategy: Recreate` covers it. Re-open if
+  case 05 drops below 0.8 with the skill.
+
+## Resolved this pass (2026-12-08 — improve)
+
+Blind 84 → 75 (the final scorer marked unchanged dimensions down too: Dims 1, 9,
+10); comparators 3/3 IMPROVED. SKILL.md 180 → 152 lines. Cases 03 and 07 on the
+final text vs the pass baseline: 1.00 vs 1.00, 0.83 vs 0.83 (without skill 1.00,
+0.67).
+- Kept: in-repo artifacts table moved to `references/ecosystem.md`.
+- Kept: "Structure of this skill" folded into decision-guide rows.
+- Kept: malformed ```vllm` repo: <path>` citations repaired across the skill.
+- Kept: audience and pointer-map preamble cut.
+- Kept: minimum pod carries `HF_TOKEN` secretKeyRef, `--shutdown-timeout`,
+  `terminationGracePeriodSeconds`.

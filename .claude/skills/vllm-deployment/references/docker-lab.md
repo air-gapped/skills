@@ -39,9 +39,9 @@ docker run --rm -it \
 
 **Both `--shm-size` and `--ipc=host` are required for TP>1.** `--ipc=host` alone works on most hosts; pair with `--shm-size` for safety. Missing one → silent NCCL segfault on first all-reduce.
 
-Canonical in-repo citation: ``vllm` repo: docs/getting_started/installation/gpu.cuda.inc.md:242,247,292,304,312` — *"You can either use the `ipc=host` flag or `--shm-size` flag to allow the container to access the host's shared memory. vLLM uses PyTorch, which uses shared memory to share data between processes."*
+Canonical in-repo citation: `docs/getting_started/installation/gpu.cuda.inc.md` (vLLM repo) — *"You can either use the `ipc=host` flag or `--shm-size` flag to allow the container to access the host's shared memory. vLLM uses PyTorch, which uses shared memory to share data between processes."*
 
-Also: ``vllm` repo: docs/deployment/docker.md` · `docs/deployment/nginx.md:95,105` · `docs/serving/parallelism_scaling.md:175,181-182` · `examples/ray_serving/run_cluster.sh:120,127`.
+Also: `docs/deployment/docker.md` (vLLM repo) · `docs/deployment/nginx.md` · `docs/serving/parallelism_scaling.md` · `examples/ray_serving/run_cluster.sh`.
 
 ## GPU selection: `--gpus` vs `--device` vs MIG
 
@@ -168,8 +168,8 @@ services:
 
 The vLLM repo **does not ship** a docker-compose for disagg. Reference shell scripts:
 
-- ``vllm` repo: examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/disagg_example_nixl.sh`
-- ``vllm` repo: examples/disaggregated/mooncake_connector/run_mooncake_connector.sh`
+- `examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/disagg_example_nixl.sh` (vLLM repo)
+- `examples/disaggregated/mooncake_connector/run_mooncake_connector.sh` (vLLM repo)
 
 Single-host 2-engine PD compose template (lab-grade, NIXL over shared network):
 
@@ -222,7 +222,7 @@ For a maintained, supported path: use **vllm-production-stack** (Helm) even on a
 
 The repo does ship a compose for Prometheus + Grafana:
 
-- ``vllm` repo: examples/observability/prometheus_grafana/docker-compose.yaml`
+- `examples/observability/prometheus_grafana/docker-compose.yaml` (vLLM repo)
 
 Useful for developing Grafana dashboards before handing off to k8s. See `vllm-observability` skill.
 

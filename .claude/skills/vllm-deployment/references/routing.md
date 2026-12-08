@@ -81,7 +81,7 @@ Pre-v1 CRDs (`v1alpha1`, `v1alpha2`) will not work with current gateways. Conver
 
 ### Plain nginx
 
-- vLLM ships a recipe: ``vllm` repo: docs/deployment/nginx.md`
+- vLLM ships a recipe: `docs/deployment/nginx.md` (vLLM repo)
 - Round-robin only. Viable for small fleets that don't need inference-aware routing.
 
 ## OpenShift Route (the 60-second gotcha)

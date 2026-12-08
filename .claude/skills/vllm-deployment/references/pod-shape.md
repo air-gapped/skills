@@ -130,9 +130,9 @@ spec:
 
 Kubernetes has no equivalent of Docker's `--ipc=host`. The in-cluster default `/dev/shm` is a tmpfs of 64 MiB (OpenShift's SCC enforces even smaller on some profiles). `torch.distributed` uses shared memory for the bootstrap + IPC; any TP>1 pod without a real-sized `/dev/shm` will segfault on the first all-reduce. The vLLM docs call this out directly at:
 
-- ``vllm` repo: docs/deployment/k8s.md:211,291`
-- ``vllm` repo: docs/getting_started/installation/gpu.cuda.inc.md:242,247,292,304,312`
-- ``vllm` repo: docs/deployment/nginx.md:95,105`
+- `docs/deployment/k8s.md` in the vLLM repo
+- `docs/getting_started/installation/gpu.cuda.inc.md` (vLLM repo)
+- `docs/deployment/nginx.md` (vLLM repo)
 
 Size at 2–10 GiB. Backed by host memory (`medium: Memory`), capped at `sizeLimit` so a runaway process can't OOM the node.
 
@@ -152,7 +152,7 @@ calling it default-on)** reserves a further 8 × 256 MiB = **2 GiB** of `/dev/sh
 
 ### `VLLM_HOST_IP` via `status.podIP` (LOAD-BEARING on multi-node)
 
-On multi-NIC pods, vLLM may auto-select the wrong interface for the engine-core process's gRPC bind. Feeding `status.podIP` guarantees the pod's primary CNI IP. Source: ``vllm` repo: vllm/envs.py:15`. This interacts with `NCCL_SOCKET_IFNAME` — see `references/multi-node.md`.
+On multi-NIC pods, vLLM may auto-select the wrong interface for the engine-core process's gRPC bind. Feeding `status.podIP` guarantees the pod's primary CNI IP. Source: `vllm/envs.py`. This interacts with `NCCL_SOCKET_IFNAME` — see `references/multi-node.md`.
 
 ### Liveness `initialDelaySeconds: 600` (LOAD-BEARING)
 
@@ -176,7 +176,7 @@ GPU pods bind the GPU exclusively. A `RollingUpdate` tries to stand up the new r
 
 ### Telemetry opt-out
 
-By default vLLM POSTs anonymous usage stats to `https://stats.vllm.ai` on first start. In regulated / air-gapped clusters this fails visibly (confuses operators) or leaks metadata. Both `VLLM_NO_USAGE_STATS=1` and `VLLM_DO_NOT_TRACK=1` are honoured — only as the string `1` (`value: "true"` leaves telemetry on with no warning). Source: ``vllm` repo: vllm/envs.py:38-39`.
+By default vLLM POSTs anonymous usage stats to `https://stats.vllm.ai` on first start. In regulated / air-gapped clusters this fails visibly (confuses operators) or leaks metadata. Both `VLLM_NO_USAGE_STATS=1` and `VLLM_DO_NOT_TRACK=1` are honoured — only as the string `1` (`value: "true"` leaves telemetry on with no warning). Source: `vllm/envs.py`.
 
 ### Compile-cache survival across restarts (`/root/.cache` mount)
 
@@ -239,7 +239,7 @@ implications:
 | `HF_ENDPOINT` | HuggingFace | Internal mirror URL in air-gapped |
 | `NCCL_SOCKET_IFNAME` | auto | Multi-NIC pods; see `references/multi-node.md` |
 
-Full env-var surface: ``vllm` repo: vllm/envs.py`. Ensure `vllm-configuration` skill is consulted for anything deeper than runtime wiring.
+Full env-var surface: `vllm/envs.py` in the vLLM repo. Ensure `vllm-configuration` skill is consulted for anything deeper than runtime wiring.
 
 ## Serve-args review (deploy layer)
 

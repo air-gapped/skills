@@ -8,6 +8,7 @@ A pointer map to the control-plane and data-plane projects that deploy, route, a
 - [Projects in detail](#projects-in-detail)
 - [Ray Serve](#ray-serve)
 - [Load-bearing comparisons to read](#load-bearing-comparisons-to-read)
+- [vLLM in-repo deployment artifacts](#vllm-in-repo-deployment-artifacts)
 - [Consolidation / breaking-change notes](#consolidation--breaking-change-notes)
 
 ---
@@ -155,7 +156,7 @@ Not strictly a K8s project, but Ray Serve on KubeRay is a sibling deployment pat
 
 - **Repo**: https://github.com/ray-project/ray
 - **K8s operator**: https://github.com/kuberay-project/kuberay
-- **Example**: ``vllm` repo: examples/ray_serving/ray_serve_deepseek.py`
+- **Example**: `examples/ray_serving/ray_serve_deepseek.py` (vLLM repo)
 - **Pick when**: Multi-tenant Ray cluster shared across vLLM + training + batch.
 - **Metrics caveat**: Ray Serve doesn't auto-expose vLLM `/metrics`. Wire `RayPrometheusStatLogger` explicitly or use Ray 2.51+ ingestion. See `vllm-observability` skill §Ray.
 
@@ -167,6 +168,28 @@ Not strictly a K8s project, but Ray Serve on KubeRay is a sibling deployment pat
 - **LMCache — 10x faster than SOTA OSS** (production-stack vs AIBrix): https://blog.lmcache.ai/en/2025/03/06/open-source-llm-inference-cluster-performing-10x-faster-than-sota-oss-solution/
 - **KubeCon NA 2025 — Future of llm-d and vLLM (James Harmison, Red Hat)**: https://www.youtube.com/watch?v=1sejSbvXKl8
 - **PyTorch Conference 2025 vLLM hub**: https://github.com/vllm-project/vLLM-in-PyTorch-Conference-2025
+
+## vLLM in-repo deployment artifacts
+
+| Path | What it is |
+|---|---|
+| `docs/deployment/k8s.md` | Canonical K8s guide |
+| `docs/deployment/docker.md` | Canonical Docker run reference |
+| `docs/deployment/nginx.md` | Multi-server LB with Nginx |
+| `docs/deployment/frameworks/lws.md` | LeaderWorkerSet recipe |
+| `docs/deployment/frameworks/helm.md` | Helm chart usage |
+| `docs/deployment/integrations/{llm-d,production-stack,aibrix,dynamo,kserve,kuberay,kthena,kubeai,kaito,llamastack,llmaz}.md` | Ecosystem landing pages (KServe runtime is `integrations/kserve.md`) |
+| `examples/deployment/chart-helm/` | In-tree example Helm chart (`chart-vllm` 0.0.2) |
+| `examples/ray_serving/multi-node-serving.sh` | Ray leader/worker bootstrap |
+| `examples/ray_serving/run_cluster.sh` | Docker-based Ray cluster (`--network host --shm-size 10.24g --gpus all`) |
+| `examples/disaggregated/disaggregated_serving/` | PD-split proxy demos (XpYd, KV events, MoRI-IO proxy) |
+| `examples/disaggregated/{mooncake_connector,lmcache}/` | PD launchers (`run_mooncake_connector.sh`, `disagg_prefill_lmcache_v1/disagg_example_nixl.sh`) |
+| `vllm/envs.py` | Canonical env-var catalogue |
+| `vllm/distributed/kv_transfer/` | KV connector implementations (LMCache, Mooncake, MORI-IO, NIXL, HF3FS, Offloading, FlexKV) |
+| `vllm/entrypoints/serve/instrumentator/health.py` | `/health` endpoint (200 healthy, 503 EngineDeadError) |
+| `docker/Dockerfile{,.efa,.rocm,.cpu,.xpu,.zen,.ppc64le,.s390x}` | Image variants |
+
+All paths relative to vLLM repo root (https://github.com/vllm-project/vllm).
 
 ## Consolidation / breaking-change notes
 

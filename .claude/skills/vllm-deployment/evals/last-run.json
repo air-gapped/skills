@@ -1,8 +1,9 @@
 {
-  "date": "2026-12-07",
-  "content_hash": "31e7e9f61f1b0118",
+  "date": "2026-12-08",
+  "content_hash": "38b01846e1681431",
   "cases": [
-    "06-control-plane-choice-12-node"
+    "03-moe-cold-boot-cache-manifest",
+    "07-aggressive-liveness-probe-guard"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,10 +12,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-control-plane-choice-12-node": "haiku"
+    "03-moe-cold-boot-cache-manifest": "haiku",
+    "07-aggressive-liveness-probe-guard": "haiku"
   },
-  "with_skill": 0.8889,
-  "without_skill": 0.7222,
+  "with_skill": 0.9167,
+  "without_skill": 0.8333,
   "without_from": "this run",
   "baselines": {
     "01-openshift-root-and-route": {
@@ -33,7 +35,7 @@
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-08"
     },
     "04-podman-lab-two-gpu-run": {
       "score": 0.7778,
@@ -52,6 +54,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-07"
+    },
+    "07-aggressive-liveness-probe-guard": {
+      "score": 0.6667,
+      "id": "24704d8e5327",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
     }
   }
 }

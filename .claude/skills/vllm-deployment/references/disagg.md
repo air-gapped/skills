@@ -24,7 +24,7 @@ The price: KV cache must move from prefill → decode pods. That's what the conn
 
 ## The connector catalogue (in-repo)
 
-Source: ``vllm` repo: vllm/distributed/kv_transfer/`
+Source: `vllm/distributed/kv_transfer/` (vLLM repo)
 
 | Connector | File | Use case |
 |---|---|---|
@@ -39,9 +39,9 @@ See also `vllm-caching` skill for connector tiers (CPU/NVMe offload) vs cross-po
 
 ## Example topologies in-repo
 
-- ``vllm` repo: examples/disaggregated/disaggregated_serving/` — XpYd proxy, KV events, MoRI-IO proxy demos
-- ``vllm` repo: examples/disaggregated/mooncake_connector/run_mooncake_connector.sh` — Mooncake P/D launcher
-- ``vllm` repo: examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/disagg_example_nixl.sh` — one-node LMCache + NIXL P/D launcher
+- `examples/disaggregated/disaggregated_serving/` (vLLM repo) — XpYd proxy, KV events, MoRI-IO proxy demos
+- `examples/disaggregated/mooncake_connector/run_mooncake_connector.sh` (vLLM repo) — Mooncake P/D launcher
+- `examples/disaggregated/lmcache/disagg_prefill_lmcache_v1/disagg_example_nixl.sh` (vLLM repo) — one-node LMCache + NIXL P/D launcher
 
 ## NixlConnector (the current reference)
 

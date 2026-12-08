@@ -9,10 +9,6 @@ when_to_use: |-
 
 # vLLM deployment (Kubernetes first, Docker lab, OpenShift sidebar)
 
-Target audience: platform engineers bringing up vLLM on production Kubernetes (H100/H200/B200/B300 fleets), and individual researchers running 1-to-2-node Docker / Podman setups in a lab.
-
-This skill is a **pointer map**. It points to the canonical sources — in the vLLM repo, in docs.vllm.ai, in the ecosystem repos, and to the load-bearing blog posts — rather than paraphrasing them. Paraphrase rots; pointers survive.
-
 ## Decision guide — pick the path
 
 | Situation | Go to |
@@ -28,10 +24,13 @@ This skill is a **pointer map**. It points to the canonical sources — in the v
 | OpenShift / RHOAI | `references/openshift.md` + RHAIIS images |
 | Routing / load balancing across pods | `references/routing.md` (GAIE, Agent Router (formerly Envoy AI Gateway), Istio, production-stack router, semantic-router) |
 | Air-gapped k8s or OCP | `references/openshift.md` §air-gapped + `vllm-configuration` skill for HF mirror |
+| Autoscaling (KEDA on `vllm:num_requests_waiting`, HPA, scale-to-zero) | `references/autoscaling.md` |
+| Bumping the image tag | `references/upgrading.md` (manifest-affecting changes v0.28.0–v0.34.0) |
+| Upstream source path (k8s/Docker/LWS docs, example chart, launchers, `vllm/envs.py`, Dockerfiles) | `references/ecosystem.md` §vLLM in-repo deployment artifacts |
 
 ## The three load-bearing facts
 
-1. **`/dev/shm` is the single most common cause of silent multi-GPU failure on k8s.** On vanilla k8s there is no `--ipc=host`. Without a shared-memory volume, `torch.distributed` segfaults on the first all-reduce of a TP>1 pod. Mount an `emptyDir` with `medium: Memory` and `sizeLimit: 10Gi` at `/dev/shm`. Documented in vLLM's own k8s guide — see ``vllm` repo: docs/deployment/k8s.md:211,291`. A pre-flight free-space check fails an *undersized* mount at startup with an actionable `RuntimeError`; a 64 MiB `/dev/shm` still boots, so check the mount, not just the log (`references/pod-shape.md`).
+1. **`/dev/shm` is the single most common cause of silent multi-GPU failure on k8s.** On vanilla k8s there is no `--ipc=host`. Without a shared-memory volume, `torch.distributed` segfaults on the first all-reduce of a TP>1 pod. Mount an `emptyDir` with `medium: Memory` and `sizeLimit: 10Gi` at `/dev/shm`. vLLM's own k8s guide (`docs/deployment/k8s.md`) mounts it the same way. A pre-flight free-space check fails an *undersized* mount at startup with an actionable `RuntimeError`; a 64 MiB `/dev/shm` still boots, so check the mount, not just the log (`references/pod-shape.md`).
 2. **Multi-node vLLM on k8s is LeaderWorkerSet, not a hand-built headless Service + StatefulSet.** Use LWS (`kubernetes-sigs/lws`) as the group primitive. From v0.24.0 the upstream recipe is multiprocessing: every pod runs `vllm serve … --nnodes $(LWS_GROUP_SIZE) --node-rank $(LWS_WORKER_INDEX) --master-addr $(LWS_LEADER_ADDRESS)`, workers add `--headless`. Ray is the alternative: `examples/ray_serving/multi-node-serving.sh` forms the cluster, then the leader runs `vllm serve --distributed-executor-backend ray`. Manifest: `references/multi-node.md`.
 3. **The upstream `vllm/vllm-openai` image runs as root by default.** On OpenShift (and any k8s cluster with a `restricted` PSA), that is a deploy-time failure. Fixed non-root UID: run the stock image as its built-in `vllm` user (`runAsUser: 2000`, `runAsGroup: 0`) and mount caches under `/home/vllm`, not `/root`. OpenShift arbitrary UID: use the Red Hat images (`registry.redhat.io/rhaii/vllm-cuda-rhel9:3.5.1`; `rhaiis/vllm-cuda-rhel9:3.3.x` before the 3.4 rename), UID-agnostic by construction, or build upstream's `vllm-openai-nonroot` target.
 
@@ -42,14 +41,17 @@ This skill is a **pointer map**. It points to the canonical sources — in the v
 spec:
   template:
     spec:
+      terminationGracePeriodSeconds: 150              # >= --shutdown-timeout + 30
       containers:
       - name: vllm
         image: vllm/vllm-openai:<pinned-tag>          # do NOT use :latest
         args: ["--model", "$(MODEL)", "--tensor-parallel-size", "8",
+               "--shutdown-timeout", "120",            # drain in-flight on SIGTERM (default 0 aborts)
                "--disable-access-log-for-endpoints", "/health,/metrics,/ping"]
         env:
         - {name: VLLM_HOST_IP, valueFrom: {fieldRef: {fieldPath: status.podIP}}}
         - {name: HF_HOME, value: /models/.cache}      # pre-warmed PVC or ModelCar
+        - {name: HF_TOKEN, valueFrom: {secretKeyRef: {name: hf-token, key: token}}}  # never a literal value
         - {name: VLLM_NO_USAGE_STATS, value: "1"}     # disable telemetry
         - {name: VLLM_DO_NOT_TRACK, value: "1"}
         # Multi-NIC (SR-IOV/RDMA): pin NCCL_SOCKET_IFNAME/NCCL_IB_HCA — see references/pod-shape.md
@@ -69,7 +71,7 @@ spec:
       nodeSelector: {nvidia.com/gpu.product: NVIDIA-H200}
 ```
 
-The `initialDelaySeconds: 600` on the liveness probe is not excessive — cold model loads on a 405B FP8 take 8–12 min. A 30 s default makes the pod liveness-kill before it ever becomes ready. See `VLLM_ENGINE_READY_TIMEOUT_S` (default 600 s) in ``vllm` repo: vllm/envs.py`.
+The `initialDelaySeconds: 600` on the liveness probe is not excessive — cold model loads on a 405B FP8 take 8–12 min. A 30 s default makes the pod liveness-kill before it ever becomes ready. `VLLM_ENGINE_READY_TIMEOUT_S` (default 600 s, `vllm/envs.py`) is the engine's own startup budget.
 
 Full annotated manifest (all env vars, all probes, PVC vs ModelCar choice, nodeSelector per SM, RuntimeClass for `nvidia`), plus serve-args review (`--enforce-eager` trade-off, MoE `--enable-expert-parallel`/"ep2 dp2" layout checks) and compile-cache survival (`VLLM_CACHE_ROOT`), in `references/pod-shape.md`.
 
@@ -101,36 +103,6 @@ This skill owns the **pod/container/topology** layer. It does not own:
 - **Benchmarking methodology, `vllm bench`, request-rate-vs-concurrency semantics, goodput SLO** — that is `vllm-benchmarking`.
 - **Env-var and YAML-config semantics, air-gapped HF mirror setup, ModelScope, trust_remote_code** — that is `vllm-configuration`. This skill shows where the env vars go in the pod spec; that one explains what they do.
 - **NVIDIA hardware SKU selection, HBM/power/NVLink, Blackwell gotchas per SM** — that is `vllm-nvidia-hardware`.
-
-## Structure of this skill
-
-The decision guide above maps each situation to its file. Files without a row there:
-`references/autoscaling.md` (KEDA on `vllm:num_requests_waiting`, HPA, scale-to-zero),
-`references/upgrading.md` (manifest-affecting changes v0.28.0–v0.34.0; read before bumping the
-image tag), `references/pod-shape.md` (annotated manifest, env vars, probes, compile-cache
-survival, serve-args review, image tag discipline).
-
-## The vLLM in-repo deployment artifacts (cheat sheet)
-
-| Path | What it is |
-|---|---|
-| `docs/deployment/k8s.md` | Canonical K8s guide |
-| `docs/deployment/docker.md` | Canonical Docker run reference |
-| `docs/deployment/nginx.md` | Multi-server LB with Nginx |
-| `docs/deployment/frameworks/lws.md` | LeaderWorkerSet recipe |
-| `docs/deployment/frameworks/helm.md` | Helm chart usage |
-| `docs/deployment/integrations/{llm-d,production-stack,aibrix,dynamo,kserve,kuberay,kthena,kubeai,kaito,llamastack,llmaz}.md` | Ecosystem landing pages (KServe runtime is `integrations/kserve.md`) |
-| `examples/deployment/chart-helm/` | In-tree example Helm chart (`chart-vllm` 0.0.2) |
-| `examples/ray_serving/multi-node-serving.sh` | Ray leader/worker bootstrap |
-| `examples/ray_serving/run_cluster.sh` | Docker-based Ray cluster (`--network host --shm-size 10.24g --gpus all`) |
-| `examples/disaggregated/disaggregated_serving/` | PD-split proxy demos (XpYd, KV events, MoRI-IO proxy) |
-| `examples/disaggregated/{mooncake_connector,lmcache}/` | PD launchers (`run_mooncake_connector.sh`, `disagg_prefill_lmcache_v1/disagg_example_nixl.sh`) |
-| `vllm/envs.py` | Canonical env-var catalogue |
-| `vllm/distributed/kv_transfer/` | KV connector implementations (LMCache, Mooncake, MORI-IO, NIXL, HF3FS, Offloading, FlexKV) |
-| `vllm/entrypoints/serve/instrumentator/health.py` | `/health` endpoint (200 healthy, 503 EngineDeadError) |
-| `docker/Dockerfile{,.efa,.rocm,.cpu,.xpu,.zen,.ppc64le,.s390x}` | Image variants |
-
-All paths relative to vLLM repo root (https://github.com/vllm-project/vllm).
 
 ## Operator smoke test — is this pod observable and multi-node-capable?
 
