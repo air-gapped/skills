@@ -24,6 +24,7 @@ allowed-tools:
   - Grep
   - Glob
   - Bash(git *)
+  - Bash(od:*)
   - WebSearch
   - WebFetch
   - Agent

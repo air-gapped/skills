@@ -1,9 +1,8 @@
 {
-  "date": "2026-12-04",
-  "content_hash": "78d59ffdf3126891",
+  "date": "2026-12-08",
+  "content_hash": "22dacaab2eab8870",
   "cases": [
-    "04-resume-stalled-parser-run",
-    "05-image-resize-speedup-doesnt-transfer"
+    "01-need-understand-current-state-webassembly"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -12,10 +11,9 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "04-resume-stalled-parser-run": "sonnet",
-    "05-image-resize-speedup-doesnt-transfer": "haiku"
+    "01-need-understand-current-state-webassembly": "sonnet"
   },
-  "with_skill": 0.5833,
+  "with_skill": 0.3889,
   "without_skill": 0.5556,
   "without_from": "this run",
   "baselines": {
@@ -36,6 +34,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-04"
+    },
+    "01-need-understand-current-state-webassembly": {
+      "score": 0.5556,
+      "id": "9a210fe7deaf",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
     }
   }
 }

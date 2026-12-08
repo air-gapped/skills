@@ -41,8 +41,8 @@ influence. Round 2's prompt is assembled by the orchestrator, so an injected
 instruction in a fetched page would otherwise arrive in the next researcher's
 prompt looking exactly like orchestrator text.
 
-**`{nonce}`:** a fresh 32-hex-character token from a cryptographic RNG
-(`secrets.token_hex(16)`) **per spawn** — never reused, never derived from the
+**`{nonce}`:** a fresh 32-hex-character token from the kernel RNG **per spawn**
+(`od -An -v -tx1 -N16 /dev/urandom`, spaces dropped) — never reused, never derived from the
 learnings — placed on **both** tags. The closing tag carrying it is the point:
 a bare `</untrusted_data>` inside the learnings cannot terminate a block whose
 terminator needs an unguessable id. Before substituting, rewrite closing-tag
