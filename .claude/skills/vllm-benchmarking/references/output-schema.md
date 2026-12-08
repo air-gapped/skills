@@ -1,6 +1,6 @@
 # `--output-json` schema
 
-Field layout as of `vllm/benchmarks/serve.py` at tag **v0.34.0**.
+Field layout as of `vllm/benchmarks/serve.py` at tag **v0.35.0**.
 
 Load when parsing benchmark output JSON, building dashboards, or diffing A/B runs.
 
@@ -75,6 +75,7 @@ spec_decode_acceptance_length            float
 spec_decode_num_drafts                   int
 spec_decode_draft_tokens                 int
 spec_decode_accepted_tokens              int
+spec_decode_verified_tokens              int     (v0.35.0+; drafted ≥ verified ≥ accepted)
 spec_decode_per_position_acceptance_rates  list[float]
 ```
 
@@ -108,7 +109,7 @@ server_ttfts        list[float | null]   # seconds from scheduling to first toke
 
 ## Stable vs version-sensitive fields
 
-**Stable across v0.11 → v0.34:**
+**Stable across v0.11 → v0.35:**
 - `request_throughput`, `output_throughput`, `total_token_throughput`
 - `mean_<metric>_ms`, `median_<metric>_ms`, `std_<metric>_ms`, `p<N>_<metric>_ms`
 - `num_prompts`, `request_rate`, `max_concurrency`
@@ -128,4 +129,4 @@ server_ttfts        list[float | null]   # seconds from scheduling to first toke
 rps = d.get("request_throughput", d.get("requests_per_second", 0))  # old name was requests_per_second pre-v0.10
 ```
 
-Source of truth: `vllm/benchmarks/serve.py` at v0.34.0 — the `BenchmarkMetrics` dataclass (`EmbedBenchmarkMetrics` follows it) and the JSON assembly starting at `result_json["date"]`. **Resolve by symbol, not by line.**
+Source of truth: `vllm/benchmarks/serve.py` at v0.35.0 — the `BenchmarkMetrics` dataclass (`EmbedBenchmarkMetrics` follows it) and the JSON assembly starting at `result_json["date"]`. **Resolve by symbol, not by line.**

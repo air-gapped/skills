@@ -8,7 +8,7 @@ Load when picking `--dataset-name` for a specific test. What each tests, when to
 `create_txt_slices_dataset.py`. Any tooling or citation pointing at the old flat
 path will 404.
 
-**The complete `--dataset-name` value set at v0.34.0** (argparse `choices` in
+**The complete `--dataset-name` value set at v0.35.0** (argparse `choices` in
 `add_dataset_parser`, `vllm/benchmarks/datasets/datasets.py`): `sharegpt`, `burstgpt`, `random`, `random-mm`, `random-rerank`, `hf`,
 `custom`, `custom_audio`, `custom_image`, `prefix_repetition`, `spec_bench`,
 `speed_bench`, `timed_trace`. `vllm bench serve` defaults to `random`.
@@ -24,9 +24,9 @@ is via `--bfcl-categories`.
 - **`random`** — synthetic uniform tokens. Flags: `--random-input-len`, `--random-output-len`, `--random-num-prompts`. Use for: isolating engine throughput from prefix effects. **Avoid for: caching claims** — zero prefix structure makes cached workloads look flat.
 - **`sonnet`** — **removed in v0.32.0** with `benchmarks/sonnet.txt` and the `--sonnet-input-len`/`--sonnet-output-len`/`--sonnet-prefix-len` flags; `--dataset-name sonnet` is an invalid choice. Rewrite scripts to `random` (engine isolation), `prefix_repetition` (caching) or `custom` (prod replay). Reproduce an old `sonnet` baseline only on the ≤v0.31 version that produced it, and re-baseline before comparing across the switch.
 - **`prefix_repetition`** — synthetic with shared prefix across prompts. Flags: `--prefix-repetition-prefix-len`, `--prefix-repetition-suffix-len`, `--prefix-repetition-num-prefixes`, `--prefix-repetition-output-len`. **Use this** to benchmark prefix-cache hit rate and DRAM/NVMe offload wins.
-- **`spec_bench`** — Spec-Bench, the dataset for **speculative-decoding** benchmarking (in docs dataset table, verified 2026-05-28). Use when measuring EAGLE / MTP draft-acceptance behavior (Medusa and the MLP speculator exist only through v0.32); pair with the `spec_decode_*` output fields in `output-schema.md`. Sourced from `raw.githubusercontent.com/hemingkx/Spec-Bench/.../question.jsonl` — stage the JSONL for air-gapped.
-- **`speed_bench`** — SPEED-Bench, a unified speculative-decoding workload from NeMo-Skills (in docs dataset table, verified 2026-05-28). Same use case as `spec_bench`; prepared via the NeMo-Skills `speed-bench/prepare.py` script — stage the output for air-gapped.
-- **`random-mm`** — multimodal synthetic. Flags: `--random-mm-num-images`, `--random-mm-num-video-frames`. For vision/audio model serving.
+- **`spec_bench`** — Spec-Bench, the dataset for **speculative-decoding** benchmarking (in docs dataset table, verified 2026-05-28). Use when measuring EAGLE / MTP draft-acceptance behavior (Medusa and the MLP speculator exist only through v0.32); pair with the `spec_decode_*` output fields in `output-schema.md`. Sourced from `raw.githubusercontent.com/hemingkx/Spec-Bench/.../question.jsonl` — stage the JSONL for air-gapped. `--seed` selects and orders the sampled prompts from v0.35.0 (#68859); earlier clients always shuffled with the default seed.
+- **`speed_bench`** — SPEED-Bench, a unified speculative-decoding workload from NeMo-Skills (in docs dataset table, verified 2026-05-28). Same use case as `spec_bench`; prepared by the NeMo Gym `benchmarks/speed-bench/prepare.py` script (v0.35.0 prints `curl -LsSf https://raw.githubusercontent.com/NVIDIA-NeMo/Gym/refs/heads/main/benchmarks/speed-bench/prepare.py | python3 - --format raw --config all`; the older NeMo-Skills path is no longer the one vLLM points to) — stage the output directory for air-gapped. `--seed` applies from v0.35.0, as for `spec_bench`.
+- **`random-mm`** — multimodal synthetic. Flags: `--random-mm-num-images`, `--random-mm-num-video-frames`, and from v0.35.0 `--random-mm-video-encode-fps` (default 30; container metadata only — set it to the target model's native sampling fps so `num_frames` in `--random-mm-bucket-config` matches the frames the model processes; the Rust client does not take it). For vision/audio model serving.
 - **`random-rerank`** — reranking workload. Flags: `--random-rerank-input-len`, `--random-rerank-output-len`.
 
 ## External file-based

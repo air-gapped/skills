@@ -45,7 +45,7 @@ The v0.33.0 chat client counts `delta.reasoning` but not `delta.reasoning_conten
 
 ### Results look suspiciously fast
 
-**Cold-cache contamination with `--num-prompts` too small.** `vllm bench serve` does not auto-warm (v0.11–v0.34; `--num-warmups` defaults to `0`). A 100-prompt run on a freshly-started server reports numbers dominated by the first cold 30 s, which can look *better* than steady state if the burst fits in KV before saturation.
+**Cold-cache contamination with `--num-prompts` too small.** `vllm bench serve` does not auto-warm (v0.11–v0.35; `--num-warmups` defaults to `0`). A 100-prompt run on a freshly-started server reports numbers dominated by the first cold 30 s, which can look *better* than steady state if the burst fits in KV before saturation.
 
 Fix: either set `--num-warmups 50` or bump `--num-prompts` to ≥500 and visually check the first 10 ms of saved per-request latencies (via `--save-detailed`) aren't abnormally low.
 

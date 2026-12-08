@@ -50,7 +50,7 @@ Use this when the China-based mirror is faster than an internal mirror, or when 
 export HF_HOME=/staging/hf-cache
 hf download <model-id>
 hf download --repo-type dataset <dataset-id>
-# (`huggingface-cli` is gone from huggingface_hub 2.0.0, which vLLM v0.34.0 requires;
+# (`huggingface-cli` is gone from huggingface_hub 2.0.0, which vLLM v0.34.0 and v0.35.0 require;
 #  on 1.x it only runs as a deprecated shim. Use `hf`.)
 
 # rsync /staging/hf-cache into the enclave at /data/hf-cache
@@ -71,13 +71,14 @@ vllm bench serve ...
 
   | vLLM | `transformers` | `tokenizers` |
   |---|---|---|
+  | v0.35.0 | `>= 5.16.1, < 5.26.0` | `>= 0.23.3` |
   | v0.34.0 | `>= 5.16.1, < 5.23.0` | `>= 0.23.3` |
   | v0.33.0 | `>= 5.16.1, < 5.21.0` | `>= 0.23.2` |
   | v0.32.0 | `>= 5.16.1, < 5.20.0` | `>= 0.23.2` |
   | v0.31.0 | `>= 5.10.4, < 5.18.0` | `>= 0.21.1` |
   | v0.30.0 | `>= 5.10.4` | `>= 0.21.1` |
 
-  `huggingface_hub`: `>= 2.0.0` on v0.34.0, `>= 1.31.0` on v0.33.0.
+  `huggingface_hub`: `>= 2.0.0` on v0.34.0 and v0.35.0, `>= 1.31.0` on v0.33.0. The v0.35.0 container images ship Python 3.14 (v0.34.0: 3.12) on CUDA 13.2.1; a wheel set or mounted `site-packages` built for 3.12 does not load in them, so stage wheels for the interpreter inside the image.
 
 ## Dataset sourcing air-gapped
 
