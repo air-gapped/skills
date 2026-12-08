@@ -1,9 +1,11 @@
 {
   "date": "2026-12-08",
-  "content_hash": "62a2752471ae9ca3",
+  "content_hash": "ddbe4dc3a325985f",
   "cases": [
-    "02-downstream-stranded-after-host-bump",
-    "04-cve-patch-in-place-vs-minor-hop"
+    "00-airgap-ladder-2-12-to-2-15-with-trailing-downstreams",
+    "03-sort-v-picked-prime-only-tag",
+    "04-cve-patch-in-place-vs-minor-hop",
+    "06-guard-skip-straight-to-2-15"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -12,17 +14,19 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "02-downstream-stranded-after-host-bump": "haiku",
-    "04-cve-patch-in-place-vs-minor-hop": "haiku"
+    "00-airgap-ladder-2-12-to-2-15-with-trailing-downstreams": "haiku",
+    "03-sort-v-picked-prime-only-tag": "haiku",
+    "04-cve-patch-in-place-vs-minor-hop": "sonnet",
+    "06-guard-skip-straight-to-2-15": "haiku"
   },
-  "with_skill": 0.8667,
-  "without_skill": 0.8,
+  "with_skill": 0.8111,
+  "without_skill": 0.4333,
   "without_from": "this run",
   "baselines": {
     "04-cve-patch-in-place-vs-minor-hop": {
-      "score": 0.8,
-      "id": "661dc53d088f",
-      "judge": "haiku",
+      "score": 0.6,
+      "id": "284b566f9310",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
@@ -31,6 +35,33 @@
     "02-downstream-stranded-after-host-bump": {
       "score": 0.8,
       "id": "d9f93b3e68b1",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "00-airgap-ladder-2-12-to-2-15-with-trailing-downstreams": {
+      "score": 0.6667,
+      "id": "04f4882a3388",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "03-sort-v-picked-prime-only-tag": {
+      "score": 0.2,
+      "id": "483385a62e28",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "06-guard-skip-straight-to-2-15": {
+      "score": 0.2667,
+      "id": "601da6d9dbbd",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
