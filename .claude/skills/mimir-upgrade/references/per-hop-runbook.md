@@ -222,7 +222,7 @@ Verified against the tarballs; trust the artifact over the changelog. [RFC]
 | GEM gateway Service port 8080 removed at 6.0.0 | `gateway.service.legacyPort: 8080` still present in both |
 | "Upgrade to Helm v4" | **CI-only** — `Chart.yaml` is `apiVersion: v2`; Helm 3 installs 6.1.0 fine |
 | rollout-operator "0.38.x" at 6.1.0 | dependency is chart **0.50.0** (appVersion v0.38.0); the CHANGELOG cites four versions for one release |
-| "rollout-operator chart 0.38.1" at 6.2.0 | chart **0.50.1** = appVersion **v0.38.1**; only the appVersion moved — no CRD step |
+| "rollout-operator chart 0.38.1" at 6.2.0 | chart **0.50.1** = appVersion **v0.38.1** (same in 6.2.3); only the appVersion moved — no CRD step |
 
 Corollary: use **one Helm binary version across all hops**. Helm 3 and 4 render PDB apiVersions,
 `internalTrafficPolicy`, and PSP objects differently, so mixing them fills `helm template` diffs with
@@ -246,6 +246,19 @@ v0.38.0 → v0.38.1). Come from 3.1 — the 3.2 querier↔store-gateway gRPC cha
    `GOMEMLIMIT` set on the ruler, or GC thrashes permanently. [UG]
 5. **KEDA-autoscaled installs:** the `kedaAutoscaling.fallback` ScaledObject template bug is fixed (#15793) —
    re-render the ScaledObjects and diff. [UG]
+6. **6.2.3 changes zone downscale chaining** (also in 5.8.1). [UG] A zone follows the previous zone's downscale
+   only when both zones set `prepareDownscale: true` and `rollout_operator.webhooks.enabled` is true; otherwise
+   zones scale independently. Zone overrides in the values file: set `prepareDownscale: true` on every overridden
+   ingester and store-gateway zone. A rollout-operator run outside the chart (`rollout_operator.enabled: false`):
+   set `rollout_operator.webhooks.enabled: true`. Confirm the pre-flight render shows no replica decrease.
+7. **Alertmanager on app ≥ 3.2.5 (chart 6.2.3):** SNS receivers need explicit access and secret keys, and
+   `use_aws_http_client` is rejected; tenant configs are validated on load from storage, not only on API upload.
+   A tenant whose stored config fails stops getting an Alertmanager. Restore the old SNS behaviour with
+   `-alertmanager.require-explicit-sns-credentials=false`; exempt tenants with
+   `-alertmanager.tenants-exempt-from-config-validation-for-existing-config`. [UG]
+8. **3.2.7 fixes** per-tenant TSDBs reloading blocks every second instead of every minute (extra ingester and
+   block-builder CPU since 3.1.0), and an Alertmanager fallback config that fails validation no longer leaves
+   tenants without one. Land on 6.2.3, not 6.2.2. [UG]
 
 ## 9. Short path — 5.x → 6.1.x → 6.2.x
 

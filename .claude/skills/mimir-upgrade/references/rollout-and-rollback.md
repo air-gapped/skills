@@ -94,7 +94,7 @@ slower, heavier, and it reintroduces exactly the resharding the chart is configu
      host"). Wait for the operator endpoint, rerun the same command: it
      succeeds. The chart upgrade then leaves the operator pod alone. [LAB]
    Upstream: single replica by design (mimir#14919, helm-charts#4132);
-   leader election (rollout-operator#472) is in no Mimir chart yet.
+   Lease leader election needs rollout-operator ≥ v0.41.0 (`-leader-election.enabled=true`); no Mimir chart bundles it (6.2.x ship v0.38.1).
    Why first: from 6.0 its webhooks default on with failurePolicy: Fail on
    statefulsets UPDATE in this namespace. If the operator is unhealthy, every
    later StatefulSet write -- including helm rollback -- is rejected.
@@ -137,7 +137,7 @@ Identify which one is available **before** starting the hop — the set changes 
 
 | Lever | Verdict |
 |---|---|
-| `grafana.com/rollout-paused: "true"` on the STS | The correct pause — the operator skips that StatefulSet and moves on. **Requires rollout-operator ≥ v0.36.0.** Bundled appVersions: 5.7.0→v0.24.0, 5.8.0→v0.28.0, 6.0.6→v0.32.0, 6.1.0→**v0.38.0**. So on the ladder it exists **only on the final hop**. [UG] On a direct 5.x → 6.1.x hop the arriving operator honours it: annotate the zones to hold before `helm upgrade`, which keeps the live annotation. [LAB] |
+| `grafana.com/rollout-paused: "true"` on the STS | The correct pause — the operator skips that StatefulSet and moves on. **Requires rollout-operator ≥ v0.36.0.** Bundled appVersions: 5.7.0→v0.24.0, 5.8.0→v0.28.0, 6.0.6→v0.32.0, 6.1.x→**v0.38.0**, 6.2.x→v0.38.1. So on the ladder it exists **only on the final hop**. [UG] On a direct 5.x → 6.1.x hop the arriving operator honours it: annotate the zones to hold before `helm upgrade`, which keeps the live annotation. [LAB] |
 | Scale the rollout-operator to 0 | **Deadlocks the namespace on 6.x.** The prepare-downscale MutatingWebhookConfiguration matches UPDATE on `statefulsets` *and* `statefulsets/scale` with `failurePolicy: Fail`. No ready endpoint ⇒ the apiserver rejects every matching request — `helm upgrade`, `helm rollback`, and `kubectl scale` alike. Correct only on 5.7.0/5.8.0, which ship no webhooks. [UG] |
 | Break-glass: delete the webhook configurations | `kubectl delete validatingwebhookconfiguration no-downscale-<NS> pod-eviction-<NS>` and `kubectl delete mutatingwebhookconfigurations prepare-downscale-<NS>`, then `helm upgrade … --reset-values`. Upstream-documented recovery. Stage these commands **before** the 6.0 hop. [UG] |
 | Restarting the operator pod casually | Don't. It keeps in-memory state of recently evicted pods; upstream warns of a race that can breach a zone-aware PDB. [UG] |

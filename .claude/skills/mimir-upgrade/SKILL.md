@@ -77,7 +77,7 @@ bundled minio is in use, and whether the operator has a maintenance window long 
 ## The load-bearing facts
 
 1. **Two paths work.** Grafana promises minor-to-minor upgrades and forbids nothing else. [UG] The ladder
-   `5.7 → 5.8.1 → 6.0.6 → 6.1.1 → 6.2.2` follows that promise. The short path `5.x → 6.1.1 → 6.2.2` held a
+   `5.7 → 5.8.1 → 6.0.6 → 6.1.1 → 6.2.3` follows that promise. The short path `5.x → 6.1.1 → 6.2.3` held a
    2.16/3.1.8 mixed state for an hour with correct store-gateway reads [LAB] → `references/per-hop-runbook.md` §9.
    **6.2 needs every querier on 3.1 first:** no single hop reaches 6.2 from 5.x or 6.0. [UG] Path verdicts and the
    chart→app map live in `k8s-components-checker` → `compat/mimir.md`; re-derive the terminal hop there.
@@ -106,7 +106,12 @@ bundled minio is in use, and whether the operator has a maintenance window long 
    And on 6.x, scaling the rollout-operator to 0 blocks *every* StatefulSet write in the namespace —
    including `helm rollback`. Every `helm upgrade` that restarts the operator on 6.x fails once on its own
    webhook, and the rerun succeeds [LAB] → `references/rollout-and-rollback.md` §4.
-8. **Downgrade is an unmade upstream claim.** [UG] Zero occurrences of "downgrade"/"rollback" in either
+8. **The chart is being retired from its current home.** [UG] `grafana/mimir` deprecated `mimir-distributed`;
+   6.3.0 (planned Q4 2026, not yet released) is its last release there, and a community-run fork under
+   `grafana-community/helm-charts` is to continue it (import not yet released). Mirror the chart tarballs now.
+   Before any hop past 6.2.3, re-derive the chart source and name, and diff its values against the last
+   `grafana/mimir` chart.
+9. **Downgrade is an unmade upstream claim.** [UG] Zero occurrences of "downgrade"/"rollback" in either
    changelog; grafana/mimir#2807 has been open and unanswered since 2022. Treat every hop as forward-only at the
    **data** layer; `helm rollback` is a workload rollback only.
 
@@ -124,7 +129,7 @@ bundled minio is in use, and whether the operator has a maintenance window long 
 | Gateway crash-loops on RKE2 | `global.dnsService` points at `kube-dns` | `air-gap.md` §5 |
 | Ruler OOMKilled after 6.1 | hardcoded 1 GiB memory ballast | `per-hop-runbook.md` §5 item 3, §8 item 4 |
 | `shipper_upload_failures_total` rises, uploads flat | object store rejects block uploads | Step 0 fact 6; `verification.md` §4 |
-| "Can we roll back?" | data layer is forward-only | fact 8; `rollout-and-rollback.md` §6 |
+| "Can we roll back?" | data layer is forward-only | fact 9; `rollout-and-rollback.md` §6 |
 
 ## Workflow
 
@@ -169,9 +174,9 @@ bundled minio is in use, and whether the operator has a maintenance window long 
 2. **Prefer the chart's shipped `classic-architecture.yaml` over the migration guide's snippet.** [RFC] The doc
    snippet omits `distributor.remote_timeout: null` and silently leaves the Kafka-tuned 5s in place.
 3. **Land on the patch the compat registry names, never on `x.y.0`** when a known-bad `.0` is recorded (6.0.0 /
-   6.0.1 carry a rollout-operator cert bug needing manual secret deletion). 6.1.1 (app 3.1.8) and 6.2.2 (app
-   3.2.3) are security patches that differ from their `.0` only in appVersion and the MinIO image, so this
-   skill's 6.1.0 guidance applies to 6.1.1 unchanged. With `image.tag` pinned, bump the pin to the new
+   6.0.1 carry a rollout-operator cert bug needing manual secret deletion). 6.1.1 (app 3.1.8) differs from 6.1.0 only in appVersion and the MinIO image, so this skill's 6.1.0 guidance
+   applies to 6.1.1 unchanged. 6.2.3 (app 3.2.7) adds the zone-downscale chaining change and the Alertmanager
+   SNS and config-validation defaults → `references/per-hop-runbook.md` §8 items 6–8. With `image.tag` pinned, bump the pin to the new
    appVersion in the same change — otherwise the chart patch ships no fix. [UG]
 4. **One change per `helm upgrade`.** The proxy migration, the engine flip, and the chart bump are three
    changes. Bundling them makes a regression un-bisectable — which is the same reason the ladder itself has no

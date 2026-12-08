@@ -87,7 +87,7 @@ hand-editing; the 6.1.0 prefix change makes a naive diff read as "4 removed, 4 a
 | **5.8.0** | `grafana/mimir:2.17.0` · `grafana/rollout-operator:v0.28.0` · `nginxinc/nginx-unprivileged:1.28-alpine` · `memcached:1.6.38-alpine` · `prom/memcached-exporter:v0.15.3` · minio + mc unchanged |
 | **6.0.6** | **+ `apache/kafka-native:4.1.0`** (only if adopting ingest storage) · `grafana/mimir:3.0.4` · `rollout-operator:v0.32.0` · nginx `1.29-alpine` · `memcached:1.6.39-alpine` |
 | **6.1.0** | `docker.io/`-prefixed: `grafana/mimir:3.1.2` · `rollout-operator:v0.38.0` · `apache/kafka-native:4.1.0` · `nginx-unprivileged:1.29-alpine`; **memcached and memcached-exporter stay unprefixed** |
-| **6.1.1 / 6.2.1+** | as the `.0` with the new `grafana/mimir` tag · **`pgsty/silo:RELEASE.2026-09-03T13-18-01Z` replaces both quay.io MinIO images** (bundled minio only) |
+| **6.1.1 / 6.2.1+** | as the `.0` with the new `grafana/mimir` tag (6.2.3: `3.2.7`; rollout-operator stays `v0.38.1`) · **`pgsty/silo:RELEASE.2026-09-03T13-18-01Z` replaces both quay.io MinIO images** (bundled minio only) |
 
 Not needed, explicitly: no `grafana/mimir-continuous-test` (a module of the main image), no `alpine/kubectl`
 (the provisioner is GEM-only and removed), no ZooKeeper. [RFC]
