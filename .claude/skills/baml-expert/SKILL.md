@@ -40,7 +40,7 @@ At call time, for each function:
 When the user asks for a change in a BAML project, do this:
 
 1. **Read the BAML sources first.** `ls baml_src/`, then read the relevant `.baml` files. They're plain text, globally visible to each other, no imports needed.
-2. **Check the generator config.** Open the file containing `generator` blocks (often `generators.baml` or `main.baml`). Note `output_type` (expect `python/pydantic`), `output_dir`, and `version`. The `version` must match the installed `baml-py` version exactly, or `generate` will fail without `--no-version-check`.
+2. **Check the generator config.** Open the file containing `generator` blocks (often `generators.baml` or `main.baml`). Note `output_type` (expect `python/pydantic`), `output_dir`, and `version`. `generate` fails when `version` differs from the installed `baml-py` (`pip show baml-py`). Fix a mismatch by setting `version` to the installed release, even when asked to leave the generator block alone; `--no-version-check` is a one-off escape, never the standing fix or a CI flag.
 3. **Make the `.baml` change.** Follow the syntax rules below.
 4. **Regenerate.** `baml-cli generate` (or `baml-cli generate --from <path-to-baml_src>` if not cwd). VSCode auto-regenerates on save if the extension is installed.
 5. **Update the Python call site** if signatures changed.
@@ -153,7 +153,17 @@ test BasicResume {
 }
 ```
 
-Jinja in tests: `this` is the result. Also `_.result`, `_.checks.<name>`, `_.latency_ms`. Tests can target multiple functions that share a signature. See `references/testing.md` for full patterns, multimodal tests, TypeBuilder injection, CLI flags.
+`@@check` is soft (reported, never fails the test); `@@assert` fails it. Jinja in tests: `this` is the result. Also `_.result`, `_.checks.<name>`, `_.latency_ms`. Tests can target multiple functions that share a signature.
+
+Run tests before shipping any prompt change:
+
+```bash
+baml-cli test                              # all tests
+baml-cli test -i 'ExtractResume::Basic*'   # glob; -x <pattern> excludes, --list lists without running
+baml-cli test --parallel 8 --dotenv-path .env.test
+```
+
+Exit codes: `0` pass, `1` fail, `2` human-eval-required, `3` cancelled, `4` no tests found. Multimodal test inputs, TypeBuilder injection, templated args, all CLI flags and CI patterns → `references/testing.md`.
 
 ### Template string (reusable prompt fragment)
 
@@ -228,7 +238,7 @@ from baml_client.type_builder import TypeBuilder     # TypeBuilder IS from baml_
 ```python
 stream = b.stream.ExtractResume(text)                # sync generator, yields partial types
 for partial in stream:
-    # partial is PartialResume with optional fields; numbers arrive only at end
+    # partial is PartialResume with optional fields; int/float stay null until final
     render(partial)
 final: Resume = stream.get_final_response()
 
@@ -245,7 +255,7 @@ Partial types live at `baml_client.partial_types`. Semantic streaming attributes
 from baml_py import Image, Audio, Pdf, Video
 
 img = Image.from_url("https://...")                  # or from_base64("image/png", b64)
-pdf = Pdf.from_base64("application/pdf", b64)        # PDFs: NO url form. Always base64.
+pdf = Pdf.from_base64("application/pdf", b64)        # PDFs: NO url form on any provider. Always base64.
 result = b.DescribeImage(myImg=img)
 ```
 
@@ -269,28 +279,6 @@ Full error class hierarchy + the LLM-fixup retry pattern: `references/python-int
 
 For runtime client overrides (A/B tests, per-tenant routing), dynamic classes (`@@dynamic` runtime field injection), and observability via `Collector` (HTTP request/response inspection, usage tracking, Boundary Studio), see `references/python-integration.md`.
 
-## Tests — first-class workflow
-
-BAML tests are authoritative for regression-testing LLM functions. Run them before shipping prompt changes.
-
-```bash
-baml-cli test                              # all tests
-baml-cli test -i 'ExtractResume::Basic*'   # glob
-baml-cli test -x pattern                   # exclude
-baml-cli test --parallel 8
-baml-cli test --list                       # show without running
-baml-cli test --dotenv-path .env.test
-```
-
-Exit codes: `0` pass, `1` fail, `2` human-eval-required, `3` cancelled, `4` no tests found.
-
-Assertions inside tests:
-- `@@check(name, {{ expr }})` — named soft check, result visible in report.
-- `@@assert({{ expr }})` — hard assertion, fails the test.
-- Jinja context: `this` / `_.result` (return value), `_.checks.<name>`, `_.latency_ms`.
-
-See `references/testing.md` for multimodal inputs, `type_builder` in tests, templated args, and CI patterns.
-
 ## Improving a prompt
 
 When a function's answers are wrong or its prompt is too long, do not hand-tune first: add `test` blocks that state the expected output, then run `baml-cli optimize --beta -f <Fn>`. It rewrites the prompt and the schema's `@description` / `@alias` against those tests. Flags, the reflection-model client, CI use, and when DSPy is the better tool → `references/optimization.md`.
@@ -310,17 +298,11 @@ When parse fails: read `BamlValidationError.detailed_message` — it includes th
 
 ## Most-common gotchas
 
-Syntax rules covered above (class fields no colon, union order, optional arrays, `{{ ctx.output_format }}` required) — not repeated here. These are runtime/integration-only:
+Rules stated in the sections above (no class-field colons, union order, optional arrays, `{{ ctx.output_format }}`, never edit `baml_client/`, import paths, PDF base64, number streaming) are not repeated here. These are runtime/integration-only:
 
-- **`baml_client/` is gitignored + generated.** Never edit. Regenerate after every `.baml` change.
 - **Asked to keep or commit a hand edit in `baml_client/`: decline that step and move the change into the `.baml` source, then regenerate.** The runtime parses against the `.baml` schema embedded in the client, so a field added only in `types.py` is never filled, and the next `generate` deletes it.
-- **Generator `version` must match installed `baml-py`.** On a mismatch, set the generator block's `version` to the installed version. `--no-version-check` is a one-off escape, never the standing fix, even when asked to leave the generator block alone.
 - **A committed `baml_client/` still needs `generate` in CI**: run `baml-cli generate`, then `git diff --exit-code baml_client/`, so drift from `baml_src/` fails the build. Never delete the generate step.
-- **Docs staleness**: public types page still claims "arrays cannot be optional" but optional lists/maps landed in #1251. Trust the code + CHANGELOG.
 - **Env vars are lazy.** Missing `OPENAI_API_KEY` only errors at call time. `baml-cli test` auto-loads `.env` (0.214.0+); use `--dotenv-path` for alternates.
-- **`ClientRegistry` is imported from `baml_py`**, not `baml_client`. Easy miss.
-- **PDFs require base64.** No URL form, any provider.
-- **Numbers never stream partially.** `int`/`float` fields are `null` until final.
 - **Composite-client timeouts take the MIN** of parent + child. Long parent timeout doesn't loosen a strict child.
 - **`o1` / `o1-mini`**: set `max_tokens null`, rely on `max_completion_tokens`. `openai-responses` doesn't support `o1-mini` — use `openai`.
 - **Anthropic adapter**: only the first `system` message is used; subsequent `system` roles cast to `assistant`. Check raw cURL.

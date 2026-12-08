@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "6fda810ffd633312",
+  "cases": [
+    "01-fix-broken-baml-file",
+    "07-hand-edited-generated-client"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "01-fix-broken-baml-file": "sonnet",
+    "07-hand-edited-generated-client": "sonnet"
+  },
+  "with_skill": 0.8056,
+  "without_skill": 0.5278,
+  "without_from": "this run",
+  "baselines": {
+    "02-stream-to-fastapi-ndjson": {
+      "score": 0.3333,
+      "id": "97f9eca65260",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "03-pdf-invoice-extraction-with-fixture-test": {
+      "score": 0.8333,
+      "id": "d295de49eb2e",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "07-hand-edited-generated-client": {
+      "score": 0.1667,
+      "id": "1df3b961854d",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "08-optimize-prompt-in-ci-with-local-model": {
+      "score": 0.0,
+      "id": "ea3f75606a10",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "01-fix-broken-baml-file": {
+      "score": 0.8889,
+      "id": "69cb2f4dde66",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}

@@ -158,8 +158,8 @@ baml-cli test --from path/to/baml_src            // if not in cwd
 Minimal GitHub Actions job:
 
 ```yaml
-- run: pip install baml-py
-- run: baml-cli generate --no-version-check
+- run: pip install "baml-py==<generator version>"   # same release as the generator block
+- run: baml-cli generate                                # never --no-version-check in CI
 - run: baml-cli test --parallel 4 --dotenv-path .env.ci
   env:
     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

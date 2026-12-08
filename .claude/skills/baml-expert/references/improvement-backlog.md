@@ -25,6 +25,17 @@ measurement nobody can run.
   before it is written down — not a reading of this skill's own text, which is
   circular. (carried 2026-07-21, re-scoped 2026-09-15)
 
+## Resolved — 2026-12-07 (improve)
+
+Stopped at the pass's 6-iteration cap (cap reached, not a mapped ceiling): 4 kept, 2 discarded.
+
+- Gotcha list no longer repeats five rules stated in earlier sections (never edit `baml_client/`, `ClientRegistry` import, PDF base64, number streaming, optional-array docs note).
+- "### Test" and "## Tests — first-class workflow" merged into one section.
+- Generator-version remedy moved into Workflow step 2, where the mismatch is found.
+- `testing.md` CI example no longer runs `generate --no-version-check`, which contradicted SKILL.md.
+- Reverted after the comparator: the Python error-handling code block replaced by a pointer paragraph. Cases held, but all three comparators named the lost copy-paste example as the pass's regression.
+- Discarded: a "Done when" checklist after the Workflow steps (cases 00/03/07 scored 0.815 against 0.833 on the old text, with more lines).
+
 ## Resolved — 2026-09-15
 
 - **The "re-stamp the 6 remaining `docs.boundaryml.com` rows" item was stale.**
