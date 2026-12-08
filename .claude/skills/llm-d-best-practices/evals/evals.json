@@ -4,7 +4,7 @@
   "provenance": {
     "created": "2026-12-07",
     "harness": "skill-creator eval loop (aggregate_benchmark)",
-    "assertions_source": "written with the skill from llm-d v1.0.0/v1.1.0 release notes and tagged sources"
+    "assertions_source": "written with the skill from llm-d v1.0.0/v1.1.0 release notes and tagged sources; cases 8-9 (2026-12-08): keys written from upstream source (llm-d-router v1.1.0 pkg/kvevents/pool.go, preciseprefixcache/producer.go and extractor.go, issue #4105, llm-d v1.1.0 precise-prefix guide, vLLM v0.34.0 vllm/distributed/kv_events.py), not from the skill text"
   },
   "evals": [
     {
@@ -124,6 +124,35 @@
         "Names at least two vLLM-only features (e.g. replay/snapshot, render on model servers via --enable-scale-out, single-port DP ranks via the Rust frontend, offloading connector)",
         "Warns that prefix-based-pd-decider with default nonCachedTokens 0 never disaggregates, or that P/D consumers must name the precise producer",
         "Mentions the page size must match blockSizeTokens (--page-size)"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "kvevents-migrate-prod-1-0",
+      "prompt": "Production runs llm-d router v1.0.0 with precise prefix routing. The EPP config has precise-prefix-cache-producer with kvEventsConfig: {engineType: vllm, topicFilter: \"kv@\", zmqEndpoint: \"tcp://*:5557\"} and a dataLayer source endpoint-notification-source with the producer as its extractor. Every vLLM pod runs --kv-events-config with endpoint $(KV_EVENTS_ENDPOINT)=tcp://llm-d-epp.llm.svc:5557 and topic kv@$(POD_IP):8000@Qwen/Qwen3-32B. Oddly, llm_d_epp_kv_cache_events_zmq_errors_total{operation=\"connect\"} already climbs for every pod. We upgrade to v1.1.0 next week. Give me the migration plan for the KV events, including how I prove afterwards that events arrive from each pod.",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "States that a v1.1 EPP refuses to start with a non-loopback zmqEndpoint such as tcp://*:5557 unless kvEventsConfig.allowUntrustedPublishers is true",
+        "Explains the existing connect errors: discoverPods defaults to true and podDiscoveryConfig.socketPort defaults to 5557, so with the endpoint-notification-source wiring the EPP also dials every pod on <podIP>:5557, where the pods do not bind",
+        "Changes the vLLM KV_EVENTS_ENDPOINT from the EPP Service address to a local bind such as tcp://*:5556 (the pod binds its own PUB socket and the EPP connects to it), and exposes that port on the pod",
+        "Removes zmqEndpoint from the EPP config and sets podDiscoveryConfig.socketPort to the port the engine binds (and replaySocketPort, e.g. 5559, for vLLM replay)",
+        "Says the EPP must be able to reach each model-server pod on the KV-events port(s), e.g. a NetworkPolicy allowing EPP to vLLM pods on 5556/5559",
+        "Gives a per-pod check after the change: llm_d_epp_kv_cache_events_messages_received_total rising for each pod, and/or the EPP log 'Connected subscriber socket' with each pod's endpoint"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "kvevents-stopgap-and-bind-trap",
+      "prompt": "After upgrading llm-d router to v1.1.0 our EPP crash-looped on zmqEndpoint, so we set kvEventsConfig.allowUntrustedPublishers: true and it started; the log now prints an info line that zmqEndpoint is deprecated. Then we tried the proper fix on staging: removed zmqEndpoint, set podDiscoveryConfig.socketPort: 5556, and changed vLLM to KV_EVENTS_ENDPOINT=tcp://0.0.0.0:5556 with containerPort 5556. Now messages_received_total stays at zero for every pod and connect errors rise. Why, and can we just keep allowUntrustedPublishers in production instead?",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "Identifies that vLLM connects rather than binds for tcp://0.0.0.0:5556: vLLM binds only when the endpoint contains '*' or '::' (or is ipc/inproc), so the endpoint must be tcp://*:5556",
+        "Explains the risk of allowUntrustedPublishers: the bound socket takes the pod identity from the topic, so any peer that reaches the port can publish KV events under any pod's identity and poison the index",
+        "Says allowUntrustedPublishers is acceptable only as a stopgap and only when a NetworkPolicy restricts who can reach the EPP's bound port",
+        "Says zmqEndpoint is deprecated and planned for removal in a later release, so the global-socket setup cannot be kept permanently",
+        "Recommends completing the move to per-pod subscriptions (EPP dials each pod) rather than keeping the global socket"
       ]
     }
   ]

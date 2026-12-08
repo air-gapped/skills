@@ -14,7 +14,8 @@ description: >-
 when_to_use: >-
   Use for llm-d, EPP, InferencePool, kvEventsConfig, precise-prefix-cache-producer,
   a low prefix-cache hit rate behind llm-d, 429 rejected-saturated, an EPP that
-  fails at startup after an upgrade. Not for a bare vLLM manifest
+  fails at startup after an upgrade ("failed to create KV-events pool",
+  zmqEndpoint, allowUntrustedPublishers, KV events over ZeroMQ). Not for a bare vLLM manifest
   (vllm-deployment) or the SGLang Model Gateway (sglang-model-gateway).
 ---
 
@@ -55,6 +56,7 @@ v1.1. Read guides from the `release-1.1` branch or the `v1.1.0` tag, never
 | Active-active EPP (`p2p-syncer`, `redis-syncer`), KEDA autoscaling | `references/scaling-and-ha.md` |
 | Metrics, dashboards, alerts, tracing, `doctor analyze` | `references/observability.md` |
 | Upgrade 1.0 → 1.1 (and from 0.x), open issues after the 1.1 release | `references/upgrade.md` |
+| KV events / ZeroMQ on 1.1: `zmqEndpoint`, `kvEventsConfig`, `allowUntrustedPublishers`, "failed to create KV-events pool", moving a 1.0 deployment to per-pod mode | `references/upgrade.md` → "Upgrading 1.0 → 1.1: KV-events ZMQ (breaking)" |
 | Test routing without GPUs | `references/testing-with-sim.md` |
 
 ## Rules
@@ -81,7 +83,8 @@ v1.1. Read guides from the `release-1.1` branch or the `v1.1.0` tag, never
    `podDiscoveryConfig.socketPort` — default 5557, so set it to the engine port. `kvEventsConfig.zmqEndpoint`
    is deprecated in v1.1, and a non-loopback bind fails startup unless
    `kvEventsConfig.allowUntrustedPublishers: true` (any peer can then publish as
-   any pod).
+   any pod). Migration steps, YAML and checks: `references/upgrade.md`,
+   "Upgrading 1.0 → 1.1: KV-events ZMQ (breaking)".
 5. **Block granularity matches.** vLLM `--block-size` / SGLang `--page-size` =
    the producer's `blockSizeTokens` (guides: 64). Hash seed and hash algorithm
    need not match the engine in v1.1: the index recomputes its keys from tokens.

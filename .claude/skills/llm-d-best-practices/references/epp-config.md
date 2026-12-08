@@ -197,7 +197,7 @@ deprecated (removal v1.3.0).
 | schedulingProfiles reference an undefined plugin | every `pluginRef` must match a plugin `name` |
 | Alpha plugin without the flag | `--allow-experimental-plugins=true` |
 | precise producer + `token-producer` backend `estimate` | backend `vllm` or `passthrough` |
-| `kvEventsConfig.zmqEndpoint "..." binds a non-loopback address...` | per-pod discovery, or `allowUntrustedPublishers: true` behind a NetworkPolicy |
+| `failed to create KV-events pool: kvEventsConfig.zmqEndpoint "..." binds a non-loopback address...` | per-pod discovery, or `allowUntrustedPublishers: true` behind a NetworkPolicy; full migration in `references/upgrade.md` |
 | peer discovery in another namespace than the pool (v1.1) | same namespace |
 | `p2p-syncer` without `dataLayer.discovery.peers` | add `k8s-peer-discovery` |
 | `either pool-name or endpoint-selector must be set` | pass `--pool-name` (also to `--validate-config`) |

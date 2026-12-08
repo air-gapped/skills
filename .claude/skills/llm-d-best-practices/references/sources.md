@@ -39,6 +39,14 @@ from local clones and GitHub release pages. Issue states as of 2026-12-07.
 | Open issues (llm-d) | https://github.com/llm-d/llm-d/issues | 2026-12-07 | #3249 #3196 |
 | Open issues (kv-cache) | https://github.com/llm-d/llm-d-kv-cache/issues | 2026-12-07 | #768 |
 | vLLM LMCache pin | https://github.com/vllm-project/vllm/issues/69358 | 2026-12-07 | why the LMCache overlay lags |
+| KV-events ZMQ guard: router `pkg/kvevents/pool.go`, `preciseprefixcache/{producer,extractor}.go`, producer README | https://github.com/llm-d/llm-d-router/tree/v1.1.0/pkg/kvevents (tag v1.1.0 = `16d145f3078621f2ed4a7b795259be4692c58505`; v1.0.0 = `b9393d1a`) | 2026-12-08 | startup error text pool.go:358-361, deprecation log producer.go:272-275, defaults (discoverPods true, socketPort 5557), both-modes path extractor.go:37-44, bind/connect zmq_subscriber.go:175-190 |
+| PR #4106 (guard) | https://github.com/llm-d/llm-d-router/pull/4106 (merge `1c10042f2915a6e099afb0ccb7bfc0c0c06f1f04`) | 2026-12-08 | refuse non-loopback global bind; ipc/inproc/loopback allowed |
+| Issue #4105 | https://github.com/llm-d/llm-d-router/issues/4105 | 2026-12-08 | open; spoofing rationale, N+2 removal plan, measured push-mode failures (sim, kind) in comments |
+| PR #4250 (`kv@<model>` topic) | https://github.com/llm-d/llm-d-router/pull/4250 (merge `eb805784`) | 2026-12-08 | in v1.1.0; per-pod subscriptions only |
+| PR #4258 (default endpoint-notification registration) | https://github.com/llm-d/llm-d-router/pull/4258 (`7ad29f1f`) | 2026-12-08 | in v1.1.0; v1.0 needs explicit dataLayer wiring |
+| Router governance policy (N+2) | https://github.com/llm-d/llm-d-router/blob/v1.1.0/docs/review/rules/governance_and_compatibility_policy.md | 2026-12-08 | basis for "v1.3.0 at the earliest" (inferred) |
+| Precise-prefix guide + `patch-vllm.yaml` | https://github.com/llm-d/llm-d/tree/v1.1.0/guides/precise-prefix-cache-routing (tag v1.1.0 = `733f17d8e3c8ebaa25ef7cc4fbda199afe420000`) | 2026-12-08 | engine binds tcp://*:5556 / 5559, socketPort 5556, dataLayer wiring, metrics; no NetworkPolicy example |
+| vLLM `vllm/distributed/kv_events.py`, `vllm/config/kv_events.py` | https://github.com/vllm-project/vllm/blob/v0.34.0/vllm/distributed/kv_events.py (tag v0.34.0 = `62d4bc3c7e33b1b6c906e233e6af2d3506c482ca`) | 2026-12-08 | PUB binds only on `*`, `::`, ipc, inproc (else connects); replay always binds; default endpoint tcp://*:5557 |
 
 Sizing figures (EPP CPU/memory per req/s, Envoy cores, active-active scaling factors) come
 from the router's performance docs and the Active-Active RFC at v1.1.0. The

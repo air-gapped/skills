@@ -2,6 +2,7 @@
 
 ## Contents
 - [1.0 → 1.1 checklist](#10--11-checklist)
+- [Upgrading 1.0 → 1.1: KV-events ZMQ (breaking)](#upgrading-10--11-kv-events-zmq-breaking)
 - [Changes that need action](#changes-that-need-action)
 - [0.x → 1.0 renames and removals](#0x--10-renames-and-removals)
 - [Open issues after the 1.1 release](#open-issues-after-the-11-release)
@@ -21,11 +22,208 @@
 6. Rollback: `helm rollback` the router release together with the v1.0 EPP config; a
    v1.0 EPP refuses config keys it does not know.
 
+## Upgrading 1.0 → 1.1: KV-events ZMQ (breaking)
+
+Applies when precise prefix routing (`precise-prefix-cache-producer`) has
+`kvEventsConfig.zmqEndpoint` set. Without `zmqEndpoint`, nothing here changes.
+Sources: llm-d-router v1.1.0 (`16d145f3`), PR #4106 (`1c10042f`), issue #4105,
+llm-d v1.1.0 guides (`733f17d8`), vLLM v0.34.0 (`62d4bc3c`); details in `sources.md`.
+
+### The two modes
+
+| | Per-pod (pull) mode | Global (push) mode |
+|---|---|---|
+| Config | `discoverPods: true` (default since v1.0), no `zmqEndpoint` | `zmqEndpoint` set |
+| Binds | each vLLM pod: PUB on `tcp://*:5556`, replay ROUTER on `tcp://*:5559` (guide ports) | the EPP: one SUB socket, e.g. `tcp://*:5557` |
+| Connects | the EPP, to every discovered pod (`<podIP>:socketPort`, + DP rank) | every vLLM pod, to the EPP Service |
+| Pod identity | the endpoint the EPP dialed | the topic `kv@<pod>@<model>` |
+| Replay after EPP restart | yes (`replaySocketPort`) | no |
+| Status in v1.1 | supported, unchanged | deprecated; non-loopback bind refused |
+
+`podDiscoveryConfig.socketPort` defaults to **5557** in code; the guides bind
+5556 and set `socketPort: 5556`. Set it to whatever the engine binds.
+
+### What v1.1 does with your 1.0 config
+
+| `zmqEndpoint` | `allowUntrustedPublishers` | v1.1 result |
+|---|---|---|
+| non-loopback: `tcp://*:…`, `tcp://0.0.0.0:…`, `tcp://[::]:…`, `tcp://:…`, a pod IP, a hostname or Service name | unset/false | **EPP refuses to start** |
+| any non-loopback | `true` | starts; Info-level deprecation log |
+| `tcp://127.0.0.1:…`, `tcp://localhost:…`, `tcp://[::1]:…`, `ipc://…`, `inproc://…` | any | starts; Info-level deprecation log |
+| unset (per-pod mode) | n/a | unchanged |
+
+Startup error, from `pkg/kvevents/pool.go`, wrapped by the producer:
+
+```
+failed to create KV-events pool: kvEventsConfig.zmqEndpoint "tcp://*:5557" binds a non-loopback address, so any network peer can publish KV events under any pod's identity; drop zmqEndpoint and have each engine bind its own PUB socket, which the EPP subscribes to by default, or set kvEventsConfig.allowUntrustedPublishers
+```
+
+Deprecation log, Info level, at every start with `zmqEndpoint` set
+(`preciseprefixcache/producer.go`):
+
+```
+kvEventsConfig.zmqEndpoint is deprecated: the bound socket takes the pod identity from the topic; drop zmqEndpoint and have each engine bind its own PUB socket, which the EPP subscribes to by default
+```
+
+with the structured keys `zmqEndpoint` and `allowUntrustedPublishers`.
+
+### Why (issue #4105)
+
+- **Spoofing.** The bound socket cannot tell publishers apart, so the pod
+  identity comes from the topic. Any peer that reaches the port can publish
+  `kv@<victim-pod>@<model>`: fake stores steer matching requests to a pod of
+  its choice, fake removals evict real entries. No auth exists on the socket,
+  and vLLM's publisher has no CURVE support, so it cannot be fixed in place.
+- **Measured failures, push mode only** (issue comment, kind + llm-d-inference-sim,
+  not vLLM; 5 deletions and 1 rolling restart per mode):
+  - one publisher pod leaving stopped events from **all** pods for about 5 s
+    (0/5 predicted vs 5/5 in pull mode);
+  - during an EPP rolling restart, the new EPP received **no** events until the
+    old EPP pod exited (0/3 vs 3/3 in pull mode); the old pod may live for the
+    whole `terminationGracePeriodSeconds`.
+
+### Before (1.0, global mode) and after (per-pod mode)
+
+EPP plugin config:
+
+```diff
+ - type: precise-prefix-cache-producer
+   parameters:
+     kvEventsConfig:
+       engineType: vllm
+       topicFilter: "kv@"
+-      zmqEndpoint: "tcp://*:5557"
+-      allowUntrustedPublishers: true     # if you added the 1.1 stopgap
++      discoverPods: true                 # default; write it down
++      podDiscoveryConfig:
++        socketPort: 5556                 # code default is 5557
++        replaySocketPort: 5559           # vLLM only; omit for SGLang
++        # podLabelSelector: llm-d.ai/role=prefill   # P/D: only pods that publish
++dataLayer:
++  sources:
++  - pluginRef: endpoint-notification-source
++    extractors: [{pluginRef: precise-prefix-cache-producer}]
+```
+
+Keep the `dataLayer` wiring: v1.0 has no default registration (added in v1.1 by
+#4258), so a v1.0 EPP without it opens no per-pod subscribers and logs nothing.
+Also remove any EPP `containerPort`/Service port you opened for 5557.
+
+vLLM `--kv-events-config` and pod spec (guide `patch-vllm.yaml`):
+
+```diff
+ args:
+ - "--kv-events-config"
+ - '{"enable_kv_cache_events":true,"publisher":"zmq","endpoint":"$(KV_EVENTS_ENDPOINT)","replay_endpoint":"$(KV_EVENTS_REPLAY_ENDPOINT)","topic":"kv@$(POD_IP):$(POD_PORT)@<model>"}'
+ env:
+ - {name: POD_IP, valueFrom: {fieldRef: {fieldPath: status.podIP}}}
+ - {name: POD_PORT, value: "8000"}
+-- {name: KV_EVENTS_ENDPOINT, value: "tcp://<epp-service>.<ns>.svc:5557"}   # connects to the EPP
++- {name: KV_EVENTS_ENDPOINT, value: "tcp://*:5556"}                         # binds on the pod
++- {name: KV_EVENTS_REPLAY_ENDPOINT, value: "tcp://*:5559"}
++ports:
++- {containerPort: 5556, name: kv-events, protocol: TCP}
++- {containerPort: 5559, name: kv-replay, protocol: TCP}
+```
+
+The vLLM endpoint flips from **connecting to the EPP** to **binding its own
+port**. vLLM decides by the string (`vllm/distributed/kv_events.py`): it binds only when
+the endpoint contains `*` or `::`, or is `ipc://`/`inproc://`, and connects
+otherwise. `tcp://0.0.0.0:5556` therefore *connects*; write `tcp://*:5556`.
+The replay endpoint is always bound. DP rank *i* uses port + *i*.
+
+Topic: keep `kv@$(POD_IP):$(POD_PORT)@<model>`. Since #4250 (in v1.1) a
+per-pod subscriber also accepts `kv@<model>`, because the dialed endpoint
+already names the pod; global mode still needs the pod in the topic.
+SGLang: same endpoint change, no replay socket, topic must end in `@<model>`.
+
+### NetworkPolicy (inferred: no upstream example exists)
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-epp-kv-events, namespace: <ns>}
+spec:
+  podSelector:
+    matchLabels: {llm-d.ai/inference-serving: "true"}   # your model-server pod labels
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels: {llm-d-router-gateway: <router-name>}   # the EPP pods' labels; check with --show-labels
+    ports:
+    - {protocol: TCP, port: 5556}
+    - {protocol: TCP, port: 5559}
+```
+
+Under a default-deny ingress policy this is required, or every dial times out.
+The chart labels EPP pods `llm-d-router-gateway: <name>` (gateway chart) or
+`llm-d-router-standalone: <name>`; read the real labels before copying.
+
+### Gotcha: a 1.0 config may already run both modes
+
+`discoverPods` defaults to true and a `kvEventsConfig` block is decoded over
+the defaults, so a config that only adds `zmqEndpoint` still has
+`discoverPods: true, socketPort: 5557`. With the guide's `dataLayer` wiring
+(`endpoint-notification-source` → `precise-prefix-cache-producer`), the EPP
+binds the global socket **and** dials every pod on `<podIP>:5557`. The pods
+connect instead of binding, so those dials fail and retry:
+`zmq_errors_total{operation="connect"}` and reconnections climb, and
+`active_subscribers` is pods + 1. Without the wiring, v1.1 skips per-pod mode
+when `zmqEndpoint` is set.
+
+### Stopgap: `allowUntrustedPublishers: true`
+
+Restores 1.0 behaviour on v1.1 to unblock an upgrade. Acceptable only while a
+NetworkPolicy limits who can reach the EPP's bound port (producer README:
+"Set it only when a network policy limits who can reach the port, and prefer
+per-pod subscriptions"). It keeps the spoofing risk inside the allowed set and
+both #4105 failures. Plan its removal: `zmqEndpoint` and the bind path are to be
+removed N+2 releases after the deprecation (router governance policy; #4105
+step 2), so **v1.3.0 at the earliest** (inferred; no release has announced it).
+
+### Migration steps
+
+1. **Read the current state.**
+   `kubectl get cm -n <ns> -o yaml | grep -n -A12 kvEventsConfig` (or the Helm
+   values): note `zmqEndpoint`, `discoverPods`, `podDiscoveryConfig`, the
+   `dataLayer` wiring. On the vLLM pods: `KV_EVENTS_ENDPOINT`, the topic,
+   `replay_endpoint`, ports. List NetworkPolicies in the namespace.
+2. **Change vLLM** to bind (`tcp://*:5556`, replay `tcp://*:5559`), add the
+   container ports. This rolls the model-server pods.
+3. **Change the EPP config**: drop `zmqEndpoint` (and any
+   `allowUntrustedPublishers`), set `podDiscoveryConfig.socketPort: 5556`,
+   `replaySocketPort: 5559`, keep the `dataLayer` wiring. Validate with the
+   v1.1.0 image: `epp --validate-config --config-file <file> --pool-name <pool>`.
+4. **Open the ports**: apply the NetworkPolicy above; remove the EPP's 5557 port.
+5. **Roll out.** Simple path: steps 2 and 3 in one window; the index rebuilds
+   from live events and replay. No-gap path (inferred from source, not run on a
+   cluster): first deploy the EPP with `zmqEndpoint` *plus* `socketPort: 5556`,
+   `replaySocketPort: 5559` and the wiring (on v1.0, or v1.1 with the
+   stopgap); roll vLLM, each pod moves from the global socket to its own
+   subscriber under the same `<podIP>:<port>` identity; then drop
+   `zmqEndpoint`. Upgrade the router to v1.1 after this, so the upgrade itself
+   carries no ZMQ change.
+6. **Verify.**
+   - EPP log, once per pod at Info: `Connected subscriber socket` with
+     `endpoint=tcp://<podIP>:5556`, and with replay set,
+     `Requesting proactive replay on connect` then `Replay complete`.
+     No `Bound subscriber socket` and no `kvEventsConfig.zmqEndpoint is deprecated`.
+   - `llm_d_epp_kv_cache_events_messages_received_total{pod_identifier}`: a
+     rising series per pod (`pod_identifier` = `<ns>/<pod>`), and no growing
+     `pod_identifier="local-subscriber"` series (the global socket).
+   - `llm_d_epp_kv_cache_events_zmq_errors_total{operation="connect"}` flat;
+     `active_subscribers` = number of pods running `--kv-events-config`
+     (equal by construction, so it alone proves nothing).
+   - Prefix hit rate: `llm_d_epp_prefix_predicted_cached_tokens_sum /
+     llm_d_epp_prefix_prompt_tokens_sum` tracks vLLM
+     `vllm:prefix_cache_hits_total / vllm:prefix_cache_queries_total`.
+
 ## Changes that need action
 
 | Change | Action |
 |---|---|
-| `kvEventsConfig.zmqEndpoint` deprecated; non-loopback bind fails startup | drop it; engines bind `tcp://*:5556`; EPP `discoverPods: true` + `podDiscoveryConfig.socketPort`; or `allowUntrustedPublishers: true` behind a NetworkPolicy |
+| `kvEventsConfig.zmqEndpoint` deprecated; non-loopback bind fails startup | see [KV-events ZMQ](#upgrading-10--11-kv-events-zmq-breaking) above |
 | Startup fails on undefined `profileName` (`session-affinity-filter/scorer`, `multicluster-session-affinity-filter`, `topology-stamp-handler`) | fix the name |
 | Startup fails when peer discovery namespace ≠ pool namespace | align namespaces |
 | Legacy keys `inference.networking.k8s.io/active-ports` and `/engine-type` no longer read | relabel/annotate pods with `llm-d.ai/active-ports`, `llm-d.ai/engine-type` |

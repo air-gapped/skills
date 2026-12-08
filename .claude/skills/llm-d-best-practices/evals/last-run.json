@@ -1,15 +1,10 @@
 {
-  "date": "2026-12-07",
-  "content_hash": "353c30f497c194e0",
+  "date": "2026-12-08",
+  "content_hash": "1b69199a66f48dc6",
   "cases": [
     "00-upgrade-zmq-endpoint",
-    "01-precise-routing-no-gain",
-    "02-tenant-fairness-flow-control",
-    "03-inferenceobjective-migration",
-    "04-active-active-epp",
-    "05-hot-reload-profiles",
-    "06-sim-routing-ci",
-    "07-sglang-pd-precise"
+    "08-kvevents-migrate-prod-1-0",
+    "09-kvevents-stopgap-and-bind-trap"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -19,16 +14,11 @@
   "judge_model": "haiku",
   "judges": {
     "00-upgrade-zmq-endpoint": "haiku",
-    "01-precise-routing-no-gain": "haiku",
-    "02-tenant-fairness-flow-control": "haiku",
-    "03-inferenceobjective-migration": "haiku",
-    "04-active-active-epp": "haiku",
-    "05-hot-reload-profiles": "haiku",
-    "06-sim-routing-ci": "haiku",
-    "07-sglang-pd-precise": "haiku"
+    "08-kvevents-migrate-prod-1-0": "haiku",
+    "09-kvevents-stopgap-and-bind-trap": "haiku"
   },
-  "with_skill": 0.9861,
-  "without_skill": 0.156,
+  "with_skill": 1.0,
+  "without_skill": 0.3074,
   "without_from": "stored",
   "baselines": {
     "00-upgrade-zmq-endpoint": {
@@ -38,7 +28,7 @@
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-08"
     },
     "01-precise-routing-no-gain": {
       "score": 0.4,
@@ -102,6 +92,24 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-07"
+    },
+    "08-kvevents-migrate-prod-1-0": {
+      "score": 0.1111,
+      "id": "07ca3ef39aee",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "09-kvevents-stopgap-and-bind-trap": {
+      "score": 0.5333,
+      "id": "ddf9488e6fdf",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
     }
   }
 }
