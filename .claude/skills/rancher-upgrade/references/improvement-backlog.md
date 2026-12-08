@@ -5,6 +5,20 @@ Cross-run memory for `skill-improver`: read at the start of each run, updated at
 (ceiling discards, multi-file restructures). Open is NOT a wishlist. **Resolved this pass** =
 changes that actually landed.
 
+## Resolved — 2026-12-07 (freshen)
+
+- **2.16.0 GA (2026-11-30) was missing.** Ladder, KDM matrix (1.35–1.37, 1.34 drops), ceiling and
+  advisory tables, BRO pairing, Fleet/Turtles rows and a 2.16 runbook section now exist; 2.15's ceiling
+  is v2.15.3 and v2.15.4 (empty body, absent from the chart index) is not community.
+- **Two claims were wrong, not just stale.** Rancher's chart does not fail admission on an out-of-window
+  cert-manager from 2.14: it renders only `cert-manager.io/v1` and warns below 1.15.0. The air-gap
+  startupapicheck image is `cert-manager-startupapicheck`; the `-ctl` repo ends at v1.14.x.
+- **Security feed count is three, not two.** `rancher/webhook` carries its own advisory (CVE-2026-88810);
+  Fleet's CVE-2026-104616 is fixed only by 2.16.0 on community, so the 2.15 ceiling no longer clears every feed.
+- **Lesson:** a section titled "current line" rots on the successor's GA day; the 2.15 heading, its
+  "target" bullet and the KDM row all named v2.15.2 after 2.15.3 and 2.16.0 shipped. Name the ceiling,
+  not "current".
+
 ## Resolved this pass (2026-12-08)
 
 Improve, 6 iterations: blind 80 → 81; comparators 3/3 IMPROVED (slight). Cap reached.

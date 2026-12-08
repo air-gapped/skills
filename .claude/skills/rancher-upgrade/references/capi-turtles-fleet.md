@@ -1,4 +1,4 @@
-# capi-turtles-fleet.md — provisioning v2 (CAPI→Turtles) and Fleet across 2.11→2.14
+# capi-turtles-fleet.md — provisioning v2 (CAPI→Turtles) and Fleet across 2.11→2.16
 
 **Grounded via per-`release-v2.X`-branch `gh` inspection of `rancher/charts` + release notes:
 2026-05-30.** Re-ground specific chart/app versions at use time.
@@ -9,6 +9,11 @@ states re-checked unchanged (#2176 MERGED, caprke2 #797 CLOSED). **The CAPI-cont
 chart-presence rows were NOT re-derived from the chart branches this pass** — re-ground those at use
 time (`lifecycle.md` § Grounding).
 
+**2026-12-07 re-verification:** the 2.15 and 2.16 rows come from each tag's `build.yaml` pins and release
+image list (2.15.3: Turtles 0.27.4, Fleet 0.16.3, CAPI controller 1.13.3; 2.16.0: Turtles 0.28.0, Fleet
+0.17.0, CAPI controller 1.14.4); `rancher-provisioning-capi` is absent from `release-v2.14` through
+`release-v2.16`; CAPRKE2 `bootstrap/api` serves only v1beta1 and v1beta2.
+
 ## Embedded CAPI → Rancher Turtles timeline (definitive — from live chart branches)
 
 | Rancher | embedded CAPI (`rancher-provisioning-capi` chart) | Rancher Turtles | CAPI contract |
@@ -17,11 +22,13 @@ time (`lifecycle.md` § Grounding).
 | 2.12 | present (`…+up0.8.0`) | **absent** | embedded |
 | 2.13 | present (`…+up0.9.0`) | **introduced — Turtles v0.25.x** | v1.10.6 / **v1beta1** |
 | 2.14 | **REMOVED** (chart 404 on `release-v2.14`, rancher/rancher#53291) | **only path — Turtles v0.26.x** | v1.12.x / **v1beta2** |
+| 2.15 | removed | Turtles v0.27.x | v1.13.x / v1beta2 |
+| 2.16 | removed | Turtles v0.28.x | v1.14.x |
 
 So: embedded CAPI through **2.12**; **2.13** runs both (Turtles v0.25 introduced alongside);
 **2.14** removes embedded CAPI entirely and runs Turtles **v0.26** with CAPI **v1beta2**. (Turtles
-v0.26.0 ≈ 2.14.0 GA; **2.15** runs Turtles **v0.27**. Each Rancher tag pins its Turtles in
-`build.yaml` `turtlesVersion` (v2.14.3 → 0.26.3, v2.15.2 → 0.27.2); do not pull a v0.27 onto 2.14.) The
+v0.26.0 ≈ 2.14.0 GA; **2.15** runs Turtles **v0.27** and **2.16** runs **v0.28**. Each Rancher tag pins its Turtles in
+`build.yaml` `turtlesVersion` (v2.14.3 → 0.26.3, v2.15.3 → 0.27.4, v2.16.0 → 0.28.0); do not pull a v0.27 onto 2.14.) The
 `rancher-provisioning-capi` chart being **404 on the
 release-v2.14 branch** is the hard confirmation embedded CAPI is gone at 2.14.
 
@@ -50,7 +57,10 @@ release-v2.14 branch** is the hard confirmation embedded CAPI is gone at 2.14.
   manifests (GitOps sources included) to `v1beta1`, and check that `status.storedVersions` on the
   four `rke2*` CRDs does not list `v1alpha1`. **CAAPF (Cluster API Addon Provider Fleet) disabled by
   default at 2.14.1** (turtles#2176) — where CAPI clusters were provisioned via CAAPF, set
-  `features.use-caapf.enabled: true` before upgrading; standard (non-CAAPF) Fleet is unaffected.
+  `features.use-caapf.enabled: true` before upgrading; standard (non-CAAPF) Fleet is unaffected. **CAAPF is unsupported at 2.16**: Turtles v0.28 drops the
+  provider install from `rancher-turtles-providers` and absorbs its label sync, class-variable
+  propagation and cross-namespace class references — migrate CAAPF-managed clusters (Turtles'
+  CAAPF migration guide) before the 2.15→2.16 hop.
 
 ## Fleet per Rancher minor (grounded live from `release-v2.X` branches)
 
@@ -60,6 +70,8 @@ release-v2.14 branch** is the hard confirmation embedded CAPI is gone at 2.14.
 | 2.12 | **0.13.x** |
 | 2.13 | **0.14.x** |
 | 2.14 | **0.15.x** |
+| 2.15 | **0.16.x** |
+| 2.16 | **0.17.x** |
 
 > Note: an earlier doc-only pass mis-derived this as "off by one" from a stale clone. The live
 > release branches confirm the mapping above (and confirm the k8s-components-checker

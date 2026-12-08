@@ -4,7 +4,7 @@ disable-model-invocation: true
 description: >-
   Plan and sequence COMMUNITY-edition Rancher upgrades across air-gapped multi-cluster fleets — a
   management/"hosting" Rancher cluster plus the downstream RKE2/K3s clusters it provisions. Covers the community
-  release model (2.11→2.15, community-vs-Prime cadence, EOL), the Kontainer Driver Metadata (KDM) matrix
+  release model (2.11→2.16, community-vs-Prime cadence, EOL), the Kontainer Driver Metadata (KDM) matrix
   deciding which downstream k8s minors each Rancher version can manage (and the stranding risk when a
   host-Rancher bump outruns its sub-clusters), cross-cluster upgrade ordering, the
   embedded-CAPI→Rancher-Turtles migration, Fleet coupling, cert-manager/Helm/backup prerequisites, backup-
@@ -87,7 +87,7 @@ forward. See `references/kdm-downstream-matrix.md`.
 ### 2. Compute the upgrade path (no minor skipping)
 
 The only supported path between minors is **latest-COMMUNITY-patch-of-current-minor → latest-
-COMMUNITY-patch-of-next-minor, one minor at a time** (2.11→2.12→2.13→2.14→2.15; never 2.11→2.14).
+COMMUNITY-patch-of-next-minor, one minor at a time** (2.11→2.12→2.13→2.14→2.15→2.16; never 2.11→2.14).
 Intra-minor patch jumps are fine.
 
 **Operator insists on a skip** ("one window", "I accept the risk"): never write the skipping
@@ -164,8 +164,8 @@ target versions follow look-ahead (House Rule #4).
    ceiling.** Advisories set a minimum patch per minor that "latest" does not show, and on community
    edition every minor except the newest has its ceiling below its advisory floor. Never answer a
    community security question with a patch number: the remediation is the minor hop to the newest
-   minor (House Rule #5), checked against both the `rancher/rancher` and `rancher/fleet` advisory
-   feeds. Commands, the null-`first_patched_version` and `v`-prefix traps, and the
+   minor (House Rule #5), checked against the `rancher/rancher`, `rancher/fleet` and `rancher/webhook`
+   advisory feeds. Commands, the null-`first_patched_version` and `v`-prefix traps, and the
    ceiling-vs-floor table: `references/lifecycle.md` § Security advisories.
 5. **Management Rancher upgrades BEFORE downstream k8s minor bumps**, always. And **no minor
    skipping** on the Rancher axis. Violating either is the classic fleet-stranding / rebuild path.

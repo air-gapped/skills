@@ -1,7 +1,7 @@
 # lifecycle.md — community release model, EOL, and version grounding
 
 **Grounded via `gh` + endoflife.date + suse.com/lifecycle: 2026-05-30; ceiling table re-derived
-2026-10-27.** Current community ceiling: `v2.15.2` (2026-09-23). Re-ground at use time (House Rule #3) — releases move.
+2026-12-07.** Current community minor: `v2.16.0` (2026-11-30); previous minor's ceiling `v2.15.3` (2026-10-29). Re-ground at use time (House Rule #3) — releases move.
 
 **Contents:** [Community vs Prime](#community-vs-prime--the-only-reliable-discriminator) ·
 [Cadence & lifecycle / EOL](#cadence--lifecycle) · **[Latest patch per minor — the community ceiling
@@ -21,7 +21,7 @@ release?" does NOT establish whether a patch is community-supported. The reliabl
 | `"This is a Community and Prime version release"` | Patch on the then-newest minor; serves both. |
 | `"This is a Prime version release"` | Prime-cadence patch on an older minor; full notes still on GitHub but **not** community-supported. |
 | `"Please refer to our Prime Documentation…"` (stub, no notes) | Prime-only; community gets nothing here. |
-| *(empty body, no assets)* | Unclassifiable by notes — treat as **not community**. Every older-minor tag of the 2026-09-23 batch took this form, and none is in the community chart index. |
+| *(empty body, no assets)* | Unclassifiable by notes — treat as **not community**. Older-minor patches published in the days before the next minor's GA took this form (the 2026-09-23 batch; v2.12.16 / v2.13.12 / v2.14.8 / v2.15.4 on 2026-11-25), and none is in the community chart index. |
 
 ⚠ **Do NOT read this off `head -1`.** Verified 2026-07-25: the classifier sentence is *not*
 the first line on a community release. Community bodies open with a `# Release vX.Y.Z`
@@ -51,7 +51,7 @@ assuming community. Settle doubt with the community chart index — a version ab
 ## Cadence & lifecycle
 
 - **Minor cadence ≈ every 4 months (Mar / Jul / Nov).** Grounded GA dates: 2.11.0 = 2025-03-31,
-  2.12.0 = 2025-07-31, 2.13.0 = 2025-11-25, 2.14.0 = 2026-03-26, 2.15.0 = 2026-07-30.
+  2.12.0 = 2025-07-31, 2.13.0 = 2025-11-25, 2.14.0 = 2026-03-26, 2.15.0 = 2026-07-30, 2.16.0 = 2026-11-30.
 - **Patches are monthly and in lockstep across all active minors** (one batch, same day). There is
   **no separate "Prime patch cadence" offset** — the apparent Apr/Aug/Dec pattern is just the
   `.0`→`.1` stabilization gap (SUSE counts the support clock from the stabilized ~`.1` GA, ~1 month
@@ -68,6 +68,7 @@ assuming community. Settle doubt with the community chart index — a version ab
 | 2.13 | 2025-11-25 | **2027-06-17** |
 | 2.14 | 2026-03-26 | **2027-10-10** |
 | 2.15 | 2026-07-30 | **2028-02-27** |
+| 2.16 | 2026-11-30 | unannounced (absent from endoflife.date) |
 
 Read EOL dates from endoflife.date or suse.com/lifecycle; never compute one. They are not
 GA+18mo arithmetic (2.11 GA 2025-03-31 would give 2026-09-30, the published date is 2026-10-24),
@@ -89,18 +90,19 @@ cannot install:
 
 | Minor | Newest tag (`sort -V \| tail -1`) | **Community ceiling** | Community ceiling released |
 |---|---|---|---|
-| 2.11 | v2.11.18 | **v2.11.3** | 2025-06-25 |
-| 2.12 | v2.12.14 | **v2.12.3** | 2025-10-22 |
-| 2.13 | v2.13.10 | **v2.13.3** | 2026-02-25 |
-| 2.14 | v2.14.6 | **v2.14.3** | 2026-06-29 |
-| 2.15 *(current)* | v2.15.2 | **v2.15.2** ✓ | 2026-09-23 |
+| 2.11 | v2.11.19 | **v2.11.3** | 2025-06-25 |
+| 2.12 | v2.12.16 | **v2.12.3** | 2025-10-22 |
+| 2.13 | v2.13.12 | **v2.13.3** | 2026-02-25 |
+| 2.14 | v2.14.8 | **v2.14.3** | 2026-06-29 |
+| 2.15 | v2.15.4 | **v2.15.3** | 2026-10-29 |
+| 2.16 *(current)* | v2.16.0 | **v2.16.0** ✓ | 2026-11-30 |
 
 Every non-current line stops at **`.3`** — that is the cutover: once the next minor GAs, the previous
 line's subsequent patches flip to Prime. Only the current minor is fully community.
 
 Confirmed by two independent sources: the release-notes edition markers, **and** the community Helm
 chart index itself — `releases.rancher.com/server-charts/{latest,stable}/index.yaml` offer exactly
-2.11.3 / 2.12.3 / 2.13.3 / 2.14.3 / 2.15.2 and nothing higher per line. The chart index is the
+2.11.3 / 2.12.3 / 2.13.3 / 2.14.3 / 2.15.3 / 2.16.0 and nothing higher per line. The chart index is the
 decisive test, because it is what `helm upgrade` actually pulls.
 
 **Use these as the ladder targets. Always re-derive — see Grounding.**
@@ -114,7 +116,7 @@ current-minor row above is the fastest-moving fact in this skill.
 
 ⛔ **2.11 is past EOL (2026-10-24), and community 2.11 has had no fix since v2.11.3 (2025-06-25).**
 2.11 is this skill's upgrade *floor*: an operator arriving on it starts the one-minor-at-a-time
-ladder (2.11→2.12→2.13→2.14→2.15) from an unsupported version that sits under every advisory floor
+ladder (2.11→2.12→2.13→2.14→2.15→2.16) from an unsupported version that sits under every advisory floor
 on the line. Treat it as urgent — chain the hops in as few windows as the gates allow (SKILL.md § 2) and
 target the newest minor (House Rule #4). 2.10 and older (EOL 2026-06-19) are below the floor.
 
@@ -141,28 +143,35 @@ inside it. **`first_patched_version` is almost always null on this feed** — de
 publishes community patches for a minor only while it is the newest minor; the day minor N+1 GAs,
 minor N's next patch becomes a Prime-docs redirect (§ Community vs Prime, cutover trigger):
 `v2.11.4` turned Prime the day 2.12.0 shipped, `v2.12.4` the day before 2.13.0,
-`v2.13.4` and `v2.14.4` on their successors' GA dates. So the community ceiling is frozen at the
+`v2.13.4` and `v2.14.4` on their successors' GA dates, and `v2.15.4` (empty body, absent from the chart index) five days before 2.16.0. So the community ceiling is frozen at the
 last patch before the next GA, while advisory floors keep climbing:
 
 | Minor | Community ceiling | Highest advisory floor | Reachable on community? |
 |-------|-------------------|------------------------|-------------------------|
-| 2.15  | v2.15.2           | 2.15.2                 | **yes** — 2.15.1 is below it |
-| 2.14  | v2.14.3           | 2.14.6                 | no — 3 non-community patches |
-| 2.13  | v2.13.3           | 2.13.10                | no — 7 |
-| 2.12  | v2.12.3           | 2.12.14                | no — 11 |
-| 2.11  | v2.11.3           | 2.11.18                | no — 15 |
+| 2.16  | v2.16.0           | none (no range covers 2.16) | **yes** |
+| 2.15  | v2.15.3           | 2.15.3                 | **yes** — 2.15.2 is below it |
+| 2.14  | v2.14.3           | 2.14.7                 | no — 4 non-community patches |
+| 2.13  | v2.13.3           | 2.13.11                | no — 8 |
+| 2.12  | v2.12.3           | 2.12.15                | no — 12 |
+| 2.11  | v2.11.3           | 2.11.19                | no — 16 |
 
-**Consequence: every community minor except the newest is inside an unpatched CRITICAL.** 2.13,
-2.12 and 2.11 all sit below CVE-2026-44939's floors (command injection via unsanitized YAML,
-`< 2.13.6` / `< 2.12.10` / `< 2.11.14`), and 2.13/2.12/2.11 below CVE-2026-44945's as well. There
-is no patch-in-place remediation for any of them. The current top floor on every minor is
-CVE-2026-88804 (CRITICAL, unauthenticated UI-settings write → stored XSS); its ranges carry a `v`
-prefix (`>=v2.14.0, <v2.14.6`), so a `< 2.` regex misses them.
+**Consequence: every community minor older than 2.15 is inside an unpatched CRITICAL.** 2.14 and
+older sit below CVE-2026-88804 (CRITICAL, unauthenticated UI-settings write → stored XSS; its
+ranges carry a `v` prefix, `>=v2.14.0, <v2.14.6`, so a `< 2.` regex misses them). 2.13, 2.12 and
+2.11 also sit below CVE-2026-44939 (command injection via unsanitized YAML, `< 2.13.6` /
+`< 2.12.10` / `< 2.11.14`) and CVE-2026-44945. There is no patch-in-place remediation for any of
+them. The newest Rancher-feed batch (CVE-2026-88809 and CVE-2026-88811 high, CVE-2026-104623
+medium) sets floors `< 2.15.3 / < 2.14.7 / < 2.13.11 / < 2.12.15 / < 2.11.19`.
 
-**Fleet is a second feed with the same shape.** `rancher/fleet` advisories (CVE-2026-88808,
-CRITICAL, agent writes with cluster-admin) floor at Fleet `0.16.2 / 0.15.7 / 0.14.11`; Rancher
-pins the Fleet it installs (`fleetVersion` in the tag's `build.yaml`), so community 2.14.3 runs
-Fleet 0.15.4 and only 2.15.2 (Fleet 0.16.2) clears it. Sweep both feeds.
+**Fleet is a second feed with the same shape; `rancher/webhook` is a third.** Rancher pins the
+Fleet it installs (`fleetVersion` in the tag's `build.yaml`): community 2.14.3 runs Fleet 0.15.4,
+2.15.3 runs 0.16.3, 2.16.0 runs 0.17.0. Fleet floors: CVE-2026-88808 (CRITICAL) `0.16.2 / 0.15.7 /
+0.14.11`; CVE-2026-94290 (CRITICAL) `0.16.3 / 0.15.8 / 0.14.12 / 0.13.17`; CVE-2026-104616 (high,
+multi-tenant Fleet copies Secrets/ConfigMaps via `downstreamResources`) hits every Fleet
+0.16.0–0.16.3 and is fixed in 0.16.4 / 0.17.0, which Rancher ships as 2.15.4 (not community) or
+2.16.0. So 2.15.3 clears every critical but not CVE-2026-104616; only 2.16.0 clears all feeds.
+Webhook feed: CVE-2026-88810 (medium) floors `0.11.4 / 0.12.1`, shipped by 2.15.3 / 2.16.0.
+Sweep all three feeds.
 
 **So do not answer a community security question with a patch number.** The remediation is the
 minor hop — which makes SKILL.md House Rule #5's ladder the security path, not merely the supported

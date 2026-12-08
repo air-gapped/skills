@@ -1,8 +1,8 @@
 # kdm-downstream-matrix.md — which downstream k8s a Rancher minor can manage
 
 **Grounded via `gh` + live `data.json` + SUSE 2.14.1 matrix: 2026-05-30; matrix re-derived from live
-`data.json` (branches `release-v2.14` **and** `release-v2.15`): 2026-07-25 — all 2.14 rows confirmed
-unchanged.** This is the load-bearing
+`data.json` (branches `release-v2.14`, `release-v2.15` and `release-v2.16`): 2026-12-07 — every row
+confirmed; 2.16 row added.** This is the load-bearing
 gap that the per-cluster compat tooling does not cover: it prevents a host-Rancher bump from
 stranding its sub-clusters.
 
@@ -25,7 +25,7 @@ Inspect live:
 ```bash
 curl -s https://releases.rancher.com/kontainer-driver-metadata/release-v2.14/data.json \
  | jq -r '.rke2.releases[] | [.version,.minChannelServerVersion,.maxChannelServerVersion] | @tsv' \
- | grep -E '^v1\.3[0-5]\.'
+ | grep -E '^v1\.3[0-7]\.'
 ```
 
 ## The matrix (grounded; SUSE 2.14.1 corroborates the 2.14 row exactly)
@@ -39,24 +39,23 @@ k8s window**:
 | 2.12 | **1.31, 1.32, 1.33** |
 | 2.13 | **1.32, 1.33, 1.34** |
 | 2.14 | **1.33, 1.34, 1.35** |
-| 2.15 *(GA 2026-07-30; plan onto **v2.15.2**, not the `.0` — see per-minor-runbook.md)* | **1.34, 1.35, 1.36** |
+| 2.15 *(GA 2026-07-30; community ceiling **v2.15.3**, not the `.0` — see per-minor-runbook.md)* | **1.34, 1.35, 1.36** |
+| 2.16 *(GA 2026-11-30; **v2.16.0** — see per-minor-runbook.md)* | **1.35, 1.36, 1.37** |
 
-Live channel windows confirming the new edge (release-v2.14 `data.json`): k8s 1.33 = `[v2.12.0,
-v2.14.99]`, 1.34 = `[v2.13.0, v2.14.99]`, 1.35 = `[v2.14.0, v2.14.99]`.
-
-**The `release-v2.15` branch is already serving** (first derived 2026-07-25 while 2.15 was still
-pre-GA; the window below was confirmed unchanged after GA on 2026-09-15 — the pre-GA reading was
-correct, which is the case for trusting a served KDM branch over a release date) and shows the rolling
-window advanced by exactly one: 1.34 = `[v2.13.0, v2.15.99]`, 1.35 = `[v2.14.0, v2.15.99]`, 1.36 =
-`[v2.15.0, v2.15.99]`. Note 1.34's max moved **`v2.14.99` → `v2.15.99` between branches for the same
-k8s minor** — that is the "windows extend per KDM branch" rule below, observed live rather than
-asserted. It also means k8s **1.33 drops out** at 2.15: a downstream still on 1.33 must be lifted to
-≥1.34 *before* a future host hop to 2.15.
+Live channel windows (`data.json` per branch): `release-v2.14` serves 1.33 / 1.34 / 1.35 (1.35 =
+`[v2.14.0, v2.14.99]`); `release-v2.15` serves 1.34 / 1.35 / 1.36 (1.34 = `[v2.13.0, v2.15.99]`, 1.35 =
+`[v2.14.0, v2.15.99]`, 1.36 = `[v2.15.0, v2.15.99]`); `release-v2.16` serves 1.35 / 1.36 / 1.37 (1.35 =
+`[v2.14.0, v2.16.99]`, 1.36 = `[v2.15.0, v2.16.99]`; 1.37 patches carry min `v2.15.0` or `v2.16.0` and max `v2.16.99`). The rolling
+window advances by exactly one minor per Rancher minor: **1.33 drops out at 2.15 and 1.34 drops out at
+2.16**, so a downstream still on 1.34 must be lifted to ≥1.35 *before* the 2.15→2.16 hop (1.33 → ≥1.34
+before the 2.14→2.15 hop). A served `release-v2.X` branch is evidence of the window before the Rancher
+GA (the pre-GA 2.15 reading was right); the 1.34 max moving `v2.14.99` → `v2.15.99` between branches
+is the "windows extend per KDM branch" rule below, observed live.
 
 > **The raw `minChannelServerVersion` values carry an `-alpha1` suffix** — `v2.13.0-alpha1`,
-> `v2.14.0-alpha1`, `v2.15.0-alpha1`, not the bare `.0` written above. Harmless when reading by
+> `v2.14.0-alpha1`, `v2.15.0-alpha1`, `v2.16.0-alpha1`, not the bare `.0` written above. Harmless when reading by
 > eye, but an exact-string match on `v2.13.0` finds nothing. Compare semver, or match on the
-> prefix. (`maxChannelServerVersion` has no suffix: plain `v2.14.99` / `v2.15.99`.)
+> prefix. (`maxChannelServerVersion` has no suffix: plain `v2.14.99` / `v2.15.99` / `v2.16.99`.)
 
 
 **Windows extend per KDM branch.** The max for a fixed k8s minor moves up across `release-v2.X`

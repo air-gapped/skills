@@ -1,20 +1,20 @@
 # air-gap-procedure.md — what to mirror + the air-gapped upgrade sequence
 
 **Grounded via `gh` release assets + ranchermanager/rke2 docs + source: 2026-05-30; asset list
-re-grounded against v2.14.3: 2026-07-25.** Flags and docs claims re-ground at use time. **Scope:** this file lists the Rancher-specific *inputs* to mirror
+re-grounded against v2.16.0: 2026-12-07.** Flags and docs claims re-ground at use time. **Scope:** this file lists the Rancher-specific *inputs* to mirror
 and the upgrade sequence. The actual registry-sync / chart-vendoring **mechanics** are the
 operator's separate `air_gapped/` repo + the `helm` skill — reference those, don't re-derive generic
 mirror steps here.
 
 **Contents:** [What to mirror](#what-to-mirror-for-a-rancher-upgrade) (release assets · cert-manager
 images · agent images · KDM) · [The single registry switch](#the-single-registry-switch) ·
-[The air-gapped `helm upgrade`](#the-air-gapped-helm-upgrade) · [agentTLSMode gotcha](#agenttlsmode-gotcha-carries-across-every-211214-hop)
+[The air-gapped `helm upgrade`](#the-air-gapped-helm-upgrade) · [agentTLSMode gotcha](#agenttlsmode-gotcha-carries-across-every-211216-hop)
 · [Downstream RKE2 air-gapped k8s upgrade](#downstream-rke2-air-gapped-k8s-upgrade)
 
 ## What to mirror for a Rancher upgrade
 
 **Per-release image-list assets (exact names on a `rancher/rancher` GitHub release — full set of 17,
-re-grounded on v2.14.3, 2026-07-25):**
+unchanged on v2.16.0):**
 
 ```
 rancher-images.txt                 rancher-load-images.sh / .ps1
@@ -31,8 +31,8 @@ rancher-data.json                  rancher-mirror-to-rancher-org.sh / .ps1
 
 Two of these are easy to miss and both matter for an air-gap upgrade:
 
-- **`rancher-data.json` (~1.7 MB) is the KDM bundle for that exact release** — verified 2026-07-25 on
-  v2.14.3: same shape as the live endpoint (`rke2` / `k3s` objects, 177 rke2 entries carrying
+- **`rancher-data.json` (~2 MB) is the KDM bundle for that exact release** — same shape as the live
+  endpoint (`rke2` / `k3s` objects, 194 rke2 entries on v2.16.0 carrying
   `minChannelServerVersion` / `maxChannelServerVersion`). It is the cleanest air-gap KDM source
   because it is version-locked to the Rancher being installed and travels with the same download
   batch — no separate fetch from `releases.rancher.com` that can drift to a different branch. See
@@ -47,6 +47,8 @@ Mirror flow (mechanics → `air_gapped/` repo + `helm` skill):
 ./rancher-save-images.sh --image-list rancher-images.txt              # → rancher-images.tar.gz
 ./rancher-load-images.sh --image-list rancher-images.txt --registry <internal-registry:port>
 ```
+Under Podman `rancher-save-images.sh` can archive a single image instead of the list (rancher/rancher#58066,
+open): check the tarball is several GB before shipping it across the gap.
 
 **cert-manager images** are NOT in `rancher-images.txt` — append them first (third-party chart, so
 `systemDefaultRegistry` does NOT cover it):
@@ -54,8 +56,8 @@ Mirror flow (mechanics → `air_gapped/` repo + `helm` skill):
 helm template ./cert-manager-<ver>.tgz | awk '$1 ~ /image:/{print $2}' | sed 's/"//g' >> rancher-images.txt
 sort -u rancher-images.txt -o rancher-images.txt
 ```
-Air-gap cert-manager install needs **4 images** (controller, webhook, cainjector, **cert-manager-ctl**
-= startupapicheck) with each repo prefixed by the mirror, plus CRDs via `kubectl apply -f
+Air-gap cert-manager install needs **4 images** (controller, webhook, cainjector, **cert-manager-startupapicheck**;
+the old `cert-manager-ctl` repo stops at v1.14.x, though the Rancher air-gap doc example still names it) with each repo prefixed by the mirror, plus CRDs via `kubectl apply -f
 cert-manager-crd.yaml` (not `--set installCRDs`).
 
 **Agent / installer images** (`rancher-agent`, `cattle-cluster-agent`, `system-agent-installer-rke2/k3s`)
@@ -87,13 +89,16 @@ helm upgrade rancher ./rancher-<VERSION>.tgz \
   --set certmanager.version=<CERTMANAGER_VERSION>     # self-signed path; OR --set ingress.tls.source=secret (+ privateCA=true)
 ```
 
+- **From 2.16 the chart default `image.repository` is `rancher/rancher-server`** (in the 2.16
+  `rancher-images.txt`; single-node Docker keeps `rancher/rancher`). Remove any
+  `image.repository: rancher/rancher` pin from the values file, or the pull targets an image absent from the mirror.
 - **`rancherImage*` flags are DEPRECATED** → use `image.registry` / `image.repository` / `image.tag`.
 - `useBundledSystemChart=true` makes Rancher use the system-charts + KDM baked into its image
   ("used for air-gapped installations") — so the new Rancher image carries the new branch.
 - If originally installed via rendered manifests: `helm template … --output-dir . --no-hooks <same
   --set flags>` then `kubectl -n cattle-system apply -R -f ./rancher`.
 
-## agentTLSMode gotcha (carries across every 2.11→2.14 hop)
+## agentTLSMode gotcha (carries across every 2.11→2.16 hop)
 
 Fresh installs default **`strict`** (since 2.9); **upgrades default to `system-store`** to avoid
 breaking agents. Before switching an air-gap install to strict, verify every downstream reports the

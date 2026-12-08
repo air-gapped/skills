@@ -1,9 +1,11 @@
 # prereqs-and-ordering.md — prerequisites, cross-cluster ordering, backup & rollback
 
 **Grounded via `gh` + ranchermanager docs + docs.rke2.io: 2026-05-30; BRO versions + restore-quirk
-issue states re-verified 2026-07-25 (#844 still OPEN, last activity 2026-06-22; #916 CLOSED with a
-maintainer-confirmed remedy, not a stale-bot close); Helm floor re-read from the 2.13–2.15 GA notes
-2026-10-27.** The cert-manager windows were **not** re-derived — re-ground them at use time (House Rule #3). The mgmt-cluster k8s window per Rancher minor is **not** restated here
+issue states re-verified 2026-12-07 (#844 still OPEN, workaround now in the 2.16 release notes; #916
+CLOSED with a maintainer-confirmed remedy, not a stale-bot close); Helm floor re-read from the 2.13–2.16 GA notes
+2026-12-07; cert-manager chart behavior re-read from the Rancher chart at 2.13–2.16, cert-manager windows
+derived 2026-12-07 from the companion's tables; BRO chart pairing re-read from the `rancher/charts`
+indexes through 2.16.** Re-ground the cert-manager windows at use time (House Rule #3). The mgmt-cluster k8s window per Rancher minor is **not** restated here
 — cite `k8s-components-checker/references/compat/rancher.md`.
 
 **Contents:** [Pre-flight: Rancher-proxied kubeconfig](#pre-flight-is-the-kubeconfig-rancher-proxied-resolve-before-any-step--field-validated-2026-05-30)
@@ -37,31 +39,32 @@ to the apiserver:
 ## Upgrade path rule
 
 Supported path between minors: **latest COMMUNITY patch of the current minor → latest COMMUNITY patch
-of the next minor, one minor at a time.** No minor skipping (2.11→2.12→2.13→2.14→2.15, never 2.11→2.14).
+of the next minor, one minor at a time.** No minor skipping (2.11→2.12→2.13→2.14→2.15→2.16, never 2.11→2.14).
 Intra-minor patch jumps are fine and expected (land on the community ceiling *before* stepping).
 
 ⛔ **"Latest patch" ≠ newest tag.** For every minor except the current one, the newest tag is a
 **non-community** patch the community cannot install — the community ceilings are
-**2.11.3 / 2.12.3 / 2.13.3 / 2.14.3 / 2.15.2**, while the newest tags are 2.11.18 / 2.12.14 /
-2.13.10 / 2.14.6 / 2.15.2.
+**2.11.3 / 2.12.3 / 2.13.3 / 2.14.3 / 2.15.3 / 2.16.0**, while the newest tags are 2.11.19 / 2.12.16 /
+2.13.12 / 2.14.8 / 2.15.4 / 2.16.0.
 Deriving a rung with `sort -V | tail -1` produces an uninstallable target. Derive each ceiling
 edition-aware — see `lifecycle.md` § Latest patch per minor and § Grounding.
 
 ## Per-step prerequisites (gate every minor step on these)
 
 - **cert-manager.** Needed only for Rancher-generated (self-signed) certs — the
-  `ingress.tls.source=secret` path doesn't use it. **At 2.14 the Rancher chart REMOVED the
-  cert-manager version-check / compat shims** (rancher/rancher#52922) — an out-of-window cert-manager
-  now fails admission, so bump it into the supported window *before* the 2.14 helm upgrade. Grounded
-  supported pair for the 2.14 era: **cert-manager 1.18 or 1.19** (#52922). For 2.11/2.12/2.13, derive
-  the range by intersecting the Rancher minor's k8s window (`compat/rancher.md`) with cert-manager's
-  own k8s windows (`k8s-components-checker/references/compat/cert-manager.md`) — cert-manager must
-  cover the Rancher minor's **full** k8s window. Derived 2026-05-30 (both windows gh-grounded, not a
-  vendor pin): **2.11 (k8s 1.30–1.32) → cert-manager 1.17–1.18; 2.12 (1.31–1.33) → 1.18–1.19;
-  2.13 (1.32–1.34) → 1.19–1.20**. Re-confirm against the target minor's release-notes prerequisites
-  at use time.
+  `ingress.tls.source=secret` path doesn't use it. **From 2.14 the Rancher chart renders only
+  `cert-manager.io/v1`** (rancher/rancher#52922 removed the per-version apiVersion fallbacks) and
+  prints a chart warning — not an admission failure — when `certmanager.version` is below 1.15.0 or
+  the `certificates.cert-manager.io` CRD does not serve `v1`. A cert-manager that does not serve v1
+  breaks the Issuer, so check it *before* the 2.14 helm upgrade. The supported window is
+  cert-manager's own k8s window: it must cover the Rancher minor's **full** k8s window — intersect
+  `compat/rancher.md` with `k8s-components-checker/references/compat/cert-manager.md`. Derived:
+  **2.11 (k8s 1.30–1.32) → cert-manager 1.17–1.18; 2.12 (1.31–1.33) → 1.18–1.19; 2.13 (1.32–1.34) →
+  1.19–1.20; 2.14 (1.33–1.35) → 1.20–1.21; 2.15 (1.34–1.36) → 1.21; 2.16 (1.35–1.37) → 1.21, since
+  no cert-manager release lists 1.37 yet**. Re-confirm against the target minor's release-notes
+  prerequisites at use time.
 - **Helm client floor.** **≥ 3.18 from Rancher 2.12 onward** (verbatim docs; tied to k8s 1.33
-  support); the 2.13, 2.14 and 2.15 GA notes restate the same floor. 2.11 ≈ 3.17 (3.18
+  support); the 2.13, 2.14, 2.15 and 2.16 GA notes restate the same floor. 2.11 ≈ 3.17 (3.18
   recommended). `helm version --short`.
 - **API aggregation layer** enabled on the mgmt cluster (rancher/rancher#50400) — RKE2/K3s enable it
   by default; only non-RKE2/K3s mgmt clusters need to verify.
@@ -97,11 +100,11 @@ Two layers, both taken **before every step**:
 - **BRO** (`rancher/backup-restore-operator`) backs up Rancher *application* state (CRDs, settings,
   cluster objects). Pair the BRO chart to the Rancher minor by the chart's
   `catalog.cattle.io/rancher-version` annotation — **not** the chart-version prefix. Grounded
-  pairing (2026-05-30): 2.11→chart `106.x+up7.0.x`, 2.12→`107.x+up8.1.x`, 2.13→`108.x+up9.0.x`,
-  2.14→`109.x+up10.0.x`, 2.15→`110.x+up11.0.x`. Re-ground from the `rancher-backup` entries of
+  pairing: 2.11→chart `106.x+up7.0.x`, 2.12→`107.x+up8.1.x`, 2.13→`108.x+up9.0.x`,
+  2.14→`109.x+up10.0.x`, 2.15→`110.x+up11.0.x`, 2.16→`111.x+up12.0.x`. Re-ground from the `rancher-backup` entries of
   `https://raw.githubusercontent.com/rancher/charts/release-v2.X/index.yaml` — the chart the Rancher
-  catalog installs. Never from the BRO repo's releases: they are tagged ahead of what the chart
-  index carries, and GitHub's `Latest` badge lands on an arbitrary line. The operator auto-scales
+  catalog installs. Never from the BRO repo's releases: a tag can precede what the chart index
+  carries, and GitHub's `Latest` badge need not track the line in use. The operator auto-scales
   the Rancher deployment to 0 during a restore (no manual scale-down needed).
 - **RKE2 etcd snapshot of the management cluster** is the *real* rollback floor — it recovers from a
   failed CRD migration / CAPI bump that BRO can't. Take an on-demand snapshot immediately before the
@@ -117,7 +120,8 @@ Two layers, both taken **before every step**:
 **Per-minor restore quirks (grounded):**
 - **2.13.0 → 2.12.3 BRO restore never completes** (backup-restore-operator#844, OPEN) — admission
   webhook rejects restoring globalrole-owned ClusterRoles (immutable `gr-owner` label). Mitigation:
-  delete the Rancher webhook configs before restore — `kubectl delete
+  scale the Rancher deployment down and uninstall the Rancher Webhook chart before the restore
+  (the 2.16 release notes' workaround). Older variant: delete the webhook configs — `kubectl delete
   mutatingwebhookconfigurations rancher.cattle.io` and `... validatingwebhookconfigurations
   rancher.cattle.io` (Rancher recreates them on startup).
 - **2.14 → 2.13 is a one-way boundary** because of the CAPI `v1beta1→v1beta2` bump (see
