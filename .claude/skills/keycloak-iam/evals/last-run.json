@@ -1,32 +1,28 @@
 {
   "date": "2026-12-08",
-  "content_hash": "b71fac16fb64447c",
+  "content_hash": "8ee862d6624172bd",
   "cases": [
-    "00-redirect-loop-debug",
     "01-operator-cr-production",
-    "02-wire-spa-to-keycloak",
-    "06-exports-instead-of-db-backups"
+    "04-db-password-dollar-sign"
   ],
-  "runs_per_case": 2,
+  "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-redirect-loop-debug": "haiku",
-    "01-operator-cr-production": "sonnet",
-    "02-wire-spa-to-keycloak": "haiku",
-    "06-exports-instead-of-db-backups": "sonnet"
+    "01-operator-cr-production": "haiku",
+    "04-db-password-dollar-sign": "sonnet"
   },
-  "with_skill": 0.9792,
-  "without_skill": 0.875,
+  "with_skill": 0.9667,
+  "without_skill": 0.5889,
   "without_from": "this run",
   "baselines": {
     "01-operator-cr-production": {
-      "score": 0.9167,
-      "id": "cea68d7894f2",
-      "judge": "sonnet",
+      "score": 0.7778,
+      "id": "912f78f5d387",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
@@ -54,6 +50,15 @@
       "score": 0.75,
       "id": "7831aeee53c0",
       "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "04-db-password-dollar-sign": {
+      "score": 0.4,
+      "id": "f57062df16d4",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
