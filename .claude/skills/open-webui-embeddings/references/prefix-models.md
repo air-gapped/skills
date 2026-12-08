@@ -119,10 +119,10 @@ RAG_EMBEDDING_PREFIX_FIELD_NAME ← NOT a value. A mode switch.
 | **unset** | A — glue | Prefix is string-prepended to the text |
 | any string | B — sidecar field | Text untouched; prefix sent as a separate JSON field under that name |
 
-`retrieval/utils.py:1203-1207` (`generate_embeddings`, v0.13.0) — mode A:
+`generate_embeddings` in `retrieval/utils.py` (v0.14.0) — mode A:
 
 ```python
-if prefix is not None and RAG_EMBEDDING_PREFIX_FIELD_NAME is None:
+if prefix is not None and EMBEDDING_PREFIX_FIELD_NAME is None:
     if isinstance(text, list):
         text = [f'{prefix}{text_element}' for text_element in text]
     else:
@@ -231,21 +231,21 @@ characters `\` and `n` to the model. If templating through Helm, check the
 rendered manifest, not the values file.
 
 **4. Set both sides or neither.** Query prefix is applied at search time
-(`retrieval/utils.py:318,430,747`, `routers/retrieval.py:2865`,
-`retrieval/external.py:107,156,234`, `tools/builtin.py:3575`, `routers/memories.py:336`);
-content prefix at ingestion (`routers/retrieval.py:1581`, `routers/knowledge.py:96`,
-`routers/memories.py:140,197,256,553`) — all v0.13.0. A half-configured pair labels
+(`retrieval/utils.py`, `routers/retrieval.py`, `retrieval/external.py`,
+`tools/builtin.py`, `routers/memories.py`); content prefix at ingestion
+(`routers/retrieval.py`, `retrieval/utils.py`, `routers/knowledge.py`,
+`routers/memories.py`) — all re-read at v0.14.0. A half-configured pair labels
 queries and documents inconsistently — worse than labelling neither. The exception
 is the query-only models, where the document side is *specified* as empty.
 
 **5. From v0.12.5 the two prefix strings are stored settings; the mode switch is not.**
-`RAG_EMBEDDING_QUERY_PREFIX` / `_CONTENT_PREFIX` only seed `rag.embedding_query_prefix`
+`RAG_EMBEDDING_QUERY_PREFIX` / `_CONTENT_PREFIX` (from v0.14.0 also `EMBEDDING_QUERY_PREFIX` / `_CONTENT_PREFIX`) only seed `rag.embedding_query_prefix`
 / `rag.embedding_content_prefix` on first boot; after that the stored value wins and
 an env change does nothing. Change them in Admin Settings > Documents > Embedding >
 Advanced or with `POST /api/v1/retrieval/embedding/update` — read per call, no restart.
 Those admin fields are single-line inputs, so editing one there drops the newline in
 the Qwen3 / e5-instruct prefix (trap 3): set those through the API.
-`RAG_EMBEDDING_PREFIX_FIELD_NAME` stays a plain env read — restart to apply. On
+`RAG_EMBEDDING_PREFIX_FIELD_NAME` (from v0.14.0 also `EMBEDDING_PREFIX_FIELD_NAME`) stays a plain env read — restart to apply. On
 v0.12.4 and earlier all three are env-only, restart to apply.
 
 **6. Changing a prefix invalidates the index.** Everything already in the vector DB
@@ -291,14 +291,14 @@ Cross-encoder rerankers (`Qwen3-Reranker-*`, `bge-reranker-v2-m3`) take the
 
 | Claim | Source | Verified |
 |---|---|---|
-| EmbeddingGemma prompt strings + full task menu | `google/embeddinggemma-300m` → `config_sentence_transformers.json` (gated repo; needs `HF_TOKEN`) | 2026-11-04 |
-| EmbeddingGemma MEAN pooling, `include_prompt: true` | same repo → `1_Pooling/config.json` | 2026-11-04 |
-| Qwen3 query prompt, empty document prompt | `Qwen/Qwen3-Embedding-0.6B` → `config_sentence_transformers.json` | 2026-11-04 |
-| Qwen3 instruction guidance (1–5%, write in English) | `Qwen/Qwen3-Embedding-0.6B` → `README.md` | 2026-11-04 |
-| e5 `query: ` / `passage: `, required even for non-English | `intfloat/multilingual-e5-large` → `README.md` FAQ | 2026-11-04 |
-| Nemotron `query: ` / `passage: `; MEAN pooling, 2048d, 32768 max_seq_length, no Dense module | `nvidia/Nemotron-3-Embed-1B-BF16` → `config_sentence_transformers.json`, `modules.json`, `1_Pooling/config.json`, `sentence_bert_config.json` | 2026-11-04 |
-| Nemotron vLLM support is unregistered + version-bounded | `Ministral3Model` absent from vLLM main's `registry.py`; model card validates `vllm serve` on v0.20.0–v0.24.0 and `/v2/embed` on v0.25.0 (vLLM stable is v0.32.0 as of 2026-11-04, seven minors past the newest version the card validates; v0.33.0rc3 is GitHub's isLatest); [vLLM #48621](https://github.com/vllm-project/vllm/issues/48621) YaRN bug still OPEN, retitled "Ministral3 RoPE scaling ignores YaRN mscale and nested Llama 4 fields" | 2026-11-04 |
-| e5-instruct `Instruct: {task}\nQuery: ` | `intfloat/multilingual-e5-large-instruct` → `README.md` (`get_detailed_instruct`) | 2026-11-04 |
-| BGE-M3 needs no instructions | `BAAI/bge-m3` → `README.md`; no `prompts` in its ST config | 2026-11-04 |
-| Mode A / mode B dispatch | open-webui v0.13.0 `retrieval/utils.py:891-893, 1203-1207` | 2026-11-04 |
-| Prefix strings are stored settings from v0.12.5; `PREFIX_FIELD_NAME` env-only | open-webui v0.13.0 `config.py:3030-3031` (`rag.embedding_query_prefix` / `_content_prefix` in `DEFAULT_CONFIG`), `config.py:1031` (`PREFIX_FIELD_NAME` `os.getenv`); `routers/retrieval.py` `get_embedding_config` / `update_embedding_config` (written only when the field is in the body); admin `Documents.svelte` single-line `<input>` (WHATWG text-input sanitization strips newlines); commit `4a10c093`, CHANGELOG 0.12.5 "Embedding prefixes in settings". Absent from `DEFAULT_CONFIG` at v0.12.4 | 2026-11-04 |
+| EmbeddingGemma prompt strings + full task menu | `google/embeddinggemma-300m` → `config_sentence_transformers.json` (gated repo; needs `HF_TOKEN`; contents not re-read, repo `lastModified` 2025-09-25 predates the last read) | 2026-12-07 |
+| EmbeddingGemma MEAN pooling, `include_prompt: true` | same repo → `1_Pooling/config.json` (gated; same `lastModified` evidence) | 2026-12-07 |
+| Qwen3 query prompt, empty document prompt | `Qwen/Qwen3-Embedding-0.6B` → `config_sentence_transformers.json` | 2026-12-07 |
+| Qwen3 instruction guidance (1–5%, write in English) | `Qwen/Qwen3-Embedding-0.6B` → `README.md` | 2026-12-07 |
+| e5 `query: ` / `passage: `, required even for non-English | `intfloat/multilingual-e5-large` → `README.md` FAQ | 2026-12-07 |
+| Nemotron `query: ` / `passage: `; MEAN pooling, 2048d, 32768 max_seq_length, no Dense module | `nvidia/Nemotron-3-Embed-1B-BF16` → `config_sentence_transformers.json`, `modules.json`, `1_Pooling/config.json`, `sentence_bert_config.json` | 2026-12-07 |
+| Nemotron vLLM support is unregistered + version-bounded | `Ministral3Model` absent from vLLM main's `registry.py`; model card validates `vllm serve` on v0.20.0–v0.24.0 and `/v2/embed` on v0.25.0 (re-checked at v0.34.0, `Ministral3Model` still absent; vLLM stable is v0.34.0 as of 2026-12-07, nine minors past the newest version the card validates; v0.33.0 was tagged without a GitHub release); [vLLM #48621](https://github.com/vllm-project/vllm/issues/48621) "Ministral3 RoPE scaling ignores YaRN mscale and nested Llama 4 fields" CLOSED 2026-11-27 as not planned | 2026-12-07 |
+| e5-instruct `Instruct: {task}\nQuery: ` | `intfloat/multilingual-e5-large-instruct` → `README.md` (`get_detailed_instruct`) | 2026-12-07 |
+| BGE-M3 needs no instructions | `BAAI/bge-m3` → `README.md`; no `prompts` in its ST config | 2026-12-07 |
+| Mode A / mode B dispatch | open-webui v0.14.0 `retrieval/utils.py` `generate_openai_batch_embeddings` (`isinstance(EMBEDDING_PREFIX_FIELD_NAME, str)` sidecar, line 907) and `generate_embeddings` (string prepend, lines 1230-1234) | 2026-12-07 |
+| Prefix strings are stored settings from v0.12.5; `PREFIX_FIELD_NAME` env-only | open-webui v0.14.0 `config.py` (`rag.embedding_query_prefix` / `_content_prefix` in `DEFAULT_CONFIG`; `EMBEDDING_PREFIX_FIELD_NAME` `os.getenv`, `RAG_` name as fallback); `routers/retrieval.py` `get_embedding_config` / `update_embedding_config` (written only when the field is in the body); admin `Documents.svelte` single-line `<input>` (WHATWG text-input sanitization strips newlines); commit `4a10c093`, CHANGELOG 0.12.5 "Embedding prefixes in settings". Absent from `DEFAULT_CONFIG` at v0.12.4 | 2026-12-07 |

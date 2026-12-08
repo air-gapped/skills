@@ -17,7 +17,7 @@ LiteLLM releases before v1.85.0 serialise `encoding_format=None` as JSON `null` 
 | v1.85.0 – v1.100.x | `"float"` (or `LITELLM_DEFAULT_EMBEDDING_ENCODING_FORMAT`) |
 | ≥ v1.101.0 | omitted from the request |
 
-**Fix:** upgrade — the LiteLLM security floor (v1.94.0, `litellm-api` §"Security floor") is already past the fix. On a release you cannot upgrade yet, pin `encoding_format: float` in the model's `litellm_params`; the pin is harmless on every version:
+**Fix:** upgrade — the LiteLLM security floor (`references/version-floors.md`) is already past the fix. On a release you cannot upgrade yet, pin `encoding_format: float` in the model's `litellm_params`; the pin is harmless on every version:
 
 ```yaml
 - model_name: BAAI/bge-m3
@@ -80,29 +80,31 @@ This matters for the **reranker** (BGE-Reranker-v2-m3 was trained at `max_length
 
 For **BGE-M3** (trained at full XLM-R 8192), `--max-batch-tokens=32768` (or higher) only constrains pack budget, not per-input length — the model's 8192 native max binds first. Pack-budget bumps do not hurt quality for the embedder.
 
+Through LiteLLM below v1.109.0 the TEI rerank request always carried `truncate: false`, which overrides `--auto-truncate`: a document over the limit returned HTTP 413 instead of being cut. From v1.109.0 LiteLLM omits the field unless the caller sets `truncate`, so the TEI flag applies.
+
 To relax the reranker batch budget for throughput, raise `--max-concurrent-requests=1024` (queue admission) and `--max-client-batch-size=128` (per-client cap) — leave `--max-batch-tokens=1024` to preserve quality.
 
 ## 5. TEI Docker image arch matching
 
-The generic `text-embeddings-inference:cuda-1.9` image picks a binary by compute capability: 7.5, 9.0, 10.0 and 12.0 get native builds, but **every 8.x GPU (8.6, 8.9) runs the SM 8.0 build**, where Candle's FlashBert JIT-compiles kernels at runtime and can hang silently for >10 minutes (eventually liveness-killed). Any other capability (6.1, 12.1) exits at start with `cuda compute cap N is not supported`. Use the arch-specific tag:
+The generic `text-embeddings-inference:cuda-1.10` image picks a binary by compute capability: 7.5, 9.0, 10.0 and 12.0 get native builds, but **every 8.x GPU (8.6, 8.9) runs the SM 8.0 build**, where Candle's FlashBert JIT-compiles kernels at runtime and can hang silently for >10 minutes (eventually liveness-killed). Any other capability (6.1, 12.1) exits at start with `cuda compute cap N is not supported`. Use the arch-specific tag:
 
 | GPU family | Compute capability | TEI image tag |
 |---|---|---|
 | Pascal (1050 Ti, 1080 Ti) | 6.1 | none — build from source with `CUDA_COMPUTE_CAP=61` |
-| Turing (T4, 2080 Ti, 16xx) | 7.5 | `turing-1.9` (experimental; FlashAttention off by default) |
-| Ampere datacenter (A100, A30) | 8.0 | `1.9` |
-| Ampere 8.6 (A10, A40, RTX 30xx) | 8.6 | `86-1.9` |
-| Ada Lovelace (RTX 40xx) | 8.9 | `89-1.9` |
-| Hopper (H100/H200) | 9.0 | `hopper-1.9` |
-| Blackwell datacenter (B200, GB200) | 10.0 | `100-1.9` (experimental) |
-| Blackwell consumer (RTX 50xx, RTX PRO 6000) | 12.0 | `120-1.9` (experimental) |
-| Blackwell GB10 (DGX Spark) | 12.1 | `121-1.9` (experimental, multi-arch) |
+| Turing (T4, 2080 Ti, 16xx) | 7.5 | `turing-1.10` (experimental; FlashAttention off by default) |
+| Ampere datacenter (A100, A30) | 8.0 | `1.10` |
+| Ampere 8.6 (A10, A40, RTX 30xx) | 8.6 | `86-1.10` |
+| Ada Lovelace (RTX 40xx) | 8.9 | `89-1.10` |
+| Hopper (H100/H200) | 9.0 | `hopper-1.10` |
+| Blackwell datacenter (B200, GB200) | 10.0 | `100-1.10` (experimental) |
+| Blackwell consumer (RTX 50xx, RTX PRO 6000) | 12.0 | `120-1.10` (experimental) |
+| Blackwell GB10 (DGX Spark) | 12.1 | `121-1.10` (experimental, multi-arch) |
 
 If the image tag does not match the GPU, expect either silent hang at warmup OR much slower throughput from FlashAttention disabled. FlashBert requires compute capability ≥ 7.5 — Pascal cannot use it at all and falls back to slower kernels.
 
 ## 6. Open WebUI concurrent fan-out can overwhelm TEI
 
-A 100-chunk knowledge-base file at default Open WebUI config (`RAG_EMBEDDING_CONCURRENT_REQUESTS=0` = unlimited, `RAG_EMBEDDING_BATCH_SIZE=1`) fires 100 concurrent embed requests via `asyncio.gather`. TEI's `--max-concurrent-requests` (default 512) is the queue cap; beyond which requests get HTTP 429.
+A 100-chunk knowledge-base file at default Open WebUI config (`RAG_EMBEDDING_CONCURRENT_REQUESTS=0` = unlimited, `RAG_EMBEDDING_BATCH_SIZE=1`) fires 100 concurrent embed requests via `asyncio.gather`. TEI's `--max-concurrent-requests` (default 512) is the queue cap; beyond which requests get HTTP 429. From v0.14.0 Open WebUI retries a 429 up to `EMBEDDING_MAX_RETRIES` (default `2`) times, so a brief burst now succeeds slowly and a sustained one still fails the file.
 
 **Fix (Open WebUI side, preferred):** bound the fan-out:
 
@@ -122,7 +124,7 @@ args:
 
 ## 7. `RAG_EXTERNAL_RERANKER_URL` is exact-URL, not auto-append
 
-The embed URL auto-appends `/embeddings` (`retrieval/utils.py:933`, v0.13.0). The rerank URL does NOT (`retrieval/models/external.py:50`: `requests.post(f'{self.url}', ...)`). Mirror the embed convention and the request 404s.
+The embed URL auto-appends `/embeddings` (`generate_openai_batch_embeddings` in `retrieval/utils.py`). The rerank URL does NOT (`ExternalReranker.predict` in `retrieval/models/external.py`: `requests.post(f'{self.url}', ...)`). Mirror the embed convention and the request 404s.
 
 ```
 RAG_OPENAI_API_BASE_URL=http://litellm:4000/v1            # → POSTs to /v1/embeddings
@@ -131,7 +133,7 @@ RAG_EXTERNAL_RERANKER_URL=http://litellm:4000/v1/rerank   # ← MUST include /v1
 
 ## 8. ChromaDB vector_db storage growth
 
-Open WebUI's default vector backend is ChromaDB (SQLite). Growth math for BGE-M3 embeddings (1024-dim fp32) at Open WebUI defaults (chunk_size=512, overlap=64):
+Open WebUI's default vector backend is ChromaDB (SQLite). Growth math for BGE-M3 embeddings (1024-dim fp32) at Open WebUI defaults (chunk size 1024 characters from v0.13.1, 1000 before; overlap 100):
 
 ```
 Per chunk:  ~4 KB embedding + ~3-4 KB HNSW index + ~1 KB chunk text + metadata

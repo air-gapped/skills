@@ -35,7 +35,9 @@ Open WebUI → LiteLLM → TEI
 ```
 
 **Embed can skip LiteLLM** — TEI serves `/v1/embeddings` natively, so
-`RAG_OPENAI_API_BASE_URL: http://tei:8080/v1` works directly.
+`RAG_OPENAI_API_BASE_URL: http://tei:8080/v1` works directly. TEI v1.10.0+ with
+`--root-path <prefix>` serves every route under that prefix; put it in
+`RAG_OPENAI_API_BASE_URL` and in the rerank URL LiteLLM calls.
 
 **Rerank cannot.** TEI's native `/rerank` is `{query, texts}` → `[{index, score}]`.
 Open WebUI sends Cohere `{model, query, documents, top_n}` and demands
@@ -74,22 +76,22 @@ entries for `Gemma3TextModel`, `BgeM3EmbeddingModel`,
 pooling — wrong for any mean-pooled model, and wrong silently.
 
 **`Qwen3Model` / `Qwen3ForCausalLM` are NOT in `_EMBEDDING_MODELS`** (checked at
-vLLM v0.32.0). Qwen3-Embedding goes through exactly that generic `--convert embed`
+vLLM v0.34.0). Qwen3-Embedding goes through exactly that generic `--convert embed`
 auto-conversion — vLLM's own docs mark it `C` for converted. It works anyway only
 because Qwen3-Embedding genuinely wants last-token pooling, so the default lands
 right by coincidence, not by vetting. Do not cite it as a registered architecture.
 
-Known cases as of vLLM v0.32.0:
+Known cases as of vLLM v0.34.0:
 
 - `Gemma3TextModel` (EmbeddingGemma) — registered, with a dedicated config class
   that reads `use_bidirectional_attention` into `is_causal`, and its ST Dense
   projector implemented and tested. Works out of the box.
 - `Ministral3Model` (Nemotron-3-Embed) — **absent from the registry entirely**.
   NVIDIA validates `vllm serve` on v0.20.0–v0.24.0 and `/v2/embed` on v0.25.0;
-  latest stable release is v0.32.0 (v0.33.0 is in release candidates). vLLM issue
-  [#48621](https://github.com/vllm-project/vllm/issues/48621) (YaRN scaling, still
-  open) is why the card says not to remove `apply_yarn_scaling` from `config.json`.
-  Pin a validated version and verify numerically.
+  latest stable release is v0.34.0. vLLM issue
+  [#48621](https://github.com/vllm-project/vllm/issues/48621) (YaRN scaling) was
+  closed as not planned, so nothing upstream will fix it: keep `apply_yarn_scaling`
+  in `config.json`, as the card says. Pin a validated version and verify numerically.
 - NVIDIA embedding models generally — issue
   [#41390](https://github.com/vllm-project/vllm/issues/41390) reports vLLM being
   **slower than plain HF Transformers** for batch-32 offline pooling, post
@@ -97,7 +99,7 @@ Known cases as of vLLM v0.32.0:
 
 **vLLM errors on over-length pooling input; TEI truncates.** Open WebUI turns that
 error into a `None` and a failed ingest. Either keep `CHUNK_SIZE` well inside the
-model's window (the default 1000 characters ≈ 300 tokens is safe everywhere), or
+model's window (the default 1024 characters ≈ 300 tokens is safe everywhere), or
 have the caller send `truncate_prompt_tokens` / `truncation_side`, which vLLM's
 pooling protocol accepts.
 
@@ -121,9 +123,8 @@ regulated material.
   `RAG_EXTERNAL_RERANKER_URL` to the full path; there is no auto-append.
 
 Free models, current pricing, and the full config block are in
-`model-selection.md` §"Hosted option: OpenRouter". Two cautions repeated here
-because they cost real time: the models API **misreports rerank pricing as zero**
-for every rerank model, and a rerank **response** that is not
+`model-selection.md` §"Hosted option: OpenRouter". One caution repeated here
+because it costs real time: a rerank **response** that is not
 `{"results":[{"index":N,"relevance_score":F}]}` fails silently — the documented
 shape matches, but curl it once after wiring.
 

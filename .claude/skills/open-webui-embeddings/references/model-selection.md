@@ -5,7 +5,7 @@ numbers, throughput estimates, and a complete copy-paste Open WebUI config block
 per model — because **every model needs different env vars**, and getting that
 wrong degrades retrieval silently.
 
-Leaderboard figures read from <https://mteb-leaderboard.hf.space> on **2026-11-04**.
+Leaderboard figures read from <https://mteb-leaderboard.hf.space> on **2026-12-07**.
 Re-read before trusting; this list moved substantially in the twelve months prior.
 
 ## Embedders — quality
@@ -40,11 +40,11 @@ meaning up to 22% of the benchmark may be in its training data, and its per-task
 rows are dense with ⚠️ markers. Qwen3, EmbeddingGemma and e5 are all 99%. The
 most impressive numbers here are the least trustworthy.
 
-**Nemotron-3-Embed has no aggregate score.** It sits at rank #293 of 485 with `—`
+**Nemotron-3-Embed has no aggregate score.** It sits at rank #335 of 516 with `—`
 because it has run only 4 of the 131 tasks. NVIDIA's own card claims
 71.04 on "MMTEB (Retrieval)" and 72.38 on RTEB, but those are self-run at
 sequence length 4096 and not comparable to this column. On RTEB(beta), now a
-292-model field, the 1B ranks #14 and its 8B sibling #2 (behind
+304-model field, the 1B ranks #22 and its 8B sibling #2 (behind
 voyage-4-large). Treat as **unproven, not proven-better**.
 
 Also note MTEB ranks by Borda count, not by `Mean(Task)` — rank order and score
@@ -74,7 +74,7 @@ at ~150k chars/s ≈ 45k tok/s on ~165 TFLOPS bf16, with ~312M compute params
 | Qwen3-Embedding-4B | 4.0B | 3.6B | 23k | 78 | 11.5× slower |
 | Qwen3-Embedding-8B | 7.6B | 7.0B | 12k | 40 | 22× slower |
 
-Chunks at Open WebUI's default ~300 tokens (`CHUNK_SIZE=1000` **characters**).
+Chunks at Open WebUI's default ~300 tokens (`CHUNK_SIZE=1024` **characters** from v0.13.1, 1000 before).
 **Estimates, not measurements**, and they flatter small models — tiny models
 saturate on per-request overhead long before the GPU is busy, so the real spread
 is narrower at the top.
@@ -247,8 +247,8 @@ re-ingest — existing vectors were built under the old label.
 ## Hosted option: OpenRouter
 
 Useful when no GPU is available, or as a zero-setup A/B harness for candidate
-models. Catalogues, embedding prices and rerank prices (from the model pages) read
-on **2026-11-04**.
+models. Catalogues, embedding prices and rerank prices (API and model pages agree) read
+on **2026-12-07**.
 
 🔒 **Egress warning.** Every chunk ingested and every query is sent to a third
 party. Fine for a lab; a data-classification decision anywhere else, and
@@ -258,43 +258,42 @@ disqualifying for air-gapped or regulated material.
 
 | Model | Ctx | Price |
 |---|---|---|
-| `nvidia/nemotron-3-embed-1b:free` | 32k | **$0** |
-| `nvidia/llama-nemotron-embed-vl-1b-v2:free` | 131k | **$0** |
+| `nvidia/nemotron-3-embed-1b:free` | 4k | **$0** |
 | `nvidia/nemotron-3.5-embed-1b:free`, `nvidia/nemotron-3.5-embed-8b:free` | 32k | **$0** |
-| `liquid/lfm-2.5-embedding-350m:free` | 512 | **$0** |
 
-The nemotron-3.5 and lfm-2.5 embedders are not characterised in this skill — read
+The nemotron-3.5 embedders are not characterised in this skill — read
 their model cards for prefix strings before wiring them.
 
 Paid, notable: `qwen/qwen3-embedding-8b` and `baai/bge-m3` and
 `intfloat/multilingual-e5-large` at $0.01/M tokens; `qwen/qwen3-embedding-4b` at
 $0.02/M.
 
-**Rerank** — two are free:
+**Rerank** — one is free:
 
 | Model | Ctx | Price |
 |---|---|---|
 | `nvidia/nemotron-3.5-rerank-8b:free` | 32k | **$0** |
-| `nvidia/llama-nemotron-rerank-vl-1b-v2:free` | 10k | **$0** |
 | `mongodb/rerank-2.5-lite`, `mongodb/rerank-3-lite` | 32k | $0.02/M tokens |
 | `mongodb/rerank-2.5`, `mongodb/rerank-3` | 32k | $0.05/M tokens |
-| `cohere/rerank-v3.5` | 4k | $0.001/**search** |
-| `cohere/rerank-4-fast` | 33k | $0.002/search |
-| `cohere/rerank-4-pro` | 33k | $0.0025/search |
-| `cohere/rerank-5-fast` | — | $0.02/M tokens |
-| `cohere/rerank-5-pro` | — | $0.05/M tokens |
+| `amazon/rerank-v1` | 512 | $0.001/**search** |
+| `cohere/rerank-v3.5` | 4k | $0.002/search |
+| `cohere/rerank-4-fast` | 33k | $0.0022/search |
+| `cohere/rerank-4-pro` | 33k | $0.00275/search |
+| `cohere/rerank-5-fast` | 33k | $0.02/M tokens |
+| `cohere/rerank-5-pro` | 33k | $0.05/M tokens |
+| `qwen/qwen3-reranker-0.6b` | 33k | $0.20/M tokens |
 | `qwen/qwen3-reranker-8b` | 40k | $0.20/M tokens |
 
 The Voyage rerankers are listed under `mongodb/*` now; the old `voyageai/*` ids
 are gone. Cohere's v5 rerankers price per token, v3.5 and v4 per search.
 
-⚠️ **`GET /api/v1/models?output_modalities=rerank` reports
-`{"prompt":"0","completion":"0"}` for every model, free or not.** That is missing
-metadata, not twelve free models. Read prices off the model page, not the API.
+`GET /api/v1/models?output_modalities=rerank` reports the real price: per-token
+models in `pricing.prompt`, per-search models in `pricing.request` (with `prompt`
+at `"0"`). Only `:free` ids are $0.
 
-`llama-nemotron-rerank-vl-1b-v2` is a **vision-language** reranker (actually 1.7B)
-built for chart/table RAG (`nemotron-3.5-rerank-8b` also takes images). It accepts text-only input, but bench it against
-Qwen3-Reranker-0.6B before treating it as a text reranker.
+`nemotron-3.5-rerank-8b` is a text+image reranker built for chart/table RAG. It
+accepts text-only input, but bench it against Qwen3-Reranker-0.6B before treating
+it as a text reranker.
 
 ### OpenRouter config — no LiteLLM needed
 
@@ -346,14 +345,14 @@ and any harrier number you have not reproduced yourself.
 
 | Claim | Source | Verified |
 |---|---|---|
-| All MTEB(Multilingual, v2) scores, ZS column, Nemotron's `—` aggregate and rank | <https://mteb-leaderboard.hf.space/benchmark/MTEB(Multilingual,%20v2)>; machine-readable: `https://mteb-leaderboard-backend.hf.space/v1/benchmarks/MTEB(Multilingual,%20v2)/scores` | 2026-11-04 |
-| RTEB(beta) field size and Nemotron ranks | <https://mteb-leaderboard.hf.space/benchmark/RTEB(beta)>; backend `…/v1/benchmarks/RTEB(beta)/scores` (292 models; #1 `mongodb/voyage-4-large`, #2 Nemotron-3-Embed-8B, #14 the 1B) | 2026-11-04 |
-| MTEB publishes no speed metric | leaderboard MODELS page enumerates its own fields | 2026-11-04 |
-| Reranker table | `Qwen/Qwen3-Reranker-4B` → `README.md` §Evaluation | 2026-11-04 |
-| Third-party reranker ranking | <https://aimultiple.com/rerankers> §Key findings — the article and its ranking are dated **2026-02-26** (`dateModified`, "Retrieved February 26, 2026"); the "Last updated: October 15, 2026" line belongs to the data-ZIP download card, not the article. The earlier 18-language BGE 67.64 vs Qwen3-0.6B 59.59 figures are no longer on the page | 2026-11-04 |
-| Nemotron self-reported RTEB / MMTEB-Retrieval | `nvidia/Nemotron-3-Embed-1B-BF16` → `README.md` | 2026-11-04 |
-| OpenRouter model lists | `GET https://openrouter.ai/api/v1/models?output_modalities={embeddings,rerank}` — 12 rerank models, all priced `"0"`; `voyageai/*` renamed `mongodb/*` | 2026-11-04 |
-| OpenRouter real prices | openrouter.ai/models model cards, `pricing_json` (API pricing metadata is wrong for rerank) | 2026-11-04 |
-| OpenRouter rerank request shape | `https://openrouter.ai/docs/client-sdks/python/sdks/rerank/README.md` — required `documents`, `model`, `query`, optional `top_n`; `documents` may also be `{text, image}` objects | 2026-11-04 |
-| OpenRouter rerank response shape | `https://openrouter.ai/docs/api/api-reference/rerank/submit-a-rerank-request.md` — `results` "sorted by relevance", items `index`, `relevance_score`, `document` (`{text, image}`) | 2026-11-04 |
+| All MTEB(Multilingual, v2) scores, ZS column, Nemotron's `—` aggregate and rank | <https://mteb-leaderboard.hf.space/benchmark/MTEB(Multilingual,%20v2)>; machine-readable: `https://mteb-leaderboard-backend.hf.space/v1/benchmarks/MTEB(Multilingual,%20v2)/scores` | 2026-12-07 |
+| RTEB(beta) field size and Nemotron ranks | <https://mteb-leaderboard.hf.space/benchmark/RTEB(beta)>; backend `…/v1/benchmarks/RTEB(beta)/scores` (304 models; #1 `mongodb/voyage-4-large`, #2 Nemotron-3-Embed-8B, #22 the 1B) | 2026-12-07 |
+| MTEB publishes no speed metric | leaderboard MODELS page enumerates its own fields | 2026-12-07 |
+| Reranker table | `Qwen/Qwen3-Reranker-4B` → `README.md` §Evaluation | 2026-12-07 |
+| Third-party reranker ranking | <https://aimultiple.com/rerankers> §Key findings — the article has `dateModified` **2026-11-16** ("Retrieved November 16, 2026"); the Key findings figures cited above (Hit@1 77.67 / 83.00 / 81.33, 300 queries) are unchanged. The earlier 18-language BGE 67.64 vs Qwen3-0.6B 59.59 figures are no longer on the page | 2026-12-07 |
+| Nemotron self-reported RTEB / MMTEB-Retrieval | `nvidia/Nemotron-3-Embed-1B-BF16` → `README.md` | 2026-12-07 |
+| OpenRouter model lists | `GET https://openrouter.ai/api/v1/models?output_modalities={embeddings,rerank}` — 13 rerank models; prices now match the model pages; `voyageai/*` renamed `mongodb/*` | 2026-12-07 |
+| OpenRouter real prices | openrouter.ai/models model cards, `pricing_json` (the API pricing now agrees) | 2026-12-07 |
+| OpenRouter rerank request shape | `https://openrouter.ai/docs/client-sdks/python/sdks/rerank/README.md` — required `documents`, `model`, `query`, optional `top_n`; `documents` may also be `{text, image}` objects | 2026-12-07 |
+| OpenRouter rerank response shape | `https://openrouter.ai/docs/api/api-reference/rerank/submit-a-rerank-request.md` — `results` "sorted by relevance", items `index`, `relevance_score`, `document` (`{text, image}`) | 2026-12-07 |
 | MFU calibration | this skill's `references/performance.md` BGE-M3 baseline (internal measurement, not a web source; not re-run) | 2026-08-05 |

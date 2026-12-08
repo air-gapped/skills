@@ -1,7 +1,7 @@
 ---
 name: open-webui-embeddings
 description: |-
-  Choose and wire open-weights embedding + reranker models into Open WebUI's RAG pipeline, across TEI, vLLM, OpenRouter or LiteLLM. Covers model selection on current MTEB data (quality, zero-shot contamination, and a FLOPs-based throughput model, since no leaderboard publishes speed), the query/document prefix strings each model needs and the PREFIX_FIELD_NAME mode switch that silently eats them, the exact wire shapes Open WebUI sends (URL auto-append on embed but NOT rerank; strict Cohere rerank shape), per-backend cliffs (LiteLLM encoding_format=null, TEI 422s, vLLM registry gaps and pooling fallbacks, OpenRouter's misreported rerank pricing), and copy-paste config per model.
+  Choose and wire open-weights embedding + reranker models into Open WebUI's RAG pipeline, across TEI, vLLM, OpenRouter or LiteLLM. Covers model selection on current MTEB data (quality, zero-shot contamination, and a FLOPs-based throughput model, since no leaderboard publishes speed), the query/document prefix strings each model needs and the PREFIX_FIELD_NAME mode switch that silently eats them, the exact wire shapes Open WebUI sends (URL auto-append on embed but NOT rerank; strict Cohere rerank shape), per-backend cliffs (LiteLLM encoding_format=null, TEI 422s, vLLM registry gaps and pooling fallbacks, OpenRouter's rerank shape), and copy-paste config per model.
 when_to_use: |-
   Trigger on "open-webui rag", "RAG_OPENAI_API_BASE_URL", "RAG_EXTERNAL_RERANKER_URL", "ExternalReranker", "Cohere rerank shape", "RAG_EMBEDDING_CONCURRENT_REQUESTS", "encoding_format null", "tei docker image hangs"; on model choice: "which embedding model for open-webui", "best reranker", "embeddinggemma", "qwen3-embedding", "qwen3-reranker", "bge-m3", "multilingual-e5", "nemotron embed", "MTEB leaderboard", "embedding throughput"; on prefixes: "RAG_EMBEDDING_QUERY_PREFIX", "RAG_EMBEDDING_PREFIX_FIELD_NAME", "query: passage: prefix", "rag quality dropped after model swap"; and on backends: "vllm embedding serve", "openrouter embeddings", "openrouter rerank". NOT for Open WebUI chat-completion routing, multimodal, or UI/auth; or in-process sentence-transformers embedding.
 ---
@@ -15,7 +15,7 @@ when_to_use: |-
 - **Open WebUI's side is backend-agnostic.** `RAG_EMBEDDING_ENGINE=openai`, the `/v1/embeddings` payload, prefix handling, batching and concurrency are identical for TEI, vLLM, OpenRouter and OpenAI itself. That layer is this file plus `references/prefix-models.md`.
 - **The serving layer differs per backend** and lives in `references/backends.md` (+ the TEI-specific cliffs in `references/gotchas.md` §2-§6, §9).
 
-Wire shapes, defaults and env behaviour below hold for Open WebUI v0.11.0 through v0.13.0. Version-gated behaviour is marked with its release in place; to check a claim in source, resolve the file and symbol name given here, never a line number (`references/sources.md`).
+Wire shapes, defaults and env behaviour below hold for Open WebUI v0.11.0 through v0.14.0. Version-gated behaviour is marked with its release in place; to check a claim in source, resolve the file and symbol name given here, never a line number (`references/sources.md`).
 
 ## Start here
 
@@ -67,7 +67,7 @@ The `slim` container variant (`USE_SLIM_DOCKER=true`) ships with no local embedd
 | Slim requirement | What happens if unmet |
 |---|---|
 | `RAG_EMBEDDING_ENGINE` must be `openai`, `ollama`, or `azure_openai` | Saving embedding settings 400s: `Slim requires an external embedding engine (openai, ollama, azure_openai).` |
-| No local reranker is ever loaded | Falls back to cosine scoring (Open WebUI's normal no-reranker behavior) unless `RAG_RERANKING_ENGINE=external` is set |
+| No local reranker is ever loaded | Falls back to cosine scoring (Open WebUI's normal no-reranker behavior) unless `RAG_RERANKING_ENGINE=external` (or `decisions`) is set |
 | `VECTOR_DB` defaults to `pgvector`, not `chroma`; knowledge search works only through pgvector | Any other `VECTOR_DB` still starts — the failure arrives on the first search, not at boot. Test a search after deploying |
 | File storage must be local, not S3/GCS/Azure | Configuring a bucket backend fails at startup on slim |
 
@@ -89,7 +89,7 @@ Content-Type: application/json
 
 Response parsed as `data["data"][i]["embedding"]` (OpenAI shape).
 
-Async fan-out (`get_embedding_function` in `utils.py`): chunks bundled into batches of `RAG_EMBEDDING_BATCH_SIZE` (default `1`); all batches dispatched concurrently via `asyncio.gather`, wrapped in an `asyncio.Semaphore` only when `RAG_EMBEDDING_CONCURRENT_REQUESTS` is non-zero (default `0` = unlimited). A 100-chunk file at default config fires **100 concurrent single-chunk requests**. From v0.12.5 file ingestion runs in waves of `RAG_EMBEDDING_BUFFER_SIZE` chunks (default `1000`, rounded up to a multiple of the batch size), each embedded and stored before the next, so at most that many are in flight; a failure part-way rolls back the rows already inserted. Memory embedding is not buffered.
+Async fan-out (`get_embedding_function` in `utils.py`): chunks bundled into batches of `RAG_EMBEDDING_BATCH_SIZE` (default `1`); all batches dispatched concurrently via `asyncio.gather`, wrapped in an `asyncio.Semaphore` only when `RAG_EMBEDDING_CONCURRENT_REQUESTS` is non-zero (default `0` = unlimited). A 100-chunk file at default config fires **100 concurrent single-chunk requests**. From v0.12.5 file ingestion runs in waves of `RAG_EMBEDDING_BUFFER_SIZE` chunks (default `1000`, rounded up to a multiple of the batch size), each embedded and stored before the next, so at most that many are in flight; a failure part-way rolls back the rows already inserted. Memory embedding is not buffered. From v0.14.0 an embed request answered 429, 500, 502, 503 or 504, or failing on connection or timeout, is retried `EMBEDDING_MAX_RETRIES` times (default `2`, honouring `Retry-After` up to 10 s) before the file fails; `AIOHTTP_CLIENT_TIMEOUT_EMBEDDING` bounds one stalled request. Retries hide a backend that is merely overloaded: still cap concurrency.
 
 ### Rerank — Open WebUI code path
 
@@ -110,7 +110,11 @@ With `ENABLE_FORWARD_USER_INFO_HEADERS=true`, rerank calls from chat knowledge s
 
 Failure handling: `requests.post()` exception or non-2xx → `predict()` returns `None` → retrieval silently downgrades to **un-reranked hybrid order**. No user-visible error in Open WebUI. **Always alert on rerank-side 4xx in TEI/LiteLLM logs.**
 
+`RAG_RERANKING_ENGINE=decisions` (v0.14.0) speaks a different protocol (`POST {url}/decisions`, path appended). Keep `external` for every Cohere-shape endpoint.
+
 ## Open WebUI environment variables
+
+From v0.14.0 the embedding, reranking and retrieval variables also exist without the `RAG_` prefix (`EMBEDDING_MODEL`, `EMBEDDING_BATCH_SIZE`, `RERANKING_MODEL`, `EXTERNAL_RERANKER_URL`, `EMBEDDING_PREFIX_FIELD_NAME`, `EMBEDDING_OPENAI_API_BASE_URL`, `EMBEDDING_OPENAI_API_KEY`). The `RAG_` names below work on every version; when both are set the unprefixed one wins.
 
 **Every variable below except `RAG_EMBEDDING_PREFIX_FIELD_NAME` seeds the database on first boot only** (the two prefix strings too, from v0.12.5). After that the stored value wins and an env change does nothing — on an existing install, change it in Admin Settings > Documents or through the REST API (`open-webui-api`), or set `ENABLE_PERSISTENT_CONFIG=false` to make env authoritative (UI edits then stop surviving restarts).
 
@@ -130,11 +134,11 @@ Failure handling: `requests.post()` exception or non-2xx → `predict()` returns
 | `RAG_RERANKING_MODEL` | rerank | Sent in payload as `model`. Match the backend's served name. |
 | `RAG_EXTERNAL_RERANKER_TIMEOUT` | rerank | Seconds. Bump for very large `Top_K × Hybrid Search` candidate pools. |
 
-Five more ingestion and knowledge-base env vars arrived after v0.11.0 (`RAG_EMBEDDING_BUFFER_SIZE`, `RAG_SOURCE_METADATA_KEYS`, `RAG_METADATA_MAX_VALUE_CHARS`, `ENABLE_KNOWLEDGE_FILE_RETENTION`, `PGVECTOR_ITERATIVE_SCAN`): defaults and effects in `references/ingestion.md`.
+Further ingestion and retrieval env vars arrived after v0.11.0 (`RAG_EMBEDDING_BUFFER_SIZE`, `RAG_SOURCE_METADATA_KEYS`, `RAG_METADATA_MAX_VALUE_CHARS`, `ENABLE_KNOWLEDGE_FILE_RETENTION`, `PGVECTOR_ITERATIVE_SCAN`, `EMBEDDING_MAX_RETRIES`, `RAG_FULL_TEXT_THRESHOLD`), and v0.13.1 changed unsaved defaults (`CHUNK_SIZE` 1024 characters, `RAG_TOP_K` and `RAG_TOP_K_RERANKER` 10): defaults and effects in `references/ingestion.md`.
 
 ## Version floors
 
-Run **Open WebUI ≥ v0.11.4** (never exactly v0.11.0, which answers as though the knowledge base were empty), with the **pgvector extension ≥ 0.8** when `VECTOR_DB=pgvector`, and **LiteLLM ≥ v1.94.0** when it is in the path (rotate the backend API keys if an older proxy was exposed). Each fix below these floors is silent: cross-tenant results, lost recall, overwritten provider settings, stale citations. The failure and extra action per floor: `references/version-floors.md`.
+Run **Open WebUI ≥ v0.12.2** (the security floor; the RAG fixes need ≥ v0.11.4, and never exactly v0.11.0, which answers as though the knowledge base were empty), with the **pgvector extension ≥ 0.8** when `VECTOR_DB=pgvector`, and **LiteLLM ≥ v1.112.2** when it is in the path (rotate the backend API keys if an older proxy was exposed). Each fix below these floors is silent: cross-tenant results, lost recall, overwritten provider settings, stale citations. The failure and extra action per floor: `references/version-floors.md`.
 
 ## Done when — after wiring a backend or swapping a model
 
