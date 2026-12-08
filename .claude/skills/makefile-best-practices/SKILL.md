@@ -12,6 +12,26 @@ compilation) and a task runner (developer workflow automation).
 **Boundary:** a Makefile that shells out to render templates is a Makefile
 question here; the template body itself is `jinja-expert`.
 
+## Write or review a Makefile
+
+1. Classify every target: a **file target** (its recipe writes `$@`) or a
+   **command** (listed in `.PHONY`). Never both.
+2. For every recipe, list each file it reads as a prerequisite and each
+   directory it writes into as an order-only prerequisite (`| $(BUILD_DIR)`).
+3. Run the checks below on the default goal and on each target a user runs
+   directly:
+
+   | Check | Pass when |
+   |---|---|
+   | `make -n <goal>` | prints the recipe; no `missing separator`, no `overriding recipe for target` |
+   | `make --warn-undefined-variables -n <goal>` | no `undefined variable` warning for the Makefile's own variables (it warns, it never fails) |
+   | `make <goal> && make <goal>` | the second run of a file target prints `Nothing to be done` |
+   | `make clean && make --shuffle=random -j <goal>` (4.4+), twice | both runs succeed |
+   | `make help` | lists every target a user runs directly |
+
+Done when every target is classified, every check passes, and every finding
+is reported as `Makefile:<line>` with its fix.
+
 ## Golden Rules
 
 ### 0. Simplicity First
@@ -21,7 +41,7 @@ question here; the template body itself is `jinja-expert`.
 
 ### 1. Make is a Dependency Graph, Not a Script
 
-Targets represent outputs; prerequisites represent inputs; recipes transform inputs → outputs. Think graph-first.
+Targets represent outputs; prerequisites represent inputs; recipes transform inputs → outputs.
 
 ```makefile
 # WRONG: Script thinking - order-dependent, breaks with -j
@@ -40,7 +60,7 @@ program: a.o b.o
 
 ### 2. Correctness Under `make -j` is the Real Bar
 
-If it breaks with parallel builds, it's broken. Always declare real dependencies.
+Always declare real dependencies.
 
 ```makefile
 # WRONG: Hidden dependency, races under -j
@@ -60,7 +80,7 @@ Randomizing prerequisite order exposes missing edges that a fixed order hides.
 
 ### 3. Phony vs File Targets Drive Behavior
 
-Use `.PHONY` for commands, not for artifacts. Understanding timestamps is 80% of Make proficiency.
+Use `.PHONY` for commands, not for artifacts.
 
 ```makefile
 .PHONY: clean test lint help  # Commands - always run
@@ -115,7 +135,7 @@ Each line of the preamble matters:
 | `SHELL := bash` | Use bash (not `/bin/sh`/dash) for richer recipe syntax |
 | `.SHELLFLAGS := -eu -o pipefail -c` | Unset vars, errors, and pipe failures all abort the recipe |
 | `.DELETE_ON_ERROR:` | Remove the target file on recipe failure — prevents stale half-built artifacts |
-| `--warn-undefined-variables` | Catch typos in variable names at parse time |
+| `--warn-undefined-variables` | Warn each time an undefined variable is expanded (recipe variables when the recipe runs); a warning only, never a failure |
 | `--no-builtin-rules` | Strip implicit rules for faster parsing and explicit semantics |
 | `.DEFAULT_GOAL := help` | Bare `make` prints help instead of building the first target |
 
@@ -142,44 +162,9 @@ help: ## Show this help
 		awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $\$1, $\$2}'
 ```
 
-### `##@ Section` Headers — Group the Targets
-
-The target above prints one flat alphabetical list and encodes no ordering. Use
-`##@` headers instead whenever the Makefile is a *procedure* (release pipeline,
-upgrade, migration) rather than a set of independent tasks. This is the
-kubebuilder / operator-sdk convention:
-
-```makefile
-help: ## Show this help
-	@awk 'BEGIN{FS=":.*?## "} \
-	     /^##@/{printf "\n\033[1m%s\033[0m\n", substr($\$0,5); next} \
-	     /^[a-zA-Z_0-9-]+:.*?## /{printf "  \033[36m%-14s\033[0m %s\n",$\$1,$\$2}' $(MAKEFILE_LIST)
-
-##@ 1 · Build
-build: ## Compile the binary
-test:  ## Run tests
-
-##@ 2 · Release
-push:  ## Push the image
-```
-
-```
-1 · Build
-  build          Compile the binary
-  test           Run tests
-
-2 · Release
-  push           Push the image
-```
-
-- `substr($\$0,5)` strips `##@ `; `next` stops the header line also matching the
-  target rule.
-- **Numbering the sections makes the help output the procedure**, so a human
-  reads top-to-bottom and an agent gets the same ordering with no separate
-  runbook to drift out of sync.
-- Put a `##@ Help` line before the `help` target itself, or it lands under
-  whatever section precedes it.
-- Costs one awk clause and comments; works with `.DEFAULT_GOAL := help`.
+When the Makefile encodes a procedure (release, upgrade, migration), group the
+`help` output under numbered `##@` section headers instead of one flat list:
+**`references/recipe-patterns.md`** §Section Headers.
 
 ## Essential Patterns
 
@@ -319,7 +304,7 @@ rules: **`references/debugging-portability.md`**.
 ## Helm & Kubernetes Patterns
 
 For Helm chart and Kubernetes Makefile patterns, consult
-**`references/Makefile.helm-k8s`** (452 lines, 47 targets). Key principles:
+**`references/Makefile.helm-k8s`**. Key principles:
 
 - **Artifact-first**: define chart identity once (`CHART_NAME`, `VERSION`),
   derive all artifact names — eliminates hardcoding
@@ -332,15 +317,18 @@ For Helm chart and Kubernetes Makefile patterns, consult
 
 ## Resources
 
-Reference files are **catalogs of patterns to pick from**, not templates to copy
-wholesale. Real-world Makefiles typically use 10-20 targets.
-- `Makefile.gnumake-template` - Modern GNU Make skeleton
-- `Makefile.go` - Go project patterns
-- `Makefile.python` - Python development workflow
-- `Makefile.node` - Node.js with npm integration
-- `Makefile.docker` - Docker build/push patterns
-- `Makefile.helm-k8s` - Helm charts & Kubernetes operations
-- `Makefile.portable` - Cross-platform POSIX compatible
-- `ci-integration.md` - CI/CD usage patterns
-- `recipe-patterns.md` - Target-specific variables, CI guards, color output
-- `debugging-portability.md` - Debug flags, symptom table, GNU/BSD/POSIX matrix
+Every file under `references/` is a catalog: copy the targets the project needs
+(Golden Rule 0), never a whole file.
+
+| Load when | File |
+|---|---|
+| Starting a Makefile for a language not listed below | `Makefile.gnumake-template` |
+| Go module: build with ldflags, test, cross-compile | `Makefile.go` |
+| Python project: venv, lint, typecheck, test, publish | `Makefile.python` |
+| Node.js project driven through npm | `Makefile.node` |
+| Building, tagging or pushing container images | `Makefile.docker` |
+| Helm charts or kubectl operations | `Makefile.helm-k8s` |
+| The Makefile must run under BSD make or plain POSIX make | `Makefile.portable` |
+| Wiring targets into GitHub Actions or GitLab CI | `ci-integration.md` |
+| Per-target flags, a CI-safe confirm guard, colour, `##@` help sections | `recipe-patterns.md` |
+| A Makefile misbehaves, or GNU/BSD/POSIX feature support | `debugging-portability.md` |

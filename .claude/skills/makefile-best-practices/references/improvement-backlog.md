@@ -5,6 +5,27 @@
 _None._ The one carried item — the SKILL.md length extraction — named no absent
 thing and was completed on 2026-09-15.
 
+## Resolved — 2026-12-07
+
+Blind 76 → 76 (Sonnet scorer, baseline on snapshot of 55d099ad); A/B
+comparator 3/3 IMPROVED (medium, high, medium). Stopped at the 6-iteration
+cap.
+
+- Added a write-or-review procedure: classify targets, five checks with pass
+  conditions, done bound over every target (Dim 4).
+- Moved the `##@` help-sections pattern to `recipe-patterns.md` (plain
+  `$$` there; the `$\$` escape applies only to the SKILL.md body) (Dim 2).
+- Resources list became a load-when table; removed the "10-20 targets"
+  sentence that contradicted Golden Rule 0 (Dims 2, 8).
+- `--warn-undefined-variables` row: warns on expansion, never fails (Dim 9).
+- Cut three slogans and the drifting Makefile.helm-k8s line/target count
+  (Dims 3, 6).
+- Discard: an Anti-Patterns entry for unescaped `$` in recipes (`$f`,
+  `$(date)` expand as empty make variables; fix `$$f`, `$$(date)`) plus a
+  symptom-table row. Cold re-score moved nothing (Completeness already
+  credited by the review procedure; models already write `$$`) for 18 added
+  lines. Re-propose only with an eval case that shows answers missing it.
+
 ## Resolved — 2026-09-15
 
 - **SKILL.md 412 → 350 lines** (Dim 2). Extracted §Debugging Makefile Issues and
