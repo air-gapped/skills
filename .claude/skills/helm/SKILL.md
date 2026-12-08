@@ -276,6 +276,23 @@ Complete starter _helpers.tpl, values.yaml, and other templates are in
 - `containerSecurityContext` targeting PSS restricted profile
 - `global.compatibility.openshift.adaptSecurityContext: auto` for OpenShift
 
+## Done When
+
+A chart change is finished when every check below passes on the final files,
+not on an earlier draft:
+
+```bash
+helm lint --strict ./mychart                                  # exit 0
+helm template t ./mychart | kubeconform -strict -summary      # 0 invalid, 0 errors;
+#   custom kinds: add -ignore-missing-schemas or a CRD -schema-location
+helm unittest ./mychart                                       # every suite passes
+helm template t ./mychart --set bogusKey=1                    # must exit non-zero
+helm template t ./mychart | grep -A3 matchLabels              # only name and instance
+helm template t ./mychart --api-versions security.openshift.io/v1 \
+  | grep -e runAsUser -e runAsGroup -e fsGroup                # no match
+ct install --upgrade --config ct.yaml                         # passes on kind
+```
+
 ## Reference Files
 
 - **`references/chart-structure.md`** — Starter templates, Chart.yaml, values, helpers, labels, library charts, OCI, deps, schema, helm-docs, CRDs

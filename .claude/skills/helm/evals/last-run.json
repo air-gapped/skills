@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "30723d3ee973f836",
+  "cases": [
+    "00-lb-service-template-with-passthrough"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "00-lb-service-template-with-passthrough": "sonnet"
+  },
+  "with_skill": 1.0,
+  "without_skill": 1.0,
+  "without_from": "this run",
+  "baselines": {
+    "00-lb-service-template-with-passthrough": {
+      "score": 1.0,
+      "id": "37f329ad649d",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}
