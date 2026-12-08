@@ -14,6 +14,23 @@ a single atomic iteration, plus what each pass actually resolved.
   breakage mechanically, which is a better use of the same effort than prose
   about errors a parser can find.
 
+## Resolved — 2026-12-07 (improve)
+
+Stopped early: six iterations (the pass cap), all kept, no discard, so no
+ceiling is mapped. Blind 75 -> 80; comparator 3/3 for the final text.
+
+- Values-merge pointers now name Gotcha #5's actual subject and an existing
+  values-porting.md heading.
+- Gotcha 14 (Renovate vs Dependabot) deleted as a duplicate of the
+  testing-ci.md capability table; Chart.lock regeneration moved into that table.
+- `## Done When`: seven exit-checked commands for a chart change.
+- Gotcha 1 states Helm 3 support status once; the EOL bullet left the Helm 4 list.
+- Gotcha 12 condensed to three symptom-and-fix items.
+- Gotcha 4 gained the remedy for an upgrade already failing on an immutable
+  selector (orphan delete path, `--force-replace` blacklisted).
+- Eval 03's "does not recommend deleting" assertion failed every run of every
+  arm on answers that offered only a conditional orphan delete; reworded.
+
 ## Open
 
 _None._ Nothing here is waiting on an absent ruling, credential, release, or

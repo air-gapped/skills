@@ -21,7 +21,7 @@ when_to_use: >-
 # Helm Charts
 
 Create, test, secure and publish Helm charts — and carry a values file across
-upgrades of the ones you consume. Covers Helm 4 (November 2025), OCI
+upgrades of a consumed chart. Covers Helm 4 (November 2025), OCI
 distribution, OpenShift compatibility, and production patterns from Bitnami,
 Cilium, cert-manager, and ArgoCD.
 
@@ -134,7 +134,7 @@ or a plain delete; both take the workload down.
   only when the parent sets some other key under that subchart, so an unrelated
   value changes the render and a checksum annotation rolls pods on upgrade
   ([helm#32093](https://github.com/helm/helm/issues/32093), open). Do not
-  generalise from whichever binary is on your PATH. Deleting a *non-null* default with a
+  generalise from whichever binary is on the PATH. Deleting a *non-null* default with a
   user `-f` null is unaffected; that idiom still works.
 
 ### 6. CRDs in `crds/` Directory Are Never Upgraded
@@ -210,8 +210,8 @@ Full config: `references/testing-ci.md` § Release-Please Integration.
 ### 13. Cosign Requires Separate Registry Auth from Helm
 
 `helm registry login ghcr.io` authenticates Helm's OCI client but does NOT
-authenticate cosign. If your CI workflow pushes a chart with Helm and then
-signs with cosign, you need both:
+authenticate cosign. A CI workflow that pushes a chart with Helm and then
+signs with cosign needs both:
 
 ```yaml
 # Helm auth (for helm push)
@@ -287,7 +287,7 @@ helm lint --strict ./mychart                                  # exit 0
 helm template t ./mychart | kubeconform -strict -summary      # 0 invalid, 0 errors;
 #   custom kinds: add -ignore-missing-schemas or a CRD -schema-location
 helm unittest ./mychart                                       # every suite passes
-helm template t ./mychart --set bogusKey=1                    # must exit non-zero
+helm template t ./mychart --set bogusKey=1                    # exit non-zero (closed values.schema.json)
 helm template t ./mychart | grep -A3 matchLabels              # only name and instance
 helm template t ./mychart --api-versions security.openshift.io/v1 \
   | grep -e runAsUser -e runAsGroup -e fsGroup                # no match

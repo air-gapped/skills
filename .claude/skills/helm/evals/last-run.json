@@ -1,8 +1,11 @@
 {
   "date": "2026-12-08",
-  "content_hash": "23127ef9b7fd2a5b",
+  "content_hash": "61b5a8f72240d6f3",
   "cases": [
-    "03-selector-immutable-after-helper-edit"
+    "00-lb-service-template-with-passthrough",
+    "03-selector-immutable-after-helper-edit",
+    "05-release-please-ignores-chart-extra-files",
+    "06-stay-on-helm3-or-move-to-helm4"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,23 +14,26 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "03-selector-immutable-after-helper-edit": "sonnet"
+    "00-lb-service-template-with-passthrough": "haiku",
+    "03-selector-immutable-after-helper-edit": "sonnet",
+    "05-release-please-ignores-chart-extra-files": "haiku",
+    "06-stay-on-helm3-or-move-to-helm4": "haiku"
   },
-  "with_skill": 0.8333,
-  "without_skill": 0.6667,
+  "with_skill": 1.0,
+  "without_skill": 0.8667,
   "without_from": "this run",
   "baselines": {
     "00-lb-service-template-with-passthrough": {
       "score": 1.0,
-      "id": "37f329ad649d",
-      "judge": "sonnet",
+      "id": "29b91b560883",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
     },
     "06-stay-on-helm3-or-move-to-helm4": {
-      "score": 0.6667,
+      "score": 0.8,
       "id": "c7f9a3c6bb0b",
       "judge": "haiku",
       "models": [
@@ -36,7 +42,7 @@
       "date": "2026-12-08"
     },
     "05-release-please-ignores-chart-extra-files": {
-      "score": 0.5833,
+      "score": 0.75,
       "id": "0ef67e9d8c38",
       "judge": "haiku",
       "models": [
@@ -45,8 +51,8 @@
       "date": "2026-12-08"
     },
     "03-selector-immutable-after-helper-edit": {
-      "score": 0.6667,
-      "id": "6777c655586d",
+      "score": 0.9167,
+      "id": "a11ae602b6da",
       "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
