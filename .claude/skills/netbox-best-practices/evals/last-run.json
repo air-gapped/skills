@@ -1,6 +1,6 @@
 {
   "date": "2026-12-08",
-  "content_hash": "ddf1eacadd330993",
+  "content_hash": "f30fbc69ff3e0f7d",
   "cases": [
     "05-chart-valkey-rename-upgrade",
     "06-v2-token-bootstrap-chart",
@@ -16,14 +16,14 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "05-chart-valkey-rename-upgrade": "sonnet",
-    "06-v2-token-bootstrap-chart": "sonnet",
-    "07-upgrade-4-2-to-4-7-breaking": "sonnet",
+    "05-chart-valkey-rename-upgrade": "haiku",
+    "06-v2-token-bootstrap-chart": "haiku",
+    "07-upgrade-4-2-to-4-7-breaking": "haiku",
     "08-branching-install-docker-image": "sonnet",
     "09-ansible-collection-version-matrix": "sonnet",
     "10-oidc-group-mapping-pipeline": "sonnet"
   },
-  "with_skill": 0.4907,
+  "with_skill": 0.7778,
   "without_skill": 0.2593,
   "without_from": "this run",
   "baselines": {
@@ -74,17 +74,17 @@
     },
     "05-chart-valkey-rename-upgrade": {
       "score": 0.0,
-      "id": "ea80e7c5535a",
-      "judge": "sonnet",
+      "id": "27bedfdf5294",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
     },
     "06-v2-token-bootstrap-chart": {
-      "score": 0.3889,
-      "id": "4893218761ec",
-      "judge": "sonnet",
+      "score": 0.4444,
+      "id": "e4ac357396fc",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
@@ -92,15 +92,15 @@
     },
     "07-upgrade-4-2-to-4-7-breaking": {
       "score": 0.1667,
-      "id": "2e5690f5cef9",
-      "judge": "sonnet",
+      "id": "37df7ce361c2",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
     },
     "08-branching-install-docker-image": {
-      "score": 0.7778,
+      "score": 0.7222,
       "id": "982114974e12",
       "judge": "sonnet",
       "models": [
