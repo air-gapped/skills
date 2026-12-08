@@ -24,12 +24,30 @@ None.
   the 2011 signature and none has published a date; Ubuntu has not shipped a new shim at all. The next
   CVE-driven shim respin is the event to catch.
 
+- **Do not shorten the expiry-record bullet in "The one load-bearing fact" to a pointer at House Rule 1**
+  (tried 2026-12-08, discarded): it splits the claim from its dates across two sections (Dim 8 scattering) and
+  removes no repetition, only length. The description / bullet / House Rule 1 restatement stays unless an author
+  ruling moves the dates to one place.
+
 ## Unblocked — actionable
 
 - **Dim 10 (Differentiation) hard-capped at 8 by the Negative-Transfer Gate.** No `evals/evals.json`, no
   `benchmark.json`, so net value over no-skill is unmeasured. Highest-value remaining action per two
   independent blind scorers. Needs an eval set (audit-triage cases across the three surfaces) and a
   with-skill/without-skill `delta_pass_rate`, not more prose.
+
+## Resolved this pass (2026-12-08 — improve)
+
+Blind **77 → 82**; A/B comparator **IMPROVED, 3 of 3** for the final text. Cap reached (6 iterations): 5 kept,
+1 discarded.
+
+- Intro rewritten as directives; it still said the CAs "expire in 2026". Provenance lines left SKILL.md (the
+  NO_CHECK_TIME confirmers stay in `mechanism.md`, the floor-pinning account in `harvester-vms.md`).
+- Workflow gained an exhaustive done condition (every in-scope machine/VM has a verdict or a named blocker).
+- One verdict table shared with `audit-secureboot.sh`: the old prose called a db-only host GOOD, the script
+  calls it NEEDS UPDATE (KEK).
+- Audit script called through `${CLAUDE_SKILL_DIR}`.
+- Harvester floor proof method is runnable (`docker create`/`cp` + `strings | grep`), replacing `openssl ...`.
 
 ## Ceiling analysis (2026-08-18) — read this before starting another improve loop
 

@@ -18,12 +18,14 @@ node SL Micro image doesn't even contain `qemu-ovmf-x86_64`. So the SUSE *node-O
 tooling) and is **irrelevant to guest VMs**. What governs guest certs is:
 **Harvester version → its virt-launcher → its `qemu-ovmf-x86_64`.**
 
-> **Proof method (apply House Rule #4 — verify the artifact, not upstream tags).** The floor below was pinned by
-> pulling each release's virt-launcher and reading the actual varstore bytes:
+> **Proof method (apply House Rule #4 — verify the artifact, not upstream tags).** To re-pin the floor for a
+> release, read the varstore bytes in that release's virt-launcher:
 > ```bash
-> docker run --rm registry.suse.com/suse/sles/<15.7|16.0>/virt-launcher:<ver> rpm -q qemu-ovmf-x86_64   # path+tag from harvester-images-list-amd64.txt
-> # extract ovmf-x86_64-smm-ms-vars.bin from the image and:
-> openssl ... # parse X.509 subjects → look for "KEK 2K CA 2023" / "Microsoft UEFI CA 2023"
+> IMG=registry.suse.com/suse/sles/<15.7|16.0>/virt-launcher:<ver>   # path+tag from harvester-images-list-amd64.txt
+> docker run --rm --entrypoint rpm "$IMG" -q qemu-ovmf-x86_64
+> docker run --rm --entrypoint rpm "$IMG" -ql qemu-ovmf-x86_64 | grep ms-vars   # the -ms varstore path(s)
+> c=$(docker create "$IMG"); docker cp "$c":/usr/share/qemu/ovmf-x86_64-smm-ms-vars.bin .; docker rm "$c"
+> strings ovmf-x86_64-smm-ms-vars.bin | grep -E 'KEK 2K CA 2023|Microsoft UEFI CA 2023'   # both lines = 2023-capable
 > ```
 
 ## Minimum Harvester version with 2023 certs in guest OVMF = `v1.6.0`

@@ -22,21 +22,16 @@ when_to_use: >-
 
 # secure-boot-cert-rotation
 
-Triage and fix the **Microsoft Secure Boot 2011→2023 certificate rotation** on a real, mixed fleet.
-Microsoft's original 2011 Secure Boot CAs expire in 2026; their 2023 replacements take over. This skill
-exists to stop the two failure modes operators actually hit: (1) **panic** — believing servers will stop
-booting on the expiry date (they won't), and (2) **applying the wrong tool** — reaching for `fwupd`/LVFS on
-hardware and VMs it cannot serve, instead of the firmware-native path.
-
-The work is almost never the cert write itself — it's **knowing which of three firmware surfaces a given
-machine has** (Dell host firmware, generic Linux host firmware, or a VM's virtual OVMF varstore), because each
-is updated by a different mechanism and `fwupd` only covers one of them.
+Triage and fix the **Microsoft Secure Boot 2011→2023 certificate rotation** on a mixed fleet. The two errors to
+prevent: **panic** (treating expiry as a boot cliff) and **the wrong tool** (`fwupd`/LVFS on hardware and VMs
+it cannot serve). The decisive step is identifying which of three firmware surfaces a machine has — Dell host
+firmware, generic Linux host firmware, or a VM's OVMF varstore — because each takes a different mechanism.
 
 ## The one load-bearing fact — read this before anything else
 
 **UEFI firmware does not check a certificate's expiry date when validating Secure Boot signatures.** EDK2 sets
 `NO_CHECK_TIME` on PKCS#7 verification on purpose (there is no trustworthy clock at boot; enforcing `notAfter`
-would be a self-inflicted brick vector). Canonical, Red Hat, fwupd, and LWN all state this independently.
+would be a self-inflicted brick vector).
 
 Consequences, and the entire reason this is a *hygiene* task and not a *fire*:
 
@@ -76,15 +71,20 @@ that hardware, so use the firmware-native path. Details in each platform referen
 
 ### 1. Audit before touching anything (read-only)
 
-Always start by reading what's actually enrolled — the fix and its urgency depend on it. Verdict: *NEEDS
-UPDATE* if `db` has the 2011 Microsoft UEFI CA but not `Microsoft UEFI CA 2023`; *GOOD* if the 2023 certs are
-present.
+Always start by reading what's actually enrolled — the fix and its urgency depend on it. Verdicts (the
+script applies the same three):
+
+| `db` has Microsoft UEFI CA 2023 | KEK has KEK 2K CA 2023 | Verdict | Priority |
+|---|---|---|---|
+| no | either | NEEDS UPDATE (db) | first — blocks future 2023-only shims |
+| yes | no | NEEDS UPDATE (KEK) | second — only future 2023-KEK-signed db/dbx |
+| yes | yes | GOOD | — |
 
 ```bash
 # Linux host or in-guest: prints each certificate and a verdict; exit 0 GOOD, 1 NEEDS UPDATE, 2 unreadable
-scripts/audit-secureboot.sh
+${CLAUDE_SKILL_DIR}/scripts/audit-secureboot.sh
 # A host the script cannot be copied to: dump there, judge here
-mokutil --kek > kek.txt; mokutil --db > db.txt      # then: scripts/audit-secureboot.sh --from <dir>
+mokutil --kek > kek.txt; mokutil --db > db.txt      # then: ${CLAUDE_SKILL_DIR}/scripts/audit-secureboot.sh --from <dir>
 ```
 The individual `mokutil` / `efi-readvar` commands: `references/linux-bare-metal.md` § Audit.
 Dell out-of-band: `racadm ... bioscert view --all` or Redfish `GET /redfish/v1/Systems/System.Embedded.1/SecureBoot/SecureBootDatabases`.
@@ -105,7 +105,11 @@ Re-run the §1 audit. **Test one host per model+firmware (or one VM per template
 modes cluster by firmware version (HP/Fujitsu block standalone db updates; old BIOSes exhaust NVRAM). Cross-
 cutting gotchas, ordering, and the do-nothing risk timeline: `references/gotchas-and-decisions.md`.
 
-## House rules (the hard-won ones — encode these into every answer)
+**Done when every machine and Secure-Boot VM in scope has a post-change audit verdict:** *GOOD*, or *NEEDS
+UPDATE* with its blocker named (EoSL/no 2023 BIOS, pilot pending, KEK path absent on this platform, ephemeral VM
+awaiting Harvester ≥ 1.6.0). A VM with Secure Boot off counts as out of scope, not as done.
+
+## House rules — apply in every answer
 
 1. **Don't fearmonger.** Lead with the strongest available form: *all three 2011 CAs have expired — 2026-06-24,
    06-27 and 10-19 — and nothing stopped booting* — that is a record, not a reassurance. Expiry ≠ revocation; firmware
@@ -122,9 +126,8 @@ cutting gotchas, ordering, and the do-nothing risk timeline: `references/gotchas
 4. **Verify version claims against the REAL artifact, never upstream commit dates.** "Does package/image X carry
    the 2023 certs?" is answered by reading the *published* artifact — distro changelog/advisory, or the bytes of
    the actual varstore/ISO/RPM — because distros **backport** certs onto old bases (Red Hat and SUSE both did).
-   Inferring from an upstream edk2 tag date gives a confidently-wrong answer. (This is exactly how the Harvester
-   floor was pinned to **v1.6.0** by `openssl`-parsing the varstore in each release's `virt-launcher`, not by
-   the Oct-2025 upstream commit.) `references/harvester-vms.md` shows the proof method.
+   Inferring from an upstream edk2 tag date gives a confidently-wrong answer. Proof method (varstore bytes in
+   each release's `virt-launcher`): `references/harvester-vms.md`.
 5. **Ground volatile numbers; don't assert from memory.** Dell per-generation BIOS minimums, Ubuntu fwupd
    pocket versions, and Harvester release dates change. State a specific version only if it's machine-reported,
    freshly grounded (Dell KB / Launchpad / `gh release`), or marked UNVERIFIED. The methodology (mechanism,
