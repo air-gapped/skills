@@ -36,6 +36,19 @@ made and the metric registered.
   shell comments where `"# adjust to your HCAs"` is idiomatic, and converting
   them fights the convention. Not worth the churn.
 
+## Resolved — 2026-12-07 (improve)
+
+Six keeps, no discards; stopped at the pass's six-iteration cap, so no
+ceiling was mapped. SKILL.md 113 -> 132 lines.
+
+- Tune mode: four-step procedure with an exhaustive done condition.
+- `## Never`: seven prohibitions for the risky levers, pointing at the
+  references that hold the detail.
+- Contents lists on the seven reference files over 100 lines.
+- Snapshot section table folded into one sentence (the decoder covers it).
+- Tune done condition carries the 80% / 70% H2D threshold.
+- session-findings: a dangling home-directory path and a machine name removed.
+
 ## Open
 
 _None._ Nothing here is waiting on an absent ruling, credential, release, or

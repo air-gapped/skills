@@ -11,6 +11,17 @@ XE9712 (1 RU GB300 sled). The PCIe layout differs; see vendor docs.
 
 ---
 
+## Contents
+
+- [Hardware summary](#hardware-summary)
+- [PCIe slot ↔ CPU map (from Dell's PCIe slot mechanical compatibility matrix)](#pcie-slot--cpu-map-from-dells-pcie-slot-mechanical-compatibility-matrix)
+- [BIOS settings — recommended for inference](#bios-settings--recommended-for-inference)
+- [Common XE9680 quirks observed in the field](#common-xe9680-quirks-observed-in-the-field)
+- [XE9680 + nvidia-tuned-profiles](#xe9680--nvidia-tuned-profiles)
+- [Per-CPU-bin DDR5 expectations](#per-cpu-bin-ddr5-expectations)
+- [Cooling notes](#cooling-notes)
+- [Sources](#sources)
+
 ## Hardware summary
 
 | Subsystem | XE9680 |

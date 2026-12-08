@@ -10,6 +10,13 @@ bare-metal — many "differences" are virt artifacts, not real config gaps.
 
 ---
 
+## Contents
+
+- [What's universally hidden in QEMU/KVM/Hyper-V GPU guests (verified on Verda 2026)](#whats-universally-hidden-in-qemukvmhyper-v-gpu-guests-verified-on-verda-2026)
+- [What IS visible (and useful) in cloud GPU guests](#what-is-visible-and-useful-in-cloud-gpu-guests)
+- [Per-cloud notes](#per-cloud-notes)
+- [Diff strategy: bare-metal vs cloud guest](#diff-strategy-bare-metal-vs-cloud-guest)
+
 ## What's universally hidden in QEMU/KVM/Hyper-V GPU guests (verified on Verda 2026)
 
 ### CPU power state surface — entirely empty

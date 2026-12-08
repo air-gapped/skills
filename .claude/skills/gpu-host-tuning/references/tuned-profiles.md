@@ -5,6 +5,14 @@ profiles. Use it where you can; write a custom profile for non-DGX hardware.
 
 ---
 
+## Contents
+
+- [NVIDIA stock profiles (DGX-class hardware)](#nvidia-stock-profiles-dgx-class-hardware)
+- [Custom profile templates (non-DGX hardware)](#custom-profile-templates-non-dgx-hardware)
+- [Per-vendor profile starting points](#per-vendor-profile-starting-points)
+- [Troubleshooting tuned-adm verify](#troubleshooting-tuned-adm-verify)
+- [Sources](#sources)
+
 ## NVIDIA stock profiles (DGX-class hardware)
 
 Available via the `nvidia-tuned-profiles` package on RHEL/SLES/Ubuntu (DGX

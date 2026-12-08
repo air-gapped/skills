@@ -10,6 +10,17 @@ command for each step.
 
 ---
 
+## Contents
+
+- [Phase 0 — Baseline OS (one-time, by the OEM or your provisioning automation)](#phase-0--baseline-os-one-time-by-the-oem-or-your-provisioning-automation)
+- [Phase 1 — Pre-tune audit](#phase-1--pre-tune-audit)
+- [Phase 2 — Validate hardware basics (~5 min)](#phase-2--validate-hardware-basics-5-min)
+- [Phase 3 — Bandwidth ground truth](#phase-3--bandwidth-ground-truth)
+- [Phase 4 — Stability under load](#phase-4--stability-under-load)
+- [Phase 5 — Reference workload](#phase-5--reference-workload)
+- [Phase 6 — Drift detection (continuous)](#phase-6--drift-detection-continuous)
+- [Phase 7 — Tear-up checklist (single-page, no commentary)](#phase-7--tear-up-checklist-single-page-no-commentary)
+
 ## Phase 0 — Baseline OS (one-time, by the OEM or your provisioning automation)
 
 - NVIDIA drivers (open module on Hopper+, proprietary on older; open is

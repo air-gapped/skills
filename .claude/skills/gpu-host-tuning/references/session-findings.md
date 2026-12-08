@@ -6,6 +6,14 @@ output on a new box.
 
 ---
 
+## Contents
+
+- [H200 SXM5 — pinned-host ↔ GPU memcpy](#h200-sxm5--pinned-host--gpu-memcpy)
+- [RTX PRO 6000 (Blackwell Server Edition) — pinned-host ↔ GPU](#rtx-pro-6000-blackwell-server-edition--pinned-host--gpu)
+- [EPYC 7551 (Naples, Zen 1, 2017) bare metal — PCIe Gen3 x8 ceiling](#epyc-7551-naples-zen-1-2017-bare-metal--pcie-gen3-x8-ceiling)
+- [Per-chassis expected H2D ceilings (rough estimates from spec'd PCIe gen)](#per-chassis-expected-h2d-ceilings-rough-estimates-from-specd-pcie-gen)
+- [Future runs — what to capture](#future-runs--what-to-capture)
+
 ## H200 SXM5 — pinned-host ↔ GPU memcpy
 
 ### Verda 8H200.141S.176V (FIN-03, on-demand, 2026-05-04)
@@ -65,16 +73,15 @@ Single NUMA node visible to guest; underlying CPU not directly identified
 
 The pinned-memcpy bench was not run on this SKU during validation (script
 verified end-to-end without `--bench` to avoid OOM risk on the 1.4 GB-free
-node). For the hardware-only validation + 7-second snapshot pass: see
-`~/host-snapshots/verda-h200-20260504/...` directory tree
-references; for full RTX PRO 6000 baselines, run the bench on a fresh
-spot instance.
+node). No RTX PRO 6000 bench baseline exists yet: run
+`collect.sh --bench` on an instance with free host memory and append the
+result here.
 
 ---
 
-## EPYC 7551 (Naples, Zen 1, 2017) home server — PCIe Gen3 x8 ceiling
+## EPYC 7551 (Naples, Zen 1, 2017) bare metal — PCIe Gen3 x8 ceiling
 
-### Bare-metal home box (epyc, 2026-05-04)
+### Bare-metal single-socket box (2026-05-04)
 
 Single-socket EPYC 7551 (32c/64t), 256 GB DDR4, 4 NUMA nodes (Naples MCM,
 4-die per socket, NPS=4 effectively). 2× RTX 4060 Ti.

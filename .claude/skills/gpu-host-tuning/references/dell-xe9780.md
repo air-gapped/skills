@@ -11,6 +11,18 @@ XE9785L carries B300 on AMD EPYC 9005 — different BIOS, similar approach.
 
 ---
 
+## Contents
+
+- [Hardware summary](#hardware-summary)
+- [PCIe slot ↔ CPU map (from XE9780 slot priority matrix, Table 14)](#pcie-slot--cpu-map-from-xe9780-slot-priority-matrix-table-14)
+- [BIOS settings — recommended for inference (Granite Rapids)](#bios-settings--recommended-for-inference-granite-rapids)
+- [Common XE9780 quirks worth knowing](#common-xe9780-quirks-worth-knowing)
+- [XE9780 + nvidia-tuned-profiles](#xe9780--nvidia-tuned-profiles)
+- [Per-CPU-bin DDR5 expectations on Granite Rapids](#per-cpu-bin-ddr5-expectations-on-granite-rapids)
+- [Cooling notes](#cooling-notes)
+- [XE9780 vs XE9680 differences worth flagging at audit time](#xe9780-vs-xe9680-differences-worth-flagging-at-audit-time)
+- [Sources](#sources)
+
 ## Hardware summary
 
 | Subsystem | XE9780 (air, 10U) | XE9780L / XE9780LAP (liquid, 3 OU) |

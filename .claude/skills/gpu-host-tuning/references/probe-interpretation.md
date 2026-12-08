@@ -6,6 +6,20 @@ fixes it.
 
 ---
 
+## Contents
+
+- [00-09 — Meta](#00-09--meta)
+- [10-19 — System + firmware](#10-19--system--firmware)
+- [20-29 — CPU + power + C-states + thermal](#20-29--cpu--power--c-states--thermal)
+- [30-39 — Memory + NUMA](#30-39--memory--numa)
+- [40-49 — Kernel, boot, sysctl, ulimits, IRQ, env](#40-49--kernel-boot-sysctl-ulimits-irq-env)
+- [50-59 — PCIe](#50-59--pcie)
+- [60-69 — GPU](#60-69--gpu)
+- [70-79 — Network](#70-79--network)
+- [80-89 — Storage](#80-89--storage)
+- [90-99 — Container runtime](#90-99--container-runtime)
+- [Comparing two snapshots](#comparing-two-snapshots)
+
 ## 00-09 — Meta
 
 ### `00_meta.txt`
