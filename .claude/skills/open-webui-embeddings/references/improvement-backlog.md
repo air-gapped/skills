@@ -2,6 +2,19 @@
 
 Carries open quality findings across `/skill-improver` runs. Items here are ceiling-hit issues that require multi-file restructure, mode switching, online re-probing, or author judgment — not single-iteration `improve` mutations.
 
+## Resolved this pass (2026-12-07)
+
+Blind 71 → 76; comparators 3/3 IMPROVED; stopped at the 6-iteration cap (5 kept, 1 discarded), not a mapped ceiling.
+- Kept: release-fix narrative → `references/version-floors.md` table; SKILL.md keeps a three-floor summary.
+- Kept: code-location line numbers and the slim Evidence column out of SKILL.md (anchors live in `sources.md`).
+- Kept: `## Done when` checklist with runnable embed/rerank checks against the stored values.
+- Kept: second-person and self-describing phrases in the SKILL.md opening made directive.
+- Kept: ingestion env vars and the extraction-check explanation → `references/ingestion.md`.
+
+## Discard guards
+
+- Discard (2026-12-07): a `## Never` bullet list restating seven traps already stated in place (prefix field name, rerank URL, HF driver, re-embed, reranker max-batch-tokens, stored settings, v0.11.0). Re-scored Δ0 or below: every bullet repeats a rule with its mechanism one screen away, so it cost Dim 6 more than it added to Dim 5. Re-propose only as a replacement for the in-place statements, never alongside them.
+
 ## Resolved — 2026-09-15 (two floors the file already half-implied)
 
 - **v0.11.1 was already recommended, for a functional reason only.** The section
