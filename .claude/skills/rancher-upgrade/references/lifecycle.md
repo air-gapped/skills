@@ -6,6 +6,7 @@
 **Contents:** [Community vs Prime](#community-vs-prime--the-only-reliable-discriminator) ·
 [Cadence & lifecycle / EOL](#cadence--lifecycle) · **[Latest patch per minor — the community ceiling
 is NOT the top tag](#latest-patch-per-minor--the-community-ceiling-is-not-the-top-tag)** ·
+[Security advisories — floors vs ceiling](#security-advisories--patch-floors-vs-the-community-ceiling) ·
 [Grounding — repo map + anti-confirmation method](#grounding-house-rule-3--repo-map--anti-confirmation-method)
 
 ## Community vs Prime — the only reliable discriminator
@@ -116,6 +117,58 @@ current-minor row above is the fastest-moving fact in this skill.
 ladder (2.11→2.12→2.13→2.14→2.15) from an unsupported version that sits under every advisory floor
 on the line. Treat it as urgent — chain the hops in as few windows as the gates allow (SKILL.md § 2) and
 target the newest minor (House Rule #4). 2.10 and older (EOL 2026-06-19) are below the floor.
+
+## Security advisories — patch floors vs the community ceiling
+
+Rancher ships security advisories in batches, and they set a *minimum* patch per minor that the
+latest-patch lookup does not show. Enumerate them the same way as releases:
+
+```bash
+gh api repos/rancher/rancher/security-advisories --paginate \
+  --jq '.[] | "\(.severity) \(.published_at[0:10]) \(.ghsa_id) \(.summary)"'
+# then, for one advisory, the per-minor patched floors:
+gh api repos/rancher/rancher/security-advisories --paginate \
+  --jq '.[] | select(.ghsa_id=="GHSA-...") | .vulnerabilities[]
+        | "\(.vulnerable_version_range) -> \(.first_patched_version)"'
+```
+
+One advisory sets several floors at once: CVE-2026-44945 (CRITICAL, cross-cluster impersonation)
+lists `< 2.14.2`, `< 2.13.8`, `< 2.12.12`, `< 2.11.16`. A ladder targeting "a recent 2.11" lands
+inside it. **`first_patched_version` is almost always null on this feed** — derive the floor from
+`vulnerable_version_range`; "no patched version listed" does not mean "no fix".
+
+**On community edition most of those floors are unreachable, and that decides the plan.** Rancher
+publishes community patches for a minor only while it is the newest minor; the day minor N+1 GAs,
+minor N's next patch becomes a Prime-docs redirect (§ Community vs Prime, cutover trigger):
+`v2.11.4` turned Prime the day 2.12.0 shipped, `v2.12.4` the day before 2.13.0,
+`v2.13.4` and `v2.14.4` on their successors' GA dates. So the community ceiling is frozen at the
+last patch before the next GA, while advisory floors keep climbing:
+
+| Minor | Community ceiling | Highest advisory floor | Reachable on community? |
+|-------|-------------------|------------------------|-------------------------|
+| 2.15  | v2.15.2           | 2.15.2                 | **yes** — 2.15.1 is below it |
+| 2.14  | v2.14.3           | 2.14.6                 | no — 3 non-community patches |
+| 2.13  | v2.13.3           | 2.13.10                | no — 7 |
+| 2.12  | v2.12.3           | 2.12.14                | no — 11 |
+| 2.11  | v2.11.3           | 2.11.18                | no — 15 |
+
+**Consequence: every community minor except the newest is inside an unpatched CRITICAL.** 2.13,
+2.12 and 2.11 all sit below CVE-2026-44939's floors (command injection via unsanitized YAML,
+`< 2.13.6` / `< 2.12.10` / `< 2.11.14`), and 2.13/2.12/2.11 below CVE-2026-44945's as well. There
+is no patch-in-place remediation for any of them. The current top floor on every minor is
+CVE-2026-88804 (CRITICAL, unauthenticated UI-settings write → stored XSS); its ranges carry a `v`
+prefix (`>=v2.14.0, <v2.14.6`), so a `< 2.` regex misses them.
+
+**Fleet is a second feed with the same shape.** `rancher/fleet` advisories (CVE-2026-88808,
+CRITICAL, agent writes with cluster-admin) floor at Fleet `0.16.2 / 0.15.7 / 0.14.11`; Rancher
+pins the Fleet it installs (`fleetVersion` in the tag's `build.yaml`), so community 2.14.3 runs
+Fleet 0.15.4 and only 2.15.2 (Fleet 0.16.2) clears it. Sweep both feeds.
+
+**So do not answer a community security question with a patch number.** The remediation is the
+minor hop — which makes SKILL.md House Rule #5's ladder the security path, not merely the supported
+one, and makes House Rule #4's look-ahead mandatory rather than advisory: land on the newest minor, or the
+plan ends somewhere unpatchable. Re-derive both columns at plan time; the ceilings move only on a
+GA, but the floors move with every batch.
 
 ## Grounding (House Rule #3) — repo map + anti-confirmation method
 

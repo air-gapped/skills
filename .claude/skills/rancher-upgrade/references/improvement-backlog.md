@@ -5,6 +5,27 @@ Cross-run memory for `skill-improver`: read at the start of each run, updated at
 (ceiling discards, multi-file restructures). Open is NOT a wishlist. **Resolved this pass** =
 changes that actually landed.
 
+## Resolved this pass (2026-12-08)
+
+Improve, 6 iterations: blind 80 → 81; comparators 3/3 IMPROVED (slight). Cap reached.
+- Kept: House Rule #4's advisory-floor block moved to `lifecycle.md` § Security advisories.
+- Kept: four persuasion sentences in SKILL.md cut to their instruction.
+- Kept: last two second-person slips (lifecycle.md, per-minor-runbook.md) made imperative.
+- Eval runs on this skill: `disable-model-invocation: true` stops the forced-invocation prompt
+  from loading the skill (`skill fired 0/3` in every arm). Run `outcome-eval.py` on a git-init'd
+  temp copy with that line stripped, `--against` a stripped copy of the old text; the content hash
+  skips the frontmatter, so its `last-run.json` stamps the real skill.
+
+## Discard guards
+
+- Discard (2026-12-08): a "Done when" bound in SKILL.md §5 (every hop gated, every downstream
+  given a per-hop KDM verdict, every version grounded or UNVERIFIED). Case 00 held at 0.94 on old
+  and new text, and the bound added 3 lines; re-propose only as a net-zero-line rewrite of §5.
+- Discard (2026-12-08): shortening House Rule #3's gh-auth/rate-limit sentence to a pointer at
+  `lifecycle.md` § Grounding. Case 03 fell 0.93 → 0.87 on the new text.
+- Discard (2026-12-08): a "never `helm rollback` across the 2.14 hop" line in House Rule #6.
+  Case 07 already scored 1.00 on the old text (new 0.93); `prereqs-and-ordering.md` carries it.
+
 ## Resolved — 2026-09-15 (the date was right; the phrase about it had rotted)
 
 - **"2.11 goes EOL 2026-10-24 — roughly three months out"** — the date is correct,
@@ -162,6 +183,9 @@ changes that actually landed.
   because the remedies are **author domain knowledge, not groundable via `gh`**: the field reports
   in this file record both as non-events on the operator's own clusters, so there is no observed
   failure to write up. Needs either a field occurrence or the author's own procedure.
+  (carried 2026-12-08)
+  Blocker: no field occurrence of either failure and no author procedure on record; unblocked by
+  a post-flight log from a hop that hit the CrashLoop (2.14) or DiskPressure (2.12).
 
 ## Resolved — 2026-07-25 (improve + freshen · blind 76 → 84 → re-scored after 2 further fixes · 14 iterations, 0 discards)
 

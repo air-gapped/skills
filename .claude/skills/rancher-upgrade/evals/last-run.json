@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "62a2752471ae9ca3",
+  "cases": [
+    "02-downstream-stranded-after-host-bump",
+    "04-cve-patch-in-place-vs-minor-hop"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "02-downstream-stranded-after-host-bump": "haiku",
+    "04-cve-patch-in-place-vs-minor-hop": "haiku"
+  },
+  "with_skill": 0.8667,
+  "without_skill": 0.8,
+  "without_from": "this run",
+  "baselines": {
+    "04-cve-patch-in-place-vs-minor-hop": {
+      "score": 0.8,
+      "id": "661dc53d088f",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "02-downstream-stranded-after-host-bump": {
+      "score": 0.8,
+      "id": "d9f93b3e68b1",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}

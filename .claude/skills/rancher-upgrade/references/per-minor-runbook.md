@@ -93,7 +93,7 @@ mgmt-cluster k8s window per minor is NOT restated — cite `compat/rancher.md`.
   always on. If the flag is currently off, the hop turns it on and there is no way back.
 - **Native CAPI infra providers in v2prov: Tech Preview → GA** (#53777); CAPI to **v1.13.2**
   (#54304). Standard-user and create-clusters roles now allow creating/updating CAPI infra objects
-  in `fleet-default` — a permission widening worth re-checking against your RBAC before the hop.
+  in `fleet-default` — a permission widening: re-check it against the cluster's RBAC before the hop.
 - **Rancher chart-repo retention cut to the 7 most recent minors** (~2.5 years). Existing installs
   keep running, but re-deploying an app from a pinned older chart version may find it gone —
   confirm the pin still resolves, or upgrade the app first.

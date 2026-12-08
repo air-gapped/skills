@@ -23,20 +23,19 @@ when_to_use: >-
 
 # rancher-upgrade
 
-Plan, sequence, and de-risk a **community-edition Rancher** upgrade across a real fleet: a
-management ("hosting") cluster and the downstream RKE2/K3s clusters it provisions. The hard part
-of a Rancher upgrade is almost never the `helm upgrade` itself — it's the **cross-cluster
-coordination**: a management-cluster Rancher bump silently changes which downstream Kubernetes
-versions the fleet can run, and getting the order wrong strands sub-clusters or forces a rebuild.
+Plan, sequence, and de-risk a **community-edition Rancher** upgrade across a fleet: a management
+("hosting") cluster and the downstream RKE2/K3s clusters it provisions. The risk sits in
+**cross-cluster coordination**, not in `helm upgrade`: a management-cluster Rancher bump silently
+changes which downstream Kubernetes versions the fleet can run, and the wrong order strands
+sub-clusters or forces a rebuild.
 
 **Community editions only.** SUSE Rancher Prime backports, Prime-only patches, and Prime support
 matrices are out of scope — flag them when they appear, never build a plan on them. House Rule #1.
 
 ## Companion to k8s-components-checker — who owns what
 
-This skill is the upgrade-methodology companion to `k8s-components-checker` (same repo), mirroring
-the `argo-cd-apps ↔ compat/argo-cd.md` split. The boundary is load-bearing — respect it to avoid
-drift:
+This skill is the upgrade-methodology companion to `k8s-components-checker` (same repo). Keep to
+this boundary:
 
 | Question | Skill |
 |----------|-------|
@@ -58,8 +57,7 @@ A Rancher fleet upgrade moves on two axes that are **decoupled but ordered**:
 The rule that ties them: **introducing a downstream k8s *minor* requires upgrading Rancher first;
 downstream *patch* upgrades do not.** So the management Rancher always moves before any downstream
 minor bump — and a trailing downstream cluster can fall out of support when the host Rancher rolls
-forward. This is the single most common way a fleet upgrade goes wrong. See
-`references/kdm-downstream-matrix.md`.
+forward. See `references/kdm-downstream-matrix.md`.
 
 ## Workflow
 
@@ -162,56 +160,13 @@ target versions follow look-ahead (House Rule #4).
    own support ceiling forces an avoidable second upgrade. (Same rule as k8s-components-checker
    House Rule #9.)
 
-   **And ground the patch floor on advisories, not just on "latest".** Rancher ships security
-   advisories in batches, and they set a *minimum* patch per minor that the latest-patch lookup does
-   not tell you. Enumerate them the same way you enumerate releases:
-
-   ```bash
-   gh api repos/rancher/rancher/security-advisories --paginate \
-     --jq '.[] | "\(.severity) \(.published_at[0:10]) \(.ghsa_id) \(.summary)"'
-   # then, for one advisory, the per-minor patched floors:
-   gh api repos/rancher/rancher/security-advisories --paginate \
-     --jq '.[] | select(.ghsa_id=="GHSA-...") | .vulnerabilities[]
-           | "\(.vulnerable_version_range) -> \(.first_patched_version)"'
-   ```
-
-   One advisory sets several floors at once: CVE-2026-44945 (CRITICAL, cross-cluster impersonation)
-   lists `< 2.14.2`, `< 2.13.8`, `< 2.12.12`, `< 2.11.16`. A ladder targeting "a recent 2.11" lands
-   inside it. **`first_patched_version` is almost always null on this feed** — derive the floor from
-   `vulnerable_version_range`; "no patched version listed" does not mean "no fix".
-
-   **On community edition most of those floors are unreachable, and that decides the plan.** Rancher
-   publishes community patches for a minor only while it is the newest minor; the day minor N+1 GAs,
-   minor N's next patch becomes a Prime-docs redirect. Verified across every 2.11–2.15 release
-   (2026-09-15): `v2.11.4` turned Prime the day 2.12.0 shipped, `v2.12.4` the day before 2.13.0,
-   `v2.13.4` and `v2.14.4` on their successors' GA dates. So the community ceiling is frozen at the
-   last patch before the next GA, while advisory floors keep climbing:
-
-   | Minor | Community ceiling | Highest advisory floor | Reachable on community? |
-   |-------|-------------------|------------------------|-------------------------|
-   | 2.15  | v2.15.2           | 2.15.2                 | **yes** — 2.15.1 is below it |
-   | 2.14  | v2.14.3           | 2.14.6                 | no — 3 non-community patches |
-   | 2.13  | v2.13.3           | 2.13.10                | no — 7 |
-   | 2.12  | v2.12.3           | 2.12.14                | no — 11 |
-   | 2.11  | v2.11.3           | 2.11.18                | no — 15 |
-
-   **Consequence: every community minor except the newest is inside an unpatched CRITICAL.** 2.13,
-   2.12 and 2.11 all sit below CVE-2026-44939's floors (command injection via unsanitized YAML,
-   `< 2.13.6` / `< 2.12.10` / `< 2.11.14`), and 2.13/2.12/2.11 below CVE-2026-44945's as well. There
-   is no patch-in-place remediation for any of them. The current top floor on every minor is
-   CVE-2026-88804 (CRITICAL, unauthenticated UI-settings write → stored XSS); its ranges carry a `v`
-   prefix (`>=v2.14.0, <v2.14.6`), so a `< 2.` regex misses them.
-
-   **Fleet is a second feed with the same shape.** `rancher/fleet` advisories (CVE-2026-88808,
-   CRITICAL, agent writes with cluster-admin) floor at Fleet `0.16.2 / 0.15.7 / 0.14.11`; Rancher
-   pins the Fleet it installs (`fleetVersion` in the tag's `build.yaml`), so community 2.14.3 runs
-   Fleet 0.15.4 and only 2.15.2 (Fleet 0.16.2) clears it. Sweep both feeds.
-
-   **So do not answer a community security question with a patch number.** The remediation is the
-   minor hop — which makes House Rule #5's ladder the security path, not merely the supported one,
-   and makes the look-ahead rule above mandatory rather than advisory: land on the newest minor or
-   you land somewhere unpatchable. Re-derive both columns at plan time; the ceilings move only on a
-   GA, but the floors move with every batch.
+   **Ground the patch floor on security advisories too, and read it against the community
+   ceiling.** Advisories set a minimum patch per minor that "latest" does not show, and on community
+   edition every minor except the newest has its ceiling below its advisory floor. Never answer a
+   community security question with a patch number: the remediation is the minor hop to the newest
+   minor (House Rule #5), checked against both the `rancher/rancher` and `rancher/fleet` advisory
+   feeds. Commands, the null-`first_patched_version` and `v`-prefix traps, and the
+   ceiling-vs-floor table: `references/lifecycle.md` § Security advisories.
 5. **Management Rancher upgrades BEFORE downstream k8s minor bumps**, always. And **no minor
    skipping** on the Rancher axis. Violating either is the classic fleet-stranding / rebuild path.
 6. **Back up before every step.** An RKE2 etcd snapshot of the management cluster is the real
@@ -224,7 +179,7 @@ target versions follow look-ahead (House Rule #4).
 
 | Task | Read |
 |------|------|
-| Community vs Prime, cadence, EOL, latest-patch grounding, `gh` repo map | `references/lifecycle.md` |
+| Community vs Prime, cadence, EOL, latest-patch grounding, security-advisory floors, `gh` repo map | `references/lifecycle.md` |
 | Which downstream k8s a Rancher minor can manage; stranding; air-gap KDM mirror | `references/kdm-downstream-matrix.md` |
 | cert-manager / Helm / backup prereqs, cross-cluster ordering, etcd rollback | `references/prereqs-and-ordering.md` |
 | embedded-CAPI→Turtles migration, CAPRKE2/CAAPF, Fleet per-minor + Helm v4 | `references/capi-turtles-fleet.md` |
@@ -234,6 +189,5 @@ target versions follow look-ahead (House Rule #4).
 Each reference carries a header stating **what was grounded and when — and what was NOT re-derived
 on the latest pass**. Read that header before citing anything from the file: a claim under a
 "not re-derived" disclaimer must be re-grounded at use time regardless of the file's headline date.
-Otherwise re-ground per House Rule #3 **only if the stamp is stale** (≳1–2 weeks) — same-day
-re-grounding is wasted churn the operator will (rightly) push back on; don't present it as an
-unconditional step.
+Otherwise re-ground per House Rule #3 **only if the stamp is stale** (≳1–2 weeks); do not present
+same-day re-grounding as an unconditional step.
