@@ -336,7 +336,7 @@ For non-K8s discovery (or stricter PSPs), `KC_CACHE_STACK=jdbc-ping` works witho
 
 ### Multi-cluster / cross-DC HA
 
-**New multi-cluster deployments on 26.8+: use `stateless` (multi-cluster v2)** — session data in the database, no external Infinispan; see SKILL.md §Multi-cluster HA. The external-Infinispan `multi-site` (v1) pattern below is deprecated from 26.8.
+**New multi-cluster deployments on 26.8+: use `stateless` (multi-cluster v2)** — session data in the database, no external Infinispan; see `upgrade-and-backup.md` §8 (Multi-cluster HA without external Infinispan). The external-Infinispan `multi-site` (v1) pattern below is deprecated from 26.8.
 
 Two patterns supported in 26.x:
 

@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "b71fac16fb64447c",
+  "cases": [
+    "00-redirect-loop-debug",
+    "01-operator-cr-production",
+    "02-wire-spa-to-keycloak",
+    "06-exports-instead-of-db-backups"
+  ],
+  "runs_per_case": 2,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "00-redirect-loop-debug": "haiku",
+    "01-operator-cr-production": "sonnet",
+    "02-wire-spa-to-keycloak": "haiku",
+    "06-exports-instead-of-db-backups": "sonnet"
+  },
+  "with_skill": 0.9792,
+  "without_skill": 0.875,
+  "without_from": "this run",
+  "baselines": {
+    "01-operator-cr-production": {
+      "score": 0.9167,
+      "id": "cea68d7894f2",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "00-redirect-loop-debug": {
+      "score": 1.0,
+      "id": "4858a5eee8ce",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "06-exports-instead-of-db-backups": {
+      "score": 0.8333,
+      "id": "48059312614e",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "02-wire-spa-to-keycloak": {
+      "score": 0.75,
+      "id": "7831aeee53c0",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}

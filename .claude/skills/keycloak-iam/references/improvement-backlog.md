@@ -2,6 +2,23 @@
 
 Skill-improver carries open ceiling findings forward across runs. Items here either could not be fixed in a single iteration (multi-file restructure, requires author judgment) or were proposed and discarded.
 
+## Resolved this pass (2026-12-08)
+
+Blind 73 → 79; comparators 3/3 IMPROVED. Cap reached (6 iterations, 5 kept, 1 discarded).
+- Kept: 26.7.0–26.8.1 breaking changes and `stateless` HA notes moved to `upgrade-and-backup.md` §8.
+- Kept: "Done when" verification list in SKILL.md.
+- Kept: forward-only upgrade rehearsal has a pass bar instead of "test exhaustively".
+- Kept: dangling "§CVE table" pointers name §12; personal-rule citation dropped.
+- Kept: Quickstart step 4 points at `assets/examples/keycloak-cr.yaml`.
+
+## Discard guards
+
+- **Rewording the intro's "references are written against 26.6" caveat** to point at
+  `upgrade-and-backup.md` §8 and say "read the release notes for a 26.7/26.8 feature"
+  (2026-12-08). Case 05 re-run against the old text: 0.58 vs 0.64, same line count, so
+  it was reverted. Case 05 does not exercise the caveat; re-propose only with an eval
+  case that asks about a 26.7/26.8-only feature, so the run can measure it.
+
 ## Resolved — 2026-09-15 (the "latest stable" was three security batches behind)
 
 - **26.7.0 → 26.7.3 (2026-08-31), and every 26.7 patch since .0 is a security

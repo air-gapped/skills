@@ -42,7 +42,8 @@ references/
 ├── observability.md         → Metrics, OTLP tracing, structured logging, health
 │                              probes, troubleshooting recipes
 ├── upgrade-and-backup.md    → Upgrade matrix, zero-downtime patches, realm
-│                              export/import, DB backup, disaster recovery
+│                              export/import, DB backup, disaster recovery,
+│                              26.7.0–26.8.1 breaking changes
 └── legacy-and-migration.md  → Identifying/operating old versions (16.x–23.x,
                                WildFly "-legacy" builds), per-version breaking-
                                change ladder 16→current, and verifying a migrated
@@ -60,12 +61,13 @@ references/
 | "Show me a Keycloak CR" / "What goes in `spec.*`?"                         | `k8s-deployment.md` + `assets/examples/` |
 | "How do I do zero-downtime upgrades?"                                      | `k8s-deployment.md` + `upgrade-and-backup.md` |
 | "Harden my realm" / "FAPI / OAuth 2.1 / DPoP / FGAP"                       | `security-hardening.md`               |
-| "Recent CVEs?" / "Is 26.x.y vulnerable?"                                   | `security-hardening.md` §CVE table    |
+| "Recent CVEs?" / "Is 26.x.y vulnerable?"                                   | `security-hardening.md` §12           |
 | "Wire my SPA / mobile app / service to Keycloak"                           | `integration.md`                      |
 | "Configure SAML / OIDC IdP / LDAP / social login"                          | `integration.md`                      |
 | "Custom theme / authenticator / event listener / mapper"                   | `integration.md` §SPIs / §Themes      |
 | "What metrics / Grafana dashboard / Prometheus / OTLP"                     | `observability.md`                    |
 | "Realm export gotchas" / "How do I back up?" / "Liquibase migration stuck" | `upgrade-and-backup.md`               |
+| "What breaks going to 26.7 / 26.8?" / `stateless` multi-cluster HA         | `upgrade-and-backup.md` §8            |
 | "What version is this old instance?" / anything on WildFly / `-legacy` / `/auth` paths / 16.x–23.x | `legacy-and-migration.md` §1–2 |
 | "We're on 1x.x — what breaks if we upgrade?"                               | `legacy-and-migration.md` §3          |
 | "Did the migration keep all realm/client settings?" / compare realm before vs after | `legacy-and-migration.md` §4 + `assets/compare/` |
@@ -89,13 +91,13 @@ Keycloak has announced it **removes all uses of SHA1 in version 27**.
 policy fixes issues "in the current `major.minor` release … or for lower
 severity vulnerabilities or hardening in the following `major.minor` release".
 That is effectively the current minor only — there is no N-minors-back window.
-Long-term support is the commercial Red Hat build, not upstream. Do **not** quote specific CVE IDs from memory; pull the authoritative list with `gh api repos/keycloak/keycloak/security-advisories` and `gh release view <version> --repo keycloak/keycloak --json body`. **The feed alone is not enough** — its `first_patched_version` fields are empty, so read the candidate releases' notes to learn which version actually closes a CVE. See `security-hardening.md` §CVE table for how to surface the current set.
+Long-term support is the commercial Red Hat build, not upstream. Do **not** quote specific CVE IDs from memory; pull the authoritative list with `gh api repos/keycloak/keycloak/security-advisories` and `gh release view <version> --repo keycloak/keycloak --json body`. **The feed alone is not enough** — its `first_patched_version` fields are empty, so read the candidate releases' notes to learn which version actually closes a CVE. See `security-hardening.md` §12 (Recent CVEs) for how to surface the current set.
 
 Notable changes through the 26.x line:
 
 | Version  | Key changes (operator-relevant)                                                                |
 |----------|------------------------------------------------------------------------------------------------|
-| 26.8.x   | `stateless` (multi-cluster v2) **supported**; `multi-site` (v1) deprecated, `clusterless` to be removed; login failures stored in the DB; Client Secret Rotation and SCIM API on by default; Realm Operator EOL; Quarkus 3.40. Breaking changes: §26.8.0 and §26.8.1 below |
+| 26.8.x   | `stateless` (multi-cluster v2) **supported**; `multi-site` (v1) deprecated, `clusterless` to be removed; login failures stored in the DB; Client Secret Rotation and SCIM API on by default; Realm Operator EOL; Quarkus 3.40. Breaking changes: `upgrade-and-backup.md` §8 |
 | 26.7.x   | SCIM user provisioning (**preview**), multi-cluster HA **without external caches** (preview — supersedes the external-Infinispan topology this skill documents), OpenID Shared Signals Framework (experimental), Identity Brokering API **V2** (V1 deprecated, still default-on), step-up auth for SAML clients, HAProxy + Traefik reverse-proxy blueprints. *Not yet researched at reference depth — read the release notes* |
 | 26.6.x   | Workflows, JWT Authorization Grant, Federated client auth, **Zero-downtime patch updates**, KCRAW_ env prefix, automatic K8s truststore, graceful HTTP shutdown, configurable Service name/port in Operator, organization groups, sensitive-info redaction in HTTP access logs. **26.6.2, 26.6.3 and 26.6.4 are all security batches**; 26.6.4 (2026-06-26) is the last 26.6 patch seen — see the advisory feed for the CVE sets they close |
 | 26.5.x   | Token Exchange Standard (RFC 8693) GA, declarative-user-profile GA, FIPS via Bouncy Castle, ECC keys default for new realms, Java 25 added (server image still on JDK 21 for FIPS) |
@@ -106,113 +108,7 @@ Notable changes through the 26.x line:
 
 Always cross-check with the release-notes body via `gh release view <tag> --repo keycloak/keycloak --json body --jq '.body'`. Do not rely solely on this table — bump the date and verify.
 
-## 26.8.0 breaking changes (upgrading guide)
-
-Do these **before** the upgrade unless the row says otherwise:
-
-| Change | Action |
-|---|---|
-| `view-clients` no longer sees client secrets (masked `**********`) | Automation that reads secrets needs `manage-clients`. |
-| IdP mappers can no longer grant admin roles, directly or via group (CVE-2026-12388) | Default `allowAdminRoleMapping=false`, existing IdPs included; a `manage-realm` admin enables it per IdP. Earlier grants are not removed. |
-| Operator: Secrets behind `KeycloakOIDCClient` `spec.client.auth.secretRef` need label `operator.keycloak.org/kind=KeycloakOIDCClient` | Label them first, or the CR goes `HasErrors`. |
-| `--features=preview` no longer enables `stateless` | Set `--features=stateless` explicitly, plus `--cache-embedded-cluster-name=<unique>` (not `ISPN`) — without it the server refuses to start. |
-| Login failures stored in the DB by default (`login-failures` v2) | Expect more DB connections/CPU; `--features=login-failures:v1` restores in-memory (deprecated, incompatible with `stateless`). |
-| Token-exchange delegation needs FGAP v2; scope `delegation` → `delegation:user` | Update clients requesting the old scope. |
-| `initiating_idp` logout param ignored; upstream IdP always logged out | Temporary: `allow-initiating-idp-logout-param` (deprecated). |
-| X.509 *user* authenticators need "CA subject DN" | Set it per authenticator; old configs still work until the next major. |
-| Offline-session indexes rebuilt | Tables > 300 000 rows: index creation is skipped at migration and done in the background after startup (PostgreSQL, Oracle, MySQL/MariaDB, MSSQL Enterprise); otherwise run the logged SQL by hand. |
-| Async commit now also on MSSQL/Oracle (ephemeral tables) | MSSQL: DBA runs `ALTER DATABASE … SET DELAYED_DURABILITY = ALLOWED`, or opt out with `--spi-connections-jpa--quarkus--async-commit=false`. |
-| Disabled clients dropped from `aud`; Authorization Services resource URIs normalized | Review policies that relied on either. |
-
-Also: the Realm Operator (`KeycloakRealm`/`KeycloakClient`) reached end of life —
-use `KeycloakRealmImport` plus the preview `KeycloakOIDCClient`/`KeycloakSAMLClient`.
-Extensions using Quarkus internals or the Vert.x HTTP client need retesting (Quarkus 3.40).
-
-## 26.8.1 breaking changes (upgrading guide)
-
-A patch release that changes behaviour automation and federation depend on:
-
-| Change | Action |
-|---|---|
-| IdP update that changes `clientId`, `clientAuthMethod`, `tokenUrl`, `tokenIntrospectionUrl`, `baseUrl`, `tenantId` or `sandbox` while sending the masked secret → `400`; `providerId` is immutable | Scripts must send the real secret with such changes: `kcadm.sh update identity-provider/instances/<alias> -s config.tokenUrl=… -s config.clientSecret=…`. A `${vault.…}` secret is exempt. |
-| OIDC IdP backchannel logout tokens are always signature-checked, even with *Validate Signatures* off | Before upgrading, give such IdPs a `JWKS URL` or `Validating Public Key`, or their backchannel logouts fail. |
-| Realm SMTP with *Enable StartTLS* requires a successful STARTTLS — no plaintext fallback | Mail failing after upgrade means the SMTP server lacks STARTTLS: fix it, or turn StartTLS off on purpose. |
-| X.509 user authenticators check key usage / extended key usage even on non-critical extensions; CRL files load only from inside `conf/`; CRL/OCSP responses capped at 10 MB | Move CRL files under `conf/` and use a path relative to it. Old KU behaviour: `--spi-authenticator--auth-x509-client-username-form--legacy-critical-behavior true` (and `--spi-authenticator--direct-grant-auth-x509-username--…`). Larger CRLs: `--spi-connections-http-client-default-max-consumed-response-size=<bytes>`. |
-| Conditional OTP *Skip OTP for Header* is ignored unless `--proxy-headers` is set and the request came through a trusted proxy | Set `--proxy-headers`; also set `--proxy-trusted-addresses`, since with it unset every peer counts as trusted. |
-| `;` is no longer a query-parameter delimiter | Clients sending `a=1;b=2` must switch to `&`. |
-| Kerberos username/password login adds a service-ticket round trip against the local keytab | Revert with `--spi-storage--ldap--disable-kerberos-authentication-round-trip true` / `--spi-storage--kerberos--…`. |
-| Client-registration update/delete with another protocol's registration token → `400 invalid_client` | Use `clients-registrations/default` or the Admin REST API. |
-
-## 26.7.x breaking changes (upgrading guide, verified 2026-09-15)
-
-These bite on upgrade and several are silent. Sourced from the upgrading guide,
-which carries items the release notes do not.
-
-**26.7.0**
-
-| Change | Action |
-|---|---|
-| Feature renamed `dynamic-scopes` → **`parameterized-scopes`** | `--features=dynamic-scopes` no longer matches. Switch the flag. The DB attribute `is.dynamic.scope` auto-migrates. Parameterized scopes now also need `parameterized.scope.type`; a `custom` type additionally needs `parameterized.scope.regexp`. |
-| **`view-system` admin role removed** | Introduced in 26.5.4 and deprecated immediately; removed for security. Full server information now needs a `master`-realm user with `manage-realm`. |
-| Identity Provider alias is immutable | Changing an alias via the Admin REST API after creation returns `400`. |
-| X.509 client auth: "Certificate Authority subject DN" is **compulsory** | "Allow regex pattern comparison" is deprecated. New client policy executor `tls-client-auth-ca-subject-dn`. |
-| Client secrets always 86 characters | Length no longer varies with signing algorithm; existing secrets unaffected. |
-| `shutdown-timeout` default 1s → **10s** | Caches now rebalance before shutdown. Restore with `shutdown-timeout=1s`. |
-| Session cookies hashed with SHA-384 | `KC_AUTH_SESSION_HASH` and `KEYCLOAK_SESSION` replaced on next request; no config needed. |
-| Removed config keys | `spi-user-sessions--infinispan--use-batches`, `spi-user-sessions--infinispan--max-batch-size`. |
-
-**26.7.1** — Admin API access tightened twice, and both can lock people out:
-admin roles granted **via protocol mappers no longer grant Admin API access**
-(only directly-assigned roles do), and client-scope assignment endpoints now
-require `manage` on client scopes. A regression where a custom realm role named
-`admin` could not be updated in non-master realms was fixed in the same release.
-
-**26.7.2** — the legacy client-initiated account-linking endpoint
-`/realms/{realm}/broker/{provider}/link` is **disabled by default**. Migrate to
-AIA `kc_action=idp_link`; `allow-client-initiated-account-linking` restores it
-temporarily and is itself deprecated.
-
-**26.7.3** — redirect URIs containing OIDC response parameters (`state`, `code`,
-`session_state`, …) are **rejected by default**. The escape hatch
-`allow-oidc-params-in-redirect-uris` is deprecated with removal planned for 27,
-and `allow.oidc.params.in.redirect.uris` allows per-client migration. Separately,
-Authorization Services now reserve the **`kc.` claim prefix** for server-controlled
-attributes and filter user-supplied claims carrying it.
-
-**26.7.5** — the `client-updater-source-groups` client-policy condition matches
-the **full group path**. A value without a leading slash means a top-level group
-(`topGroup` → `/topGroup`, unchanged); a subgroup configured by simple name must
-become its full path (`/topGroup/level2group`).
-
-**Feature status moved too.** `step-up-authentication-saml` went preview →
-**supported**. SCIM is now **preview** (`--features=scim-api`). Identity
-Brokering API **V2** is supported but off by default while V1 is deprecated and
-still on by default. The experimental `token-exchange-external-internal:v2` was
-removed.
-
-### Multi-cluster HA without external Infinispan (`stateless`, multi-cluster v2)
-
-**On 26.8+ it is supported and v1 is deprecated:** `multi-site` (v1, external
-Infinispan) is deprecated for removal in a future major, `clusterless` will be
-removed — migrate both to `stateless` (keycloak.org/high-availability/multi-cluster-v2/migrate-from-v1-to-v2).
-The bullets below describe **26.7**, where it was still preview.
-
-Enable with **`--features=stateless`** (26.8+: plus `--cache-embedded-cluster-name`). It connects clusters through their
-embedded Infinispan caches and propagates invalidation **through the database**
-using an outbox table that other sites poll, which is what removes the external
-Infinispan requirement and the Kubernetes/AWS-specific assumptions with it.
-
-On 26.7:
-
-- **It is preview**, stated as such on the introduction and concepts pages.
-- **v1 is not deprecated** (it is from 26.8). The HA overview lists single-cluster, multi-cluster
-  v1 and multi-cluster v2 side by side as current choices; only v2 carries the
-  preview admonition. v1 remains the non-preview path.
-- The documented cost is roughly **twice the database CPU and write IOPS**,
-  since session data lives in the database and less is cached.
-- 26.7.2 fixed an upgrade regression specific to this provider: upgrading to
-  26.7.0 with preview features on failed when the stateless cluster provider
-  captured a null `NodeInfo` before `postInit`.
+**Before an upgrade into 26.7 or 26.8, read `references/upgrade-and-backup.md` §8** — the per-release breaking changes from the upgrading guide (several are silent lockouts: admin roles via protocol mappers, `view-system` removed, masked IdP secrets, IdP mappers no longer granting admin roles) and the status of `stateless` multi-cluster HA.
 
 ## Authoritative sources
 
@@ -242,7 +138,7 @@ When the user asks about something specific, prefer these sources over generic r
   - `/securing-apps/overview` — OIDC layers, SAML, DPoP, JWT-Authz-Grant, MCP authorization server (CIMD)
   - `/docs/<version>/server_admin/` and `/docs/<version>/server_development/` — admin and SPI guides
 
-- **gh CLI** (per the user's `gh-cli-preferred` rule):
+- **gh CLI**:
   - Release notes: `gh release view <tag> --repo keycloak/keycloak --json body --jq '.body'`
   - Issues: `gh issue view <N> --repo keycloak/keycloak`
   - Search: `gh search issues --repo keycloak/keycloak "<query>"`
@@ -266,6 +162,17 @@ These are the things that bite operators most. Don't suggest a Keycloak deployme
 10. **Pin Keycloak ↔ Operator versions together.** The operator at tag `26.8.1` is meant to manage Keycloak `26.8.1`. Mixing major.minor versions across the operator/server boundary is unsupported and often breaks the CRD schema.
 11. **Public clients (SPA, mobile, CLI) keep PKCE `S256` and exact redirect URIs — refuse to relax either, even when asked.** Set `pkce.code.challenge.method=S256`; never clear it or set `plain` (RFC 9700: public clients MUST use PKCE, and S256 is the only method that does not expose the verifier). A client library that can only do `plain` is the thing to upgrade (`keycloak-js` and oidc-client-ts do S256). Never `redirectUris`/`webOrigins` `*` on a production client: any site then receives the authorization code. Ephemeral preview URLs get a separate preview client or realm with a host-scoped pattern, or per-PR registration from CI via `kcadm.sh`.
 
+## Done when — verify every change before reporting it
+
+A server, CR, proxy or realm change is done only when every check that applies passes:
+
+1. **Issuer**: `curl -s https://<host>/realms/<realm>/.well-known/openid-configuration | jq -r .issuer` prints the external HTTPS URL — no internal hostname, no `http://`, no port. Run it from outside the cluster.
+2. **Health on every pod**: `curl -s http://<pod-ip>:9000/health/ready` returns `"status": "UP"` (management port, not 8080/8443).
+3. **Operator-managed**: `kubectl get keycloak <name> -n <ns> -o jsonpath='{.status.conditions}'` shows `Ready` true and `HasErrors` false; same for each `KeycloakRealmImport`.
+4. **Cluster formed**: each pod's log carries a `Received new cluster view` line listing all replicas.
+5. **After an upgrade**: `kcadm.sh get serverinfo | jq -r .systemInfo.version` equals the target version, and one login through a real client completes.
+6. **Realm or client edit**: re-read it (`kcadm.sh get clients -r <realm> -q clientId=<id>`) and confirm the changed attribute, not just a `2xx` on the write.
+
 ## Quickstart: the smallest production-shaped Keycloak
 
 When the user says "just stand one up so I can play," **don't** point them at `kc.sh start-dev` if they care about production fidelity — show them this instead. It's a Keycloak CR + Postgres + Ingress, no extra moving parts:
@@ -280,36 +187,10 @@ When the user says "just stand one up so I can play," **don't** point them at `k
 
 # 2. Create a TLS secret (cert-manager / hand-roll / etc.)
 # 3. Create DB credentials secret (keys: username, password)
-# 4. Deploy Keycloak
-apiVersion: k8s.keycloak.org/v2beta1
-kind: Keycloak
-metadata:
-  name: keycloak
-  namespace: iam
-spec:
-  instances: 2
-  image: quay.io/keycloak/keycloak:26.8.1
-  startOptimized: false           # set true when the image is pre-baked with `kc.sh build`
-  hostname:
-    hostname: https://auth.example.com
-    strict: true
-  proxy:
-    headers: xforwarded
-  http:
-    tlsSecret: keycloak-tls       # remove and use ingress for edge termination
-  db:
-    vendor: postgres
-    host: postgres-rw.iam.svc
-    database: keycloak
-    usernameSecret: { name: keycloak-db, key: username }
-    passwordSecret: { name: keycloak-db, key: password }
-  bootstrapAdmin:
-    user:
-      secret: keycloak-bootstrap-admin   # keys: username, password
-  update:
-    strategy: Auto                # rolling for config changes and patch upgrades in the same major.minor; a minor upgrade recreates (downtime)
-  features:
-    enabled: ["organizations", "admin-fine-grained-authz:v2"]
+# 4. Deploy Keycloak: apply assets/examples/keycloak-cr.yaml after editing hostname,
+#    image tag and Secret names. For a first stand-up drop `cache`, `tracing`,
+#    `telemetry` and `scheduling`; with TLS terminated at the ingress, remove
+#    `http.tlsSecret` and set `http.httpEnabled: true`.
 ```
 
 See `assets/examples/` for fuller examples (with HA tuning, `KeycloakRealmImport`, raw-manifest deployment without the operator, network policies).
@@ -334,3 +215,4 @@ See `assets/examples/` for fuller examples (with HA tuning, `KeycloakRealmImport
 - Prefer linking to the source file or release-notes URL the user can verify, over restating from memory. Releases between 26.0 and 26.6 renamed flags and removed others; "I'm pretty sure" is wrong about half the time.
 - When the user is on a pre-26 version, surface the upgrade urgency *briefly* (a one-liner pointing at the upgrade guide). Don't lecture.
 - The user is sophisticated — skip the "Keycloak is an open-source IAM solution from Red Hat" preamble. Get to the answer.
+
