@@ -7,20 +7,20 @@ this file, probes each row, and stamps `Last verified`.
 
 ## Convention
 
-Each row carries `Source`, `URL`, `What it supports`, `Last verified` (YYYY-MM-DD), `Pinned` (optional). Rows
-marked `<!-- ignore-freshen -->` are deliberately not refreshed.
+Each row carries `Source`, `URL`, `What it supports`, `Last verified` (YYYY-MM-DD), `Pinned` (optional). The
+`Freshened:` stamp above is the current contract; a row's own date is older only when a later pass did not need
+to re-read it. Rows marked `<!-- ignore-freshen -->` are deliberately not refreshed.
 
-## Most recent pass: 2026-07-21
+## How the claims were grounded
 
-**Freshened: 2026-09-15 — every row probed, and every row holds.** No dead links, no redirect drift, no changed issue states (#13351, #2807, #12012, #14008, #5449 all still open; discussion #13354 still open). **Seven absence claims were re-tested against the exact snapshot each row names and all seven still hold** — no `-querier.compare-*` flag and no fallback counter in `help-all.txt.tmpl` at mimir-3.1.2; `pkg/storage/ingest/version.go` still absent at mimir-2.16.0; `classic-architecture.yaml` still absent at chart 5.8.0; still no `global.imageRegistry` in the 6.1.0 chart values; zero case-insensitive hits for "downgrade" in the versioning doc; zero for "OnDelete" in kubectl's `objectrestarter.go`; and the classic-architecture page still names no removal version.
-
-**What has moved is the upgrade ceiling, not the evidence.** Mimir is at **3.2.1** (2026-09-10) against this skill's 3.1.2 pin, the chart line released **6.2.0** stable (with 6.3.0 in weekly pre-release) against its 6.1.0 pin, and rollout-operator is at **v0.40.0** (2026-09-11) against v0.38.0. Every pinned row below was read at its own tag and is still correct there — but the skill targets a version that is no longer the top of any of the three lines. Read the 3.1.3→3.2.1 and chart 6.1.0→6.2.0 changelogs before using this as an upgrade plan.
-
-Skill authored 2026-07-21 from a six-agent research pass. **No lab cluster was available** — every claim is
-either upstream-grounded (tagged `[UG]`) or reasoned from chart/source reading (tagged `[RFC]`). Static
-verification performed: `helm template` renders of charts 5.7.0/5.8.0/6.0.6/6.1.0, a key-by-key diff of one
-render against upstream's golden CI fixture, and a Go probe compiled against Mimir's YAML library to settle the
-`null`-semantics question. Nothing was run against a live Mimir.
+- Authored 2026-07-21 from a six-agent research pass: tagged upstream source (`help-all.txt.tmpl`,
+  `config-descriptor.json`, `pkg/ingester`, `pkg/usagestats`, `pkg/storage/ingest`), kubectl's and Helm's
+  source, both CHANGELOGs, the docs, and six issues cited as evidence of absence.
+- Static verification: `helm template` renders of charts 5.7.0 / 5.8.0 / 6.0.6 / 6.1.0; the
+  `classic-architecture.yaml` render diffed against upstream's golden CI fixture (79/79 config keys); a Go probe
+  compiled against Mimir's YAML library to settle the `null`-semantics question.
+- Lab rehearsal 2026-11-24/25 (last row of this file) is the source of every `[LAB]` tag. Claims without it
+  have not been watched on a cluster.
 
 ## Chart artifacts (primary — highest credibility)
 

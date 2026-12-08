@@ -2,8 +2,7 @@
 name: mimir-upgrade
 description: >-
   Plan and run a controlled, COMMUNITY-edition Grafana Mimir upgrade on the `mimir-distributed` Helm chart,
-  air-gap first — the chart↔app co-pinned ladder (5.7→5.8→6.0.6→6.1.0 = app 2.16→2.17→3.0.4→3.1.2), the
-  classic-vs-ingest-storage decision (the chart ships a supported `classic-architecture.yaml`; `kafka.enabled:
+  air-gap first — the chart↔app minor-to-minor ladder and the short path from 5.x, the classic-vs-ingest-storage decision (the chart ships a supported `classic-architecture.yaml`; `kafka.enabled:
   false` alone is NOT the switch and causes an ingestion outage), the community-specific nginx→gateway rename
   that silently moves the proxy's DNS name and breaks every remote_write client, the silent-no-op vs crashloop
   asymmetry between stale chart keys and stale app config, rollout-operator sequencing and the abort levers that
@@ -30,28 +29,16 @@ and the chart validates none of the operator's stale values, so most of the dama
 **Community editions only.** Ignore Grafana Enterprise Metrics (GEM) gating; the whole GEM values surface is
 removed from the chart at 6.0 anyway.
 
-## Evidence tags — do not flatten these
+## Evidence tags — keep them
 
-Every claim in this skill is tagged:
+- **[UG] upstream-grounded** — a doc, changelog, release note or source file says it.
+- **[RFC] reasoned-from-config** — derived from chart templates, values or Go source; not watched on a cluster.
+- **[LAB] lab-observed** — watched on one lab cluster under test load: strong for behaviour, silent on
+  production scale.
 
-- **[UG] upstream-grounded** — a doc, changelog, release note, or source file says it.
-- **[RFC] reasoned-from-config** — derived by reading chart templates, values, or Go source.
-- **[LAB] lab-observed** — watched working or failing on a lab Kubernetes cluster under test load. One
-  cluster: strong for behaviour, silent on production scale.
-
-Both tags mean *researched*. The grounding runs to tagged upstream source (`help-all.txt.tmpl`,
-`config-descriptor.json`, `pkg/ingester`, `pkg/usagestats`, `pkg/storage/ingest`), kubectl's and Helm's own
-source, both CHANGELOGs, the docs, and six issues cited as evidence of absence. Two claims were settled by
-experiment rather than reading: the `classic-architecture.yaml` render was diffed against upstream's golden CI
-fixture (79/79 config keys), and the `null`-semantics question was settled by compiling a probe against Mimir's
-exact YAML library.
-
-Claims without `[LAB]` have not been watched on a cluster. Open behavioural questions: the first Open item in
-`references/improvement-backlog.md`.
-
-Keep the distinction when extending this skill, and never promote an `[RFC]` to `[UG]` without citing the
-source that justifies it. An operator betting a production write path on an inference deserves to know it is
-one.
+Name the tag when a plan rests on a claim, so the operator knows whether a write path is being bet on an
+inference. Tag every claim added to this skill; never promote `[RFC]` to `[UG]` without citing the source.
+Behaviour not yet watched on a cluster: `references/improvement-backlog.md` §Open.
 
 ## Companion to k8s-components-checker — who owns what
 
@@ -123,6 +110,22 @@ bundled minio is in use, and whether the operator has a maintenance window long 
    changelog; grafana/mimir#2807 has been open and unanswered since 2022. Treat every hop as forward-only at the
    **data** layer; `helm rollback` is a workload rollback only.
 
+## Symptom → mechanism → fix
+
+| Symptom | Mechanism | Go to |
+|---|---|---|
+| remote_write logs `no such host` after a 6.x hop; `samples_failed_total` 0, `samples_pending` grows | nginx→gateway rename deleted the client's Service name | fact 4; `per-hop-runbook.md` §3 |
+| Ingestion stopped after setting `kafka.enabled: false` | ingest storage still on, classic push disabled, no broker | fact 3; `architecture-decision.md` §3 |
+| `helm upgrade` or `helm rollback` fails: `failed calling webhook prepare-downscale` | rollout-operator has no ready endpoint (restarting or scaled to 0); `failurePolicy: Fail` | fact 7; `rollout-and-rollback.md` §4 step 1 (wait, rerun), §5 break-glass |
+| `helm upgrade --wait` returned, ingesters still on the old image | Helm's readiness check skips `OnDelete` StatefulSets; zones move only when the operator runs | `rollout-and-rollback.md` §4 steps 4–5, §5 |
+| CrashLoopBackOff right after a hop, config error in the log | a `structuredConfig` key the new app removed | fact 5; `audit-values.sh`; `per-hop-runbook.md` §6 |
+| Ingester stays not-Ready on ingest storage | readiness waits for Kafka lag below `-ingest-storage.kafka.max-consumer-lag-at-startup` | `verification.md` §8 |
+| Pods fail at startup resolving memcached on 6.1+ | memcached DNS failure is fatal at startup from app 3.1 | `per-hop-runbook.md` §5 item 10 |
+| Gateway crash-loops on RKE2 | `global.dnsService` points at `kube-dns` | `air-gap.md` §5 |
+| Ruler OOMKilled after 6.1 | hardcoded 1 GiB memory ballast | `per-hop-runbook.md` §5 item 3, §8 item 4 |
+| `shipper_upload_failures_total` rises, uploads flat | object store rejects block uploads | Step 0 fact 6; `verification.md` §4 |
+| "Can we roll back?" | data layer is forward-only | fact 8; `rollout-and-rollback.md` §6 |
+
 ## Workflow
 
 1. **Run Step 0.** Without those six facts the plan is guesswork.
@@ -137,6 +140,11 @@ bundled minio is in use, and whether the operator has a maintenance window long 
    `references/per-hop-runbook.md`, then `references/verification.md`.
 6. **Identify the abort lever before starting the hop, not during it.**
    `references/rollout-and-rollback.md`.
+7. **Done conditions.** A hop is done when every gate of `rollout-and-rollback.md` §4 steps 1–7 has passed,
+   the three `mimir_continuous_test_*_failed_total` rates stayed at zero across the window, and every alert in
+   the before/after `comm` diff (`verification.md` §6) is routed or retired. The upgrade is done when the
+   release runs the terminal chart `compat/mimir.md` names, the proxy rename and the query-engine choice each
+   landed as their own upgrade, and `audit-values.sh` against the terminal chart leaves no hit unexplained.
 
 ## Pre-flight gates (run before EVERY hop)
 
@@ -154,12 +162,10 @@ bundled minio is in use, and whether the operator has a maintenance window long 
 
 ## House rules
 
-1. **Cite `compat/mimir.md` for compat verdicts; own the procedure here.** Two copies of a support matrix means
-   one is wrong and nobody knows which. The line is not "no numbers appear in this skill" — the ladder
-   (5.7→5.8→6.0.6→6.1.0) and the per-hop image tags are *worked examples of a procedure*, and a runbook without
-   them is unusable. The rule is that **no floor, support window, or legality verdict is decided here.** When a
-   hop's numbers and the registry's disagree, the registry wins and this skill's example is stale — re-derive
-   the ladder per run rather than trusting the headings.
+1. **Cite `compat/mimir.md` for compat verdicts; own the procedure here.** No floor, support window or
+   legality verdict is decided in this skill. Its version numbers illustrate the procedure: the landing ladder in
+   fact 1, and the worked example in `references/per-hop-runbook.md` (5.7.0 → 5.8.0 → 6.0.6 → 6.1.0, then §8 to
+   6.2.x). When they disagree with the registry, the registry wins: re-derive the ladder per run.
 2. **Prefer the chart's shipped `classic-architecture.yaml` over the migration guide's snippet.** [RFC] The doc
    snippet omits `distributor.remote_timeout: null` and silently leaves the Kafka-tuned 5s in place.
 3. **Land on the patch the compat registry names, never on `x.y.0`** when a known-bad `.0` is recorded (6.0.0 /

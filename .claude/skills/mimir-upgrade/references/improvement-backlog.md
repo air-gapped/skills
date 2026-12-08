@@ -2,6 +2,22 @@
 
 Work-not-done log across skill-improver runs. Append-only history; not a wishlist.
 
+## Resolved this pass (2026-12-08)
+
+Improve, 6 iterations, 0 discards — stopped at the 6-iteration cap, not a mapped ceiling. Blind 74 → 80;
+comparator IMPROVED 3/3.
+- Kept: evidence-tag section cut to legend + rule; provenance lives in `sources.md`.
+- Kept: house rule 1 names fact 1's landing ladder and the runbook's worked example separately.
+- Kept: workflow step 7, per-hop and whole-upgrade done conditions.
+- Kept: symptom → mechanism → fix table in SKILL.md.
+- Kept: `sources.md` header — one stamp, grounding summary, stale "no lab cluster" line gone.
+- Kept: description no longer pins the 6.1.0 ladder (supersedes the 2026-09-15 "left alone" note).
+
+## Decided
+
+- No fleet-specific worked example in this skill: skills stay generic, and Step 0's interview is the
+  mechanism that adapts the plan to a fleet. Re-open only if Step 0 gains a question no fleet can answer.
+
 ## Drain check — 2026-09-15 (both upstream blockers re-probed; both still stand)
 
 Neither item below is closed. Recorded so the next pass does not repeat the probe.
@@ -58,16 +74,9 @@ Neither item below is closed. Recorded so the next pass does not repeat the prob
 
 ## Open
 
-### Fleet-facts interview answers are unknown (Dim 4)
+### MQE differencing rig is assembled, not documented (Dim 5) (carried 2026-12-08)
 
-- **What:** Step 0 asks five questions the skill cannot answer for itself. Until a real fleet answers them, the
-  runbook necessarily hedges — most visibly around nginx-vs-gateway (§3 of `per-hop-runbook.md`), where the
-  entire hop-2 risk profile depends on the answer.
-- **Why not closed:** requires cluster access the author did not have.
-- **Next pass:** if the operator supplies answers, consider a worked example section pinned to that fleet's real
-  shape — but keep the generic interview, since the skill outlives one fleet.
-
-### MQE differencing rig is assembled, not documented (Dim 5)
+Blocker: no upstream engine-vs-engine query-tee procedure exists; it shows up on the query-tee docs page.
 
 - **What:** `verification.md` §7 describes a query-tee rig built from documented primitives (query-tee flags +
   an engine-pinned second query path). Upstream describes having done this in staging but **publishes no
@@ -77,7 +86,9 @@ Neither item below is closed. Recorded so the next pass does not repeat the prob
 - **Next pass:** re-probe for an upstream query-tee runbook; if one appears, replace the reconstruction and
   re-tag.
 
-### Kafka sizing has no upstream guidance (Dim 5)
+### Kafka sizing has no upstream guidance (Dim 5) (carried 2026-12-08)
+
+Blocker: grafana/mimir#14008 / #12012 / #13981 still open on 2026-12-08; no capacity-planning doc published.
 
 - **What:** `architecture-decision.md` §6 extrapolates from a single community datapoint (~2 GB/day per 1k
   samples/s at 24 h retention) because upstream publishes none — tracked in grafana/mimir#12012 and #14008, both
