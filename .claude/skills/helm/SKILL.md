@@ -50,6 +50,7 @@ does value X do in chart Y" → that chart's own documentation.
 | Add ServiceMonitor, HPA, persistence, extensions | `references/production-patterns.md` |
 | Manage CRDs properly | `references/chart-structure.md` § CRDs |
 | Multi-chart management (Helmfile) | `references/testing-ci.md` § Helmfile |
+| Automate dependency and image bumps (Renovate vs Dependabot) | `references/testing-ci.md` § Renovate for Helm |
 | Carry a values file onto a new chart version | `references/values-porting.md` |
 | A values key was accepted but never applied | `references/values-porting.md` § `helm lint` Does Not Catch a Misspelled Key |
 
@@ -221,12 +222,6 @@ signs with cosign, you need both:
 
 Without the cosign login, signing fails with auth errors even though the push
 succeeded. See the OCI Push workflow in `references/testing-ci.md`.
-
-### 14. Prefer Renovate Over Dependabot for Helm
-
-Dependabot (Helm support since April 2025) updates Chart.yaml dependencies,
-Chart.lock, and image tags in values files. Renovate also auto-bumps the chart's
-own version, supports regex managers, and is self-hostable for air-gapped setups.
 
 ## Chart Scaffold
 
