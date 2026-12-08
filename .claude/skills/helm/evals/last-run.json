@@ -1,8 +1,8 @@
 {
   "date": "2026-12-08",
-  "content_hash": "50449d34d98c558c",
+  "content_hash": "9dfe8eed08765067",
   "cases": [
-    "06-stay-on-helm3-or-move-to-helm4"
+    "05-release-please-ignores-chart-extra-files"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,10 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-stay-on-helm3-or-move-to-helm4": "haiku"
+    "05-release-please-ignores-chart-extra-files": "haiku"
   },
   "with_skill": 1.0,
-  "without_skill": 0.6667,
+  "without_skill": 0.5833,
   "without_from": "this run",
   "baselines": {
     "00-lb-service-template-with-passthrough": {
@@ -29,6 +29,15 @@
     "06-stay-on-helm3-or-move-to-helm4": {
       "score": 0.6667,
       "id": "c7f9a3c6bb0b",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "05-release-please-ignores-chart-extra-files": {
+      "score": 0.5833,
+      "id": "0ef67e9d8c38",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"

@@ -187,24 +187,17 @@ merge both. See `references/chart-structure.md` § Common Labels and Annotations
 
 ### 12. release-please: Three Traps That Break Chart Publishing
 
-**Trap 1: `release-type` as action input ignores config file.** If you set
-`release-type: go` (or any value) in the workflow YAML, the action calls
-`Manifest.fromConfig()` which builds config entirely from inputs and
-**completely skips** `release-please-config.json`. All advanced config
-(`extra-files`, `changelog-sections`, `draft`, etc.) is silently ignored.
-Always put `release-type` in the config file, never in the action input.
+1. **`release-type` as an action input** makes the action ignore
+   `release-please-config.json` entirely — `extra-files`, `changelog-sections`,
+   `draft`. An unbumped `Chart.yaml` and a misfiled changelog can share this one
+   cause. Put `release-type` in the config file only.
+2. **The string form of `extra-files`** strips YAML comments, including
+   `x-release-please-version`, so the chart version never bumps. Use
+   `{"type": "generic", "path": "charts/mychart/Chart.yaml"}`.
+3. **No `changelog-sections`** puts `ci:` and `chore:` commits under "Breaking
+   Changes". Configure the sections, `hidden: true` for non-user-facing types.
 
-**Trap 2: String form of `extra-files` strips YAML comments.** The shorthand
-`"charts/mychart/Chart.yaml"` runs GenericYaml first, which strips all
-comments including `x-release-please-version` annotations. Use the object
-form: `{"type": "generic", "path": "charts/mychart/Chart.yaml"}`.
-
-**Trap 3: Missing `changelog-sections` dumps `ci:` into "Breaking Changes".**
-Without explicit section config, unrecognized commit types land in a
-catch-all "Breaking Changes" section. Always configure `changelog-sections`
-with `hidden: true` for non-user-facing types.
-
-See `references/testing-ci.md` § Release-Please Integration for full config.
+Full config: `references/testing-ci.md` § Release-Please Integration.
 
 ### 13. Cosign Requires Separate Registry Auth from Helm
 
