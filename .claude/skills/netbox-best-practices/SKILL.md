@@ -40,6 +40,17 @@ Evidence labels: `[source]` = chart or NetBox source code (file cited);
 `housekeeping` CronJob off, POST-based SSO check, hierarchy-path check. Before
 moving or restoring a 4.7 database, read §4.7 "Moving or restoring".
 
+## Jumping 4.2 → 4.7: state these in the plan
+
+| Gate | Fact |
+|---|---|
+| Order | Upgrade one minor at a time (4.2 → 4.3 → … → 4.7), never straight to the newest chart/image. |
+| 4.5: Python | NetBox 4.5+ needs Python 3.12, 3.13 or 3.14; 3.10/3.11 are dropped. Rebuild a bare-metal venv or image on a newer Python. |
+| 4.5: GraphQL | Filters on IDs or enums need an explicit lookup: `id: 123` becomes `id: {exact: 123}`. Arrived in **4.5**, not 4.3. |
+| 4.5: REST | `/api/dcim/cable-terminations/` is read-only (set terminations via `/api/dcim/cables/`); token plaintext retrieval is gone (`ALLOW_TOKEN_RETRIEVAL` defaulted to False in 4.3, removed in 4.5). |
+| 4.7: PostgreSQL | 15+ required; the upgrade script aborts on 14. |
+| 4.7: custom fields | Selection values read back as `{"value","label"}`; writes still take the raw value. |
+
 ## The five rules that prevent the worst failures
 
 1. **Never commit rendered helm templates.** With `superuser.password`,

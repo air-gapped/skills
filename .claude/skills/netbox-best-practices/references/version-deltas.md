@@ -55,6 +55,11 @@ Anti-facts.
 - `User.is_staff` removed (netbox-community/netbox#16137), and with it `REMOTE_AUTH_STAFF_GROUPS` /
   `REMOTE_AUTH_STAFF_USERS`: `is_superuser` is the only role flag. Drop
   `is_staff` from user-seeding code and SSO pipelines (`sso-hardening.md`).
+- **Python 3.12, 3.13 or 3.14 required** (3.10 and 3.11 dropped; 3.13/3.14 newly supported).
+- **GraphQL filters on object IDs and enums need an explicit lookup**: `id: 123` → `id: {exact: 123}`
+  (netbox-community/netbox#19338; 4.5, not 4.3).
+- Token plaintext retrieval removed: `ALLOW_TOKEN_RETRIEVAL` defaulted to False in 4.3
+  (netbox-community/netbox#18751) and the setting is gone in 4.5 (netbox-community/netbox#20492).
 - `/api/dcim/cable-terminations/` became **read-only** — set terminations on
   cables directly via `/api/dcim/cables/`
   (`a_terminations`/`b_terminations` lists of `{object_type, object_id}`).
