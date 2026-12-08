@@ -31,7 +31,15 @@ Ray on LWS is the alternative, for when `--distributed-executor-backend ray` is 
   one fails at pod start, not at apply. Match upstream's `docs/deployment/frameworks/lws.md`.
 - **Docker-based Ray cluster helper**: `examples/ray_serving/run_cluster.sh` (vLLM repo) (reference for what `--network host --shm-size 10.24g --gpus all` should look like)
 
-LWS status: **v1.0.0** (2026-10-16) — GA; used by llm-d, vllm-production-stack, AIBrix. Upgrading to v1.0.0: a DisaggregatedSet created on v0.9.x must complete one template rollout on v0.10.x/v0.11.x first (v1.0.0 drops slice-less LWS support), and DisaggregatedSet roles without a `rollingUpdateConfiguration` now default to `maxSurge: 0, maxUnavailable: 1`. For crash-looping multi-node groups set `leaderWorkerTemplate.maxGroupRestarts` and `restartBackoff` (v1.0.0) so a bad model config stops recreating the group.
+LWS status: **v1.1.0** (2026-12-04) — GA line since v1.0.0 (2026-10-16); used by llm-d, vllm-production-stack, AIBrix. Upgrading to v1.0.0: a DisaggregatedSet created on v0.9.x must complete one template rollout on v0.10.x/v0.11.x first (v1.0.0 drops slice-less LWS support), and DisaggregatedSet roles without a `rollingUpdateConfiguration` now default to `maxSurge: 0, maxUnavailable: 1`. For crash-looping multi-node groups set `leaderWorkerTemplate.maxGroupRestarts` and `restartBackoff` (v1.0.0) so a bad model config stops recreating the group.
+
+Upgrading to v1.1.0 (Helm/Kustomize):
+
+- Metadata protection is on by default: the installer must be allowed to create `ValidatingAdmissionPolicy` and `ValidatingAdmissionPolicyBinding`; with `kube-controller-manager --use-service-account-credentials=false` LWS pod creation is denied, so set it to `true`; give custom schedulers their identities. Opt out with `metadataProtection.enabled=false` (Helm) or omit the `metadata-protection` Kustomize component.
+- The chart always installs the DisaggregatedSet validating webhook and ClusterRoles; `enableDisaggregatedSet` is removed and a `false` value is ignored. Existing DisaggregatedSets are not revalidated, but their next update must pass validation.
+- Exclusive topology: `spec.placementPolicy` replaces the `leaderworkerset.sigs.k8s.io/exclusive-topology` and `subgroup-exclusive-topology` annotations (deprecated, still honoured); changing it rolls under `maxSurge`/`maxUnavailable`.
+- Ordinal rollouts use the full `maxUnavailable` budget where the `MaxUnavailableStatefulSet` gate is off (Kubernetes 1.34, 1.35.4+, 1.36): `maxUnavailable` > 1 now replaces that many groups at once; set it to 1 to keep the old pace.
+- `LeaderExcluded` groups with `subGroupSize: 1` number workers from 0 in the `subgroup-index` label; recreate such groups after upgrading, once every webhook replica runs the new version.
 
 ## Ray symmetric-run (November 2025 change)
 
