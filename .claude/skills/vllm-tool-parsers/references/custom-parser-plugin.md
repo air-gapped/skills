@@ -8,7 +8,7 @@ Goal: ship as a plugin, not an upstream PR — unless the format is broadly usef
 2. `vllm/tool_parsers/utils.py` — helpers (`partial_json_loads`, `find_common_prefix`, `make_valid_python`, `compute_tool_delta`, `handle_single_tool`, `partial_tag_overlap`).
 3. One existing parser closest to the target format:
    - JSON-in-tags → `vllm/tool_parsers/hermes_tool_parser.py`
-   - JSON array in one sentinel → `vllm/tool_parsers/jamba_tool_parser.py`
+   - JSON array in one sentinel → `vllm/tool_parsers/apertus_tool_parser.py`
    - Pythonic `[fn(a=1)]` → `vllm/tool_parsers/pythonic_tool_parser.py`
    - XML grammar → `vllm/tool_parsers/dots_tool_parser.py` (standalone `<invoke>`/`<parameter>` streaming; `step3p5_tool_parser.py` is an engine stub at v0.32.0+)
    - Harmony/channel-based → `vllm/tool_parsers/gptoss_tool_parser.py`

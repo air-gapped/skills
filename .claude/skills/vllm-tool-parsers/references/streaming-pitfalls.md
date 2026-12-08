@@ -27,13 +27,13 @@ At stream end the parser layer takes `prev_tool_call_arr[-1]["arguments"]`, stri
    grep -l "skip_special_tokens" vllm/tool_parsers/
    ```
 
-3. **Sentinel-in-vocab check.** Jamba hard-fails at `vllm serve` if sentinels aren't in tokenizer vocab. Intentional — silences downstream bugs.
+3. **Sentinel-in-vocab check.** v0.32.0+: `vllm serve` fails at startup with `--tool-call-parser X cannot be used with the tokenizer of '<model>'` when the tokenizer lacks the parser's sentinels. Before v0.32.0 the server came up and every chat request returned 500.
 
 4. **Empty-args stalls.** DeepSeek V3/V3.1 need `"}` literally in `delta_text` to close. Different parsers handle `{}` differently. Read the specific parser's close-path.
 
 5. **Parallel calls support varies.** Only some parsers handle multiple tool calls in streaming. Grep the parser file for `current_tool_id > 0` to see rejection behavior.
 
-6. **Pythonic re-parse is O(n²).** `pythonic`/`llama4_pythonic`/`olmo3` re-`ast.parse` the whole buffer per delta. Long arg strings spike TTFT. Before v0.33.0 the engine parsers for `glm45`/`glm47`, `gemma4`, `qwen3_coder`/`qwen3_xml` and `minimax_m2` also re-converted the whole argument per chunk — seconds of parser CPU for one 10 KB+ argument (a file-write tool). Fix: upgrade to v0.33.0, where argument values stream incrementally.
+6. **Pythonic re-parse is O(n²).** `pythonic`/`llama4_pythonic`/`olmo3` re-`ast.parse` the whole buffer per delta. Long arg strings spike TTFT. Before v0.33.0 the engine parsers for `glm45`/`glm47`, `gemma4`, `qwen3_coder`/`qwen3_xml` and `minimax_m2` also re-converted the whole argument per chunk — seconds of parser CPU for one 10 KB+ argument (a file-write tool). Fix: upgrade to v0.33.0, where argument values stream incrementally. v0.35.0 also makes the GLM-4.7 argument scan and the engine's incremental lexer linear-time, and `kimi_k3` streams string arguments instead of emitting each call whole.
 
 7. **Apostrophe bug in `compute_tool_delta`.** Naive `'`→`"` substitution. Strings containing `'` (e.g. `"it's"`) corrupt. Check `vllm/tool_parsers/utils.py` before relying on this helper.
 
