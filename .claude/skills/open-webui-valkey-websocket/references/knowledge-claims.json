@@ -18,7 +18,7 @@
     {
       "id": 2,
       "question": "What does each Socket.IO frame carry during Open WebUI response streaming, before and from v0.11.1?",
-      "skill_answer": "Before v0.11.1 the full accumulated assistant message; from v0.11.1 only the new text (delta events), except a continued reply, which still sends the full message per flush"
+      "skill_answer": "Before v0.11.1 the full accumulated assistant message; from v0.11.1 only the new text (delta events). A continued reply sent the full message per flush through v0.13.0 (deltas after one snapshot from v0.13.1), and other tabs received full copies from v0.12.0 through v0.13.5 (fixed in v0.14.0)"
     },
     {
       "id": 3,

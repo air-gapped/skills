@@ -1,6 +1,6 @@
 # Known issues, fixes shipped, and what to watch
 
-Issue states re-probed 2026-11-04 against v0.13.0: #23733 closed won't-fix but its amplification is fixed from v0.11.1; #15162 fixed in v0.11.4; #19840 fixed from v0.11.2; #23650 closed unmerged; #27622 and #27651 fixed in v0.11.1. Cross-reference for the triage table in `SKILL.md` and the timeline in `references/icons-thumbnails.md`.
+Issue states re-probed 2026-12-07 against v0.14.0: #23733 closed won't-fix but its amplification is fixed from v0.11.1; #15162 fixed in v0.11.4; #19840 fixed from v0.11.2; #23650 closed unmerged; #27622 and #27651 fixed in v0.11.1. Cross-reference for the triage table in `SKILL.md` and the timeline in `references/icons-thumbnails.md`.
 
 ## Open issues that affect multi-pod
 
@@ -42,6 +42,17 @@ Opened 2026-04. 39 comments. Includes a `KeyError` in socketio's `enter_room` (b
 Opened 2026-04-12, closed without merge 2026-09-22. A user whose access to a channel or note is revoked keeps receiving its live updates until they disconnect. No merged fix is recorded.
 
 ## Fixed issues — what shipped, when
+
+### #35445 / #35446 / #35447 — full-reply copies to other tabs and Valkey (v0.14.0)
+
+From v0.12.0 through v0.13.5 the tab that sent a message received only new text, but every other tab on that chat (a second tab, a reload, a shared-chat viewer) received the whole accumulated reply about every 150 ms, and with `WEBSOCKET_MANAGER=redis` those copies were also published for every saved chat. Measured in the issue: one extra tab took one long chat from 7% to 38% of a core. #35446 covered the Valkey resume snapshot being rewritten in full at each tool step (210 MB for a 2 MB reply); #35447 the whole-message resend and re-save for channel replies (about 7 per second to every online member). Fixed in v0.14.0 (commits `209ffacbf`, `364cddba2`); not in v0.13.5. No env var bounds it: upgrade.
+
+### #35628 — silent Sentinel master freezes the whole process (v0.14.0)
+
+`RedisLock` and `RedisDict` used the synchronous Redis client on the event loop, so a Sentinel master that stopped answering without a TCP reset (lost host, partition, frozen process) blocked every request, `/health` included, and every websocket event for 5–10 s. Fixed in v0.14.0 (PR #35659, commit `c8d07ed15`).
+### #34752 — per-deployment Socket.IO channel (declined)
+
+A `WEBSOCKET_REDIS_CHANNEL` setting to isolate deployments sharing one Valkey was closed without implementation. Room channels already keep chat, user and note traffic apart; only small control traffic stays on the shared `socketio` channel. The project does not recommend sharing one Valkey between deployments.
 
 ### #29976 / #29977 — Redis blips no longer take down auth or session cleanup (v0.11.4)
 
@@ -149,7 +160,7 @@ Plus the Nov–Dec 2025 work:
 |---|---|
 | Custom model icons crash multi-pod | Fixed in 0.6.37–0.9.4. Spot-check non-model endpoints. |
 | Inflated active user count | Fixed in 0.6.41. |
-| `/api/tasks/stop` doesn't reach all pods | Fixed for Sentinel; broken on RedisCluster (#19840). Use Sentinel. |
+| `/api/tasks/stop` doesn't reach all pods | Fixed for Sentinel; fixed on RedisCluster from v0.11.2 (#19840). Sentinel stays the topology. |
 | RedisDict.set race ("Model not found") | Fixed in 0.8.x dev / 0.9.0. |
 | Memory leak in SESSION_POOL etc. | Fixed in 0.9.x. |
 | WS heartbeat blocking event loop | Fixed in 0.8.x. |
@@ -157,7 +168,7 @@ Plus the Nov–Dec 2025 work:
 | Sentinel auth password | Fixed Nov 2025. |
 | Sentinel coroutine-not-awaited (0.9.1) | Fixed in 0.9.4 (#23987 closed 2026-05-08). Upgrade required for Sentinel users on 0.9.1–0.9.3. |
 | Direct-connection chat with `workers > 1` | Fixed in v0.11.4 (#15162). |
-| Socket.IO frame amplification (#23733) | GitHub issue closed won't-fix 2026-08-11, but the amplification itself is **fixed in v0.11.1** (streaming rebuild emits deltas, not full messages). Still applies on <v0.11.1. Keep `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=10` regardless. |
+| Socket.IO frame amplification (#23733) | GitHub issue closed won't-fix 2026-08-11, but the amplification itself is **fixed in v0.11.1** (streaming rebuild emits deltas, not full messages). Still applies on <v0.11.1. Keep `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=10` regardless. Other-tab and shared-viewer copies on v0.12.0–v0.13.5 are fixed only in v0.14.0 (#35445). |
 | Helm chart bundled Redis is no-PVC | Disable, use external Valkey. |
 | Helm chart no HPA/PDB/probes | Add yourself. |
 | Helm gateway-API WS appProtocol | Fixed: `service.appProtocol: kubernetes.io/ws` (chart ≥14.11.0, #383). |

@@ -62,7 +62,7 @@ Spot-check on staging by hitting each as an admin user with a populated dataset 
 
 ## How icons are served now
 
-For DB models (the new path, 0.6.37+):
+For DB models (the path since 0.6.37; file-backed icons from v0.13.5):
 
 ```
 GET /api/v1/models/model/profile/image?id=<model_id>
@@ -75,7 +75,9 @@ GET /api/v1/users/{user_id}/profile/image
 - If `profile_image_url` starts with:
   - `http` → `302 Location: <url>` if `ENABLE_PROFILE_IMAGE_URL_FORWARDING=True`, else fall through to favicon.
   - `data:image` → `StreamingResponse` of the decoded base64 with `Content-Disposition: inline` and `ETag: "{updated_at}"`.
+  - `/api/v1/files/<id>/content` (v0.13.5+) → the stored file, served with `Cache-Control: no-cache` and `X-Content-Type-Options: nosniff` after a MIME-type allowlist check.
   - other (`/static/...`) → `_safe_static_redirect_path(...)` validation then `RedirectResponse(/static/..., 302)`.
+- With no icon of its own (or the stored default logo), a model falls back to the default image of the connection it is served from, then to the favicon (in place by v0.14.0).
 - Default fallback: `RedirectResponse('/static/favicon.png', 302)` — browsers cache one asset for all default-icon models.
 
 ETag handling means the browser revalidates per-model only when the icon changes (driven by `meta.updated_at`). Bandwidth savings vs. the old "every page load = full base64 in JSON" path are 99%+.
@@ -105,7 +107,7 @@ For Microsoft Entra/Azure AD specifically: the default `picture` claim returns t
 
 Yes — they work fine in 0.6.42+. The new endpoint serves them on demand with browser ETag caching, and the frontend has been audited to not pull `profile_image_url` into list payloads.
 
-But: **they still live as base64 strings in DB rows.** With hundreds of custom-icon models, those rows are large. There's no S3/blob backing for model icons in Open WebUI — this would be a feature request. For now, prefer:
+**From v0.13.5, a newly saved model icon is stored as a file, not inline.** The model editor uploads it through the files API and stores `/api/v1/files/<id>/content` in `meta.profile_image_url`; saving an existing model whose icon is still a `data:` URL converts it the same way. Model export still bundles the image as base64 for the next installation. Icons saved before then stay inline in the DB row until the model is re-saved, so a catalog migrated from an older release keeps large rows. From v0.13.4 the shared Valkey model hash no longer carries profile images at all (#34595). For models still on inline icons, prefer:
 
 - Default icons for the bulk of the model catalog.
 - Use custom icons only for "featured" models that benefit from visual distinction.

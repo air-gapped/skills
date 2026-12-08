@@ -1,6 +1,6 @@
 # Configuration reference — multi-pod env vars and Valkey config
 
-Defaults and source locations are based on `backend/open_webui/env.py` and `backend/open_webui/config.py`; anchors are symbols, last resolved at v0.13.0. Versions noted are when each variable was added or its semantics last changed.
+Defaults and source locations are based on `backend/open_webui/env.py` and `backend/open_webui/config.py`; anchors are symbols, last resolved at v0.14.0. Versions noted are when each variable was added or its semantics last changed.
 
 ## Streaming (#23733 mitigation)
 
@@ -8,7 +8,7 @@ Defaults and source locations are based on `backend/open_webui/env.py` and `back
 |---|---|---|
 | `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE` | `1` | **The most important multi-pod knob.** Deltas to buffer per Socket.IO emit. Each emit carries only the buffered delta from v0.11.1 on (see `issue-23733.md`) — pre-v0.11.1 each emit carried the full accumulated message. Set to `10` for production multi-pod, `20` for reasoning-heavy traffic. |
 | `ENABLE_WEBSOCKET_SUPPORT` | `True` | When `False`, Socket.IO falls back to polling only — `transports=['polling']`, no upgrades. Polling fallback requires sticky sessions even with `WEBSOCKET_MANAGER=redis`. |
-| `REDIS_RESPONSE_STREAM_TTL` | `3600` (seconds) | Added v0.11.1. TTL on the Redis-held resume snapshot of a reply still in progress — the key's `EX` from v0.12.3 (`{prefix}:tasks:response_streams:<task_id>`), a per-field `HEXPIRE` on the shared hash before that. Reopening a chat mid-stream after a refresh resumes from this snapshot instead of showing blank; without Redis the snapshot lives in worker memory only, so a killed worker loses it regardless of this var. |
+| `REDIS_RESPONSE_STREAM_TTL` | `3600` (seconds) | Added v0.11.1. TTL on the Redis-held resume snapshot of a reply still in progress — the key's `EX` from v0.12.3 (`{prefix}:tasks:response_streams:<run_id>`, `runs.py` from v0.14.0, `tasks.py` before), a per-field `HEXPIRE` on the shared hash before that. Reopening a chat mid-stream after a refresh resumes from this snapshot instead of showing blank; without Redis the snapshot lives in worker memory only, so a killed worker loses it regardless of this var. |
 | `ENABLE_CHAT_RESPONSE_STREAM_INPLACE_APPEND` | `False` | Added v0.11.4. Assembles streamed replies with CPython's in-place string append instead of the default path. Off while rolled out gradually — verify on staging before enabling. |
 
 ## Core Valkey/Redis (`env.py`)
@@ -16,8 +16,9 @@ Defaults and source locations are based on `backend/open_webui/env.py` and `back
 | Var | Default | Notes |
 |---|---|---|
 | `REDIS_URL` | `''` (off) | E.g. `redis://:<password>@valkey-master:6379/0`. Empty disables Valkey/Redis entirely. **With `REDIS_SENTINEL_HOSTS` set, the host part is the Sentinel master name** (default `mymaster` when empty), and the URL's credentials authenticate to the master and, from v0.12.1, to the Sentinels. Before v0.12.1 the master name was lowercased and Sentinel auth was not sent — both fail with `No master found`. |
-| `REDIS_KEY_PREFIX` | `open-webui` | Prefix all keys. Use the **same** prefix across replicas of one deployment, **different** prefixes when multiple deployments share one Valkey instance. Operators get this backwards. |
-| `REDIS_CLUSTER` | `False` | Use `redis.cluster.RedisCluster.from_url(...)`. **Avoid** — `RedisCluster.publish()` doesn't exist (#19840), breaks `tasks/stop` and other pub/sub paths. |
+| `REDIS_KEY_PREFIX` | `open-webui` | Prefix all keys. Use the **same** prefix across replicas of one deployment. It does **not** isolate Socket.IO pub/sub: every deployment on one Valkey shares the `socketio` channel, and a per-deployment channel was declined (#34752); the project does not recommend sharing one Valkey between deployments, so run one Valkey (or Sentinel set) per deployment. |
+| `REDIS_CLUSTER` | `False` | Use `redis.cluster.RedisCluster.from_url(...)`. **Avoid** — Sentinel is the topology here. `RedisCluster.publish()` did not exist before v0.11.2 (#19840), which broke `tasks/stop` and other pub/sub paths. |
+| `REDIS_CLUSTER_DYNAMIC_STARTUP_NODES` | `False` | Added v0.14.0. Re-reads Cluster topology from `REDIS_URL` instead of node IPs that managed clusters replace during maintenance. Only with `REDIS_CLUSTER=True`. |
 | `REDIS_SENTINEL_HOSTS` | `''` | Comma-separated hostnames of Sentinels. |
 | `REDIS_SENTINEL_PORT` | `26379` | |
 | `REDIS_SENTINEL_MAX_RETRY_COUNT` | `2` | Retries on `ConnectionError` / `ReadOnlyError` during failover. |
@@ -71,6 +72,7 @@ Maintainers consistently maintain pgvector and ChromaDB; others are community-su
 
 | Var | Default | Notes |
 |---|---|---|
+| `THREAD_POOL_SIZE` | unset (AnyIO limit `40`) | **Set `500`** on a multi-user instance. Sizes both the AnyIO limiter and the event loop's default executor. Above 40 concurrent blocking operations, further requests queue and the app looks hung while CPU and memory stay idle. A large pool keeps memory in the process; `MALLOC_RELEASE_THRESHOLD` (default 1 MiB, Linux/glibc) returns it. |
 | `UVICORN_WORKERS` | `1` | **Keep at 1.** Scaling via replicas is the supported path. Multiple workers per pod re-creates the cross-worker routing class of bug (#15162) within a single pod — same root cause as the multi-pod version, no in-memory state shared. |
 
 ## Memory-leak guard (RAG pipeline)
@@ -137,9 +139,9 @@ maxclients 10000
 # Drop idle connections after 30 min — half-dead client cleanup
 timeout 1800
 
-# Cap RAM. Size based on observed working set; <500 MB is typical for OWUI.
-maxmemory 1gb
-maxmemory-policy allkeys-lru
+# Never evict: the session and usage pools and token-revocation keys live here.
+# Leave maxmemory unset (working set is small); if you cap it, alert on usage.
+maxmemory-policy noeviction
 
 # AOF for durability on the small amount of state OWUI cares about
 appendonly yes
@@ -162,7 +164,9 @@ Do not confuse `maxclients` with **`maxmemory-clients`** (Redis 7.0+), which cap
 
 `timeout 1800` only works if `REDIS_HEALTH_CHECK_INTERVAL` is set on the client side to less than that — otherwise long-idle pooled connections get killed by Valkey and the app sees them only when it tries to use them. The pair must be set together.
 
-`allkeys-lru` is safe for OWUI because everything it stores has an upstream of truth (Postgres or in-memory regenerable state). Connection-pool exhaustion is a worse failure mode than a cold cache.
+Do not use `allkeys-lru`, `allkeys-lfu` or `allkeys-random`: Open WebUI treats Valkey as a stateful store, and eviction can drop a token-revocation key (a signed-out token works again) or the session and usage pools. If a memory cap with eviction is unavoidable, use `volatile-ttl` or `volatile-lru`, which evict only keys that carry a TTL, and prefer more RAM.
+
+If streams stall or logs show `Cannot publish to redis... retrying`, check `INFO stats` for `client_output_buffer_limit_disconnections` rising and `SLOWLOG GET` for large `PUBLISH socketio` payloads. Raise the pub/sub output-buffer limit in `valkey.conf`, for example `client-output-buffer-limit pubsub 1073741824 268435456 180` (hard 1 GiB, soft 256 MiB for 180 s). Each slow subscriber then buffers that much memory before disconnect.
 
 ## What's actually in Valkey at runtime
 
@@ -170,12 +174,12 @@ When `WEBSOCKET_MANAGER=redis`, the keys present (with prefix `open-webui:`):
 
 | Key pattern | What it is | Sizing |
 |---|---|---|
-| `open-webui:models` | Distributed `MODELS` dict (model registry) | ~1 KB per model. Since v0.11.4 each worker caches this hash and only refetches when its signature key changes (`CachedRedisDict`, PR #28176); the signature no longer flaps on Ollama's `expires_at` countdown (commit `649c012e`), so a stable model list means near-zero repeat traffic. |
-| `open-webui:session_pool` (one hash, one field per Socket.IO `sid`) | Authenticated user data per session, **excluding** profile images; from v0.12.5 also the session's open `note_ids` and cursor `note_locations` (≤1 KB each) | ~1 KB per active session. Reaped at 120s without heartbeat. Since v0.11.1 the "still signed in" write happens at most once a minute per person (PR #28177), not on every request — an open idle tab used to cost two write transactions a minute on its own. |
+| `open-webui:models` | Distributed `MODELS` dict (model registry) | ~1 KB per model; from v0.13.4 it no longer carries model profile images. Since v0.11.4 each worker caches this hash and only refetches when its signature key changes (`CachedRedisDict`, PR #28176); the signature no longer flaps on Ollama's `expires_at` countdown (commit `649c012e`), so a stable model list means near-zero repeat traffic. |
+| `open-webui:session_pool` (one hash, one field per Socket.IO `sid`) | Authenticated user data per session, **excluding** profile images; from v0.12.5 also the session's open `note_ids` and cursor `note_locations` (≤1 KB each) | ~1 KB per active session. Reaped after `max(4 × WEBSOCKET_HEARTBEAT_INTERVAL, 120)` seconds without a heartbeat (120 s when the interval is unset). Since v0.11.1 the "still signed in" write happens at most once a minute per person (PR #28177), not on every request — an open idle tab used to cost two write transactions a minute on its own. |
 | `open-webui:usage_pool` | Per-model active session counts | Reaped at 3s. Cheap. |
 | Socket.IO pub/sub channels `socketio` and, with room channels (v0.12.0+ default), `socketio#/#<room>` | Cross-pod event fan-out | Each emit carries only a delta from v0.11.1 on — see §Streaming and `issue-23733.md`. |
-| `open-webui:tasks:*` | Task tracking. `:commands` is a pubsub channel. | Small. RedisCluster `publish()` broken (#19840) — use Sentinel. Since v0.11.4, `REDIS_TASK_TTL` (default 300s) expires an entry if its owning worker stops renewing it. |
-| `open-webui:tasks:response_streams:<task_id>` | Resume snapshot of a reply still streaming | From v0.12.3 one string key per reply, `SET … EX` then grown by a Lua `EVAL` that `APPEND`s new text (a restricted ACL user needs `+eval +append`); v0.11.1–v0.12.2 used one shared `open-webui:tasks:response_streams` hash with per-field `HEXPIRE`. TTL from `REDIS_RESPONSE_STREAM_TTL` (default 3600s). Lets a reopened chat resume an in-flight reply instead of showing blank. |
+| `open-webui:tasks:*` | Background-run tracking (`:commands` is a pubsub channel, `:item` maps items to runs). The `:tasks` key names are unchanged by the v0.14.0 move from `tasks.py` to `runs.py`. | Small. RedisCluster `publish()` worked only from v0.11.2 (#19840); Sentinel stays the topology. Since v0.11.4, `REDIS_TASK_TTL` (default 300s) expires an entry if its owning worker stops renewing it. |
+| `open-webui:tasks:response_streams:<task_id>` | Resume snapshot of a reply still streaming | From v0.12.3 one string key per reply, `SET … EX` then grown by a Lua `EVAL` that `APPEND`s new text (a restricted ACL user needs `+eval +append`); from v0.14.0 the appended unit is an event line, and a full snapshot is rewritten only when the key outgrows twice the last snapshot or an item cannot be appended; v0.11.1–v0.12.2 used one shared `open-webui:tasks:response_streams` hash with per-field `HEXPIRE`. TTL from `REDIS_RESPONSE_STREAM_TTL` (default 3600s). Lets a reopened chat resume an in-flight reply instead of showing blank. |
 | `open-webui:ydoc:documents:<id>:updates` | Yjs CRDT state for collaborative notes | Only when notes are open. Compaction at 500 entries. A document may grow to 16 MiB from v0.13.0 (`YdocManager.MAX_DOCUMENT_SIZE`, was 2 MiB) — budget for large notes. |
 | `open-webui:chat:<id>:presence:lock`, `open-webui:note:<id>:presence:lock` (note: v0.12.5+) | Short locks for publishing who has a chat or note open | Tiny, transient. |
 | `open-webui:chat:<id>:session` (v0.13.0+) | Owner session of a temporary chat, so its events reach that tab only | JSON, 24 h TTL, `SET NX EX` + `EVAL` compare-and-set. Without Redis this is a per-worker dict, so a temporary chat's resume works only on the worker that started it. |
@@ -236,6 +240,20 @@ Both hold on every current release. Check a values file carried from an older re
   another worker; they now travel through the Redis manager like other chat
   events (commit `0180efec`). Pre-v0.11.4 with direct connections enabled:
   expect stalled replies on multi-pod.
+
+## Behaviour changes in v0.13.1 to v0.14.0
+
+- **v0.13.1:** a continued reply sends deltas after one snapshot instead of the full message on every flush. A Redis Cluster chat no longer fails while the personal terminal relay starts.
+- **v0.13.4:** the shared model hash no longer holds model profile images (#34595); live updates for notes, comments, inbox and access changes arrive as typed messages on the `events` socket channel (custom clients listening for `events:note` or `note:presence` must move).
+- **v0.14.0:**
+  - Other tabs and shared-chat viewers receive the same small updates as the sending tab, and saved chats no longer publish full copies to Valkey (#35445).
+  - The Valkey resume snapshot grows by appended events instead of full rewrites (#35446), and channel replies stream changed text only (#35447).
+  - A silent Sentinel master no longer freezes every request for 5–10 s (#35628, #35659).
+  - Sidebar and search skip Valkey status checks for chats with finished replies (#35868).
+  - A worker reuses the cached model list for one second between Valkey checks (#35884).
+  - Several pods starting together no longer crash on a duplicate-key insert of a new default setting (#35740).
+  - Deleting an OpenAI or Ollama connection reaches every worker through Valkey (#35114).
+  - `REDIS_CLUSTER_DYNAMIC_STARTUP_NODES` is new.
 
 ## See also
 
