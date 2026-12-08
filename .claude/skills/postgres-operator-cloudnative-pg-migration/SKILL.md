@@ -41,20 +41,14 @@ v2.0.0 and v2.0.1 are both defective), CNPG 1.30.1 (PG 14–18; 1.29 EOL
 v0.15.1. Check each against its upstream release list before pinning;
 where each claim comes from: `references/sources.md`.
 
-## Why this migration exists
+## Stay or migrate
 
-Zalando's operator runs on one sustained maintainer in confirmed low gear
-(#2921) but is not dead — the v2 line shipped PG18, dropped PG13, and
-flipped both `kubernetes_use_configmaps` and scram-sha-256 on by default.
-CNPG runs ~7× the human commit volume across three maintained lines and
-has a documented migration wave. **This is strategic, not an emergency**:
-v2 extends the safe-to-stay horizon well past the old ~2027 estimate, and
-CNPG brings its own churn costs. Migrate deliberately, cluster by cluster.
-Full evidence, the skeptic's case, and alternatives: `references/decision.md`.
-
-For staying and operating Zalando instead — the v1.x→v2.x upgrade, the
-Patroni DCS/Endpoints switch, rolling-update triggers, day-2 operations —
-use the sibling skill `postgres-operator-best-practices`.
+Treat the move as strategic, not an emergency: Zalando v2 is maintained
+(PG 14–18), and CNPG brings its own churn (each minor supported ~3 months
+past the next). Migrate deliberately, cluster by cluster. Maintenance
+evidence, the skeptic's case and alternatives: `references/decision.md`.
+To stay on Zalando (v1.x→v2.x upgrade, Patroni DCS switch, day-2
+operations): sibling skill `postgres-operator-best-practices`.
 
 ## The two walls that shape every plan
 
