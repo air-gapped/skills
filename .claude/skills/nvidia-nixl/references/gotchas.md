@@ -118,6 +118,9 @@ gdb backtrace shows ucp_*?                UCX-internal — UCX_LOG_LEVEL=trace, 
 3. Check UCX_TLS — `tcp` fallback can do silent CPU-staging where you expected RDMA.
 4. Run nixlbench with --check_consistency — known good harness will catch backend bugs.
 5. Re-test against latest NIXL release — libfabric had per-repost notif overrides fixed in 1.0.1.
+6. LIBFABRIC on EFA, peers on the same host: READ reports DONE ~0.3 ms after posting while the
+   data arrives ms later (shm provider's CUDA IPC copy completes early). Node libfabric < 2.7.0
+   (AWS < 2.6.0amzn1.0, EFA installer < 1.50.0) → upgrade it, or FI_EFA_ENABLE_SHM_TRANSFER=0.
 ```
 
 ### Symptom: "Throughput nowhere near line rate"
@@ -199,6 +202,8 @@ For per-request profiling: `agent.capture_telemetry=True` then `agent.get_xfer_t
 - Multi-rail discovery is automatic; verify with `fi_info` that all NICs show up.
 - NUMA-to-NIC mapping requires libnuma installed AND `numactl --hardware` showing the CPU/PCIe topology.
 - Pre-v1.0.1: notification-on-repost bug — first prep's notif "wins" forever. Bump NIXL.
+- The plugin uses the node's (or image's) `libfabric.so.1`; the wheel only builds against libfabric 1.21 headers. Below libfabric 2.7.0 (AWS fork 2.6.0amzn1.0), same-host EFA READs complete before the data lands — see "Transfer succeeds but data is wrong" step 6.
+- Below v1.5.2, EFA runtimes could silently lose remote WRITE completions: wheels built against 1.21 headers never disabled unsolicited write recv. Use ≥ 1.5.2.
 
 ### Mooncake
 - Preview status. Don't deploy in production without testing the specific Mooncake commit.

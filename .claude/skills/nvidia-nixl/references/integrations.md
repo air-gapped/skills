@@ -81,10 +81,11 @@ env:
 **Resolved:** vllm-project/vllm#27055 — "Prefill disaggregation failed kv transfer with NiXL connector using LIBFABRIC backend with vllm 0.11 and nixl 0.6.1" — closed COMPLETED with the reporter confirming "Verified the fix" (the NIXL libfabric thread-safety work landed). No longer a live concern on current NIXL.
 
 **vLLM image bundled NIXL versions** (from `requirements/kv_connectors.txt`):
-- **`nixl == 1.5.0`** at vLLM v0.32.0 (`1.5.1` on main) — an *exact* pin, not a floor. Installing a different NIXL wheel into a vLLM image is now a deliberate deviation, not a version bump. (History: `>= 1.1.0` earlier in the 1.x line; `nixl-cu12 / cu13 >= 0.7.1, <= 0.10.1` before that — if debugging an old vLLM image against `nixl 0.10.1`, that legacy window explains it.)
+- **`nixl == 1.5.2`** at vLLM v0.34.0 and v0.35.0; `1.5.0` at v0.32.0–v0.33.0 — an *exact* pin, not a floor. From v0.33.0 the NixlConnector needs NIXL ≥ 1.5 (strided descriptors), so an older wheel in a new image fails. Installing a different NIXL wheel into a vLLM image is now a deliberate deviation, not a version bump. (History: `>= 1.1.0` earlier in the 1.x line; `nixl-cu12 / cu13 >= 0.7.1, <= 0.10.1` before that — if debugging an old vLLM image against `nixl 0.10.1`, that legacy window explains it.)
 - vLLM v0.22.1 (#44266) normalized the KV-connector wheel install so only the wheel matching the image's CUDA major survives. If you see `ImportError: libcudart.so.12` when importing `nixl_ep` on a CUDA 13 image, that's the bug — upgrade past v0.22.1 rather than hand-patching the wheel set.
 - vLLM v0.23.0 began a **deprecation cycle for the NixlConnector `kv_both` role** (#43874). Symmetric-role configs will need revisiting; prefer explicit `kv_producer` / `kv_consumer` for new disaggregated deploys.
 - vLLM v0.24.0 consumes NIXL-EP: NIXL EP + DBO (#45275), the elastic-EP communicator (#45013), and the NVFP4 post-receive quantization skip (#45606).
+- vLLM v0.35.0 NixlConnector pull mode has open lease races: the producer can reap a send lease (and free the KV blocks) before it polls a queued heartbeat, and early heartbeats or ones sent during a pending handshake are dropped (failed receives, or reads of recycled blocks). Connector-side; the `vllm-caching` skill owns it.
 - vLLM v0.24.0 added **KV push from prefill to decode over NIXL** (#35264) — a push topology alongside the existing pull — plus NIXL Mamba1 support (#45019) and, in v0.23.0, a Nixl Mamba prefix-caching mode (#42554).
 
 ## SGLang
@@ -97,7 +98,7 @@ NIXL plugin selection is implicit (UCX-default); per-deploy tuning via `UCX_TLS`
 
 The Dynamo TRT-LLM backend uses NIXL for KV-cache transfer between prefill and decode engines. Current doc: `docs/fern/pages/developer-guide/knowledge-base/modular-components/backends/tensorrt-llm/reference-guide.md` in `ai-dynamo/dynamo` (rendered under `https://docs.nvidia.com/dynamo/`).
 
-**LIBFABRIC with TRT-LLM KV cache V2 needs NIXL ≥ 1.5.1.** KV cache V2 allocates through CUDA VMM (`cuMemCreate`), whose pointers carry no CUDA context; below 1.5.1 the LIBFABRIC backend fails to post transfers on them (#2425).
+**LIBFABRIC with TRT-LLM KV cache V2 needs NIXL ≥ 1.5.1** (use 1.5.2, which also fixes EFA write-completion loss and provider-threading races). KV cache V2 allocates through CUDA VMM (`cuMemCreate`), whose pointers carry no CUDA context; below 1.5.1 the LIBFABRIC backend fails to post transfers on them (#2425).
 
 Config patterns are framed inside Dynamo's deploy spec (Helm values for TRT-LLM workers), not directly inside TRT-LLM. NIXL agent comes up with the worker container, ETCD endpoints come from the Dynamo control plane.
 

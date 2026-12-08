@@ -1,13 +1,8 @@
 {
-  "date": "2026-12-07",
-  "content_hash": "87006d0d59f1ac69",
+  "date": "2026-12-08",
+  "content_hash": "ec16de717965f273",
   "cases": [
-    "00-backend-selection",
-    "01-python-example",
-    "02-debug-segfault",
-    "04-path-mode-file-registration-rejected",
-    "05-nixl-ep-rank-refactor-break",
-    "06-etcd-vs-sidechannel-autoscale"
+    "00-backend-selection"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -16,25 +11,20 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-backend-selection": "haiku",
-    "01-python-example": "haiku",
-    "02-debug-segfault": "haiku",
-    "04-path-mode-file-registration-rejected": "haiku",
-    "05-nixl-ep-rank-refactor-break": "haiku",
-    "06-etcd-vs-sidechannel-autoscale": "haiku"
+    "00-backend-selection": "haiku"
   },
-  "with_skill": 0.8333,
-  "without_skill": 0.5278,
+  "with_skill": 0.8889,
+  "without_skill": 0.2778,
   "without_from": "this run",
   "baselines": {
     "00-backend-selection": {
-      "score": 0.2222,
+      "score": 0.2778,
       "id": "43f3ca9be962",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-08"
     },
     "05-nixl-ep-rank-refactor-break": {
       "score": 0.4444,

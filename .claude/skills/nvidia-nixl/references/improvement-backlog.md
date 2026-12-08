@@ -26,6 +26,17 @@ restructure or author judgment. Updated by skill-improver Phase 6.
   fact to vLLM-created agents and keep ETCD as the answer for agents the
   application creates with `nixl_agent`, and must re-run case 06.
 
+## Resolved this pass (2026-12-08, freshen for vLLM v0.35.0)
+
+- NIXL v1.5.2 is latest; vLLM v0.34.0/v0.35.0 pin `nixl == 1.5.2`; the
+  NixlConnector needs NIXL >= 1.5 from vLLM v0.33.0. Snapshot, pin example
+  and integrations bullets updated.
+- New silent-data gotcha: LIBFABRIC same-host EFA READ reports DONE early on
+  node libfabric < 2.7.0 (nixl#2838); v1.5.2 EFA write-completion fix noted.
+- vLLM v0.35.0 NixlConnector lease races (#72865, #72713) noted as
+  connector-side and pointed at `vllm-caching`; UCX SGL default on NIXL
+  `main` (vllm#68671) goes to the drift watch, not the body (unreleased).
+
 ## Resolved this pass (2026-12-07, improve)
 
 - Version snapshot and body release narrative moved out of SKILL.md

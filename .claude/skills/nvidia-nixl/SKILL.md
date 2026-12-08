@@ -30,15 +30,15 @@ NIXL is a thin abstraction over heterogeneous transport backends. A `nixlAgent` 
 
 | Item | Value | Source |
 |---|---|---|
-| Latest release | **v1.5.1** (2026-10-26) | `gh release list --repo ai-dynamo/nixl` |
+| Latest release | **v1.5.2** (2026-10-29) | `gh release list --repo ai-dynamo/nixl` |
 | HEAD pyproject version | **1.6.0** (unreleased) | `pyproject.toml` |
-| What vLLM pins | **`nixl == 1.5.0`** (exact) at vLLM v0.32.0, `1.5.1` on `main` | `requirements/kv_connectors.txt` |
+| What vLLM pins | **`nixl == 1.5.2`** (exact) at vLLM v0.34.0 and v0.35.0; `1.5.0` at v0.32.0–v0.33.0. The NixlConnector needs NIXL ≥ 1.5 since vLLM v0.33.0 | `requirements/kv_connectors.txt` |
 | PyPI wheels | `nixl-cu12`, `nixl-cu13` (auto-selects at runtime via PyTorch CUDA version since 1.0.1) | `pip install nixl` |
 | Torch dep pin | `torch==2.11.*`; `nixl_ep` wheels build against 2.11–2.14 and select by installed Torch at import; NIXL-EP needs PyTorch ≥ 2.10 since v1.5.0 (#2136) | `pyproject.toml`, `contrib/Dockerfile` |
 | C++ standard | **C++20** since v1.3.0 (#1571) — building NIXL or a plugin from source now needs a C++20 toolchain | release notes |
 | UCX version | `1.23.x` tested and bundled in wheels since v1.5.0 (#2163); `UCX_MAX_HCA_PER_GPU=auto` set automatically on UCX ≥ 1.21 (1.2.0, #1637) | repo `README.md`, `src/plugins/ucx/ucx_utils.cpp` |
 | GPU vendors | NVIDIA; **AMD Instinct (MI300X/MI325X gfx942, MI350X/MI355X gfx950) via ROCm/HIP since v1.3.0** (#1642, #1647), `nixlbench` included | release notes |
-| Plugins | **15**: ucx, libfabric, mooncake, uccl, gpunetio, cuda_gds, gds_mt, posix, hf3fs, obj (S3), azure_blob, gusli, telemetry, **infinia** (DDN, new in 1.3.0), **tracing** | `src/plugins/` at tag v1.5.1. On `main` (1.6.0) `gds_mt` folds into `cuda_gds` (`GDS` with `mode=mt`; `GDS_MT` stays as an alias) and `redis` is added |
+| Plugins | **15**: ucx, libfabric, mooncake, uccl, gpunetio, cuda_gds, gds_mt, posix, hf3fs, obj (S3), azure_blob, gusli, telemetry, **infinia** (DDN, new in 1.3.0), **tracing** | `src/plugins/` at tags v1.5.1 and v1.5.2. On the unreleased `release/1.6.0` branch `gds_mt` folds into `cuda_gds` (`GDS` with `mode=mt`; `GDS_MT` stays as an alias) and `redis`, `doca_memos`, `gpudirect_tcpxo` are added |
 | Memory types | `DRAM`, `VRAM`, `FILE`, `BLOCK`, `OBJ` | `src/api/python/_api.py` |
 | Operations | `READ`, `WRITE` | (no SEND/RECV — one-sided) |
 
@@ -157,6 +157,7 @@ Cyclic buffer = static plugin, shared-memory ring; readers in `examples/python/t
 10. **Telemetry timestamps were removed** from events in v1.0.0 (#1522) — readers must derive ordering from ring-insertion order, not event timestamp fields. The **`category` field was also removed in v1.3.0** (#1649); consumers parsing telemetry events must drop it.
 11. **Path-mode `FILE_SEG` registrations need a unique `devId` each** (v1.3.1, #1790). v1.3.0 added path-based file registration — declare a file by path in `nixlBlobDesc::metaInfo` as `<modes>:<path>` (`ro`/`rw` plus `direct`/`sync`/`noatime`/`create`), and POSIX / HF3FS / CUDA_GDS / GDS_MT open it in `registerMem` and close it in `deregisterMem`. Reusing an in-use `devId` across distinct path-mode files caused a double-free on deregister and is now rejected with `NIXL_ERR_INVALID_PARAM`. The older fd-in-`devId` mode is unchanged — one fd may still back multiple descriptors at different offsets.
 12. **Building from source requires a C++20 toolchain** since v1.3.0 (#1571). Full-sweep CUDA builds are slow; pass `-Dnixl_cuda_arch_list=90,100` (the target SM list) instead of the default `sm_80,86,89,90,100,103,120`.
+13. **LIBFABRIC on EFA: a same-host `READ` can report `DONE` before the data lands** — silent stale data, any NIXL version. Cause is the node's libfabric (the plugin loads the system `libfabric.so.1`, not a wheel copy): upstream < 2.7.0, AWS fork < 2.6.0amzn1.0 (EFA installer < 1.50.0). Check `fi_info --version`; upgrade libfabric, or set `FI_EFA_ENABLE_SHM_TRANSFER=0` (correct but several times slower for large same-host reads).
 
 Full debugging cookbook in `references/gotchas.md`.
 
