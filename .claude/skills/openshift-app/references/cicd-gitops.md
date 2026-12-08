@@ -18,7 +18,7 @@
 
 | Pipelines | GA | Supported OCP | Key Features |
 |-----------|----|---------------|--------------|
-| **1.24** | 2026-09-17 | 4.14, 4.16, 4.18-4.22 | |
+| **1.24** | 2026-09-17 | 4.14, 4.16, 4.18-4.22, 5.0 | |
 | **1.23** | 2026-07-17 | 4.14, 4.16, 4.18-4.22 | |
 | 1.22 | 2026-04-27 | 4.16, 4.18-4.22 | First minor supporting OCP 4.21 and 4.22 |
 | 1.21 | 2026-01-22 | 4.14, 4.16-4.20 | Event-driven pruner GA, Tekton cache GA, per-TaskRun timeout overrides |
@@ -26,7 +26,7 @@
 | 1.17 | 2024-12-12 | 4.15-4.18 | Community ClusterTasks removed, use Tekton Resolvers |
 
 Each Pipelines minor gets five to six months of support: 1.23 until 2026-12-31,
-1.24 until 2027-01-31; 1.22 and 1.21 have ended. Pick a minor whose range
+1.24 until 2027-03-31; 1.22 and 1.21 have ended. Pick a minor whose range
 includes your OCP minor, and check the Red Hat Product Life Cycles page before
 pinning an operator channel.
 
@@ -119,8 +119,8 @@ GitHub (App/Webhook), GitLab, Bitbucket Cloud/Data Center, Forgejo.
 
 | GitOps Version | ArgoCD Version | Key Features |
 |----------------|---------------|--------------|
-| 1.22 (Sep 2026) | 3.5 | **Helm 4.2.4** (Helm 3 before this), multi-source Applications from the UI, GitOps Promoter TP |
-| 1.21 (Jun 2026) | 3.4 | Helm 3.19.4, Image Updater GA |
+| 1.22 (Sep 2026; OCP 4.18-5.0) | 3.5 | **Helm 4.2.4** (Helm 3 before this), multi-source Applications from the UI, GitOps Promoter TP |
+| 1.21 (Jun 2026) | 3.4 | Helm 3.19.4 (3.19.5 from 1.21.4), Image Updater GA |
 | 1.20 (Mar 2026) | 3.3 | Agent destination routing GA, NetworkPolicy auto-create, PreDelete hooks |
 | 1.19 | 3.1 | Argo CD Agent GA, Image Updater TP, OCI source support |
 | 1.18 | 3.1 | OCI registry as application source |
@@ -184,7 +184,7 @@ Push manifests: `oras push registry.internal/myapp:v1 .`
 | 1.6 | 2025-10-10 | 4.16-4.19 | Cloud Native Buildpacks GA |
 | 1.0 | 2023-12-04 | 4.12-4.15 | Initial GA |
 
-Only 1.9 supports OCP 4.22.
+Only 1.9 supports OCP 4.22; no Builds minor lists OCP 5.0.
 
 ### Supported Build Strategies
 

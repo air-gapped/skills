@@ -66,17 +66,17 @@ to terminating pods.
 
 ### Gateway API (OCP 4.19+)
 
-- Gateway API CRDs ship by default in OCP 4.19+ (v1.2.1)
+- Gateway API CRDs ship by default in OCP 4.19+ (v1.2.1; v1.5.1 on 5.0)
 - Requires OpenShift Service Mesh (OSSM) 3.x with Envoy underneath
 - TCPRoute, TLSRoute, UDPRoute are alpha and NOT supported
 - Routes and Gateway API coexist
 
 ### Service Mesh 3.x
 
-- Current: **OSSM 3.4** (GA 2026-07-09, OCP 4.20-4.22). 3.2 and 3.3 run on OCP 4.18-4.22.
+- Current: **OSSM 3.5** (GA 2026-10-29, OCP 4.20-5.0). 3.4 (GA 2026-07-09) runs on OCP 4.20-5.0; 3.2 and 3.3 on OCP 4.18-4.22.
 - OSSM 3.2 uses Istio 1.27, Kiali 2.17
 - **OSSM 2.6 is end of life since 2026-06-30** -- no more fixes; migrate to 3.x
-  first. OSSM 3.0 support ends 2026-10-31 -- target 3.2+.
+  first. OSSM 3.0 support ended 2026-10-31 -- target 3.2+.
 - **Ambient mode** (OSSM 3.2+): eliminates sidecar proxies, uses node-level ztunnel
   for L4 mTLS and optional Waypoint proxies for L7. Recommended for new installations.
 

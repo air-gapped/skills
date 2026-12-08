@@ -340,14 +340,17 @@ which is not FIPS-validated.
 
 - **Every FIPS 140-2 certificate is Historical since 2026-09-22.** An attestation
   needs FIPS 140-3 certificates.
-- **RHEL 9 OpenSSL holds FIPS 140-3 cert #4857 (Active)** on RHEL 9.0 through
-  9.8. Go apps built per the rules above inherit it.
+- **RHEL 9 OpenSSL holds FIPS 140-3 cert #5573 (Active; formerly #4857)** on RHEL 9.0
+  through 9.8. Go apps built per the rules above inherit it.
 - The rest of the module set (libgcrypt, kernel crypto API, GnuTLS, NSS) is
   validated per RHEL minor, and coverage shrinks on newer minors: all five on
   RHEL 9.2 (OCP 4.15); GnuTLS and NSS under test on 9.4 (OCP 4.18); only OpenSSL
   on 9.6+ (OCP 4.20, 4.22). An app that does its crypto through GnuTLS or NSS on
   OCP 4.20+ has no validated module.
-- RHEL 10.0 OpenSSL is pending; no RHEL 10 module is validated yet.
+- RHEL 10.0 OpenSSL is pending an operational-environment update; RHEL 10.2 modules
+  are all "TBD". OCP 5.0 installs RHCOS 10.2 by default, so no validated module
+  covers a default 5.0 node. Keep FIPS workloads on `ubi9` and confirm the node RHEL
+  stream before attesting.
 
 > Certificate status moves per RHEL minor. For a compliance answer, find the RHEL
 > minor your OCP version runs on in **Red Hat's FIPS compliance page** (it maps

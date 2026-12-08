@@ -74,7 +74,8 @@ Key improvements over ICSP:
 - Proper kubebuilder validation
 
 **Migration**: `oc adm migrate icsp` converts existing ICSP YAML to IDMS. Both
-can coexist, but new deployments should use IDMS/ITMS exclusively.
+can coexist, but new deployments should use IDMS/ITMS exclusively. ICSP,
+oc-mirror v1 and `oc adm release mirror` are deprecated (still so on 5.0).
 
 ### Generated Resources
 

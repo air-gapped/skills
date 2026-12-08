@@ -1,7 +1,7 @@
 # Gotchas and Migration Reference
 
 ## Table of Contents
-- [Version Timeline (OCP 4.14-4.22)](#version-timeline-ocp-414-422)
+- [Version Timeline (OCP 4.14-5.0)](#version-timeline-ocp-414-50)
 - [DeploymentConfig Migration](#deploymentconfig-migration)
 - [OpenShift SDN to OVN-Kubernetes](#openshift-sdn-to-ovn-kubernetes)
 - [restricted to restricted-v2 SCC](#restricted-to-restricted-v2-scc)
@@ -11,7 +11,7 @@
 
 ---
 
-## Version Timeline (OCP 4.14-4.22)
+## Version Timeline (OCP 4.14-5.0)
 
 | Version | K8s | Key Breaking Changes / Features |
 |---------|-----|--------------------------------|
@@ -22,12 +22,25 @@
 | **4.18** | 1.31 | **OLM v1 GA** (ClusterExtension; registry+v1 bundles, AllNamespaces install mode, no webhooks). **Last OpenShift planned to ship the Operator SDK CLI** — 4.19+ does not. oc-mirror v2 GA. Builds 1.6 (Buildpacks GA). UDN GA. ESO GA (4.20 operator). |
 | **4.19** | 1.32 | **cgroup v1 removed.** RHCOS built as layered image. Image mode for OpenShift GA. Gateway API CRDs ship by default. |
 | **4.20** | 1.33 | Pipelines 1.20. GitOps 1.18. In-place VPA beta (k8s 1.33). |
-| **4.21** | 1.34 | **ClusterImagePolicy GA** (sigstore verification enforced by default for OCP releases). Needs Pipelines 1.22+, GitOps 1.20+ (Argo CD 3.3), RHTAS 1.4+ (earlier minors do not list 4.21 support). RHADS-SSC 1.8. GA 2026-02-03. |
+| **4.21** | 1.34 | **ClusterImagePolicy GA** (sigstore verification enforced by default for OCP releases). Needs Pipelines 1.22+, GitOps 1.19+, RHTAS 1.4+ (earlier minors do not list 4.21 support). RHADS-SSC 1.8. GA 2026-02-03. |
 | **4.22** | 1.35 | GA 2026-06-09 (RHEA-2026:0449), CRI-O 1.35. JobSet controller GA for multi-Job orchestration. **Lazy image pulling** via a plug-in CRI-O architecture — containers start before the image is fully pulled, aimed at large AI/ML images. Dev Spaces 3.26–3.28. Headline items only — read the 4.22 release notes for the full list. |
+| **5.0** | 1.36 | GA 2026-11-03 (RHEA-2026:4893); RHCOS 10.2 is the default for new installs. See the OCP 5.0 section below. |
 
-**OCP 5.0 is not GA** (2026-10-27): the update graph has release candidates in
-`candidate-5.0` and no `stable-5.0` versions. OKD 5.0 release tags exist but OKD
-leads OCP — check `stable-5.0` in the update graph before treating 5.0 as shipped.
+OCP 5.1 and 4.23 exist only as early-candidate builds; a minor has shipped only
+when its `stable-X.Y` update-graph channel carries versions.
+
+### OCP 5.0: what an app publisher changes
+
+| Area | 5.0 behaviour | Action |
+|---|---|---|
+| Ingress Controller | HAProxy 3.2 is the default (4.22 ran 2.8). Malformed request targets and commas in the Host header get HTTP 400; header/URI limits return 414/431; empty `OPTIONS` paths are no longer rewritten to `/`; passthrough Routes with consistent-hash affinity remap backends once | Retest Routes, CORS preflight handlers that match only `/`, and passthrough affinity. Cluster admins can defer with `IngressController.spec.haproxyVersion: "2.8"` (set it before the update) |
+| Node OS | New installs use RHCOS 10.2; RHCOS 9.x is deprecated, removed in 5.3. A 4.x cluster upgraded to 5.0 keeps RHCOS 9.x until its nodes are moved, all at once; downgrade is unsupported. runC is deprecated, crun is required to move to 10.2 | Test images on both streams; for FIPS see `container-images.md` |
+| Helm | Helm v3 CLI deprecated; not shipped in 5.1+ | Render charts with Helm 4 |
+| OLM v1 | `ClusterExtension.spec.serviceAccount` is optional, deprecated and ignored: operator-controller installs with its own cluster-admin account. Default catalogs use the `v5.0` tag | Omit the field and the installer RBAC on 5.0 clusters; keep both for 4.18-4.22 |
+| Gateway API | CRDs at v1.5.1 (CORS filter on HTTPRoute, stable ReferenceGrant) | Use `v1` ReferenceGrant |
+| Mirroring | `ImageContentSourcePolicy`, oc-mirror v1 and `oc adm release mirror` are deprecated | Use IDMS/ITMS and oc-mirror v2 |
+| Removed | Red Hat Marketplace catalog (4.22), kvc kernel-module feature, Node Observability Operator | Drop dependencies on them |
+| Unchanged | restricted-v2 SCC (same fields, `image` volume allowed), DeploymentConfig still deprecated, Pod Security admission restricted enforcement still Tech Preview, no Kubernetes API removals | None |
 
 ---
 
@@ -233,7 +246,7 @@ No Kubernetes API removals.
   again, is removed. Move every manifest and client on that group-version to
   `v1`. Details: Red Hat KCS 7130599 (subscriber-only).
 
-### OCP 4.21+
+### OCP 4.21 - 5.0
 
 No Kubernetes API removals (Red Hat KCS 6955985 lists each release's removals;
 check it before every minor upgrade).

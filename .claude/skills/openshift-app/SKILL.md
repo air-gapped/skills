@@ -8,14 +8,14 @@ description: >-
   image signing, secrets), operations (Routes, probes, scaling, monitoring, storage),
   disconnected/air-gapped patterns, and critical gotchas. Also when an app
   "works on Kubernetes but fails on OpenShift" (SCC denied, random/arbitrary UID,
-  permission errors). Covers OCP 4.14-4.22. NOT for cluster installation or
+  permission errors). Covers OCP 4.14-5.0. NOT for cluster installation or
   infrastructure management.
 ---
 
 # OpenShift Application Packaging
 
 Package, build, secure, and deploy applications on OpenShift Container Platform
-4.14-4.22. Covers container images, deployment manifests, CI/CD pipelines, security
+4.14-5.0. Covers container images, deployment manifests, CI/CD pipelines, security
 hardening, operational patterns, and disconnected environments.
 
 ## Quick Decision Guide
@@ -77,7 +77,7 @@ what break K8s manifests:
 | seccompProfile | `runtime/default` only | RuntimeDefault or Localhost |
 | runAsUser | MustRunAsRange: assigned from the namespace range; a UID outside it is rejected | any non-zero; `runAsNonRoot: true` |
 | fsGroup, SELinux | MustRunAs (namespace values) | not constrained |
-| Volume types | configMap, csi, downwardAPI, emptyDir, ephemeral, PVC, projected, secret; 4.22 adds `image` | same list, no `image` |
+| Volume types | configMap, csi, downwardAPI, emptyDir, ephemeral, PVC, projected, secret; 4.20+ adds `image` | same list, no `image` |
 
 Minimum compliant securityContext (capabilities and allowPrivilegeEscalation
 exist only at container level; a pod-level copy is an unknown field and never takes effect):
@@ -102,22 +102,31 @@ namespaces with PSA levels matching the most privileged SCC available.
 
 | Argo CD line | Bundled Helm | OpenShift GitOps |
 |---|---|---|
-| 3.6 (release candidates only) | 4.3.1 | -- |
-| **3.5.x** | Helm 4 (4.2.1 upstream) | **1.22** (Argo CD 3.5.3, Helm 4.2.4) |
-| 3.4.x | 3.19.4 | 1.21 (Argo CD 3.4.3) |
+| 3.6.x | Helm 4 (4.3.2 at 3.6.4) | -- (no GitOps release ships 3.6 yet) |
+| **3.5.x** | Helm 4 (4.2.1 upstream) | **1.22** (Argo CD 3.5.x, Helm 4.2.4; supports OCP 4.18-5.0) |
+| 3.4.x | 3.19.4 | 1.21 (Argo CD 3.4.x; Helm 3.19.4, 3.19.5 from 1.21.4) |
 | 3.3.x | 3.19.4 | 1.20 (Argo CD 3.3.2) |
 
 **Upgrading Argo CD 3.4 → 3.5 (GitOps 1.21 → 1.22) can change your rendered
-manifests with no chart or values change.** Helm 4 altered null/nil value
-coalescing, so explicit `null` fields can start appearing (argoproj/argo-cd#29068,
-open, no fix) — diff a render before and after rather than assuming parity.
+manifests with no chart or values change.** Helm 4.2 stopped copying a chart's
+`null` defaults into the values, and keeps a nested `null` your values set when
+the chart default is also `null`. A template that renders or iterates the map
+(`toYaml`, `range`, `hasKey`) renders differently; a value that a `null` default
+overrode on Helm 3 now applies, which shows as OutOfSync. Explicit `null` fields
+of built-in kinds do not by themselves cause OutOfSync. Pre-render the charts
+with Helm 4 and diff before the bump.
+- **Plain-HTTP OCI registries break on Argo CD 3.5+**: set `--insecure-oci-force-http`
+  on each such repo and on each OCI dependency repo.
+- **`spec.source.helm.version: v3` is ignored on 3.5+**; Helm 4 renders regardless.
 
-- **The web terminal is still on Helm 3**: v3.20.2 for the 4.22 line, v3.17.1
-  for 4.19-4.21 (Web Terminal Operator CHANGELOG; the Red Hat docs page carries
-  no version text).
+- **The web terminal's `helm` is Helm 4 from Web Terminal Operator 1.18 (oc 5.0.1);
+  `helm3` is the Helm 3 binary.** Earlier operators ship Helm 3: v3.20.2 (1.17,
+  OCP 4.22), v3.17.1 (OCP 4.19-4.21).
 - **Helm 3 is security-fix only.** v3.22 (2026-09-10) was its final feature
   release; security patches end **2027-02-10**, and no Helm 3 release of any
-  kind follows. Migrate charts and pipelines to Helm 4 before that date.
+  kind follows. OCP 5.0 deprecates the Helm v3 CLI; OCP 5.1 and later do not
+  ship it. Migrate charts and pipelines to Helm 4 before then. Current patch
+  releases: Helm 4.3.3 and 3.22.2 (security fixes).
 - **Recommendation**: GitOps 1.21 / Argo CD 3.4.x renders with Helm 3. Moving
   to GitOps 1.22 / Argo CD 3.5 is the Helm 4 migration — do it deliberately,
   with a render diff, not as a side effect of an operator update.
@@ -139,6 +148,13 @@ Also set `lookupPolicy.local: true` on the ImageStream.
 OpenShift SDN (removed 4.17: MTU drops 50 bytes, `100.64.0.0/16` and
 `100.88.0.0/16` reserved), cgroup v1 (removed 4.19) and the EFK logging stack
 (removed in Logging 6.0, no in-place migration): `references/gotchas.md`.
+
+OCP 5.0 (GA 2026-11-03, Kubernetes 1.36; the `oc` 5.0 client) changes what a
+publisher ships: the default Ingress Controller is HAProxy 3.2 (stricter request
+and Host-header validation; `spec.haproxyVersion: "2.8"` defers it), new
+installs run RHCOS 10.2, the Helm v3 CLI is deprecated, and OLM v1
+`ClusterExtension.spec.serviceAccount` is ignored. Details:
+`references/gotchas.md` (OCP 5.0 section).
 
 ## Readiness Check -- Done When Every Line Holds
 
@@ -200,12 +216,12 @@ ENTRYPOINT ["/app/server"]
 
 | Format | When to Use | Limitations |
 |--------|------------|-------------|
-| **Helm** | Distribute to other teams/customers; values-driven config; OperatorHub Helm operators | Web terminal ships Helm 3, GitOps 1.22+ renders with Helm 4 -- test charts on both; chart-verifier for certification |
+| **Helm** | Distribute to other teams/customers; values-driven config; OperatorHub Helm operators | Web terminal before 1.18 ships Helm 3, GitOps 1.22+ and the 1.18+ web terminal render with Helm 4 -- test charts on both; chart-verifier for certification |
 | **Kustomize** | Same-team env overlays (dev/staging/prod); GitOps prerequisite | No templating logic; `oc apply -k` does NOT support `--enable-helm` |
 | **Helm + Kustomize** | Dominant hybrid: Helm for packaging, Kustomize for env patches | Requires `--enable-helm` flag (only works in `kustomize build` or ArgoCD) |
 | **Operator (Go)** | Stateful apps needing Day-2 ops (backup/restore/scaling); L3-L5 maturity | Complex to develop; Operator SDK CLI deprecation announced at OCP 4.16, **4.18 was the last OpenShift to ship it** — on 4.19+ install it yourself from upstream, which continues |
 | **Operator (Helm)** | Simple operators for OperatorHub distribution | Limited to L1-L2 capability maturity |
-| **OLM v1 ClusterExtension** | Install operators on OCP 4.18+ | Requires user-provided ServiceAccount + RBAC; AllNamespaces only |
+| **OLM v1 ClusterExtension** | Install operators on OCP 4.18+ | 4.18-4.22: requires user-provided ServiceAccount + RBAC; 5.0: `serviceAccount` field deprecated and ignored; AllNamespaces only |
 | **OpenShift Templates** | Legacy only (NOT recommended for new work) | Not portable to vanilla K8s; Template Service Broker removed in 4.4 |
 
 ### Helm on OpenShift -- Key Patterns
@@ -248,5 +264,5 @@ certified chart requirements.
 | `references/security.md` | SCC/PSA, supply chain (Sigstore/RHTAS/Conforma), secrets (ESO/Vault), FIPS, compliance, NetworkPolicy |
 | `references/cicd-gitops.md` | Tekton Pipelines, Chains, Pipelines-as-Code, ArgoCD Agent, Shipwright, image promotion |
 | `references/operations.md` | Routes/TLS, probes, HPA/KEDA/VPA, monitoring, logging, storage, sidecars, serverless, multi-arch |
-| `references/gotchas.md` | Version timeline (4.14-4.22), DeploymentConfig migration, SDN removal, networking changes |
+| `references/gotchas.md` | Version timeline (4.14-5.0), DeploymentConfig migration, SDN removal, networking changes |
 | `references/disconnected.md` | oc-mirror v2, registry mirroring, OCI GitOps, Tekton bundles, OSUS upgrades, air-gap patterns |
