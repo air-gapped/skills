@@ -152,8 +152,9 @@ publication on CNPG + a plain-SQL subscription on the Spilo side
 
 Not carried by logical replication: DDL (freeze schema changes during
 the window), sequences (step 5), large objects, matview contents;
-tables without PK need `ALTER TABLE … REPLICA IDENTITY FULL` on the
-source first or UPDATE/DELETE breaks the subscription.
+tables without PK need a PK or `ALTER TABLE … REPLICA IDENTITY FULL` on
+the source first: once such a table is published, UPDATE/DELETE on it
+fail on the source itself, so application writes break.
 
 ## Path B — `initdb.import` (offline pg_dump/pg_restore)
 

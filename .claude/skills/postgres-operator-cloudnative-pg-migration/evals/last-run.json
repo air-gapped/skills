@@ -1,9 +1,8 @@
 {
   "date": "2026-12-08",
-  "content_hash": "c25f0b6e7837abe9",
+  "content_hash": "8edf64c05b999b1b",
   "cases": [
-    "02-ve-decided-migrate-fleet-from",
-    "07-reuse-acid-payments-name-to-avoid-app-changes"
+    "06-4tb-events-path-choice-with-tight-window"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -12,11 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "02-ve-decided-migrate-fleet-from": "haiku",
-    "07-reuse-acid-payments-name-to-avoid-app-changes": "haiku"
+    "06-4tb-events-path-choice-with-tight-window": "haiku"
   },
-  "with_skill": 0.7778,
-  "without_skill": 0.3889,
+  "with_skill": 0.7222,
+  "without_skill": 0.7222,
   "without_from": "this run",
   "baselines": {
     "05-first-barman-plugin-backup-unrestorable": {
@@ -40,6 +38,15 @@
     "02-ve-decided-migrate-fleet-from": {
       "score": 0.2222,
       "id": "7d036cd28089",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "06-4tb-events-path-choice-with-tight-window": {
+      "score": 0.7222,
+      "id": "bb1744a81bbb",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
