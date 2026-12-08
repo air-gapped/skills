@@ -95,7 +95,7 @@ No warning without the override — a missing override is silent.
 | DeepSeek-V4 (v0.20.1+) | (covered by `--tokenizer-mode deepseek_v4`) | `deepseek_v4` | `--reasoning-parser deepseek_v4` |
 | DeepSeek-V4.1 (v0.30.0+) | (covered by `--tokenizer-mode deepseek_v41`) | `deepseek_v41` | `--reasoning-parser deepseek_v41` |
 
-The three `deepseek_v*` tokenizer modes replace Jinja with a Python prompt encoder. `--chat-template` does nothing there on the Python frontend; the Rust frontend refuses it (v0.34.0+). `add_generation_prompt` and `continue_final_message` are read only by `deepseek_v41` (v0.34.0+, #62729); `deepseek_v32` and `deepseek_v4` ignore them. Thinking default with neither `thinking` nor `enable_thinking` sent: **off** on `deepseek_v32`, **on** on `deepseek_v4` / `deepseek_v41`.
+The three `deepseek_v*` tokenizer modes replace Jinja with a Python prompt encoder. `--chat-template` does nothing there on the Python frontend; the Rust frontend refuses it (v0.34.0+). `add_generation_prompt` and `continue_final_message` are read by `deepseek_v41` (v0.34.0+, #62729) and `deepseek_v32` (v0.35.0+, #64493); `deepseek_v4` ignores them. `reasoning_effort` and `drop_thinking` are read only by `deepseek_v4` / `deepseek_v41`. Thinking default with neither `thinking` nor `enable_thinking` sent: **off** on `deepseek_v32`, **on** on `deepseek_v4` / `deepseek_v41`.
 
 ### Known bugs
 
@@ -112,7 +112,7 @@ The three `deepseek_v*` tokenizer modes replace Jinja with a Python prompt encod
 | Concern | vLLM | DeepSeek official API |
 |---|---|---|
 | Thinking toggle | `extra_body={"chat_template_kwargs": {"thinking": true}}` | `extra_body={"thinking": {"type": "enabled"}}` |
-| Reasoning field (response) | **`reasoning`** — `ChatMessage.reasoning` at v0.34.0; `reasoning_content` is accepted request-side only, and normalized away (RFC #27755) | `reasoning_content` |
+| Reasoning field (response) | **`reasoning`** — `ChatMessage.reasoning` at v0.35.0; `reasoning_content` is accepted request-side only, and normalized away (RFC #27755) | `reasoning_content` |
 | Empty tool calls | `tool_calls: []` | `null` |
 
 Clients that hard-code one fail on the other.
@@ -341,7 +341,7 @@ GLM-4.7, GLM-5.1-FP8. Uses Jinja templates shipped in `examples/tool_chat_templa
 
 These all live in `examples/tool_chat_template_<name>.jinja`:
 
-- `granite`, `granite_20b_fc` — IBM Granite (`granite_20b_fc` rejects any system message — [defects](#defects-in-shipped-tool-templates))
+- `granite`, `granite_20b_fc` — IBM Granite (`granite_20b_fc` raises on any system message through v0.34.0; fixed in v0.35.0, #66348)
 - `hermes` — Hermes-family (NousResearch)
 - `hunyuan_a13b` — Tencent Hunyuan
 - `internlm2_tool` — InternLM2
@@ -358,21 +358,20 @@ Pair each with the matching `--tool-call-parser`. If unsure, check the vLLM docs
 
 ## Defects in shipped tool templates
 
-Open upstream, present in every release v0.28.0–v0.34.0 (the template files are byte-identical across those tags); the `granite_20b_fc` fix (#66348) is merged on `main` after v0.34.0. All return HTTP 200 unless noted. Before launch with any shipped tool template, render a history holding one assistant tool call with a string, a boolean, an integer and a null argument; a pythonic template's rendered call must pass `ast.parse`. Fix: patch a copy of the template and pass the copy with `--chat-template`.
+Open upstream, present in every release v0.28.0–v0.35.0 (the template files are byte-identical across those tags). `granite_20b_fc` (system message raises `Unexpected combination of role and message content`) is the exception: through v0.34.0 patch a copy to loop over `loop_messages`, or send no system message; v0.35.0 ships the fix (#66348). All return HTTP 200 unless noted. Before launch with any shipped tool template, render a history holding one assistant tool call with a string, a boolean, an integer and a null argument; a pythonic template's rendered call must pass `ast.parse`. Fix: patch a copy of the template and pass the copy with `--chat-template`.
 
 | Template | Defect | Effect |
 |---|---|---|
 | `gemma3_pythonic` ([#66298](https://github.com/vllm-project/vllm/issues/66298)) | History call renders with no separator between arguments: `[get_weather(city="Paris"metric=truelimit=3unit=null)]`. | From turn 2 the model reads its own earlier calls as invalid Python. Patch: emit `, ` between arguments. |
 | `llama4_pythonic` ([#66302](https://github.com/vllm-project/vllm/issues/66302)) | History call wraps every argument in double quotes, unescaped: `metric="True", limit="3", unit="None"`; a string holding `"` renders `note="say "hi""`. | Booleans, numbers and nulls replay as strings; one embedded quote makes the whole call invalid Python. Patch: render each argument as a Python literal by type, strings escaped. |
 | `llama3.2_pythonic`, `toolace` ([#66300](https://github.com/vllm-project/vllm/issues/66300)) | History call renders string arguments unquoted: `[get_weather(city=Paris, metric=True, limit=3, unit=None)]`. | The model's own earlier call reads as a bare name, not a string literal — the form the `pythonic` parser rejects. Patch: quote and escape string arguments. |
-| `granite_20b_fc` ([#66349](https://github.com/vllm-project/vllm/issues/66349)) | The message loop iterates `messages`, not the system-stripped `loop_messages`, so a `system` message reaches `raise_exception`. | Every request with a system message fails: `Unexpected combination of role and message content`. Patch: loop over `loop_messages`; or send no system message. |
 | `gemma4` ([#66430](https://github.com/vllm-project/vllm/issues/66430)) | With `enable_thinking=false`, a new turn ends in the empty thought channel `<\|channel>thought\n<channel\|>`, but the generation prompt after a tool response ends at `<tool_response\|>` with none. | The model writes the empty channel itself; reported symptom is a stray `thought` in `content` after tool results. Patch: add an `elif ns.prev_message_type == 'tool_response'` branch emitting the empty thought channel. |
 
 ---
 
 ## Complete list of shipped tool templates
 
-27 files in `examples/`, unchanged v0.28.0–v0.34.0 (`tool_chat_template_` prefix omitted after the first). `minimax_m1.jinja` was removed in v0.24.0 with the MiniMax-Text-01/VL-01 models (#45993) — do not point `--chat-template` at it.
+27 files in `examples/`, unchanged v0.28.0–v0.35.0 (`tool_chat_template_` prefix omitted after the first). `minimax_m1.jinja` was removed in v0.24.0 with the MiniMax-Text-01/VL-01 models (#45993) — do not point `--chat-template` at it.
 
 **JSON-based:** `tool_chat_template_llama3.1_json.jinja`, `llama3.2_json.jinja`, `llama4_json.jinja`, `deepseekv3.jinja`, `deepseekv31.jinja`, `deepseekr1.jinja`, `mistral.jinja`, `mistral3.jinja`, `glm4.jinja`, `gemma4.jinja`
 
