@@ -5,7 +5,8 @@
     "created": "2026-12-07",
     "assertions_source": "written from references/source-of-truth-git.md, each assertion checked against the text",
     "harness": "skill-improver outcome-eval",
-    "independent_2026_12_08": "6 cases keyed from upstream docs by an agent that did not read the skill; URLs in evals/case-sources.md"
+    "independent_2026_12_08": "6 cases keyed from upstream docs by an agent that did not read the skill; URLs in evals/case-sources.md",
+    "sealed_2026_12_08": "cases 11-15 keyed from upstream docs by an agent that never read the skill; scored once after the 2026-12-08 fix pass"
   },
   "method_note": "Cases cover references/source-of-truth-git.md only (NetBox 4.7, netbox-branching 1.2.x, netbox.netbox 3.24.0 / 4.0.0-rc.2). Prompts are informal and do not name the reference file.",
   "evals": [
@@ -171,6 +172,81 @@
         "Keeps netbox.authentication.user_default_groups_handler in the pipeline (it applies REMOTE_AUTH_DEFAULT_GROUPS)",
         "Places the custom step after create_user/associate_user so the user exists, and reads the groups claim from the response passed to the step",
         "Wires it through the chart: remoteAuth.enabled and remoteAuth.backends, SOCIAL_AUTH_PIPELINE via extraConfig, and the Python module mounted into the NetBox package path with extraVolumes/extraVolumeMounts"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "module-type-profile-attributes",
+      "prompt": "we track PSUs and disks as modules in netbox 4.6. right now the wattage and disk capacity live in custom fields on module types, which is messy. someone said netbox has 'module type profiles' now. how do they work, how do we set and query the attributes over the REST API from our sync script, and what happens to module types that don't fit any profile?",
+      "expected_output": "Profiles (since 4.3) classify module types and carry an optional JSON schema; module types get attributes via the `attributes` field when a profile is assigned; profiles live at /api/dcim/module-type-profiles/; attributes filter with attr_<name>; assignment and schema are optional; bulk import of attributes from 4.4.8.",
+      "files": [],
+      "assertions": [
+        "States that module type profiles were introduced in NetBox 4.3 and are managed at /api/dcim/module-type-profiles/",
+        "States that a profile's attributes are declared as a JSON Schema in the profile's schema field (string, integer, number, boolean or enum choices, with optional required keys)",
+        "States that a module type is linked via its profile field and its values are written in the module type's attributes field, validated against the assigned profile's schema",
+        "States that module types can be filtered by attribute value with attr_<attribute> query parameters (e.g. ?attr_capacity=960)",
+        "States that assigning a profile is optional, and a profile may have no schema and serve only as a classification",
+        "States that NetBox ships several default profiles as examples which may be modified or removed"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "front-port-mappings-4-5",
+      "prompt": "our patch-panel import script creates front ports with `rear_port` and `rear_port_position` via the REST API and also loads device types with front-port-templates the same way. after going to netbox 4.6 the front port POSTs fail. what changed, what does the new payload look like, and does our ansible role using netbox.netbox front port modules need touching?",
+      "expected_output": "NetBox 4.5 replaced FrontPort.rear_port/rear_port_position with PortMapping: front ports have positions and a rear_ports list of {position, rear_port, rear_port_position}; rear ports gained front_ports; templates likewise; netbox.netbox 3.23.0 updated the front port modules for 4.5.",
+      "files": [],
+      "assertions": [
+        "States that NetBox 4.5 removed the rear_port and rear_port_position fields from front ports, replacing them with a PortMapping model",
+        "States that a front port now has a positions integer and a rear_ports list, each entry giving position, rear_port and rear_port_position",
+        "States that rear ports gained a front_ports list for the same mappings, so mappings can be many-to-many in both directions",
+        "States that front port templates changed the same way (rear_ports mapping list), so device type and module type imports need the new shape",
+        "States that netbox.netbox 3.23.0 is the first collection release whose netbox_front_port and netbox_front_port_template modules handle the 4.5 change, so older collection versions must be upgraded",
+        "States that cable profiles were added in 4.5 and are optional; cables without a profile trace as before"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "chart-external-sentinel-postgres",
+      "prompt": "deploying netbox 4.7 with the netbox-community helm chart 8.4. we already run a valkey sentinel cluster (master group 'netbox-kv-prod', sentinels on 26379, password auth on the data nodes) and a managed postgres 16 with TLS that requires the cert to verify. how do we wire both into the chart values without the bundled subcharts, and keep passwords out of values?",
+      "expected_output": "Disable postgresql and valkey subcharts; externalDatabase host/db/user with existingSecretName/Key and options.sslmode verify-full; tasksDatabase and cachingDatabase each with sentinels list host:port, sentinelService = master group, distinct database numbers 0/1, existingSecretName/Key; NetBox has no sentinel-auth setting.",
+      "files": [],
+      "assertions": [
+        "Sets postgresql.enabled: false and valkey.enabled: false so the bundled sub-charts are not deployed",
+        "Uses externalDatabase (host, port, database, username) with existingSecretName and existingSecretKey (default key postgresql-password) for the password",
+        "Sets TLS through externalDatabase.options, e.g. sslmode: verify-full (the chart default is prefer), with the CA available in the pod",
+        "Configures both tasksDatabase and cachingDatabase with sentinels as host:port strings and sentinelService set to the master group name, since host/port are ignored when sentinels are given",
+        "Keeps the tasks and caching databases on different database numbers (chart defaults 0 and 1), because sharing one can lose queued tasks when the cache is flushed",
+        "Supplies the Valkey passwords via existingSecretName/existingSecretKey (default keys tasks-password and cache-password) and notes that NetBox cannot pass separate credentials to the sentinels themselves (no SENTINEL_KWARGS), so the sentinels must not require auth"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "upgrade-4-7-ltree-maintenance",
+      "prompt": "we're doing the 4.6.4 -> 4.7 upgrade on our netbox (helm chart, external managed postgres 16 where the netbox role is NOT the database owner, ~400k objects, webhooks to our CMDB, RQ_DEFAULT_TIMEOUT set to 30). give me the runbook items specific to this upgrade.",
+      "expected_output": "4.7 needs the ltree extension: CREATE privilege or pre-create the extension; the mptt->ltree migration takes ACCESS EXCLUSIVE locks so plan a window; not reversible in practice so back up; drain RQ queues because queued webhook jobs fail with TypeError; RQ_DEFAULT_TIMEOUT <= 60 needs WEBHOOK_DEFAULT_TIMEOUT lower or NetBox won't start; take a 4.7.x later than 4.7.0 because of the dump-restore trigger issue.",
+      "files": [],
+      "assertions": [
+        "States that NetBox 4.7 requires the PostgreSQL ltree extension, which the migration installs only if the NetBox role has CREATE on the database; otherwise grant CREATE or have a DBA run CREATE EXTENSION IF NOT EXISTS ltree beforehand",
+        "States that the django-mptt to ltree migration takes ACCESS EXCLUSIVE locks on hierarchical tables (blocking reads and writes) and can take minutes on large installs, so a maintenance window is needed",
+        "States that these migrations are not reversible in practice, so a database backup is the rollback path",
+        "States that RQ queues must be drained before upgrading because queued webhook jobs fail with a TypeError after the send_webhook signature change",
+        "States that with RQ_DEFAULT_TIMEOUT at 60 seconds or less, WEBHOOK_DEFAULT_TIMEOUT must be set lower, or NetBox 4.7 refuses to start",
+        "Recommends a later 4.7.x patch rather than 4.7.0, citing a fixed 4.7.0 issue such as hierarchy triggers lost on pg_dump restore (fixed in 4.7.1) or token plaintexts in background job results (fixed in 4.7.2)"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "ci-writes-changelog-background",
+      "prompt": "our gitlab pipeline pushes reviewed YAML from a merge request into netbox 4.7 via the REST API, sometimes 5000+ interfaces in one go, and the ingress times out. we also want every change in netbox's changelog to point back to the MR, and a way to find everything one pipeline run changed. what API features should the pipeline use?",
+      "expected_output": "Use changelog_message on writes (4.4+) with the MR URL; bulk writes with ?background=true (4.7) returning 202 + job to poll, validation deferred to the worker, all-or-none semantics; structured bulk errors with index in 4.7; correlate via X-Request-ID / request_id filter on object-changes; pynetbox 7.9 supports changelog_message.",
+      "files": [],
+      "assertions": [
+        "States that a changelog_message field on create, update or delete requests (single or bulk, since NetBox 4.4) is attached to the resulting change records, so the MR URL can be recorded",
+        "States that from NetBox 4.7 bulk writes can be sent with ?background=true, which returns HTTP 202 with a job ID/URL that must be polled for the final status",
+        "States that a background request's payload is validated only when the worker runs, so a 202 does not mean success; the job's data/error fields hold the outcome",
+        "States that bulk operations are all-or-none, and from 4.7 a failed bulk request returns errors with the index of each offending object",
+        "States that the X-Request-ID response header (or request_id) can filter /api/extras/object-changes/?request_id=... to find what one request changed",
+        "States that pynetbox 7.9.0 supports changelog_message on create, save, update and delete if the pipeline uses pynetbox"
       ]
     }
   ]

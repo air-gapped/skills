@@ -2,12 +2,11 @@
   "date": "2026-12-08",
   "content_hash": "f30fbc69ff3e0f7d",
   "cases": [
-    "05-chart-valkey-rename-upgrade",
-    "06-v2-token-bootstrap-chart",
-    "07-upgrade-4-2-to-4-7-breaking",
-    "08-branching-install-docker-image",
-    "09-ansible-collection-version-matrix",
-    "10-oidc-group-mapping-pipeline"
+    "11-module-type-profile-attributes",
+    "12-front-port-mappings-4-5",
+    "13-chart-external-sentinel-postgres",
+    "14-upgrade-4-7-ltree-maintenance",
+    "15-ci-writes-changelog-background"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -16,15 +15,14 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "05-chart-valkey-rename-upgrade": "haiku",
-    "06-v2-token-bootstrap-chart": "haiku",
-    "07-upgrade-4-2-to-4-7-breaking": "haiku",
-    "08-branching-install-docker-image": "sonnet",
-    "09-ansible-collection-version-matrix": "sonnet",
-    "10-oidc-group-mapping-pipeline": "sonnet"
+    "11-module-type-profile-attributes": "haiku",
+    "12-front-port-mappings-4-5": "sonnet",
+    "13-chart-external-sentinel-postgres": "sonnet",
+    "14-upgrade-4-7-ltree-maintenance": "sonnet",
+    "15-ci-writes-changelog-background": "sonnet"
   },
-  "with_skill": 0.7778,
-  "without_skill": 0.2593,
+  "with_skill": 0.4778,
+  "without_skill": 0.2222,
   "without_from": "this run",
   "baselines": {
     "00-sot-ownership-rule": {
@@ -120,6 +118,51 @@
     "10-oidc-group-mapping-pipeline": {
       "score": 0.2222,
       "id": "ace78cc4c73f",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "11-module-type-profile-attributes": {
+      "score": 0.3889,
+      "id": "25389433b8df",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "12-front-port-mappings-4-5": {
+      "score": 0.0,
+      "id": "c219c61c7f78",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "13-chart-external-sentinel-postgres": {
+      "score": 0.3889,
+      "id": "9e2fefdb6c47",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "14-upgrade-4-7-ltree-maintenance": {
+      "score": 0.1667,
+      "id": "71ef82a28496",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "15-ci-writes-changelog-background": {
+      "score": 0.1667,
+      "id": "880a3ba8146b",
       "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"

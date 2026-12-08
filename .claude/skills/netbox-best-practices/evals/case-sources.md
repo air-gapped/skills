@@ -72,3 +72,64 @@ Written 2026-12-08 from upstream sources only, without reading the skill. Versio
 
 - netbox-chart 8.4.4 puts only `superuser_api_token` into the superuser secret (https://github.com/netbox-community/netbox-chart/blob/netbox-8.4.4/charts/netbox/templates/secret.yaml, https://github.com/netbox-community/netbox-chart/blob/netbox-8.4.4/charts/netbox/templates/deployment.yaml); the image's super_user.py creates a v2 token only when both SUPERUSER_API_TOKEN and SUPERUSER_API_KEY are set and API_TOKEN_PEPPERS is non-empty (https://github.com/netbox-community/netbox-docker/blob/5.1.2/docker/super_user.py). So `superuser.apiToken` alone yields no API token on NetBox 4.5+ images.
 - netbox-docker 4.0.0 (https://github.com/netbox-community/netbox-docker/releases/tag/4.0.0) moved from Nginx Unit to Granian, changed the container user from `unit` to `netbox`, and supports NetBox 4.5+ only.
+
+
+# Sealed case sources (cases 11-15)
+
+Written 2026-12-08 from upstream only, without reading the skill. Versions read: NetBox v4.7.6, netbox-chart netbox-8.4.4, netbox.netbox v3.24.0, pynetbox v7.9.0.
+
+## 11-module-type-profile-attributes
+
+| # | Assertion | Source |
+|---|---|---|
+| 1 | States that module type profiles were introduced in NetBox 4.3 and are managed at /api/dcim/module-type-profiles/ | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.3.md (v4.3.0 New Features #19002; REST API Changes) |
+| 2 | States that a profile's attributes are declared as a JSON Schema in the profile's schema field (string, integer, number, boolean or enum choices, with optional required keys) | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.3.md; https://github.com/netbox-community/netbox/blob/v4.7.6/docs/models/dcim/moduletypeprofile.md |
+| 3 | States that a module type is linked via its profile field and its values are written in the module type's attributes field, validated against the assigned profile's schema | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/models/dcim/moduletype.md (Profile, Attributes); https://github.com/netbox-community/netbox/blob/v4.7.6/netbox/dcim/api/serializers_/devicetypes.py (attributes = AttributesField(source=attribute_data)) |
+| 4 | States that module types can be filtered by attribute value with attr_<attribute> query parameters (e.g. ?attr_capacity=960) | https://github.com/netbox-community/netbox/blob/v4.7.6/netbox/netbox/filtersets.py (AttributeFiltersMixin attribute_filter_prefix = "attr_") |
+| 5 | States that assigning a profile is optional, and a profile may have no schema and serve only as a classification | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/models/dcim/moduletypeprofile.md; https://github.com/netbox-community/netbox/blob/v4.7.6/docs/models/dcim/moduletype.md |
+| 6 | States that NetBox ships several default profiles as examples which may be modified or removed | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.3.md (v4.3.0 Module Type Profiles: "Several profiles have been included by default ... may be modified or removed") |
+
+## 12-front-port-mappings-4-5
+
+| # | Assertion | Source |
+|---|---|---|
+| 1 | States that NetBox 4.5 removed the rear_port and rear_port_position fields from front ports, replacing them with a PortMapping model | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.5.md (v4.5.0 Advanced Port Mappings #20564) |
+| 2 | States that a front port now has a positions integer and a rear_ports list, each entry giving position, rear_port and rear_port_position | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.5.md (REST API Changes, dcim.FrontPort); https://github.com/netbox-community/netbox/blob/v4.7.6/netbox/dcim/api/serializers_/device_components.py (FrontPortMappingSerializer fields position, rear_port, rear_port_position) |
+| 3 | States that rear ports gained a front_ports list for the same mappings, so mappings can be many-to-many in both directions | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.5.md (REST API Changes, dcim.RearPort) |
+| 4 | States that front port templates changed the same way (rear_ports mapping list), so device type and module type imports need the new shape | https://github.com/netbox-community/netbox/blob/v4.7.6/netbox/dcim/api/serializers_/devicetype_components.py (FrontPortTemplateSerializer rear_ports) |
+| 5 | States that netbox.netbox 3.23.0 is the first collection release whose netbox_front_port and netbox_front_port_template modules handle the 4.5 change, so older collection versions must be upgraded | https://github.com/netbox-community/ansible_modules/blob/v3.24.0/CHANGELOG.rst (v3.23.0 Minor Changes) |
+| 6 | States that cable profiles were added in 4.5 and are optional; cables without a profile trace as before | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.5.md (v4.5.0 Cable Profiles #20788) |
+
+## 13-chart-external-sentinel-postgres
+
+| # | Assertion | Source |
+|---|---|---|
+| 1 | Sets postgresql.enabled: false and valkey.enabled: false so the bundled sub-charts are not deployed | https://github.com/netbox-community/netbox-chart/blob/netbox-8.4.4/charts/netbox/values.yaml (postgresql.enabled, valkey.enabled) |
+| 2 | Uses externalDatabase (host, port, database, username) with existingSecretName and existingSecretKey (default key postgresql-password) for the password | https://github.com/netbox-community/netbox-chart/blob/netbox-8.4.4/charts/netbox/values.yaml (externalDatabase) |
+| 3 | Sets TLS through externalDatabase.options, e.g. sslmode: verify-full (the chart default is prefer), with the CA available in the pod | https://github.com/netbox-community/netbox-chart/blob/netbox-8.4.4/charts/netbox/values.yaml (externalDatabase.options sslmode: "prefer") |
+| 4 | Configures both tasksDatabase and cachingDatabase with sentinels as host:port strings and sentinelService set to the master group name, since host/port are ignored when sentinels are given | https://github.com/netbox-community/netbox-chart/blob/netbox-8.4.4/charts/netbox/values.yaml (tasksDatabase/cachingDatabase: "host and port are not used if sentinels are given"); https://github.com/netbox-community/netbox-chart/blob/netbox-8.4.4/charts/netbox/files/configuration.py (SENTINELS split on ":"); https://github.com/netbox-community/netbox/blob/v4.7.6/docs/configuration/required-parameters.md (Using Redis Sentinel) |
+| 5 | Keeps the tasks and caching databases on different database numbers (chart defaults 0 and 1), because sharing one can lose queued tasks when the cache is flushed | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/configuration/required-parameters.md (REDIS warning on separate databases); https://github.com/netbox-community/netbox-chart/blob/netbox-8.4.4/charts/netbox/values.yaml |
+| 6 | Supplies the Valkey passwords via existingSecretName/existingSecretKey (default keys tasks-password and cache-password) and notes that NetBox cannot pass separate credentials to the sentinels themselves (no SENTINEL_KWARGS), so the sentinels must not require auth | https://github.com/netbox-community/netbox-chart/blob/netbox-8.4.4/charts/netbox/values.yaml (existingSecretKey tasks-password/cache-password; comment "Netbox does not support configuring SENTINEL_KWARGS"); https://github.com/netbox-community/netbox/blob/v4.7.6/netbox/netbox/settings.py (sentinel settings: SENTINELS, SENTINEL_SERVICE, SENTINEL_TIMEOUT only) |
+
+## 14-upgrade-4-7-ltree-maintenance
+
+| # | Assertion | Source |
+|---|---|---|
+| 1 | States that NetBox 4.7 requires the PostgreSQL ltree extension, which the migration installs only if the NetBox role has CREATE on the database; otherwise grant CREATE or have a DBA run CREATE EXTENSION IF NOT EXISTS ltree beforehand | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.7.md (v4.7.0 ltree warning); https://github.com/netbox-community/netbox/blob/v4.7.6/docs/installation/upgrading.md (Verify Database Permissions) |
+| 2 | States that the django-mptt to ltree migration takes ACCESS EXCLUSIVE locks on hierarchical tables (blocking reads and writes) and can take minutes on large installs, so a maintenance window is needed | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.7.md (v4.7.0 migration lock warning) |
+| 3 | States that these migrations are not reversible in practice, so a database backup is the rollback path | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.7.md (v4.7.0: "not reversible in practice") |
+| 4 | States that RQ queues must be drained before upgrading because queued webhook jobs fail with a TypeError after the send_webhook signature change | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.7.md (v4.7.0 Breaking Changes, send_webhook) |
+| 5 | States that with RQ_DEFAULT_TIMEOUT at 60 seconds or less, WEBHOOK_DEFAULT_TIMEOUT must be set lower, or NetBox 4.7 refuses to start | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.7.md (v4.7.0 Breaking Changes, WEBHOOK_DEFAULT_TIMEOUT) |
+| 6 | Recommends a later 4.7.x patch rather than 4.7.0, citing a fixed 4.7.0 issue such as hierarchy triggers lost on pg_dump restore (fixed in 4.7.1) or token plaintexts in background job results (fixed in 4.7.2) | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.7.md (v4.7.1 trigger warning; v4.7.2 warning #23196) |
+
+## 15-ci-writes-changelog-background
+
+| # | Assertion | Source |
+|---|---|---|
+| 1 | States that a changelog_message field on create, update or delete requests (single or bulk, since NetBox 4.4) is attached to the resulting change records, so the MR URL can be recorded | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/integrations/rest-api.md (Changelog Messages); https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.4.md (v4.4.0 REST API Changes) |
+| 2 | States that from NetBox 4.7 bulk writes can be sent with ?background=true, which returns HTTP 202 with a job ID/URL that must be polled for the final status | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/integrations/rest-api.md (Background Processing) |
+| 3 | States that a background request's payload is validated only when the worker runs, so a 202 does not mean success; the job's data/error fields hold the outcome | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/integrations/rest-api.md (Background Processing) |
+| 4 | States that bulk operations are all-or-none, and from 4.7 a failed bulk request returns errors with the index of each offending object | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/integrations/rest-api.md (bulk all-or-none); https://github.com/netbox-community/netbox/blob/v4.7.6/docs/release-notes/version-4.7.md (v4.7.0 Breaking Changes, structured bulk errors) |
+| 5 | States that the X-Request-ID response header (or request_id) can filter /api/extras/object-changes/?request_id=... to find what one request changed | https://github.com/netbox-community/netbox/blob/v4.7.6/docs/integrations/rest-api.md (X-Request-ID) |
+| 6 | States that pynetbox 7.9.0 supports changelog_message on create, save, update and delete if the pipeline uses pynetbox | https://github.com/netbox-community/pynetbox/releases/tag/v7.9.0 (#793) |
+
