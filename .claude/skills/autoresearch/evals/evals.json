@@ -7,7 +7,7 @@
     "assertions_source": "pre-existing, origin unrecorded (predates provenance tracking; file created 2026-04-20)",
     "harness": "skill-creator eval loop (aggregate_benchmark)",
     "grown": "opus via grow-evals.py 2026-08-19 (+5 to 8)",
-    "corrected": "2026-12-08: prompts 00, 02, 03, 04, 07 say the session cannot see the repo or run commands, matching outcome-eval.py (allowed_tools Read, Glob, Grep, Skill; empty working directory)"
+    "corrected": "2026-12-08: prompts 00, 02, 03, 04, 07 say the session cannot see the repo or run commands, matching outcome-eval.py (allowed_tools Read, Glob, Grep, Skill; empty working directory); 2026-12-08: eval 03 baseline assertion accepts a median of repeated runs (SKILL.md Mode 1 Step 2, since 0c13ec84)"
   },
   "evals": [
     {
@@ -62,7 +62,7 @@
       "assertions": [
         "Produces a concrete loop configuration in which prompts/triage-v3.md is the only artifact edited each iteration",
         "Replaces the 1-5 averaged rubric with binary pass/fail checks aggregated into an objective score, and states which direction counts as improvement",
-        "Runs the unmodified prompt once and records that number as the baseline before any edit is applied",
+        "Measures the unmodified prompt (a single run, or the median of repeated runs) and records that as the baseline before any edit is applied",
         "Each iteration's change is committed on a dedicated branch and a change that measures worse is reverted rather than left in the tree",
         "Does NOT permit the evaluation tickets or the grading harness to be modified by the loop",
         "States the total wall-clock/compute implied by the ~4-minute run times the planned number of iterations before the run begins"
