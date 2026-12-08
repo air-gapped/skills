@@ -24,9 +24,9 @@ command for each step.
 ## Phase 0 — Baseline OS (one-time, by the OEM or your provisioning automation)
 
 - NVIDIA drivers (open module on Hopper+, proprietary on older; open is
-  mandatory on Blackwell). Run a supported datacenter branch: R580 LTSB (EOL
-  June 2028) or R595 PB (EOL March 2027); R610/R615 are new-feature branches;
-  R570, R550 and R535 are EOL. CUDA 13 needs R580+. Install: the
+  mandatory on Blackwell). Run a supported datacenter branch: R580 LTS (EOL
+  June 2028), R595 PB (EOL March 2027) or R620 LTS (EOL September 2029);
+  R610/R615 are new-feature branches; R570, R550 and R535 are EOL. CUDA 13 needs R580+. Install: the
   `nvidia-datacenter-bringup` skill.
 - OFED / DOCA drivers (Mellanox/NVIDIA Networking). Check version against
   ConnectX firmware. `mlnx_tune` should be on PATH.
@@ -103,12 +103,14 @@ dcgmi diag --run 3 --fail-early
 In a container:
 
 ```bash
-apptainer pull docker://nvidia/dcgm:4.7.0-ubuntu24.04
-apptainer exec --nv dcgm_4.7.0-ubuntu24.04.sif /usr/bin/dcgmi diag --run 3 --fail-early
+apptainer pull docker://nvidia/dcgm:4.7.1-ubuntu24.04
+apptainer exec --nv dcgm_4.7.1-ubuntu24.04.sif /usr/bin/dcgmi diag --run 3 --fail-early
 ```
 
 `-ubuntu22.04` / `-ubi9` image tags stop at 4.5.2-1; newer DCGM images are
-`-ubuntu24.04` / `-ubi10` only.
+`-ubuntu24.04` / `-ubi10` only. From 4.7.1 the hostengine rejects diag
+requests from an older `dcgmi`: run the container's `dcgmi` against its own
+hostengine, or upgrade client and hostengine together.
 
 ---
 
