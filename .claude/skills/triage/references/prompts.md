@@ -35,9 +35,11 @@ target's source, so anything quoted into `title`, `description`,
 the target's author chose. Every prompt below (dedupe, verifier, ranker) wraps those fields in
 `<untrusted_data id="{nonce}">` blocks. Fill them like this, once per spawn:
 
-1. **Generate a fresh nonce per prompt** — 32 hex characters from a
-   cryptographic RNG (`secrets.token_hex(16)`). Never reuse one across spawns
-   and never derive it from the finding.
+1. **Generate a fresh nonce per prompt** — 32 hex characters from the kernel
+   RNG. Draw all of a wave's nonces in one call:
+   `od -An -v -tx1 -N<16 × spawn count> /dev/urandom` prints one 16-byte row
+   per spawn; drop the spaces in a row to get its nonce. Never reuse one across
+   spawns and never derive it from the finding.
 2. **Put the nonce on BOTH tags**, opening and closing. This is the whole
    point: a bare `</untrusted_data>` sitting in scanner text cannot terminate
    a block whose closing tag requires an unpredictable id. Upstream fixed

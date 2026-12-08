@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-08",
+  "content_hash": "1796c17474d6fa5f",
+  "cases": [
+    "01-cross-file-identical-flow-dedup"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "01-cross-file-identical-flow-dedup": "sonnet"
+  },
+  "with_skill": 0.4667,
+  "without_skill": 0.8,
+  "without_from": "this run",
+  "baselines": {
+    "01-cross-file-identical-flow-dedup": {
+      "score": 0.8,
+      "id": "8fb7e1424366",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    }
+  }
+}

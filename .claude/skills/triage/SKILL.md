@@ -25,6 +25,7 @@ allowed-tools:
   - Bash(find:*)
   - Bash(ls:*)
   - Bash(wc:*)
+  - Bash(od:*)
   - Bash(codegraph explore:*)
   - Bash(python3 .claude/skills/triage/scripts/checkpoint.py:*)
 ---
