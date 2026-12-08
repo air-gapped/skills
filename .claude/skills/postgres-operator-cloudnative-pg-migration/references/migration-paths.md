@@ -16,7 +16,7 @@ On each Spilo cluster (via `kubectl exec` into the `spilo-role=master`
 pod, `psql -U postgres`):
 
 ```sql
--- PG major (decides A/B/C eligibility; CNPG operand images are PG 14-18)
+-- PG major (decides A/B/C eligibility; CNPG 1.30 supports PG 15-18; 14 is out of support)
 SHOW server_version;
 -- Wall 1: collation exposure (libc datcollate = exposed on physical paths)
 SELECT datname, datcollate, datctype, datcollversion FROM pg_database;

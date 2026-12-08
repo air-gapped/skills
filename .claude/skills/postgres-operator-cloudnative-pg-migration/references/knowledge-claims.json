@@ -8,7 +8,7 @@
     {
       "id": 0,
       "question": "Which CNPG version is the in-tree `barmanObjectStore` backup configuration scheduled to be removed in?",
-      "skill_answer": "CNPG 1.31"
+      "skill_answer": "CNPG 1.32.0 (1.31 is the last minor shipping it)"
     },
     {
       "id": 1,
@@ -28,7 +28,7 @@
     {
       "id": 4,
       "question": "Which PostgreSQL major versions do CloudNativePG operand images support?",
-      "skill_answer": "PostgreSQL 14\u201318"
+      "skill_answer": "PostgreSQL 15\u201318 on CNPG 1.30 (PG 19 from 1.31)"
     },
     {
       "id": 5,

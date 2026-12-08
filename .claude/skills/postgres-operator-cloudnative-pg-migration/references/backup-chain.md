@@ -4,12 +4,12 @@ Contents: [The WAL-G wall](#the-wal-g-wall-recap--plan) · [Plugin install](#plu
 [Wiring a Cluster](#wiring-a-cluster) · [In-tree→plugin migration](#if-migrating-an-existing-cnpg-in-tree-cluster-not-the-zalando-case) ·
 [Monitoring](#monitoring-the-new-chain) · [Snapshot-only alternative](#snapshot-only-alternative-no-object-store)
 
-Version anchor: plugin-barman-cloud v0.15.1 (pre-1.0, ~monthly cadence,
-no breaking changes since v0.13.0), CNPG 1.30.1. In-tree
+Version anchor: plugin-barman-cloud v0.16.0 (pre-1.0, ~monthly cadence,
+no breaking changes since v0.13.0), CNPG 1.30.2. In-tree
 `barmanObjectStore` is deprecated since 1.26; 1.31 is the last minor
 that ships it and removal is scheduled for **1.32.0** after slipping five
 times (1.28→1.29→1.30→1.31→1.32). The admission warning in 1.30.1 and
-earlier still names 1.31.0 — the docs are right, the warning is stale.
+earlier names 1.31.0 — the docs are right; 1.30.2 and later name 1.32.0.
 Treat the removal version as volatile, but build new clusters
 plugin-first regardless.
 
@@ -37,11 +37,14 @@ trackers). Therefore:
 ## Plugin install (air-gap-ready)
 
 Images (both required):
-- `ghcr.io/cloudnative-pg/plugin-barman-cloud:v0.15.1` (Deployment)
-- `ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.15.1` — the
+- `ghcr.io/cloudnative-pg/plugin-barman-cloud:v0.16.0` (Deployment)
+- `ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.16.0` — the
   sidecar reference is **hidden base64-encoded in a Secret**
   (`SIDECAR_IMAGE`) inside the release-asset `manifest.yaml`. Mirror it
-  too or every instance pod fails to start the sidecar.
+  too or every instance pod fails to start the sidecar. Point it at the
+  mirror by setting the `SIDECAR_IMAGE` env var of the plugin
+  Deployment. The per-cluster `sidecarImage` plugin parameter is for
+  debugging only; leave it unset.
 - Use the **release asset** manifest, never the repo-root manifest.yaml
   (that one points at `-testing:main`).
 
@@ -53,8 +56,8 @@ Install constraints: same namespace as the CNPG operator (typically
 (certificate SAN — chart values warn "DO NOT CHANGE").
 
 Helm chart exists despite stale docs claiming manifest/Kustomize-only:
-`cloudnative-pg/charts` → `plugin-barman-cloud` (chart 0.8.1, appVersion
-v0.15.1, kubeVersion ≥1.29).
+`cloudnative-pg/charts` → `plugin-barman-cloud` (chart 0.9.0, appVersion
+v0.16.0, kubeVersion ≥1.29).
 
 **cert-manager**: the kubectl manifest hardcodes a selfsigned Issuer +
 two Certificates for the CNPG-I mTLS. It is avoidable — CNPG-I only
@@ -65,10 +68,12 @@ needs TLS Secrets referenced via Service annotations
 createIssuer: false` + `issuerName` for BYO certs. The BYO path is
 documented but not verified end-to-end — lab-test before fleet rollout.
 
-Compatibility: documented floor CNPG ≥1.26, "strongly recommend
-≥1.27"; v0.15.1 is built against CNPG 1.30.1 modules. No formal
-per-minor matrix — at execution time check for a plugin release built
-against the running CNPG minor.
+Compatibility: v0.16.0 documents CNPG **1.30 or newer** as the floor
+(v0.15.x: ≥1.26); it is built against CNPG 1.30.1 modules. Check the
+plugin release notes against the running CNPG minor before each hop.
+Enabling the plugin on an already-running cluster needs CNPG ≥1.30.2:
+earlier patches leave existing pods without the sidecar, and a former
+primary crash-loops until its Pod is deleted.
 
 ## Wiring a Cluster
 
@@ -85,6 +90,7 @@ spec:
       accessKeyId: {name: <secret>, key: ACCESS_KEY_ID}
       secretAccessKey: {name: <secret>, key: SECRET_ACCESS_KEY}
     wal: {compression: gzip}
+    # v0.16.0 adds s3AddressingStyle for S3-compatible stores
     # serverName: ALWAYS leave empty here (API-compat relic) —
     # use the plugin parameter serverName instead
   retentionPolicy: "30d"    # TOP LEVEL — concepts.md showing it under

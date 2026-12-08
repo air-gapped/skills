@@ -15,7 +15,7 @@ before quoting in a later year.
 | Unique authors | 29 | 81 |
 | Sustained (full-time-pace) contributors | 1 (Felix Kunde, 35% of commits) | 7 (all EDB) |
 | Releases 2025 / 2026 YTD | 2 / 4 (v2.0.0 → v2.0.3, 2026-07 to 2026-10) | patch trains every 5–12 weeks, 2–3 concurrent minors |
-| Latest release | v2.0.3 (2026-10-02) | 1.30.1 + 1.29.3 (2026-09-23); 1.29 EOL 2026-09-29 |
+| Latest release | v2.0.3 (2026-10-02) | 1.30.2 (2026-11-17); 1.31.0-rc2 preview (2026-12-04); 1.29 EOL 2026-09-29 |
 | New issues opened 2026 YTD | 21 | 516 |
 | Go LOC / test LOC | 40k / 15k | 205k / 97k |
 
@@ -28,8 +28,9 @@ CNPG has held ~550–650 human commits/yr for five straight years. Note
 CNPG's raw GitHub graphs are ~32–36% renovate-bot — the human-only gap
 is still ~7×.
 
-CNPG cadence: patch trains landed 2026-02-05, 04-01, 05-08, 06-29 and
-09-23 — the last gap ran 12 weeks against a prior 5–8. Development did
+CNPG cadence: patch trains landed 2026-02-05, 04-01, 05-08, 06-29, 09-23
+and 11-17 — the 09-23 gap ran 12 weeks against a prior 5–8; 11-17 came
+8 weeks later. Development did
 not slow (87 non-merge commits on main in the month to 2026-10-26).
 Read it as a longer release interval, not a slowdown signal; re-check
 before quoting a cadence.
@@ -73,10 +74,10 @@ before quoting a cadence.
 ## CNPG standing
 
 - CNCF Sandbox 2025-01-15; Incubation application cncf/toc#1961 filed
-  2025-11-12, still open (watch for maintainer-diversity conditions —
-  all 5 maintainers are EDB employees; governance is vendor-neutral on
-  paper only, so far).
-- 9,490 stars vs Zalando 5,265 at 2026-10-27 (crossed during
+  2025-11-12, vote passed 2026-11-02 — CNPG is now an Incubating project
+  (maintainer diversity is still the point to watch — all 5 maintainers
+  are EDB employees; governance is vendor-neutral on paper only, so far).
+- 9,721 stars vs Zalando 5,275 at 2026-12-08 (crossed during
   2024–25); 132M+ image pulls; KubeCon NA 2025 + EU 2026 talks (incl.
   GEICO); IBM Instana replaced its embedded Zalando operator with CNPG
   and publishes an official migration runbook; pgEdge integrates with
@@ -126,9 +127,9 @@ before quoting a cadence.
 
 | Option | Verdict |
 |---|---|
-| Crunchy PGO | Active, Apache-2.0 code — but production images gated behind Crunchy's Developer Program terms; documented pull-revocation incident (#3601, **still open** as of 2026-08-25, filed 2023-03-08). Supply-chain risk for community users, and unresolved rather than historical. |
+| Crunchy PGO | Active, Apache-2.0 code — but production images gated behind Crunchy's Developer Program terms; documented pull-revocation incident (#3601, **still open** as of 2026-12-08, filed 2023-03-08). Supply-chain risk for community users, and unresolved rather than historical. |
 | StackGres | Active, feature-rich, AGPL, ~1.4k stars — viable but small community. |
-| Percona PG Operator | v3.1 (Sep 2026; v3 line since May 2026), fully-open images, optional paid support — cleanest commercial-backed alternative, smaller ecosystem than CNPG. |
+| Percona PG Operator | v3.1 (v3.1.1 2026-12-01; v3 line since May 2026), fully-open images, optional paid support — cleanest commercial-backed alternative, smaller ecosystem than CNPG. |
 | EDB Postgres for Kubernetes | Commercial CNPG with longer support windows — escape hatch if the 6-month community window is the only blocker. |
 | Stay on Zalando + wait | Legitimate — v2 (2026-07) reset the release clock and covers PG14–18. The momentum gap still widens; revisit at each k8s-components-checker survey. |
 

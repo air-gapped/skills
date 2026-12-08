@@ -36,9 +36,9 @@ Migrate PostgreSQL clusters from the Zalando postgres-operator (Spilo +
 Patroni) to CloudNativePG with data intact, indexes trustworthy, backups
 restorable at every phase, and no dependency left on maintenance-mode
 artifacts. Version anchor: Zalando v2.0.3 (Spilo-18 4.1-p2, PG 14–18;
-v2.0.0 and v2.0.1 are both defective), CNPG 1.30.1 (PG 14–18; 1.29 EOL
-2026-09-29, 1.31 due ~Dec 2026 — target 1.30.x), plugin-barman-cloud
-v0.15.1. Check each against its upstream release list before pinning;
+v2.0.0 and v2.0.1 are both defective), CNPG 1.30.2 (PG 15–18; 1.29 EOL
+2026-09-29; 1.31 is at RC and adds PG 19, due ~Dec 2026 — target 1.30.x),
+plugin-barman-cloud v0.16.0 (requires CNPG ≥1.30). Check each against its upstream release list before pinning;
 where each claim comes from: `references/sources.md`.
 
 ## Stay or migrate
@@ -85,7 +85,7 @@ Full recipes with YAML and cutover sequences: `references/migration-paths.md`.
 | Path | When | Downtime | Wall 1 |
 |---|---|---|---|
 | **A. Logical replication** (Publication/Subscription CRDs, CNPG ≥1.25) | default for production; source PG ≥10; no large objects | near-zero (write pause at cutover) | immune |
-| **B. `initdb.import`** (pg_dump/pg_restore) | small DBs; PG ≤13 sources (CNPG images are 14–18 — jump majors in one hop); large objects | full copy window | immune |
+| **B. `initdb.import`** (pg_dump/pg_restore) | small DBs; PG ≤14 sources (CNPG 1.30 supports PG 15–18 — jump majors in one hop); large objects | full copy window | immune |
 | **C. `pg_basebackup` / replica promote** | same major only; TB-scale where logical copy is impractical | short (promote) | **exposed** — amcheck + full REINDEX of text indexes mandatory |
 
 The CNPG maintainer explicitly discourages C from Zalando sources ("You

@@ -152,34 +152,40 @@ set `.spec.smartShutdownTimeout: 0` on async clusters to cut that to a
 fast shutdown. Patroni is conversely *less* available during plain
 API-server outages (non-failsafe demotes; CNPG keeps serving).
 
-1.31 (merged as #11357, unreleased) moves the fence onto the lease: the
+1.31 (in RC at 2026-12-08, not GA; #11357) moves the fence onto the lease: the
 primary stops PostgreSQL 10–13 s after its last renewal if any peer is
 unreachable **or names a different target primary**, closing the
-replaced-primary case. Plan on the 1.30 behaviour until the running
+replaced-primary case. 1.31 also defaults `smartShutdownTimeout` to 0
+for new clusters (existing clusters keep their stored value) and holds
+a switchover until the new primary has the old primary's last
+published position. Plan on the 1.30 behaviour until the running
 minor is ≥1.31.
 
 Prescription: production clusters = 3 instances +
 `synchronous: {method: any, number: 1, dataDurability: required,
 failoverQuorum: true}` → durability-equivalent to Spilo
 `synchronous_mode` + `failsafe_mode`. (The multi-instance-without-sync
-warning webhook is 1.31 material, PR #11148 — not in 1.30.)
+warning webhook is 1.31 material, PR #11148 — not in 1.30.) 1.31 RC2 also
+stops publishing `FailoverQuorum` until the sync standbys have
+flushed the current WAL position (#12023); 1.30.2 does not carry it.
 
-Unfixed HA-adjacent bugs to re-check at execution time (#10430 and
-#10287 show closed, but the stale bot closed them — no fix landed;
-treat them as live): #10430 (failover skipped on instance-manager HTTP
-false-negative), #10287 (false-positive fencing when a sync replica is
-slow during API blips), #11202 (no switchover on drain when primary
-isn't lowest-index pod), #10547 (`dataDurability: preferred` +
-failoverQuorum never-ready), #11110 (restart proceeds with unpromotable
-lagged replica).
+Unfixed HA-adjacent bugs to re-check at execution time (#10430,
+#10287 and #11110 show closed, but the stale bot closed them — no fix
+landed; treat them as live): #10430 (failover skipped on
+instance-manager HTTP false-negative), #10287 (false-positive fencing
+when a sync replica is slow during API blips), #11202 (no switchover
+on drain when primary isn't lowest-index pod), #11110 (restart
+proceeds with unpromotable lagged replica), #11641 (isolation check
+fences on one unreachable peer). #10547 (`dataDurability: preferred`
++ failoverQuorum never-ready) is fixed in 1.31 RC2 (#12039); no 1.30
+patch carries it, so keep `dataDurability: required` on 1.30.
 
 ## Zalando-side pre-migration traps
 
-22. **PG ≤13 sources have no CNPG landing image** (operand images PG
-    14–18; PG13 support ended 2025-11-13) — import/logical must jump
-    majors in one hop; pg_basebackup is impossible. PG14 reaches
-    upstream EOL on 2026-11-12: land PG14 sources on 15+ in the same
-    hop rather than on a major leaving support.
+22. **PG ≤14 sources have no supported CNPG landing image** (CNPG 1.30
+    supports PG 15–18; PG13 ended 2025-11-13, PG14 on 2026-11-12;
+    1.31 adds PG 19, GA 2026-11-19) — import/logical must jump majors
+    in one hop; pg_basebackup is impossible. Land PG14 sources on 15+.
 23. **`wal_level: logical` needs a Patroni rolling restart** — schedule
     it; don't bundle with other parameter changes.
 24. **Zalando images are ghcr.io-only since 1.15.x** — resurrection

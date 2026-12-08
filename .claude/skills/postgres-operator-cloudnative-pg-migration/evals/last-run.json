@@ -1,8 +1,11 @@
 {
   "date": "2026-12-08",
-  "content_hash": "efb308aefa12db34",
+  "content_hash": "481c6beacd558670",
   "cases": [
-    "06-4tb-events-path-choice-with-tight-window"
+    "00-run-zalando-postgres-operator-air",
+    "05-first-barman-plugin-backup-unrestorable",
+    "06-4tb-events-path-choice-with-tight-window",
+    "07-reuse-acid-payments-name-to-avoid-app-changes"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,14 +14,17 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-4tb-events-path-choice-with-tight-window": "haiku"
+    "00-run-zalando-postgres-operator-air": "haiku",
+    "05-first-barman-plugin-backup-unrestorable": "haiku",
+    "06-4tb-events-path-choice-with-tight-window": "haiku",
+    "07-reuse-acid-payments-name-to-avoid-app-changes": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.5,
+  "with_skill": 0.8778,
+  "without_skill": 0.6139,
   "without_from": "this run",
   "baselines": {
     "05-first-barman-plugin-backup-unrestorable": {
-      "score": 0.3333,
+      "score": 0.6,
       "id": "adc9bcf3a620",
       "judge": "haiku",
       "models": [
@@ -27,7 +33,7 @@
       "date": "2026-12-08"
     },
     "07-reuse-acid-payments-name-to-avoid-app-changes": {
-      "score": 0.5556,
+      "score": 0.6667,
       "id": "4aed420bfa5c",
       "judge": "haiku",
       "models": [
@@ -45,8 +51,17 @@
       "date": "2026-12-08"
     },
     "06-4tb-events-path-choice-with-tight-window": {
-      "score": 0.5,
+      "score": 0.7222,
       "id": "bb1744a81bbb",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "00-run-zalando-postgres-operator-air": {
+      "score": 0.4667,
+      "id": "c8fa73b19ea7",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
