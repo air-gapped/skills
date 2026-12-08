@@ -71,7 +71,7 @@ Full catalog in `references/env-vars.md`. The ones that matter most in productio
 - `HF_TOKEN` — **still required offline for gated repos** (meta-llama/*, google/gemma*). vLLM validates access through the hub config layer before weight loading even when weights are local (issue #9255).
 
 **Upgrades (v0.28.0 – v0.34.0):**
-- Stage the new dependency floors in the mirror **before** the image bump. v0.34.0 needs Python `>= 3.11, < 3.15`, `transformers >= 5.16.1, < 5.23.0` (an upper bound — a mirror holding only the newest `transformers` fails), `huggingface_hub >= 2.0.0` (needs `httpx2`; v1.x used `httpx`), `tokenizers >= 0.23.3`, `certifi >= 2026.10.19` and `torch == 2.14.0`. Its wheels and images are CUDA 13.0 only: the `-cu129` image tags stop at v0.32.0. Read ranges from `requirements/common.txt`, never from release-note "bumps". Full table: `references/air-gapped.md` §Mirror dependency floors.
+- Stage the new dependency floors in the mirror **before** the image bump; take each range from `requirements/common.txt` at the target tag, never from release-note "bumps". Per-version table: `references/air-gapped.md` §Mirror dependency floors. Traps at v0.34.0: `transformers` has an upper bound (`< 5.23.0`), so a mirror holding only the newest release fails; `huggingface_hub >= 2.0.0` pulls `httpx2`, not `httpx`; wheels and images are CUDA 13.0 only (`-cu129` tags stop at v0.32.0).
 - Delete removed env vars from manifests — the feature they controlled is simply off, and the only trace is a startup warning `Unknown vLLM environment variable detected: <NAME>` (v0.17.0+). Add `--fail-on-environ-validation` in CI or a canary to make any unknown `VLLM_*` name fatal. Exception from v0.34.0: `VLLM_MARLIN_INPUT_DTYPE` (any value) and `VLLM_USE_V2_MODEL_RUNNER` (any value but `1`) abort startup with a `ValueError`. Table with replacements: `references/env-vars.md` §Removed and renamed.
 
 **Telemetry (disable in air-gap):**
@@ -81,12 +81,7 @@ Full catalog in `references/env-vars.md`. The ones that matter most in productio
 - `VLLM_HOST_IP` — **internal inter-worker bind IP for distributed (TP/PP/DP) init**. NOT the API server host. Use `--host` on the CLI for the API server.
 - `VLLM_PORT` — internal base port for distributed; auto-increments for each worker. NOT the API server port. Use `--port`.
 
-**Server auth — `VLLM_API_KEY` (= `--api-key`) is not an authentication boundary:**
-- Run v0.22.0+ — before it, a crafted `Host:` header bypasses the key on `/v1` (CVE-2026-48746, CRITICAL).
-- The key gates only `/v1`, `/v2`, `/inference` and `/cohere`; `/invocations` stays open.
-- Put an authenticating proxy that validates `Host:` in front; treat the key as client wiring.
-- Video models below v0.14.1 have a pre-auth RCE via `/invocations` even with the key set (CVE-2026-22778). Not a fleet-wide floor — check what the model consumes.
-- Advisory detail and how to read an unbounded affected range: `references/security.md`.
+**Server auth — `VLLM_API_KEY` (= `--api-key`) is not an authentication boundary.** It gates only `/v1`, `/v2`, `/inference` and `/cohere` (`/invocations` stays open), and below v0.22.0 a crafted `Host:` header bypasses it. Run v0.22.0+, put an authenticating proxy that validates `Host:` in front, and treat the key as client wiring. Advisories (including a pre-auth RCE for video models below v0.14.1), floors and how to read an unbounded affected range: `references/security.md`.
 
 **CORS defaults to no origins from v0.32.0** (#61009; was `*`). Browser clients
 fail until `--allowed-origins '["https://app.example.com"]'` is set. Do not
@@ -120,26 +115,17 @@ Gated repos need `HF_TOKEN` in the runtime env in every pattern, even with local
 
 3. **`trust_remote_code` executes arbitrary Python from the model repo.** Any model not in vLLM's hard-coded architecture registry falls through to `AutoConfig` + `auto_map`, which only runs with the flag. In air-gap this runs pre-staged code — treat model directory provenance as equivalent to running arbitrary binaries. Verify checksums.
 
-   **And `trust_remote_code=False` is not a guarantee.** GHSA-3c86-2m5g-59q7
-   (**HIGH**, 2026-08-28, affected `< 0.28.0`): the LlavaOnevision2 processor
-   loader passed an **inert** `trust_remote_code` kwarg to
-   `transformers.get_class_from_dynamic_module`, so a malicious model achieved
-   RCE **with the flag set to False**. The flag is a policy expressed in code,
-   and a loader that forgets to honour it silently removes the control. Provenance
-   of the model directory is the real boundary; the flag is a second line, not
-   the first.
+   **`trust_remote_code=False` is not a guarantee either**: below v0.28.0 a model loader ignored the flag and ran model code anyway (`references/security.md`). Treat model-directory provenance as the boundary and the flag as a second line.
 
 4. **`TRANSFORMERS_CACHE` is deprecated.** Rename legacy scripts to use `HF_HOME` (and let `HF_HUB_CACHE` default). Setting the old var still works but emits `FutureWarning`.
 
-5. **YAML CLI positional beats config `model:`.** `vllm serve /local/path --config prod.yaml` uses `/local/path` regardless of what `prod.yaml` says. Intentional but surprising.
+5. **Revision pinning: `--revision` applies to model weights; `--tokenizer-revision` is separate.** Pinning the model to a commit but leaving the tokenizer floating lets it drift, and token counts change subtly. Pin both.
 
-6. **Revision pinning: `--revision` applies to model weights; `--tokenizer-revision` is separate.** Pinning the model to a commit but leaving the tokenizer floating lets it drift, and token counts change subtly. Pin both.
+6. **`load-format dummy` for profiling.** Skips weight download entirely, materializes random weights. Useful for measuring startup / attention kernel perf in air-gap before weights arrive. Don't ship with this. Sibling flag `--load-format fastsafetensors` accelerates safetensors load via batched pread + NUMA-aware buffers (requires `fastsafetensors>=0.3.3` (a dependency of the CUDA wheel; the `vllm[fastsafetensors]` extra elsewhere) + `libnuma-dev`; no env-var toggle exists in vLLM source).
 
-7. **`load-format dummy` for profiling.** Skips weight download entirely, materializes random weights. Useful for measuring startup / attention kernel perf in air-gap before weights arrive. Don't ship with this. Sibling flag `--load-format fastsafetensors` accelerates safetensors load via batched pread + NUMA-aware buffers (requires `fastsafetensors>=0.3.3` (a dependency of the CUDA wheel; the `vllm[fastsafetensors]` extra elsewhere) + `libnuma-dev`; no env-var toggle exists in vLLM source).
+7. **Torch compile cache misses cost minutes per startup.** Persist `VLLM_CACHE_ROOT` across pod restarts (PVC, hostPath, or a shared NFS mount). First warmup of a new model config rebuilds CUDA graphs and torch.compile artifacts; subsequent starts hit cache.
 
-8. **Torch compile cache misses cost minutes per startup.** Persist `VLLM_CACHE_ROOT` across pod restarts (PVC, hostPath, or a shared NFS mount). First warmup of a new model config rebuilds CUDA graphs and torch.compile artifacts; subsequent starts hit cache.
-
-9. **Leave `gpu-memory-utilization` unset on v0.34.0+ (CUDA, ROCm).** The extensible KV cache is on by default and sizes the cache from memory free after warmup, so an unset value means 1.0 and an explicit 0.9 only takes KV memory away (startup warning when it withholds ≥ 1 GiB). Set it to share the GPU with other processes or on unified-memory devices. With `--no-enable-extensible-kv-cache` the old 0.92 default applies. The default `--block-size` is now 64 (was 16; ROCm paged attention keeps 16): pass `--block-size 16` to keep the old geometry.
+8. **Leave `gpu-memory-utilization` unset on v0.34.0+ (CUDA, ROCm).** The extensible KV cache is on by default and sizes the cache from memory free after warmup, so an unset value means 1.0 and an explicit 0.9 only takes KV memory away (startup warning when it withholds ≥ 1 GiB). Set it to share the GPU with other processes or on unified-memory devices. With `--no-enable-extensible-kv-cache` the old 0.92 default applies. The default `--block-size` is now 64 (was 16; ROCm paged attention keeps 16): pass `--block-size 16` to keep the old geometry.
 
 For more failure modes and the fuller troubleshooting flow (first-boot hang, revision-check failure detection, tokenizer mismatch diagnosis), see `references/troubleshooting.md`.
 

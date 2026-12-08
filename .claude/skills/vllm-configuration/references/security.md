@@ -1,7 +1,7 @@
 # vLLM server security — auth, advisories, floors
 
 Load when deciding whether `--api-key` is enough, setting a security floor for
-an image, or reading a vLLM advisory.
+an image, relying on `trust_remote_code=False`, or reading a vLLM advisory.
 
 ## `VLLM_API_KEY` / `--api-key` is not an authentication boundary
 
@@ -19,6 +19,12 @@ Instances behind an RFC-conforming server such as nginx were never exposed to
 CVE-2026-48746: it rejects the malformed `Host:` before vLLM sees it. A proxy
 that forwards `Host:` verbatim without validating it does not give that
 protection.
+
+## `trust_remote_code=False` is not a guarantee
+
+| Advisory | Affected | Mechanism | Action |
+|---|---|---|---|
+| GHSA-3c86-2m5g-59q7, HIGH | `< 0.28.0` | The LlavaOnevision2 processor loader passed an inert `trust_remote_code` kwarg to `transformers.get_class_from_dynamic_module`; a malicious model ran its code with the flag set to False | Run v0.28.0+. Verify the provenance and checksums of every model directory: a loader that forgets the flag removes the control silently |
 
 ## Reading an advisory's affected range
 

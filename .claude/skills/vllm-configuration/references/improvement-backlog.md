@@ -8,6 +8,16 @@ Work-not-done log from skill-improver passes. Open = attempted but not applicabl
 - Shrink or delete the per-parser table — `references/env-vars.md` §Boolean values, and the boolean-word check in `scripts/check-config.sh`.
   Blocker: upstream issue #66493 is open and neither candidate fix (#66536, #66543) is merged; neither is in v0.34.0. When a release carries one parser for all boolean vars, re-read `vllm/envs.py` at that tag and keep only what still differs.
 
+## Resolved this pass (2026-12-07)
+
+Improve pass from 149d7fd5. Blind 78 → 80; A/B comparator IMPROVED 3 of 3, margin slight. Stopped at the 6-iteration cap, 4 kept and 2 discarded — not a mapped ceiling. SKILL.md 175 → 161 lines.
+- Kept: upgrade bullet keeps the three v0.34.0 traps and the pointer; plain floors live only in `air-gapped.md` §Mirror dependency floors.
+- Kept: the inert-`trust_remote_code` advisory moved from pitfall 3 to a table in `security.md`.
+- Kept: server-auth bullets folded into one rule plus a pointer to `security.md`.
+- Kept: pitfall "CLI positional beats config `model:`" removed — the §Precedence example states it. All three comparators named it the main regression risk without noticing that example; restore a one-line pitfall if a later comparator or eval shows agents miss it.
+- Discard: a "Reviewing a recipe, manifest or serve args" verdict table with an every-flag done condition (Dim 4). Self +2, a second cold score did not confirm it (blind 77, Dim 4 unchanged at 8). The final blind scorer again asked for an exhaustive done condition; retry only with eval cases that exercise a recipe review.
+- Discard: `/dev/shm` at TP ≥ 2 as a SKILL.md pitfall (Dim 5). Δ0: outside the configuration scope the description promises, and `troubleshooting.md` §`/dev/shm` too small already holds it.
+
 ## Resolved this pass (2026-11-09)
 
 Freshen to v0.33.0; every `sources.md` row probed; `scripts/check-config.sh` rewritten against planted cases.
