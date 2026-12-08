@@ -234,6 +234,16 @@ pull-once.
 
 ## 7. Upgrade workflow notes
 
+- **Chart 6.0.0 (NetBox 4.3) value renames** — an old values file silently loses these:
+  `redis.*` → `valkey.*` (Bitnami Redis sub-chart replaced by Valkey); `tasksRedis.*` →
+  `tasksDatabase.*`; `cachingRedis.*` → `cachingDatabase.*`; default secret keys
+  `redis-password` → `tasks-password` and `cache-password` (set `existingSecretKey` when an
+  `existingSecret` still has the old key); `storageBackend`/`storageConfig` dropped for
+  `storages`; the worker waits for the backend via an init container that needs RBAC
+  (`worker.waitForBackend`, `rbac`).
+- The latest chart deploys NetBox 4.7, which needs PostgreSQL 15+: upgrade an external
+  PostgreSQL 14 first. Step through the minors (4.2 → 4.3 → … → 4.7) one chart bump at a time.
+
 - Vet chart bumps in layers: default-values diff → site-values diff →
   rendered-template diff (offline) → `kubectl diff` (live). The template
   layer is the only one that catches chart-side default flips on keys

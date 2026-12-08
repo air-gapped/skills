@@ -45,6 +45,7 @@ moving or restoring a 4.7 database, read §4.7 "Moving or restoring".
 | Gate | Fact |
 |---|---|
 | Order | Upgrade one minor at a time (4.2 → 4.3 → … → 4.7), never straight to the newest chart/image. |
+| Chart values | Chart 6.0.0 renamed `redis.*` → `valkey.*`, `tasksRedis`/`cachingRedis` → `tasksDatabase`/`cachingDatabase`, secret keys `redis-password` → `tasks-password`/`cache-password`, `storageBackend`/`storageConfig` → `storages`: `helm-chart-gotchas.md` §7. |
 | 4.5: Python | NetBox 4.5+ needs Python 3.12, 3.13 or 3.14; 3.10/3.11 are dropped. Rebuild a bare-metal venv or image on a newer Python. |
 | 4.5: GraphQL | Filters on IDs or enums need an explicit lookup: `id: 123` becomes `id: {exact: 123}`. Arrived in **4.5**, not 4.3. |
 | 4.5: REST | `/api/dcim/cable-terminations/` is read-only (set terminations via `/api/dcim/cables/`); token plaintext retrieval is gone (`ALLOW_TOKEN_RETRIEVAL` defaulted to False in 4.3, removed in 4.5). |
