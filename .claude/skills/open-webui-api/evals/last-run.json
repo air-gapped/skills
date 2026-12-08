@@ -1,9 +1,10 @@
 {
-  "date": "2026-11-24",
-  "content_hash": "ed2d58adfad442f7",
+  "date": "2026-12-08",
+  "content_hash": "a8b73f3e3ce56050",
   "cases": [
-    "00-provision-team",
-    "05-analytics-token-401"
+    "05-analytics-token-401",
+    "06-okta-automation-credential-model",
+    "07-bulk-wildcard-write-grant"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -12,12 +13,13 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-provision-team": "haiku",
-    "05-analytics-token-401": "sonnet"
+    "05-analytics-token-401": "sonnet",
+    "06-okta-automation-credential-model": "haiku",
+    "07-bulk-wildcard-write-grant": "sonnet"
   },
-  "with_skill": 0.8214,
-  "without_skill": 0.5833,
-  "without_from": "stored",
+  "with_skill": 0.7222,
+  "without_skill": 0.4815,
+  "without_from": "this run",
   "baselines": {
     "02-config-as-code": {
       "score": 0.5714,
@@ -37,13 +39,31 @@
       "date": "2026-11-24"
     },
     "05-analytics-token-401": {
-      "score": 0.5556,
+      "score": 0.6111,
       "id": "7875ed9aa686",
       "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-08"
+    },
+    "06-okta-automation-credential-model": {
+      "score": 0.6111,
+      "id": "f15874f648a5",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "07-bulk-wildcard-write-grant": {
+      "score": 0.2222,
+      "id": "c818125516f8",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
     }
   }
 }

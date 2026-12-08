@@ -65,4 +65,5 @@ Added in v0.11.0 and worth reading directly: `routers/notifications.py` (226 lin
 1. `gh release view --repo open-webui/open-webui` — new minor ⇒ sweep CHANGELOG for: auth/key changes, router adds/renames, access_grants/config shape changes, outlet/filter behavior. Extend the ledger; never rewrite verified history.
 2. Re-probe the open issues row; move closed ones into breaking-changes triage notes if resolution matters.
 3. The `api_key` table has unused `expires_at`/`data` columns (v0.10.2) — named/expiring multi-keys are likely coming; when they land, rewrite the "one unscoped key" guidance in SKILL.md.
+5. Security floor in SKILL.md: re-read the repository advisory list (`gh api repos/open-webui/open-webui/security-advisories`), take the highest `vulnerable_version_range` ceiling; the global feed trails it by weeks and `first_patched_version` is unreliable. Ceiling at 2026-11-04: `< 0.12.2` (GHSA-3vvh-g22g-jq6r, channel webhook-message spoofing, published 2026-10-18).
 4. Watch for `access_control` compat shims appearing in import endpoints (none exist as of 0.10.2).

@@ -53,6 +53,17 @@ Carries findings across skill-improver runs. Append-only history; do not drop pr
   `output_tokens` / `total_tokens` staying cumulative, is already documented in
   `breaking-changes.md` with the metering consequence spelled out.
 
+## Resolved this pass — 2026-12-08 (improve mode)
+
+Blind 76 → 76 (Sonnet scorer both ends); A/B comparator 3/3 final, margin slight → IMPROVED. Stop: 6-iteration cap. SKILL.md 136 → 121 lines.
+
+- Kept: floor section says how to re-derive the floor (dated narration to sources.md); version gate matches the published floor (below 0.12.2 upgrade, below 0.11.1 audits invalid); inline provenance dropped from SKILL.md; advisory-class section folded into the floor section.
+
+## Discard guards
+
+- 2026-12-08: do not append "snapshot current `access_grants` before a bulk change; `read` makes a resource visible, never `write` to `*`" to the SKILL.md sharing gotcha. Case 07 --against: 0.44 new vs 0.39 old; the snapshot assertion still failed 3 of 3 with the sentence present. Re-propose only with a different mechanism (e.g. a bundled grant-snapshot step in `scripts/`).
+- 2026-12-08: do not add one-line TOCs to `breaking-changes.md`, `config-system.md`, `endpoint-map.md` as a standalone change. Case 02 --against: 0.71 new vs 0.86 old (noise-level, but no gain and more lines).
+
 ## Open
 
 _None._ Nothing here is waiting on an absent ruling, credential, release, or
