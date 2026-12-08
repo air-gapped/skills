@@ -41,7 +41,8 @@ pinned name that changed between minor versions.
 | LeaderWorkerSet + DisaggregatedSet | 1.0.0 | 1.1.0 |
 
 All core components share major.minor; `llm-d-benchmark` stayed at v1.0.0 for
-v1.1. Read guides from the `release-1.1` branch or the `v1.1.0` tag, never
+v1.1. Running model servers on vLLM v0.35.0 (newer than the 1.1 pin): read
+`references/upgrade.md` → "Model servers on vLLM 0.35.0" first. Read guides from the `release-1.1` branch or the `v1.1.0` tag, never
 `main`: plugin names and defaults move between minors.
 
 ## Pick the reference

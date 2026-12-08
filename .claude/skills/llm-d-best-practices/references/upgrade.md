@@ -4,6 +4,7 @@
 - [1.0 → 1.1 checklist](#10--11-checklist)
 - [Upgrading 1.0 → 1.1: KV-events ZMQ (breaking)](#upgrading-10--11-kv-events-zmq-breaking)
 - [Changes that need action](#changes-that-need-action)
+- [Model servers on vLLM 0.35.0](#model-servers-on-vllm-0350)
 - [0.x → 1.0 renames and removals](#0x--10-renames-and-removals)
 - [Open issues after the 1.1 release](#open-issues-after-the-11-release)
 
@@ -242,6 +243,34 @@ step 2), so **v1.3.0 at the earliest** (inferred; no release has announced it).
 | TPU P/D overlays: `kv_ip` removed from `--kv-transfer-config` (vLLM dropped the field) | remove it from custom overlays |
 | ROCm: upstream `docker.io/vllm/vllm-openai-rocm`; `ghcr.io/llm-d/llm-d-rocm` deprecated | switch images |
 
+## Model servers on vLLM 0.35.0
+
+llm-d v1.1.0 guides pin vLLM v0.34.0 (released images and kustomize overlays).
+vLLM v0.35.0 (2026-12-08) runs under the 1.1 router, with these differences:
+
+- **KV events: unchanged.** Wire format, bind-or-connect rule and default endpoint
+  (`tcp://*:5557`) are the same as v0.34.0. The new encoder-cache events use their
+  own publisher (`ECEventsConfig`, `tcp://*:6558`, off by default).
+- **EAGLE/EAGLE3/MTP + precise routing: the opt-out is gone.** Lookahead block hashes
+  are now the only mode; `speculative_config.disable_lookahead_block_hashes` and
+  `disable_eagle_block_drop` were removed and fail config validation. The router does
+  not decode `lookahead_token_ids` (router #5003): multimodal prompts miss from the
+  image's block on, and evicting one lookahead alias drops a block the pod still
+  holds. On v0.34.0, `disable_lookahead_block_hashes: true` on every engine was the
+  way out; on v0.35.0 there is none until #5003 is fixed.
+- **Removed flags fail startup:** `--mamba-cache-mode` (the 1.1 TPU hybrid overlays
+  pass `--mamba-cache-mode=align`: delete it; prefix caching on is the same thing),
+  `--disable-cascade-attn`, `--log-config-file`. Grep custom overlays before the bump.
+- **`--enable-scale-out` defaults to `VLLM_SERVER_DEV_MODE`.** Without dev mode
+  nothing changes: keep the flag on servers that serve render. With dev mode set the
+  scale-out routes (`/v1/*/render`, `/inference/v1/generate`) are on without it.
+  `X-Vllm-Priority` is now honoured on scale-out generate too (rule 12 still applies).
+- **Images are Python 3.14.** Rebuild custom extensions or site-packages mounted into
+  model-server or render images.
+- Keep the render pool on the same vLLM release as the servers (`vllm-openai-cpu:v0.35.0`).
+- P/D: open NIXL regression since v0.35.0, vLLM #72865 (pull producer frees KV before
+  a queued heartbeat renews the lease); detail in `nvidia-nixl`.
+
 New opt-ins worth reviewing after the upgrade: hot reload, `--validate-config`, ext_proc
 mTLS, per-flow queue bounds and Retry-After, weighted fair share, prefix-cache-aware
 admitter, qos-contract, p2p-syncer, `endpoint-health-filter`, image digest pinning, PDBs.
@@ -286,7 +315,8 @@ declare the request attributes they read/write (undeclared writes fail the reque
 | router #4936/#4938 | Mooncake sidecar 502 with `--data-parallel-start-rank > 0` | avoid that layout |
 | router #4877 | precise producer silently replaced by approximate when consumers lack the producer name | set `prefixMatchInfoProducerName` everywhere |
 | router #4996 | `truncate_prompt_tokens` pollutes the approximate index | — |
-| router #5003 | vLLM EAGLE/MTP lookahead hashing not modelled → precise misses | — |
+| router #5003 | vLLM EAGLE/MTP lookahead hashing not modelled → precise misses (multimodal), evictions drop live blocks | vLLM v0.34.0: `disable_lookahead_block_hashes: true`; removed in v0.35.0, none there |
+| router #5093 | engine block not a multiple of `blockSizeTokens` (e.g. hybrid models raised to 528) → child stores indexed under wrong keys, near-zero hits | set `--block-size` to a multiple of `blockSizeTokens` (guides: 64) |
 | router #4644 | changing the EPP metrics port breaks Service/ServiceMonitor | keep 9090 |
 | router #4844 | `kv_cache_events_missed_total` over-counts during replay cooldown | don't page on it alone |
 | router #4970 | predicted-latency TPOT divided by chunks, not tokens | — |

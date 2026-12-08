@@ -1,9 +1,8 @@
 {
   "date": "2026-12-08",
-  "content_hash": "1b69199a66f48dc6",
+  "content_hash": "1bcea391795f9aff",
   "cases": [
     "00-upgrade-zmq-endpoint",
-    "08-kvevents-migrate-prod-1-0",
     "09-kvevents-stopgap-and-bind-trap"
   ],
   "runs_per_case": 3,
@@ -14,15 +13,14 @@
   "judge_model": "haiku",
   "judges": {
     "00-upgrade-zmq-endpoint": "haiku",
-    "08-kvevents-migrate-prod-1-0": "haiku",
     "09-kvevents-stopgap-and-bind-trap": "haiku"
   },
   "with_skill": 1.0,
-  "without_skill": 0.3074,
-  "without_from": "stored",
+  "without_skill": 0.4,
+  "without_from": "this run",
   "baselines": {
     "00-upgrade-zmq-endpoint": {
-      "score": 0.2778,
+      "score": 0.3333,
       "id": "96b1b550f565",
       "judge": "haiku",
       "models": [
@@ -103,7 +101,7 @@
       "date": "2026-12-08"
     },
     "09-kvevents-stopgap-and-bind-trap": {
-      "score": 0.5333,
+      "score": 0.4667,
       "id": "ddf9488e6fdf",
       "judge": "haiku",
       "models": [

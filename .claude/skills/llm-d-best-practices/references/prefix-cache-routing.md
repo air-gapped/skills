@@ -204,7 +204,8 @@ speculative TTL); one pod should take most of them.
 | Render failing or divergent | render failure metric; renderer flags = server flags |
 | EPP restarted on a warm fleet | replay covers the last 10,000 batches; blocks cached earlier (a shared system prompt) stay unindexed until re-stored; SGLang has no replay |
 | SGLang with `cache_salt` or multimodal | SGLang emits no `extra_keys`: these miss |
-| EAGLE/MTP lookahead hashing in vLLM | not modelled by the router (#5003) |
+| EAGLE/MTP lookahead hashing in vLLM | not modelled by the router (#5003); opt-out removed in vLLM v0.35.0 (`references/upgrade.md`) |
+| Engine block not a multiple of `blockSizeTokens` | child stores hashed from the wrong offset (#5093); `--block-size` a multiple of 64 |
 | Hybrid / sliding-window model | only full-attention groups indexed |
 | Affinity filter mis-calibrated | `peakPrefillThroughput`, `affinityThreshold`; `llm_d_epp_prefix_cache_affinity_filter_decisions_total` |
 | Active-active EPP without sync, or several routers | approximate index per replica; use a syncer or precise mode |
