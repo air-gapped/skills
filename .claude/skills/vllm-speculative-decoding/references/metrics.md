@@ -6,7 +6,7 @@ diagnosing why measured throughput gain doesn't match expected AL.
 ## Metric surface
 
 Source of truth: `vllm/v1/spec_decode/metrics.py`, class `SpecDecodingProm`
-(counters defined at L229-259 at v0.34.0). Four counters, one of them labeled.
+(counters defined in `SpecDecodingProm.__init__`). Six counters from v0.35.0 (four before), two of them labeled.
 
 | Metric (base) | Type | Labels | Exported as |
 |---|---|---|---|
@@ -14,23 +14,34 @@ Source of truth: `vllm/v1/spec_decode/metrics.py`, class `SpecDecodingProm`
 | `vllm:spec_decode_num_draft_tokens` | Counter | (engine_idx) | `..._total` |
 | `vllm:spec_decode_num_accepted_tokens` | Counter | (engine_idx) | `..._total` |
 | `vllm:spec_decode_num_accepted_tokens_per_pos` | Counter | (engine_idx, position) | `..._total` |
+| `vllm:spec_decode_num_verified_tokens` (v0.35.0+) | Counter | (engine_idx) | `..._total` |
+| `vllm:spec_decode_num_verified_tokens_per_pos` (v0.35.0+) | Counter | (engine_idx, position) | `..._total` |
+
+`num_verified_tokens` counts the draft tokens the target forward actually ran on:
+equal to `num_draft_tokens` unless adaptive verification skips draft slots (or, with
+synchronous scheduling, grammar-invalid drafts are dropped before the forward). From
+v0.35.0 `num_draft_tokens` counts every proposed token, including those a grammar
+rejects or adaptive verification skips. With adaptive verification on, compute
+acceptance against `num_verified_tokens`; against `num_draft_tokens` it reads low.
+Per-request `num_verified_draft_tokens` maps to the same counter.
 
 `position` is 0 to `num_speculative_tokens - 1`. Counter names get `_total`
 suffix on export (prometheus_client convention) — so PromQL must reference
 `vllm:spec_decode_num_drafts_total`, not `vllm:spec_decode_num_drafts`.
 
-In-memory aggregator (`SpecDecodingStats`, L18-50) feeds `SpecDecodingLogging`,
-which writes the engine log-line every `log-stats-interval` (format at v0.34.0):
+In-memory aggregator (`SpecDecodingStats`) feeds `SpecDecodingLogging`,
+which writes the engine log-line every `log-stats-interval` (format at v0.35.0;
+v0.34.0 lacks the `Verified` field):
 
 ```
 SpecDecoding metrics: Mean acceptance length: 2.73, Accepted throughput: 12.40 tokens/s,
 Drafted throughput: 15.10 tokens/s, Accepted: 744 tokens, Drafted: 906 tokens,
-Per-position acceptance rate: 0.890, 0.760, 0.610, Avg Draft acceptance rate: 82.1%
+Verified: 906 tokens, Per-position acceptance rate: 0.890, 0.760, 0.610, Avg Draft acceptance rate: 82.1%
 ```
 
 ## PromQL recipes
 
-The `SpecDecodingProm` docstring (`metrics.py:177-196`) holds the canonical forms.
+The `SpecDecodingProm` class docstring holds the canonical forms.
 
 **Overall acceptance rate (0–1):**
 ```promql
@@ -54,6 +65,13 @@ Expected values (rough):
 - Suffix on agentic traffic: 2.5–5.0
 - ngram on repetitive code: 1.5–2.5
 - ngram on chat: 1.1–1.3
+
+**Acceptance over verified tokens (v0.35.0+, adaptive verification on):**
+```promql
+sum(rate(vllm:spec_decode_num_accepted_tokens_total[5m])) by (model_name)
+/
+sum(rate(vllm:spec_decode_num_verified_tokens_total[5m])) by (model_name)
+```
 
 **Per-position acceptance — watch the tail falloff:**
 ```promql
@@ -163,7 +181,7 @@ Spec-dec interacts with other vLLM state. Use these joined reads:
 ## Verifying metric emission
 
 `${CLAUDE_SKILL_DIR}/scripts/check-spec-decode.sh <base-url>` smoke-tests the
-endpoint for the four canonical series + prints current AL.
+endpoint for the four canonical series (the two `verified` series are not checked) + prints current AL.
 
 Manual verification:
 ```bash

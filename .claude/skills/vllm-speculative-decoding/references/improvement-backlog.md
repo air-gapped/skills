@@ -4,7 +4,7 @@ Work-not-done log from skill-improver passes. `## Open
 
 - **Relax or restate the suffix + lossy-verification rule** (Dim 9). SKILL.md
   pitfall 6 and `methods.md` §9 and §11 `"fly"` bullet. Blocker: issue #66629
-  is open (checked 2026-11-24 at v0.34.0, which ships the GPU suffix speculator
+  is open (checked 2026-12-08 at v0.35.0, which still ships the GPU suffix speculator
   with no config guard and no per-tenant corpus isolation). When a guard or
   isolation merges into a release, state what that version rejects or isolates.
 

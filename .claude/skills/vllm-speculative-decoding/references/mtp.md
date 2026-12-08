@@ -22,7 +22,7 @@ inherits the target's domain coverage.
 ## Models in vLLM main today
 
 Grep the `MTPModelTypes = Literal[...]` block in `vllm/config/speculative.py`
-(line numbers drift). **29 entries at v0.34.0** (28 model types + `mtp`):
+(line numbers drift). **30 entries at v0.35.0** (29 model types + `mtp`):
 
 | Family | Model types | vLLM model file |
 |---|---|---|
@@ -34,6 +34,7 @@ Grep the `MTPModelTypes = Literal[...]` block in `vllm/config/speculative.py`
 | ERNIE 4.5 | `ernie_mtp` | `ernie_mtp.py` |
 | Nemotron-H | `nemotron_h_mtp` | `nemotron_h_mtp.py` |
 | Nemotron-3.5-Transcribe (v0.34.0+) | `nemotron3_5_transcribe_mtp` | added by #64282 |
+| Nemotron Shortcut (v0.35.0+) | `nemotron_shortcut_mtp` | arch `NemotronShortcutMTPModel` (#68198); with `mtp_use_repeated_layer` one physical block serves every draft step, so `n_predict` is 1 and any draft length is valid |
 | EXAONE-MoE, EXAONE 4.5 | `exaone_moe_mtp`, `exaone4_5_mtp` | `exaone_*_mtp.py` |
 | LongCat-Flash | `longcat_flash_mtp` | (single layer only) |
 | Pangu-Ultra-MoE | `pangu_ultra_moe_mtp` | `openpangu_mtp.py` |
@@ -69,7 +70,7 @@ The target's MTP head has a fixed width: `n_predict` (or
 ships `n_predict=1` by default; the V3 paper describes 4 heads but the public
 release uses 1. Qwen3-Next ships `n_predict=1`. Nemotron-H varies.
 
-Rule from `SpeculatorConfig.resolve_num_speculative_tokens` (v0.34.0): unset defaults to
+Rule from `SpeculatorConfig.resolve_num_speculative_tokens` (v0.35.0): unset defaults to
 `n_predict`; a value above `n_predict` must be divisible by it, else
 `ValueError: num_speculative_tokens:N must be divisible by n_predict=M`. Above
 `n_predict`, vLLM re-runs the MTP layer sequentially. Any value > 1 also logs

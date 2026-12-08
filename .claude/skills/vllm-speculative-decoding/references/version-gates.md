@@ -48,7 +48,7 @@ build older than a row that applies, upgrade before benchmarking or debugging.
 | **XPress** refiner for block-diffusion drafters (#54448) | **v0.33.0** | Not a new method: an XPress checkpoint under `method: "dflash"`, MRV2 only; optional `xpress_topc`. See `references/dflash.md` |
 | DFlash / DSpark draft slots no longer charged to the scheduler token budget (#59468) | **v0.33.0** | Before: each request reserved K (DFlash) or K − 1 (DSpark) tokens of `--max-num-batched-tokens`. After: 0, with running requests capped at `max_num_batched_tokens // num_lookahead_tokens` |
 | Quantized draft `lm_head` (#59973) | **v0.33.0** | `draft_lm_head_quantization: "fp8" \| "nvfp4"` for `eagle` / `eagle3` / `mtp` on MRV2; decode gain at low concurrency, acceptance length is the only thing that can change |
-| Prefix-cache hits keep their last block under spec-dec: lookahead block hashes for `eagle`/`eagle3`/`mtp` (#61589), no drop for `dflash`/`dspark` (#54163) | **v0.33.0** | Before: one cache unit lost per hit (full-context recompute on hybrid Mamba targets with DFlash/DSpark). Lookahead hashes change block hashes — off with any KV connector, or via `disable_lookahead_block_hashes: true` |
+| Prefix-cache hits keep their last block under spec-dec: lookahead block hashes for `eagle`/`eagle3`/`mtp` (#61589), no drop for `dflash`/`dspark` (#54163) | **v0.33.0** | Before: one cache unit lost per hit (full-context recompute on hybrid Mamba targets with DFlash/DSpark). Lookahead hashes change block hashes — off with any KV connector, or via `disable_lookahead_block_hashes: true` (key removed in v0.35.0) |
 | Async scheduling kept for `ngram` (and `disable_padded_drafter_batch`) on MRV2 (#62521) | **v0.33.0** | v0.32.x moved `ngram` to MRV2 but still forced async scheduling off for it; the fallbacks are now V1-runner-only |
 | Drafters kept inside their rotary cache on MRV2 (#63251) | **v0.33.0** | Fixes the illegal-memory-access crash when a `dflash` / `dspark` / `mtp` / `draft_model` drafter has a shorter context than the target: the drafter's `max_position_embeddings` is raised where its RoPE type allows, otherwise the engine `max_model_len` is lowered to the drafter's with a warning |
 | MTP: `step5_mtp` type (#61727), Transformers-backend MTP drafts (#61270), Nemotron Parse 3.5 single-step MTP (#61651) | **v0.33.0** | `MTPModelTypes` 27 → 28 entries. See `references/mtp.md` |
@@ -60,6 +60,16 @@ build older than a row that applies, upgrade before benchmarking or debugging.
 | Draft KV cache dtype follows the target (#65198); FP8 KV for DSpark/DFlash drafts (#63841, #64612, #65553) | **v0.34.0** | FP8 target → FP8 draft cache; `kv_cache_dtype` in `--speculative-config` still overrides |
 | `draft_decode_context_parallel_size` | **v0.34.0** | DCP for the draft; DSpark sliding-window MLA drafts under DCP (#63796) |
 | Fixes: DFlash acceptance 0 under FULL CUDA graphs (#64059); offline-mode safetensors ERROR for a Hub-ID draft (#66012); resample race (#66048); acceptance-estimator cancellation (#65229); standalone-draft prefill under FULL graphs (#65804) | **v0.34.0** | Upgrade to clear them |
+| ⚠ Lookahead block hashes become the only `eagle`/`eagle3`/`mtp` prefix-cache mode; `disable_lookahead_block_hashes` and `disable_eagle_block_drop` removed (#66234) | **v0.35.0** | Delete both keys. Connectors that match by token IDs (example, HF3FS, LMCache, FlexKV) log a warning that acceptance may drop |
+| `dfly` method for HY4 / HY4 Flash (#68296, #68875, #70300); `SpeculativeMethod` 10 → 11 | **v0.35.0** | `references/methods.md` §7b |
+| DSpine on the DFlash path (#67094); anchor-first `sample_from_anchor` for DFlash/DFlash2 (#68827) | **v0.35.0** | `method: "dflash"`, checkpoint metadata selects DSpine |
+| `subfolder` for a draft bundled in the target repo (#66581); `draft_enable_eplb` + `eplb_config.draft_num_redundant_experts` (#61395); `prefill_context_kv_only` for P/D prefill instances (#65217, #67291) | **v0.35.0** | New `--speculative-config` keys |
+| `vllm:spec_decode_num_verified_tokens` and `..._per_pos`; per-request `num_verified_draft_tokens` | **v0.35.0** | Acceptance under adaptive verification: divide by verified, not drafted |
+| Dynamic K (`num_speculative_tokens_per_batch_size`) kept for dense targets with DP > 1 | **v0.35.0** | MoE targets still fall back to static K |
+| Draft runs as one whole model under PP (#66063, #66177); tail-only KV for DFlash/DSpark sliding-window drafters (#64109); zero-bubble draft handoff with structured outputs (#64531); fused GDN MTP verify up to 16 tokens (#70253); VLM hidden-state extraction (#69064) | **v0.35.0** | — |
+| `MTPModelTypes` 29 → 30: `nemotron_shortcut_mtp` (#68198) | **v0.35.0** | `references/mtp.md` |
+| Rope `--hf-overrides` (YaRN) reach the MTP/draft config (#58094) | **v0.35.0** | Before: draft stayed on native rope while the target was extended |
+| FLy entropy gate normalised to `[0, 1]`; FLy cost overlay on `synthetic`; `synthetic`/`fly` + `masked_token_ids` rejected | **v0.35.0** | `references/methods.md` §11 |
 
 ## Composability history
 

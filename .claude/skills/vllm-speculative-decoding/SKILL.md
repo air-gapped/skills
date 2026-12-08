@@ -2,7 +2,7 @@
 name: vllm-speculative-decoding
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob
 description: |-
-  Pick, configure, tune, monitor vLLM speculative decoding in production. Ten built-in SpeculativeMethod options at v0.34.0 (ngram, ngram_gpu, draft_model, suffix, eagle, eagle3, dflash, dspark, mtp, extract_hidden_states, plus plugin-registered ones; custom_class, medusa and mlp_speculator removed), `--speculative-config` JSON schema, which methods pair with which target model family, Prometheus acceptance metric surface, version gates, composability with chunked prefill / PP / LoRA / FP8 / structured outputs, Arctic Inference (suffix on ≤ v0.33.x), where spec-dec stops paying at high batch.
+  Pick, configure, tune, monitor vLLM speculative decoding in production. Eleven built-in SpeculativeMethod options at v0.35.0 (ngram, ngram_gpu, draft_model, dfly, suffix, eagle, eagle3, dflash, dspark, mtp, extract_hidden_states, plus plugin-registered ones; custom_class, medusa and mlp_speculator removed), `--speculative-config` JSON schema, which methods pair with which target model family, Prometheus acceptance metric surface, version gates, composability with chunked prefill / PP / LoRA / FP8 / structured outputs, Arctic Inference (suffix on ≤ v0.33.x), where spec-dec stops paying at high batch.
 when_to_use: |-
   Trigger on speculative decoding, draft model, EAGLE/EAGLE-2/EAGLE-3, MTP/multi-token prediction, deepseek_mtp, glm4_moe_mtp, qwen3_next_mtp, Medusa, MLPSpeculator, DFlash, suffix decoding, ngram speculation, acceptance rate / AL, -sc, --num-speculative-tokens, prompt_lookup_min/max, draft_tensor_parallel_size, parallel_drafting, vllm:spec_decode_num_drafts, vllm:spec_decode_num_accepted_tokens, SuffixDecodingCache, P-EAGLE, PARD, dynamic-K, rejection_sample_method. Low-acceptance troubleshooting, BS>=32 regressions, method-selection decisions, air-gapped draft-checkpoint sourcing. Also implicit — "speed up decode", "draft model for X", "audit spec dec", "deploy-memo speculative", "can we get more tokens/sec".
 ---
@@ -28,8 +28,9 @@ guess k tokens that a single target-model forward can verify in parallel.
   and the P-EAGLE author all report this. Gate spec-dec to the low-concurrency
   tier of a disagg or multi-tenant deployment, or step K down with batch size:
   `"num_speculative_tokens_per_batch_size": [[1,16,3],[17,32,1],[33,512,0]]`
-  (v0.24.0+; K=0 turns drafting off in that range; ignored with
-  `--data-parallel-size > 1`). There is no `disable_by_batch_size` key.
+  (v0.24.0+; K=0 turns drafting off in that range; dropped for MoE targets
+  with `--data-parallel-size > 1`, kept for dense targets from v0.35.0). There is
+  no `disable_by_batch_size` key.
 - **Domain mismatch sinks acceptance**: stock EAGLE-3 checkpoints are chat-tuned.
   Code / agentic / RL-rollout workloads see AL drop from ~3 to ~2. Measure on
   actual traffic before trusting vendor numbers.
@@ -46,8 +47,10 @@ drafters use, by target family.**
 
 | Situation | Pick | Why |
 |---|---|---|
-| Target ships MTP heads (DeepSeek V3/R1/V3.2, GLM-4.5/4.6 MoE, Qwen3-Next, Qwen3.5, Nemotron-H, MiMo, ERNIE 4.5, EXAONE-MoE, LongCat-Flash, Pangu-Ultra-MoE, Step-3.5, Step-5, **Kimi K3**, **Inkling**, MiniMax-M3, Bailing-hybrid, Gemma 4) | `mtp` | Heads trained during pretraining, no second checkpoint, best AL. Authoritative list: `MTPModelTypes` in `vllm/config/speculative.py` — 29 entries (incl. `mtp`) at v0.34.0. **DeepSeek V4.1 uses `dspark`, not `mtp`** (`mtp` raises a ValueError) |
+| Target ships MTP heads (DeepSeek V3/R1/V3.2, GLM-4.5/4.6 MoE, Qwen3-Next, Qwen3.5, Nemotron-H, MiMo, ERNIE 4.5, EXAONE-MoE, LongCat-Flash, Pangu-Ultra-MoE, Step-3.5, Step-5, **Kimi K3**, **Inkling**, MiniMax-M3, Bailing-hybrid, Gemma 4, Nemotron Shortcut, HY4) | `mtp` | Heads trained during pretraining, no second checkpoint, best AL. Authoritative list: `MTPModelTypes` in `vllm/config/speculative.py` — 30 entries (incl. `mtp`) at v0.35.0. **DeepSeek V4.1 uses `dspark`, not `mtp`** (`mtp` raises a ValueError) |
 | Qwen3 / Llama / DeepSeek / gpt-oss / Kimi K2 / Minimax M2 / Gemma 4 / Nemotron-H target on B200 class | `dflash` | Block-diffusion parallel drafter, 2.5–4.6× at BS=1, v0.19+ |
+| Tencent HY4 / HY4 Flash checkpoint that ships DFly weights | `dfly` | Checkpoint-native drafter (hidden states + sparse-attention indices + shared KV); v0.35.0+, NVIDIA or AMD gfx950, no LoRA. `references/methods.md` §7b |
+| Qwen target with a DSpine checkpoint | `dflash` | DSpine serves on the DFlash path; checkpoint metadata selects it; `draft_tensor_parallel_size` must equal the target's; v0.35.0+ |
 | Same list above, want mature / pre-trained head | `eagle3` | Current SOTA model-based method for listed families (v0.11.1+) |
 | Agentic / code-editing / RL-rollout workload with repetition | `suffix` | Model-free suffix matching, 1.8–4.5× on SWE-Bench (published numbers, Arctic-based). Built in on GPU from v0.34.0; ≤ v0.33.x needs `pip install arctic-inference` |
 | No pre-trained head, have a good tiny model (≤2B) in same family | `draft_model` | Runs full LM as drafter; TP must match target |
@@ -100,9 +103,9 @@ interaction for MTP (multiples-of-N rule) in `references/mtp.md`.
 
 ## Acceptance-rate metric surface
 
-vLLM emits four spec-dec metrics on `/metrics`
-(`vllm/v1/spec_decode/metrics.py`). Every production spec-dec deployment
-should scrape and dashboard all four:
+vLLM emits six spec-dec metrics on `/metrics` from v0.35.0 (four before;
+`vllm/v1/spec_decode/metrics.py`). Every production spec-dec deployment
+should scrape and dashboard all of them:
 
 | Metric | Type | Purpose |
 |---|---|---|
@@ -110,6 +113,8 @@ should scrape and dashboard all four:
 | `vllm:spec_decode_num_draft_tokens` | Counter | Tokens proposed by drafter |
 | `vllm:spec_decode_num_accepted_tokens` | Counter | Tokens accepted after verification |
 | `vllm:spec_decode_num_accepted_tokens_per_pos` | Counter (label: position) | Per-position acceptance (position 0 to num_speculative_tokens-1) |
+| `vllm:spec_decode_num_verified_tokens` (v0.35.0+) | Counter | Draft tokens the target forward actually checked; below `num_draft_tokens` when adaptive verification skips slots |
+| `vllm:spec_decode_num_verified_tokens_per_pos` (v0.35.0+) | Counter (label: position) | Per-position verified count |
 
 Counters export with `_total` suffix (prometheus_client convention).
 
@@ -119,7 +124,7 @@ question low acceptance raises. From **v0.29.0**
 ([#48915](https://github.com/vllm-project/vllm/pull/48915), not in v0.28.0), start the server with
 `--per-request-spec-decode-metrics summary` (or `detailed`) and each response
 carries its own stats in the top-level `metrics` object under
-`speculative_decoding`, including `mean_acceptance_length` — on the OpenAI
+`speculative_decoding`, including `mean_acceptance_length` (and, from v0.35.0, `num_verified_draft_tokens`) — on the OpenAI
 endpoints, and from v0.31.0 also on `/inference/v1/generate` (#43310; streaming:
 final usage chunk only, with `stream_options.include_usage`). On v0.29.0–v0.31.x
 streaming responses intermittently omit it (#55708) — attribute per request
@@ -144,6 +149,11 @@ rate(vllm:spec_decode_num_draft_tokens_total[5m])
 # Per-position acceptance — watch the tail falloff
 rate(vllm:spec_decode_num_accepted_tokens_per_pos_total[5m]) /
 rate(vllm:spec_decode_num_drafts_total[5m])
+
+# v0.35.0+, adaptive verification on: judge the drafter on tokens that were
+# actually verified, not on everything proposed
+rate(vllm:spec_decode_num_accepted_tokens_total[5m]) /
+rate(vllm:spec_decode_num_verified_tokens_total[5m])
 ```
 
 **Expected steady-state acceptance** (rough bands — measure actuals):
@@ -161,7 +171,7 @@ Smoke-check a live endpoint with `${CLAUDE_SKILL_DIR}/scripts/check-spec-decode.
 
 ## Version floors
 
-Full per-release gate table (v0.11.1 → v0.34.0, with PR numbers):
+Full per-release gate table (v0.11.1 → v0.35.0, with PR numbers):
 `references/version-gates.md` — load it before pinning or upgrading an image.
 Floors that change what to deploy today:
 
@@ -178,6 +188,7 @@ Floors that change what to deploy today:
 | ≥ v0.33.0 | Serving a Speculators checkpoint directly fails when its metadata names a local verifier (#61587) | Serve the verifier as the model and pass the checkpoint in `--speculative-config` (§Air-gapped operation) |
 | ≥ v0.33.0 | `method: "medusa"` / `"mlp_speculator"`, or a Medusa / MLP-speculator draft checkpoint, fails config validation | Move the deployment to `eagle3` before upgrading |
 | ≥ v0.34.0 | Model Runner V1 is gone: `VLLM_USE_V2_MODEL_RUNNER` set to anything but `1` fails startup. Rejected configs: `method: "custom_class"` (use a plugin-registered method), `use_heterogeneous_vocab` (TLI), `disable_padded_drafter_batch`, `parallel_drafting: true` on anything but `dflash`/`dspark` (P-EAGLE, PARD). `parallel_drafting` is deprecated and a no-op | Delete the keys; pin ≤ v0.33.x if the deployment needs TLI, P-EAGLE or PARD |
+| ≥ v0.35.0 | `disable_lookahead_block_hashes` / `disable_eagle_block_drop` removed; `eagle`/`eagle3`/`mtp` prefix hits always use lookahead hashes | Delete both keys; make KV-event consumers hash with `lookahead_token_ids` |
 | ≥ v0.34.0 | `suffix` drafts are verified in every slot (no per-request dynamic length) and the corpus of finished responses is shared across tenants, `cache_salt` and LoRA adapters | `num_speculative_tokens` ≈ 8, or `enable_adaptive_verification`; `suffix_decoding_corpus_tokens: 0` where requests must not influence each other |
 
 ## Critical pitfalls
@@ -214,9 +225,9 @@ traps not captured by those.
    `"synthetic"` commit draft tokens the target rejected: never set them where
    output must match the target, and never with `suffix` on a shared endpoint
    (suffix drafts are other requests' responses, so they can be emitted
-   verbatim to another tenant). `suffix_decoding_corpus_tokens: 0` (v0.34.0+;
-   ≤ v0.33.x: `suffix_decoding_max_cached_requests: 0`) removes the shared
-   corpus; v0.34.0 does not isolate it per `cache_salt` or LoRA adapter, and
+   verbatim to another tenant). `suffix_decoding_corpus_tokens: 0` (v0.34.0+, or
+   `suffix_decoding_max_cached_requests: 0`; ≤ v0.33.x only the latter) removes the shared
+   corpus; v0.34.0 and v0.35.0 do not isolate it per `cache_salt` or LoRA adapter, and
    adds no guard against combining it with these methods (#66629, open).
 7. **Draft/target tokenizer mismatch destroys acceptance.** The `draft_model`
    validator checks vocab size, not token-id alignment: pick a drafter from the
@@ -241,13 +252,13 @@ State on ≥ v0.31.0. Which release enabled each combination, with PR numbers:
 | Combined with | Status | Constraint |
 |---|---|---|
 | Chunked prefill | Supported | — |
-| Prefix caching | Supported | ≤ v0.32.x: every hit loses its last matched block under `eagle`/`eagle3`/`mtp`/`dflash`/`dspark`. v0.33.0: full hits for `dflash`/`dspark`, and for `eagle`/`eagle3`/`mtp` when no KV connector is configured (lookahead block hashes, on by default). A consumer of KV cache events must then hash with `BlockStored.lookahead_token_ids`, or set `"disable_lookahead_block_hashes": true` on the engines |
+| Prefix caching | Supported | v0.35.0+: full hits under every method; `eagle`/`eagle3`/`mtp` always use lookahead block hashes (`disable_lookahead_block_hashes` and `disable_eagle_block_drop` are gone: delete them). A consumer of KV cache events must hash with `BlockStored.lookahead_token_ids`. Connectors that match by token IDs (example, HF3FS, LMCache, FlexKV) log a warning that acceptance may drop. v0.33.x–v0.34.x: lookahead hashes only without a KV connector, opt out with `"disable_lookahead_block_hashes": true`. ≤ v0.32.x: every hit loses its last matched block under `eagle`/`eagle3`/`mtp`/`dflash`/`dspark` |
 | Async scheduling | Default ON | Zero-bubble variant included |
 | LoRA | Supported | EAGLE + LoRA CUDA graphs specialised; Nemotron-H MTP + LoRA supported |
-| Pipeline parallel | Supported (v0.17.0+) | The drafter itself always runs `pipeline_parallel_size=1` |
+| Pipeline parallel | Supported (v0.17.0+) | The draft runs as one whole model on the last stage. `eagle3`/`dflash`/`dspark` need a target that supports it (Llama, Qwen2, dense Qwen3, Qwen3-VL, gpt-oss, Gemma 4, MiniMax-M3; DeepSeek-V4 and Kimi-K3 on NVIDIA); others fail at startup. Adaptive verification rejects PP |
 | FP8 KV | Supported | Drafter KV dtype via `kv_cache_dtype` inside `--speculative-config`; unset inherits `--kv-cache-dtype` |
 | Structured outputs | Supported | — |
-| Disaggregated serving (P/D) | Supported (incl. NixlConnector + EAGLE-3) | — |
+| Disaggregated serving (P/D) | Supported (incl. NixlConnector + EAGLE-3) | v0.35.0+: `prefill_context_kv_only: true` on the prefill instance (MRV2, DFlash-based drafters) stores only the drafter's context K/V, with no drafts; keep the rest of the config identical on both sides. `dfly`: NixlConnector or MooncakeConnector only |
 | Watermarking | `dual_key_gumbel` native | Other algorithms need `"allow_target_only_watermarking": true` in `--watermark-config` (dilutes the signal), and only with probabilistic draft sampling, standard rejection sampling, and `eagle`/`eagle3`/`mtp`/`dspark` — plus `dflash` from v0.33.0, except DFlash2 / LiLiCorr checkpoints |
 | Multimodal | Spotty — check the target family | EAGLE/EAGLE3 on Qwen2.5-VL; text-only drafters auto-disabled for MM inputs on mismatch |
 
@@ -292,11 +303,11 @@ silent regressions after upgrade, and metric-interpretation pitfalls.
 
 ## External references
 
-Source claims are probed against **v0.34.0**. Per-row provenance, check dates
+Source claims are probed against **v0.35.0**. Per-row provenance, check dates
 and the re-verification recipe: `references/sources.md`.
 
 - Main docs: <https://docs.vllm.ai/en/latest/features/speculative_decoding/>
-- Per-method docs: `/features/speculative_decoding/{eagle,mtp,draft_model,n_gram,suffix,lilicorr,fly,speculators,adaptive_verification}/`
+- Per-method docs: `/features/speculative_decoding/{eagle,mtp,dfly,draft_model,n_gram,suffix,lilicorr,fly,speculators,adaptive_verification}/`
 - P-EAGLE blog (2026-03-13): <https://vllm.ai/blog/p-eagle>
 - Speculators v0.3 (2025-12-13): <https://vllm.ai/blog/speculators-v030>
 - Red Hat EAGLE-3 (Jul 2025): <https://developers.redhat.com/articles/2025/07/01/fly-eagle3-fly-faster-inference-vllm-speculative-decoding>

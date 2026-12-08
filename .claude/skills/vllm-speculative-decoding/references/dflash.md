@@ -32,6 +32,8 @@ vLLM plumbing: `vllm/v1/worker/gpu/spec_decode/dflash/`. Model definition:
 (`LiLiCorrDraftModel`) served with `method: "dflash"`. Set
 `num_speculative_tokens` to the checkpoint's `block_size - 1`; larger is unsupported.
 
+**DSpine (v0.35.0+, #67094)** is served with `method: "dflash"`; the checkpoint metadata selects the DSpine model. Set `num_speculative_tokens` to the checkpoint's block size minus one and keep `draft_tensor_parallel_size` equal to the target's.
+
 **XPress (v0.33.0+, #54448)** is a causal refiner on a DFlash drafter, also
 served with `method: "dflash"` (checkpoint architecture `Qwen3XPressModel`). Combines with adaptive
 verification from v0.34.0 (#65175). Optional `"xpress_topc": <C>` in `--speculative-config` narrows each

@@ -1,10 +1,10 @@
 # Arctic Inference (Snowflake) — plugin + suffix decoding
 
 Load when deploying suffix decoding on vLLM ≤ v0.33.x (the Arctic pip package
-is required there; **v0.34.0 needs no package**, see `methods.md` §9) or
+is required there; **v0.34.0 and later need no package**, see `methods.md` §9) or
 considering Arctic-only features (LSTM-Speculator, SwiftKV, Shift Parallelism)
 behind the plugin. ArcticInference 0.3.0 is the latest release and targets vLLM
-v0.26.0; do not install it on v0.34.0 (it patches vLLM internals, and v0.34.0
+v0.26.0; do not install it on v0.34.0 or later (it patches vLLM internals, and v0.34.0
 removed the V1 spec-dec modules and the MLP-speculator path).
 
 ## What it is

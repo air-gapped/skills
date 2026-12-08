@@ -24,7 +24,7 @@ wrong. Upgrade before benchmarking.
 
 ## Target-model support
 
-No name allow-list (none in `vllm/config/speculative.py` at v0.34.0). A target
+No name allow-list (none in `vllm/config/speculative.py` at v0.35.0). A target
 accepts EAGLE-3 (and DFlash) when its model class implements
 `SupportsEagle3` (`vllm/model_executor/models/interfaces.py`); grep the model
 file for it. Without it, startup raises `RuntimeError("Model does not support
@@ -57,7 +57,7 @@ sample sizes, and target-family guidance — see
 
 vLLM sets `method="eagle3"` automatically only when `method` is unset and
 `"eagle3"` is a substring of the lower-cased `model` field of
-`--speculative-config` (`EagleSpeculatorConfig.matches` at v0.34.0). Setting
+`--speculative-config` (`EagleSpeculatorConfig.matches` at v0.35.0). Setting
 `eagle_aux_hidden_state_layer_ids` in the HF config does **not** select it.
 
 **Gotcha**: mirroring a checkpoint locally and renaming the directory to
@@ -171,7 +171,7 @@ Concrete causes:
   eagle + chunked prefill")
 - **Structured outputs**: supported v0.16.0+ (PR #33374)
 - **Disaggregated serving**: v0.17.0+ (PR #34529)
-- **Pipeline parallel**: v0.17.0+ (PR #33960, #35029, #35040); the V1 runner, gone in v0.34.0, turned spec-dec off under PP
+- **Pipeline parallel**: v0.17.0+ (PR #33960, #35029, #35040); the V1 runner, gone in v0.34.0, turned spec-dec off under PP. v0.35.0: the draft runs whole on the last stage (#66063); only targets that support it work (see SKILL.md Composability), the rest fail at startup
 - **Multimodal**: Qwen2.5-VL support in v0.11.1 (#22872); EAGLE-3 multimodal
   embedding support v0.19.0 (#36097)
 - **FP8 KV**: supported, specific FlashInfer sparse MLA fix in v0.19

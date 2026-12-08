@@ -12,7 +12,8 @@ in SKILL.md.
 4. `mlp_speculator` — removed in v0.33.0
 5. `draft_model` — generic draft LM
 6. `eagle` / `eagle3` — EAGLE family
-7. `dflash` — block-diffusion parallel drafter
+7. `dflash` — block-diffusion parallel drafter (also serves DSpine)
+7b. `dfly` — checkpoint-native drafter for HY4 (v0.35.0+)
 8. `mtp` — native multi-token-prediction heads
 9. `suffix` — suffix decoding (GPU; Arctic-backed on ≤ v0.33.x)
 10. `extract_hidden_states` — pass-through for live EAGLE training
@@ -27,7 +28,7 @@ runner from v0.34.0; speculators live in `v1/worker/gpu/spec_decode/<method>/`
 Matches the trailing n-gram of the active sequence against its
 own history, returns the tokens that followed the match.
 
-- Proposer (v0.34.0): the GPU speculator `v1/worker/gpu/spec_decode/ngram/` serves both `ngram` and `ngram_gpu`.
+- Proposer (v0.35.0): the GPU speculator `v1/worker/gpu/spec_decode/ngram/` serves both `ngram` and `ngram_gpu`.
 - Config fields: `prompt_lookup_min`, `prompt_lookup_max`,
   `num_speculative_tokens`. Defaults: min=5, max=5 (TODO in source —
   "arbitrarily chosen").
@@ -124,7 +125,7 @@ auxiliary hidden states from designated intermediate layers.
   including `peagle` Speculators checkpoints; see `eagle3.md`
 - **EAGLE-3 target support is the `SupportsEagle3` interface**
   (`model_executor/models/interfaces.py`), not a name list — there is no
-  allow-list in `config/speculative.py` (none at v0.34.0). See SKILL.md.
+  allow-list in `config/speculative.py` (none at v0.35.0). See SKILL.md.
 - EAGLE-3 auxiliary layers picked via `eagle_aux_hidden_state_layer_ids` in
   HF config (`v1/worker/gpu/spec_decode/eagle/eagle3_utils.py::get_eagle3_aux_layers_from_config`;
   falls back to `dflash_config`/`dspark` `target_layer_ids`)
@@ -132,6 +133,10 @@ auxiliary hidden states from designated intermediate layers.
   `2*hidden_size` to pack embeds + hidden), `deepseek_eagle3.py`, etc.
 - No tree speculation: tree attention was removed in v0.21.0 (#42121) and a
   `speculative_token_tree` key is rejected by config validation.
+- **Draft bundled in the target repo (v0.35.0+):** set `"subfolder": "eagle3"` and
+  omit `model`; vLLM downloads only that subfolder of the target. `subfolder`
+  defaults to the method name when no `model` is given, and combining it with
+  `model` is a `ValueError`.
 
 ## 7. `dflash`
 
@@ -150,7 +155,32 @@ embedding query.
   supported by Triton or FlashInfer-TRTLLM paths
 - Same target-support rule as EAGLE-3 (`SupportsEagle3` interface)
 - Multimodal targets allowed (Qwen3.5 support)
+- **DSpine (v0.35.0+, #67094)**: a DSpine checkpoint (Qwen targets) is served with
+  `method: "dflash"`; checkpoint metadata selects the model. Set
+  `num_speculative_tokens` to the checkpoint's block size minus one, keep
+  `draft_tensor_parallel_size` equal to the target's, and add
+  `--language-model-only` for a multimodal Qwen target as the vLLM example does.
 - See `dflash.md` for numbers and the z-lab paper
+
+## 7b. `dfly`
+
+Checkpoint-native drafter for Tencent HY4 and HY4 Flash (v0.35.0+, #68296,
+#68875, #70300). Drafts from target hidden states, sparse-attention indices and
+shared KV; the checkpoint must carry DFly config and draft weights.
+`"method": "dfly"`, `num_speculative_tokens` 5 in the vLLM example.
+
+- Needs Model Runner V2 on NVIDIA GPUs or AMD gfx950 (MI350X/MI355X); HY4 Flash
+  also rejects gfx942.
+- Target and draft TP must match; prefill/decode context parallel must be 1. HY4
+  needs `pipeline_parallel_size=1`; HY4 Flash allows PP only when every layer the
+  draft reads sits on the last stage, and allows DP (TP-local draft per replica).
+- Draft KV dtype must match the target's (`auto`/`bfloat16` or `fp8_ds_mla`);
+  omit the draft KV override to inherit.
+- P/D works with NixlConnector or MooncakeConnector, same speculative config on
+  both instances. Rejected: LoRA, microbatching, other KV connectors,
+  heterogeneous vocabularies, adaptive verification, a separate draft attention
+  backend.
+- ROCm: set `VLLM_ROCM_USE_AITER=1` and `VLLM_ROCM_USE_AITER_TRITON_SPARSE_MLA=1`.
 
 ## 8. `mtp`
 
@@ -243,7 +273,9 @@ All fields from `vllm/config/speculative.py`:
   inclusive concurrency ranges; `K: 0` disables drafting in that range. This is
   the only batch-size gate: `disable_by_batch_size` is not a key and fails
   config validation.
-- Silently dropped (warning, static K used) with `--data-parallel-size > 1`.
+- Dropped (warning, static K used) with `--data-parallel-size > 1` on MoE targets,
+  whose DP ranks must agree on K. Dense targets keep the schedule from v0.35.0
+  (each DP rank is its own engine); v0.34.x drops it for every target.
 
 **Draft-model tuning:**
 - `quantization: QuantizationMethods | str | None` — separate from target
@@ -307,20 +339,39 @@ select different N on the same model.
   *"FLy verification is a lossy speculative decoding method"* once.
   - `fly_window_size: int | None` — default `min(6, num_speculative_tokens - 1)`;
     must be < `num_speculative_tokens`
-  - `fly_entropy_threshold: float = 0.3`, `fly_entropy_top_k: int = 3`
+  - `fly_entropy_threshold: float = 0.3`, `fly_entropy_top_k: int = 3` — from
+    v0.35.0 the gate is the top-k entropy renormalised and divided by
+    `log(top_k)`, so the threshold lies in `[0, 1]` for any `top_k` (top-k 1 never
+    defers unless the threshold is 0). Validated with MTP, EAGLE, DFlash and DSpark
   - `ValueError` with `num_speculative_tokens < 2` or
     `method: "extract_hidden_states"`
   - Do not combine `"fly"` or `"synthetic"` with `method: "suffix"` on a
     multi-tenant endpoint — see SKILL.md pitfall 6
 - `synthetic_acceptance_rates: list[float] | None` /
   `synthetic_acceptance_length: float | None` — for the synthetic sampler,
-  a testing tool not a prod knob (v0.19+, PR #38045)
+  a testing tool not a prod knob (v0.19+, PR #38045). v0.35.0+: adding
+  `fly_window_size` (< `num_speculative_tokens`, ≥ 2 tokens) to `synthetic` runs
+  FLy's entropy cost without deferring rejections, to benchmark FLy's overhead
+  at a pinned acceptance length
+- `synthetic` or `fly` with `masked_token_ids` set on the model is a `ValueError`
+  (v0.35.0+): only target logits are masked
 
 **Covered elsewhere in this skill:** `kv_cache_dtype`, `attention_backend`,
 `enable_adaptive_verification` (`version-gates.md` version gates). Also present
-at v0.34.0: `dspark_draft_topk`, `disable_eagle_block_drop`,
-`index_share_for_mtp_iteration`, `speculator_options` (custom speculators) —
-read their docstrings in `config/speculative.py` before setting.
+at v0.35.0: `dspark_draft_topk`,
+`index_share_for_mtp_iteration`, `speculator_options` (custom speculators),
+`prefill_context_kv_only` (P/D prefill instance, MRV2, DFlash-based drafters:
+store only the drafter's context K/V, no drafts, adaptive verification and
+dynamic K switched off) — read their docstrings in `config/speculative.py`
+before setting. `disable_eagle_block_drop` and `disable_lookahead_block_hashes`
+were removed in v0.35.0 (#66234).
+
+**Draft EPLB (v0.35.0+):** with EPLB on the target, `draft_enable_eplb` (default
+`true`) applies it to a MoE draft too; set the draft's redundant experts with
+`eplb_config.draft_num_redundant_experts` (needs target EPLB and
+`draft_enable_eplb: true`; `ValueError` for a draft that does not support EPLB).
+A YaRN / rope `--hf-overrides` on the target now also reaches the draft (rope keys
+only; `max_position_embeddings` stays target-only).
 
 **Custom speculators (v0.34.0+, experimental, #63205):** `method` may name a
 speculator registered by a vLLM plugin through
