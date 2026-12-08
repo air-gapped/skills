@@ -243,8 +243,16 @@ and copy `verdict` + `rationale` into working state. Set
 `verified: "ladder_passed"` when `verdict.passed == true`, else
 `verified: "ladder_failed"`.
 
-If the CLI exits non-zero (no `build_command`, missing target config), record
-the stderr as the finding's `error` and continue with remaining findings.
+`--model` is required by the CLI: when the argument is absent, `VULN_PIPELINE_MODEL`
+must be set, else stop and ask. The CLI reads target config from `./targets`
+(`--targets-dir` overrides).
+
+Exit codes: `1` = the run never started (no auth, no model, no `build_command`,
+bad directory): record stderr as every finding's `error`. `2` = the run
+finished but at least one bug ended `patch_rejected` or `no_diff`: not an error.
+For each bug, Read `patch_result.json` when it exists and use its verdict; a bug
+without one gets its `bug_NN: <status>` summary line (or stderr) as `error`.
+Continue with the remaining findings.
 
 Skip Phase 3 (the ladder is the verifier). Proceed to Phase 4.
 

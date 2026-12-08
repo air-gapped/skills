@@ -1,6 +1,6 @@
 # sources.md — external references for `patch` (freshen index)
 
-Freshened: 2026-10-27 — every row probed (gh, local clones at `d3bea6b` / `0e6f00d`, live Claude Code docs); the harness's D&R run dirs and Claude Code's background-by-default subagents changed SKILL.md.
+Freshened: 2026-12-07 — every row probed (gh, local clones at `d3bea6b` / `2b4248b`, live Claude Code docs); the `vuln-pipeline patch` model requirement and exit-code semantics changed SKILL.md.
 
 One row per external reference this skill depends on. `skill-improver freshen`
 probes every row and writes the single `Freshened:` header stamp above.
@@ -28,7 +28,16 @@ patch ladder changes.
   `harness/patch_grade.py` is T0 build → T1 PoC stops → T2 tests (skipped
   without a `test_command`) → re-attack; `vuln-pipeline patch <results_dir>
   --model M [--bug N]` writes `reports/bug_NN/{patch.diff,patch_result.json}`
-  with `verdict.passed`.
+  with `verdict.passed`. Rechecked 2026-12-07: no commits since 2026-08-06.
+  CLI (`harness/cli.py` at `d3bea6b`): `--model` required (or
+  `VULN_PIPELINE_MODEL`), `--bug N` indexes the deduped `reports/bug_NN`
+  order, `--targets-dir` defaults to `./targets`; exit 1 = setup error,
+  exit 2 = any bug not `patch_verified` or no crashes; `patch_result.json`
+  holds `verdict` (with `passed`), `rationale`, `variants_checked`,
+  `bypass_considered`, `iterations`, `timings`, written only when a diff
+  exists. Extra flags not used by the skill: `--parallel`, `--max-turns`,
+  `--max-iterations`, `--no-reattack` (`re_attack_clean` null, still
+  `passed`), `--style`, `--engagement-context`, `--dangerously-no-sandbox`.
 
 ### Delta worth knowing (2026-06-15 → 2026-07-21)
 
@@ -59,12 +68,15 @@ patch ladder changes.
   abstention, qualified accepts surfaced) and its anti-manipulation
   prologue are adapted (Apache-2.0) from this repo's s11 validation
   personas (`vvaharness/validation/subagents/`, `constants/scoring.py`).
-- Latest release v1.5.1 (2026-10-22; v1.5.0 2026-10-09). Read at `0e6f00d`:
+- Latest release v1.6.0 (2026-11-21; v1.5.1 2026-10-22). Read at `2b4248b`:
   `vvaharness/validation/constants/scoring.py` `GATE_WEIGHTS` still keys
   `root_cause` / `instance_coverage` / `no_new_vulnerabilities` /
   `security_best_practices`, `SKIP` weight-neutral, root-cause and
-  no-new-vulns the critical gates. v1.4.0→v1.5.1 touched that file's comments
-  only; of the persona files only `cross-repo-analyzer.md` changed.
+  no-new-vulns the critical gates. v1.5.1→v1.6.0 left `scoring.py` and all
+  three persona files unchanged (v1.6.0 adds an opt-in Docker sandbox, S10
+  hardening and CLI/package renames outside this lineage; `validation/prompts/system.md`
+  now says the validator receives no remediation history, which does not touch
+  the gate structure).
 
 ## Claude Code skills docs (`allowed-tools` semantics, SKILL.md "Tools")
 
