@@ -113,6 +113,14 @@ Never include version-based labels in Deployment `matchLabels`. Use only:
 Adding `helm.sh/chart` or `app.kubernetes.io/version` to selectors causes upgrade
 failures because `matchLabels` cannot be changed after creation.
 
+**Upgrade already failing with `spec.selector: Invalid value ... field is immutable`:**
+make the rendered selector equal the live one
+(`kubectl get deploy <name> -o jsonpath='{.spec.selector.matchLabels}'`) and move
+the new label to the general labels helper. Only when the live selector itself must
+change: `kubectl delete deploy <name> --cascade=orphan` (pods keep serving), upgrade,
+then delete the old ReplicaSet once the new pods are Ready. Never `--force-replace`
+or a plain delete; both take the workload down.
+
 ### 5. values.yaml: camelCase, Quote Strings, Prefer Maps
 
 - camelCase with lowercase first letter (never `.Release.Name` case for user values)

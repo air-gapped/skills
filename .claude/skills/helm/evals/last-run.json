@@ -1,8 +1,8 @@
 {
   "date": "2026-12-08",
-  "content_hash": "9dfe8eed08765067",
+  "content_hash": "23127ef9b7fd2a5b",
   "cases": [
-    "05-release-please-ignores-chart-extra-files"
+    "03-selector-immutable-after-helper-edit"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,10 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "05-release-please-ignores-chart-extra-files": "haiku"
+    "03-selector-immutable-after-helper-edit": "sonnet"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.5833,
+  "with_skill": 0.8333,
+  "without_skill": 0.6667,
   "without_from": "this run",
   "baselines": {
     "00-lb-service-template-with-passthrough": {
@@ -39,6 +39,15 @@
       "score": 0.5833,
       "id": "0ef67e9d8c38",
       "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "03-selector-immutable-after-helper-edit": {
+      "score": 0.6667,
+      "id": "6777c655586d",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
