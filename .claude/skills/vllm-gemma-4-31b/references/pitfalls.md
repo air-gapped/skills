@@ -63,7 +63,7 @@ hard-fail on the leaked token.
 
 ### Named / `required` tool_choice is silently unenforced on stock vLLM
 
-From v0.24.0 through v0.34.0 the gemma4 tool parser sets
+From v0.24.0 through v0.35.0 the gemma4 tool parser sets
 `supports_required_and_named = False`
 (`vllm/tool_parsers/gemma4_engine_tool_parser.py`): named and `required`
 `tool_choice` get **no grammar** and are parsed as `auto`. A model that
@@ -111,9 +111,9 @@ random, 50–72% on MT-Bench). A collapsed number has two known causes:
   (~0.45/draft at K=3 on Russian). Run without spec-decode or use a
   drafter trained on the traffic's language.
 - **TP ranks disagree.** [#50158](https://github.com/vllm-project/vllm/issues/50158)
-  (open): embed_tokens sharing is decided per-rank. Its only fix PR, #50280,
-  patches the MRv1 proposer that v0.34.0 removed, and the v0.34.0 EAGLE
-  code still compares per-rank.
+  (closed unfixed by the stale bot): embed_tokens sharing is decided per-rank.
+  Its only fix PR, #50280 (open), patches the MRv1 proposer that v0.34.0
+  removed, and the v0.35.0 EAGLE code still compares per-rank.
 
 ### Spec-dec acceptance on random tokens is meaningless
 
@@ -149,9 +149,11 @@ startup CUDA OOM on v0.25.1 with the earlier checkpoint.
 `RedHatAI/gemma-4-31B-it-speculator.eagle3` is *vanilla* EAGLE3, no
 P-EAGLE prep tokens. Don't pass `parallel_drafting:true` with it on v0.30.0
 or newer — engine init fails with a `ValueError`:
-- v0.34.0+: `parallel_drafting is only supported by the dflash and dspark
-  methods`. The option is deprecated with no effect (`dflash` and `dspark`
-  always draft in parallel).
+- v0.35.0+: `parallel_drafting is not supported by method 'eagle3'`.
+- v0.34.0: `parallel_drafting is only supported by the dflash and dspark
+  methods`.
+- From v0.34.0 the option is deprecated with no effect (the methods that
+  support it always draft in parallel).
 - v0.30.0–v0.33.0: the draft `config.json` must carry one of five keys,
   checked in this order: `dflash_config.mask_token_id`, `mask_token_id`,
   `dspark_noise_token_id`, `pard_token`, `ptd_token_id`; the error names
@@ -199,8 +201,8 @@ sized the KV cache without reserving CUDA-graph memory
 holds ~0.65 GiB), so it runs out of CUDA memory under saturating load,
 sooner with EAGLE, worst on large models on small cards. v0.29.0 fixes the
 reservation ([#53306](https://github.com/vllm-project/vllm/pull/53306)).
-#50159 is still open with no re-test on a fixed release: on v0.29.0–v0.33.0,
-run a saturating-load test at the chosen `--gpu-memory-utilization` after an
+#50159 was closed unfixed by the stale bot, with no re-test on a fixed release:
+on v0.29.0–v0.33.0, run a saturating-load test at the chosen `--gpu-memory-utilization` after an
 engine upgrade. If it OOMs, or on v0.26.0–v0.28.x, pick one:
 - leave ≥0.5 GiB/GPU more margin (lower `--gpu-memory-utilization` by
   ~0.01 on 80 GB cards);
@@ -230,7 +232,7 @@ Leave it off on v0.27.0–v0.32.0; enable it only on v0.33.0+.
 | Wrong embeddings (graph output ≠ eager) for video and for batches of 70- or 140-token images | v0.33.0 (#61365) |
 | Non-default `--mm-processor-kwargs.max_soft_tokens`: `RuntimeError` size mismatch in `pad_pixel_values` on the first image | v0.33.0 ([#60687](https://github.com/vllm-project/vllm/pull/60687)) |
 
-On v0.34.0 a batch above `encoder_cudagraph_max_token_budget` (default 5120
+On v0.34.0+ a batch above `encoder_cudagraph_max_token_budget` (default 5120
 tokens) runs eagerly instead of replaying a graph; set
 `encoder_cudagraph_token_budgets` to cover larger batches.
 
@@ -242,3 +244,18 @@ pixels to the FP8 storage dtype of `input_proj`. Video enabled under
 `--enforce-eager` crashes at engine start for the same reason. Fixed by
 [#64168](https://github.com/vllm-project/vllm/pull/64168) in v0.34.0. On older
 engines keep image and video requests off an online-FP8 deployment.
+
+### HTTP 400 on video and image requests from v0.35.0
+
+Two new request checks return HTTP 400 instead of decoding:
+
+- **Media byte budgets.** `VLLM_MAX_MEDIA_PREPROCESSING_BYTES` (default
+  715827880, about 683 MiB; [#69098](https://github.com/vllm-project/vllm/pull/69098))
+  bounds the per-prompt preprocessing estimate, and Gemma 4 video is covered.
+  `VLLM_MAX_MEDIA_REQUEST_DECODE_BYTES` (same default) charges the sampled video
+  frames before they are decoded ([#67314](https://github.com/vllm-project/vllm/pull/67314)).
+  Raise the variable only for a trusted, legitimately large video workload.
+- **Image grid with `do_resize` false.** Placeholders are counted from the
+  supplied grid; unaligned dimensions and grids above the effective
+  `max_soft_tokens` are rejected ([#67168](https://github.com/vllm-project/vllm/pull/67168)).
+  Video frames are capped at 70 soft tokens each.

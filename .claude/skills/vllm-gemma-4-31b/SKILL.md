@@ -33,8 +33,9 @@ Run vLLM 0.29.0 or newer. Set no upper bound.
 | Engine | What changes for Gemma 4 31B | Action |
 |---|---|---|
 | ≤ v0.28.x | Trailing `<turn\|>` / `enable_thinking` leak ([#49955](https://github.com/vllm-project/vllm/issues/49955), fixed by [#52430](https://github.com/vllm-project/vllm/pull/52430) in v0.29.0); no multimodal-prefix Triton fix (#53147, v0.30.0, fact #1) | Do not pin |
-| v0.29.0 – v0.33.0 | MRv2 reserves CUDA-graph memory ([#53306](https://github.com/vllm-project/vllm/pull/53306)); [#50159](https://github.com/vllm-project/vllm/issues/50159) stays open | After each engine upgrade, run a saturating-load test at the chosen `--gpu-memory-utilization`; on OOM, pitfall index row "OOM under saturating load" |
+| v0.29.0 – v0.33.0 | MRv2 reserves CUDA-graph memory ([#53306](https://github.com/vllm-project/vllm/pull/53306)); [#50159](https://github.com/vllm-project/vllm/issues/50159) closed unfixed by the stale bot | After each engine upgrade, run a saturating-load test at the chosen `--gpu-memory-utilization`; on OOM, pitfall index row "OOM under saturating load" |
 | v0.34.0+ | Model Runner V1 removed; KV cache sized after CUDA-graph capture and warmup (extensible KV cache, on by default); default `--block-size` 64 | Unset `VLLM_USE_V2_MODEL_RUNNER` (any value but `1` fails at startup). Drop `--gpu-memory-utilization` from the recipes unless other processes share the GPU (unset resolves to 1.0; an explicit value caps the KV cache). Leave `--block-size` unset: the FP8-KV FA4 path for the 512-dim layers on H100/H200 needs a multiple of 64 |
+| v0.35.0+ | Official images move to Python 3.14 and CUDA 13.2.1 | Rebuild custom layers or mounts that carry Python 3.12 packages |
 
 The 0.94 util cliff, the 0.97 capture OOM and the boot ceiling in this skill
 hold for v0.33.0 and older, or with `--no-enable-extensible-kv-cache`.
@@ -46,8 +47,11 @@ hold for v0.33.0 and older, or with `--no-enable-extensible-kv-cache`.
    `vllm/model_executor/models/config.py`). Leave `--attention-backend`
    unset and read the startup log line `Gemma4 model has heterogeneous head
    dimensions …`:
-   - `FA4 not available, forcing TRITON_ATTN backend` — every layer on
-     Triton. This is the path the v0.20.0 audit and its numbers ran on.
+   - `FA4 not available, forcing TRITON_ATTN backend` (v0.35.0+: `FA4 is
+     unavailable for this configuration, forcing TRITON_ATTN backend`) — every
+     layer on Triton. This is the path the v0.20.0 audit and its numbers ran
+     on. v0.35.0+ also lands here under `VLLM_BATCH_INVARIANT=1`; an NVFP4 KV
+     cache gets FLASHINFER instead.
    - `Using FA4 for all layers …` — FA4 available, not the SM90 + FP8-KV case.
    - **v0.31.0+, H100/H200 with `--kv-cache-dtype fp8`** (both recipes):
      `Using per-layer FA3/FA4 selection for FP8 KV cache on SM90` — causal
@@ -64,7 +68,7 @@ hold for v0.33.0 and older, or with `--no-enable-extensible-kv-cache`.
    `references/hbm-saturation.md` for the source-code investigation
    (`get_batch_defaults()` in vllm/engine/arg_utils.py is the only
    hardware-aware batch default in the engine; H100 and H200 take the
-   *same* code path through v0.34.0). **Don't set
+   *same* code path through v0.35.0). **Don't set
    `max_num_seqs` above the bandwidth knee** — it just inflates TPOT and
    TTFT without moving throughput.
 3. **Serve Google's canonical chat template via `--chat-template`; never the
@@ -198,7 +202,7 @@ before changing a deploy on it.
 |---|---|---|---|
 | `reasoning_content: ""` on tool-turn continuations, thinking on (template ≥ `68abe480`) | v0.24.0+ (CoT leaks into `content` on ≤ 0.23) | Accept, or test the tool-terminated prompt shape when the client needs CoT | Tool calling |
 | Trailing `<turn\|>` in streamed output | ≤ v0.28.x; root cause fixed in v0.29.0 | Send `enable_thinking` explicitly on every request; probe with `stream=true` | Tool calling |
-| Named / `required` `tool_choice` answered in prose, `tool_calls: null` | v0.24.0 – v0.34.0 | Validate that the tool call exists before acting on it | Tool calling |
+| Named / `required` `tool_choice` answered in prose, `tool_calls: null` | v0.24.0 – v0.35.0 | Validate that the tool call exists before acting on it | Tool calling |
 | Tool call dropped when the model emits `<\|tool_call>:name{…}` | < v0.30.0 | Take v0.30.0+ | Tool calling |
 | Long streamed string tool arguments arrive in one late fragment, parser CPU quadratic | < v0.33.0 | Take v0.33.0+ | Tool calling |
 | EAGLE3 acceptance collapses | any; non-English traffic or TP rank disagreement | Compare to ~43 % random / 50–72 % MT-Bench after every upgrade; no spec-dec for non-English | Speculative decoding |
@@ -213,6 +217,7 @@ before changing a deploy on it.
 | OOM on the first image request at util 0.94 | 16 GB cards; any multimodal traffic | Util 0.90–0.92 for multimodal | Multimodal |
 | Encoder CUDA graph: capture OOM, wrong embeddings, `pad_pixel_values` size mismatch | v0.27.0 – v0.32.0 | Leave `cudagraph_mm_encoder` off below v0.33.0 | Multimodal |
 | HTTP 500 and dead engine core on the first image with `--quantization fp8` | ≤ v0.33.0 | Take v0.34.0+, or keep images and video off online-FP8 | Multimodal |
+| HTTP 400 on a video or image request | v0.35.0+ | Raise `VLLM_MAX_MEDIA_PREPROCESSING_BYTES` (default 715827880) only for a trusted large video; with `do_resize` false send aligned dimensions and a grid within `max_soft_tokens` | Multimodal |
 
 ## Stock parsers vs an out-of-tree Rust parser plugin
 
