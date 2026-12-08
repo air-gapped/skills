@@ -12,9 +12,10 @@ the `{...}` placeholders from working state before spawning.
 resolves): Read the agent definition file, paste its body above the tail,
 and spawn `general-purpose`.
 
-Generate a fresh `{nonce}` — a random unguessable hex token, e.g.
-`secrets.token_hex(8)` or any 8–16 char `[0-9a-f]` string — per subagent spawn,
-and substitute it into every `{nonce}` slot in that tail. The nonce delimits
+Generate a fresh `{nonce}` — 32 hex characters from the kernel RNG — per subagent spawn.
+`od -An -v -tx1 -N<16 × spawn count> /dev/urandom` prints one 16-byte row per
+spawn; drop the spaces in a row to get its nonce. Substitute it
+into every `{nonce}` slot in that tail. The nonce delimits
 the `<untrusted_data>` blocks below; because the embedded scanner/diff text is
 assembled before the nonce exists, it cannot forge the matching closing tag.
 The agent definitions explain the convention to the subagent; the tail only

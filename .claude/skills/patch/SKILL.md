@@ -30,6 +30,7 @@ allowed-tools:
   - Bash(wc:*)
   - Bash(head:*)
   - Bash(file:*)
+  - Bash(od:*)
   - Bash(jq:*)
 ---
 
