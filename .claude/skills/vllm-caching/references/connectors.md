@@ -53,7 +53,7 @@ vllm serve Qwen/Qwen3-4B \
 
 Since v0.22.0 the native path is no longer CPU-DRAM-only. `OffloadingConnector` selects a spec through `kv_connector_extra_config.spec_name`: `CPUOffloadingSpec` (default, single CPU tier) or `TieringOffloadingSpec` (CPU primary tier + an ordered `secondary_tiers` list). Only the CPU primary tier touches GPU memory; every GPU↔secondary transfer stages through it.
 
-Registered secondary tier types (`vllm/v1/kv_offload/tiering/factory.py`): `fs`, `obj`, `p2p`, `example` — plus **`kvcr` from v0.30.0** ([#53624](https://github.com/vllm-project/vllm/pull/53624), module `vllm.v1.kv_offload.tiering.kvcr.manager`). The registry is unchanged at v0.34.0. From v0.34.0 an engine whose workers span several nodes fails at startup when it has secondary tiers.
+Registered secondary tier types (`vllm/v1/kv_offload/tiering/factory.py`): `fs`, `obj`, `p2p`, `example` — plus **`kvcr` from v0.30.0** ([#53624](https://github.com/vllm-project/vllm/pull/53624), module `vllm.v1.kv_offload.tiering.kvcr.manager`). The registry is unchanged at v0.35.0. From v0.34.0 an engine whose workers span several nodes fails at startup when it has secondary tiers.
 
 ```bash
 vllm serve <model> \
@@ -78,9 +78,11 @@ Config keys that bite:
 
 - **`cpu_bytes_to_use` is in bytes and is the total across all workers**, not per-worker — same total-not-per-rank convention as `--kv-offloading-size`, different unit (bytes vs GiB). This is the multi-tier equivalent of the sizing flag; `--kv-offloading-size` drives the CLI shorthand path instead.
 - `block_size` is the offloaded block size in tokens and must be a multiple of the GPU block size.
-- **The CPU tier bounds what one request can load from a secondary tier.** Every secondary hit is staged through it, and a hit larger than `cpu_bytes_to_use` loads nothing (vLLM #62931, open at v0.34.0; fix PR #62932 unmerged). Size the CPU tier above the KV of the longest prompt.
+- **The CPU tier bounds what one request can load from a secondary tier.** Every secondary hit is staged through it, and a hit larger than `cpu_bytes_to_use` loads nothing (vLLM #62931, open at v0.35.0; fix PR #62932 unmerged). Size the CPU tier above the KV of the longest prompt.
 - `offload_prompt_only` defaults to `true` — decode-phase blocks are skipped. Flip it only with a measured reason.
-- `store_threshold` is single-tier only — `TieringOffloadingSpec` raises `ValueError: store_threshold is not supported for TieringOffloadingSpec` (still true at v0.34.0). `self_describing_kv_events` **used** to be rejected the same way; since v0.26.0 (#48679) it works with `TieringOffloadingSpec`, including full payloads on blocks promoted back up from a secondary tier.
+- `store_threshold` is single-tier only — `TieringOffloadingSpec` raises `ValueError: store_threshold is not supported for TieringOffloadingSpec` (still true at v0.35.0). `self_describing_kv_events` **used** to be rejected the same way; since v0.26.0 (#48679) it works with `TieringOffloadingSpec`, including full payloads on blocks promoted back up from a secondary tier.
+- `access_mode` (v0.35.0, `read` | `write` | `readwrite`, default `readwrite`) sets the traffic direction of the connector and, as a field of its own, of each `fs`, `obj` and `p2p` secondary tier. `read` consumes a cache another instance filled and never stores; `write` fills a shared cache and never serves loads.
+- `async_init` (v0.35.0, single-tier `CPUOffloadingSpec`, CUDA and XPU, default `false`) pre-faults and pins the CPU buffer in the background: the engine starts serving at once and offloads only after every worker is ready.
 - Per-request cap: a request may set `kv_transfer_params.max_offload_tokens` to bound how much of it is eligible for offload (`0` disables offload for that request). From v0.31.0, `kv_transfer_params.max_load_tokens` separately caps how many tokens are loaded back from the offload tier (`0` = no loads; stores stay on) (#55885). Both are marked experimental upstream.
 
 **fs tier layout and cross-instance sharing.** Blocks land under `<root_dir>/<model>_<digest>_r<rank>/<hhh>/<hh>_g<group>/<hash>.bin`, with `<digest>` derived from model + block size + parallelism + dtype, so differently-configured runs coexist under one `root_dir` without colliding. To share one `root_dir` across vLLM instances (e.g. a shared PVC), **whether you must pin `PYTHONHASHSEED` depends on the version**:
@@ -94,12 +96,34 @@ Setting it remains harmless and is still the safe choice for a mixed-version fle
 
 **Sharing a secondary tier across TP sizes needs `"canonical_layout": true`** in `kv_connector_extra_config` on every sharing instance (default `false`). Without it each TP size writes its own layout and engines reuse nothing across sizes (vLLM #62283; on ≤ v0.33.0 an MRV1 engine, `VLLM_USE_V2_MODEL_RUNNER=0`, loaded corrupt KV instead). Limits: tensor parallelism only (no PP, PCP or DCP), KV heads must divide evenly across TP ranks or be MLA, no packed or cross-layer KV layouts, no per-token-head KV quantization; an unmappable layer fails startup with an error naming `canonical_layout`. Every load and store becomes a scatter/gather copy — leave it off when all sharers run one TP size.
 
-**p2p tier** shares blocks between vLLM instances over NIXL. It replaces the `P2pNcclConnector` removed in v0.24.0 (#44854). Keys (v0.34.0, `tiering/p2p/manager.py`): `backends` default `["UCX"]` (also `MOONCAKE`, `LIBFABRIC`), `num_threads` default 4 on the UCX-only path, plus `host` / `port` which since v0.26.0 (#47636) default to the env vars **`VLLM_P2P_SIDE_CHANNEL_HOST` (`localhost`) and `VLLM_P2P_SIDE_CHANNEL_PORT` (`5710`)** — the old literal `7777` default is gone. Two traps:
+**p2p tier** shares blocks between vLLM instances over NIXL. It replaces the `P2pNcclConnector` removed in v0.24.0 (#44854). Keys (v0.35.0, `tiering/p2p/manager.py`): `backends` default `["UCX"]` (also `MOONCAKE`, `LIBFABRIC`), `num_threads` default 4 on the UCX-only path, plus `host` / `port` which since v0.26.0 (#47636) default to the env vars **`VLLM_P2P_SIDE_CHANNEL_HOST` (`localhost`) and `VLLM_P2P_SIDE_CHANNEL_PORT` (`5710`)** — the old literal `7777` default is gone. Two traps:
 
 - `host` is used verbatim as both the bind address and the identity peers dial back, with no auto-detection — same shape as `VLLM_NIXL_SIDE_CHANNEL_HOST`, so in K8s feed it the pod IP via the downward API. `localhost` silently confines the tier to one host.
 - The bound port is `port + data_parallel_index`, one socket per DP replica.
 - **Hash seed must match on every peer.** On v0.26.0–v0.28.x an unset `PYTHONHASHSEED` raises at startup (`PYTHONHASHSEED must be set for P2P KV offload...`). On v0.29.0+ the tier starts without it, but each handshake compares the effective seed and rejects a peer with `hash seed mismatch ... Ensure PYTHONHASHSEED (if set) matches on all P2P peers` — set it on all peers or on none.
 - **Run v0.32.0+ when peers are not all trusted.** Versions before v0.32.0 let unique peer addresses exhaust the tier's ZMQ sockets (CVE-2026-94624, fixed by #51504). v0.32.0 bounds sessions with `VLLM_P2P_MAX_PEERS` (default 128), `VLLM_P2P_HANDSHAKE_TIMEOUT_S` (30) and `VLLM_P2P_IDLE_TIMEOUT_S` (300) — raise `VLLM_P2P_MAX_PEERS` for a fleet larger than 128 instances. v0.34.0 adds `VLLM_P2P_TRANSFER_STALL_TIMEOUT_S` (default 20).
+
+**obj tier `backend_params`** (v0.35.0) passes extra NIXL OBJ options through `store_config` (for example `accelerated` and `type` for an S3-over-RDMA engine); `accelerated` without a `type` still moves data over plain S3 on NIXL 1.5.2.
+
+### Direct storage: `FSOffloadingSpec` (v0.35.0, GPUDirect Storage)
+
+A third spec, not a secondary tier: blocks move between GPU memory and files under `root_dir` without staging through the CPU tier (`cpu_bytes_to_use` is not used). The only backend is `gds` (`fs_backend` default): it needs an NVIDIA GPU, `libcufile` and a GDS-capable filesystem (host prerequisites: GDS section below).
+
+```bash
+vllm serve <model> \
+  --kv-transfer-config '{
+    "kv_connector": "OffloadingConnector",
+    "kv_role": "kv_both",
+    "kv_connector_extra_config": {
+      "spec_name": "FSOffloadingSpec",
+      "fs_backend": "gds",
+      "root_dir": "/mnt/nvme/kv_cache",
+      "block_size": 64
+    }
+  }'
+```
+
+Files are named by block content hash, so an instance with the same model and parallel configuration finds blocks an earlier run or another instance wrote (asynchronous on-disk lookup). `access_mode: read` serves an instance that only loads; the default `readwrite` also stores. `fs_index_size` (default 100000) bounds the in-memory index of known keys; dropping a key from it does not delete its file. `gds_max_io_threads` (default 32) sizes the cuFile thread pool.
 
 Upstream reference: `docs/features/kv_offloading_usage.md`.
 
@@ -107,7 +131,7 @@ Upstream reference: `docs/features/kv_offloading_usage.md`.
 
 > **In-process mode is deprecated upstream and unmaintained** — LMCache closes its defects unfixed. Use this section and "LMCache P2P" only to keep an existing deploy running; build new ones on the native multi-tier `fs` tier above or on LMCache MP (`lmcache-mp`). Live defects: `known-bugs.md`.
 
-Use the lmcache the image bundles on `v0.32.0` and `v0.33.0` (0.5.6); on `v0.34.0`, which bundles 0.5.7.post1, install `lmcache==0.5.6`. **Never `pip install -U lmcache` for this connector**: lmcache 0.5.7 moved the in-process adapter to `lmcache.inprocess.*`, and vLLM's built-in `LMCacheConnectorV1` (through v0.34.0) then fails at init with `ModuleNotFoundError: No module named 'lmcache.integration.vllm.vllm_v1_adapter'`. Pin `lmcache==0.5.6`. Its critical advisories are in the MP socket and the `lmcache_frontend` proxy, not this connector; GHSA-xv3r-8wjc-26q5 (< 0.5.7) hits the legacy `lmcache_server` remote backend, so on 0.5.6 keep `lmcache_server` and `lmcache_frontend` unreachable from other hosts, or move to native tiering or LMCache MP. On 0.5.7 only LMCache's own class loads; 0.5.8 ships neither adapter nor this module: `{"kv_connector":"LMCacheConnectorV1Dynamic","kv_connector_module_path":"lmcache.integration.vllm.lmcache_connector_v1","kv_role":"kv_both"}`.
+Use the lmcache the image bundles on `v0.32.0` and `v0.33.0` (0.5.6); on `v0.34.0` and `v0.35.0`, which bundle 0.5.7.post1, install `lmcache==0.5.6`. **Never `pip install -U lmcache` for this connector**: lmcache 0.5.7 moved the in-process adapter to `lmcache.inprocess.*`, and vLLM's built-in `LMCacheConnectorV1` (through v0.35.0) then fails at init with `ModuleNotFoundError: No module named 'lmcache.integration.vllm.vllm_v1_adapter'`. Pin `lmcache==0.5.6`. Its critical advisories are in the MP socket and the `lmcache_frontend` proxy, not this connector; GHSA-xv3r-8wjc-26q5 (< 0.5.7) hits the legacy `lmcache_server` remote backend, so on 0.5.6 keep `lmcache_server` and `lmcache_frontend` unreachable from other hosts and never set `remote_serde: cachegen` (GHSA-23q8-4gq2-r274, critical, unsafe `pickle.load` of a remote value, fixed in 0.5.8), or move to native tiering or LMCache MP. On 0.5.7 only LMCache's own class loads; 0.5.8 ships neither adapter nor this module: `{"kv_connector":"LMCacheConnectorV1Dynamic","kv_connector_module_path":"lmcache.integration.vllm.lmcache_connector_v1","kv_role":"kv_both"}`.
 
 ```bash
 docker run ... \
@@ -139,7 +163,7 @@ docker run ... \
 > `LMCACHE_MAX_LOCAL_CPU_SIZE` is per rank: 8 ranks × 200 GiB = the 1600 GiB total.
 
 
-The in-process `LMCacheConnectorV1` does **not** declare `SupportsHMA` at v0.34.0, so on v0.23.0+ vLLM auto-disables HMA for it and logs a warning — you don't pass the flag yourself, but you do inherit the consequence: hybrid-attention models stay unsupported on this path (LMCache #3106, still open 2026-10-18).
+The in-process `LMCacheConnectorV1` does **not** declare `SupportsHMA` at v0.35.0, so on v0.23.0+ vLLM auto-disables HMA for it and logs a warning — you don't pass the flag yourself, but you do inherit the consequence: hybrid-attention models stay unsupported on this path (LMCache #3106, still open 2026-12-08).
 
 Key env vars:
 - `LMCACHE_MAX_LOCAL_CPU_SIZE` and `LMCACHE_MAX_LOCAL_DISK_SIZE` are **GiB as floats** (e.g. `5.0`, `200`); the CPU size applies per rank
@@ -324,6 +348,8 @@ Usage payoff: the DRAM tier is still the hot path for repeated cross-pod hits, b
 
 ## GDS (GPUDirect Storage) for NVMe direct-DMA
 
+vLLM-native GDS offload (v0.35.0+, `FSOffloadingSpec`) is in "Native multi-tier offload"; this section's prerequisites apply to it and to LMCache's GDS backend.
+
 Datacenter GPUs only (H100/H200/A100/L40+). Consumer GeForce silently falls back to CPU-staging compat mode — cuFile API works but without performance benefit. Skip GDS on non-datacenter hardware.
 
 ### Host prerequisites
@@ -383,7 +409,10 @@ vllm serve <model> ... \
 - Reference example: `tests/v1/kv_connector/nixl_integration/run_accuracy_test.sh`
 - Model/feature compatibility: `docs/features/nixl_connector_compatibility.md`
 - Different P/D block sizes (non-hybrid models only): pull mode (`NixlPullConnector`) supports prefill block size < decode block size; push mode (`NixlPushConnector`, `kv_connector_extra_config.transfer_mode`) requires identical sizes. Set the same `--block-size` on both sides; NVFP4 KV with mismatched sizes corrupts (vLLM #65218).
-- Extensible KV cache (default on in v0.34.0): within one host UCX reaches that memory over NVLink only through an IMEX channel (`/dev/nvidia-caps-imex-channels/channel0`, created per `docs/features/nixl_connector_usage.md` § Extensible KV cache). Without a channel vLLM turns the feature off at startup for NIXL on device memory; with `--enable-extensible-kv-cache` forced on, intra-host transfers fall back to TCP. Check `UCX_PROTO_INFO=y`: reads must show `cuda_ipc`.
+- `NixlPullConnector` is the canonical name of the pull connector from v0.35.0; `NixlConnector` stays an alias, also inside `MultiConnector`.
+- Pipeline parallelism (v0.35.0): only the prefiller may run `--pipeline-parallel-size > 1` (decode stays PP=1), and both NIXL connectors then require `kv_role: kv_producer` (`kv_consumer` and `kv_both` are rejected) with `bidirectional_kv_xfer` off. Pull-mode PP does not support hybrid SSM/Mamba models, DCP or the block-outermost packed layouts (`BLHNC`/`BHLNC`); use `NixlPushConnector` for PP with hybrid attention caches. `--decode-context-parallel-size > 1` over NIXL pull needs an MLA model.
+- Prefix-cached Mamba models (v0.35.0): set `mamba_checkpoint_backoff: true` in `kv_connector_extra_config` on prefill and decode when follow-up turns go straight to decode; the prefiller then stops at the last Mamba checkpoint so the decoder caches that state. Both sides must agree (push mode rejects a mismatch).
+- Extensible KV cache (default on since v0.34.0): within one host UCX reaches that memory over NVLink only through an IMEX channel (`/dev/nvidia-caps-imex-channels/channel0`, created per `docs/features/nixl_connector_usage.md` § Extensible KV cache). Without a channel vLLM turns the feature off at startup for NIXL on device memory; with `--enable-extensible-kv-cache` forced on, intra-host transfers fall back to TCP. Check `UCX_PROTO_INFO=y`: reads must show `cuda_ipc`.
 
 Bundled in v0.14.0+ images via `nixl-cu12` / `nixl-cu13` (matched to the image's CUDA).
 
@@ -515,7 +544,7 @@ NIXL 1P1D on consumer hardware validates **the plumbing** — UCX handshake, sid
 
 ## HiSparseConnector — host tier for sparse-MLA decode (v0.30.0+, experimental)
 
-Local KV connector for sparse-MLA decode models (DeepSeek-style). Spills cold KV pages from GPU to pinned host memory under GPU pressure and serves top-k misses back into a per-request GPU hot buffer; the attention backend config is inferred from the connector, not set separately (#57041). Introduced across four PRs: connector + kernels (#53781), Prometheus counters (#56061), one shared host cache across TP ranks instead of one copy per rank (#56629), and the attention wiring (#57041). Status is `experimental` per `docs/design/hisparse.md` at v0.34.0.
+Local KV connector for sparse-MLA decode models (DeepSeek-style). Spills cold KV pages from GPU to pinned host memory under GPU pressure and serves top-k misses back into a per-request GPU hot buffer; the attention backend config is inferred from the connector, not set separately (#57041). Introduced across four PRs: connector + kernels (#53781), Prometheus counters (#56061), one shared host cache across TP ranks instead of one copy per rank (#56629), and the attention wiring (#57041). Status is `experimental` per `docs/design/hisparse.md` at v0.35.0; v0.35.0 adds GLM-5.3-Flash, HY4 Flash and QSA models and one shared host pool per node under multi-node TP.
 
 ```bash
 --kv-transfer-config '{"kv_connector":"HiSparseConnector","kv_connector_extra_config":{"host_pool_gib":200}}'
@@ -523,9 +552,10 @@ Local KV connector for sparse-MLA decode models (DeepSeek-style). Spills cold KV
 
 - `host_pool_gib` (required) is the usable host-cache capacity **per data-parallel replica**, not node-wide — `vllm/config/kv_transfer.py:41` raises `ValueError` if it's missing or non-positive.
 - It's a local connector: compose with NixlConnector/MooncakeConnector via `MultiConnector` for P/D on top of it, same pattern as OffloadingConnector.
-- `HiSparseConnector` declares `SupportsHMA` (`vllm/distributed/kv_transfer/kv_connector/v1/hisparse/connector.py` at v0.34.0) and **requires** HMA — passing `--disable-hybrid-kv-cache-manager` is a startup error.
-- Startup rejects (v0.34.0, `vllm/config/vllm.py`): a platform without a HiSparse backend, pipeline or decode context parallelism, `--no-scheduler-reserve-full-isl`, models without `index_topk`, and `cudagraph_mode=FULL` (#59688) — keep the default `FULL_AND_PIECEWISE`.
+- `HiSparseConnector` declares `SupportsHMA` (`vllm/distributed/kv_transfer/kv_connector/v1/hisparse/connector.py` at v0.35.0) and **requires** HMA — passing `--disable-hybrid-kv-cache-manager` is a startup error.
+- Startup rejects (v0.35.0, `vllm/config/vllm.py`): a platform without a HiSparse backend, pipeline or decode context parallelism, `--no-scheduler-reserve-full-isl`, models without `index_topk`, and `cudagraph_mode=FULL` (#59688) — keep the default `FULL_AND_PIECEWISE`.
 - Run it on v0.33.0+: v0.30.0–v0.32.0 can OOM on long prompts and prefill 1M-token prompts 3.3× slower (fixed by #60417). From v0.34.0 it sizes with the extensible KV cache by default (#65214).
+- With Mooncake P/D, the decode instance composes it as `MultiConnector` with children `HiSparseConnector` (`kv_both`, `host_pool_gib`) and `MooncakeConnector` (`kv_consumer`); the prefiller keeps a plain `MooncakeConnector` and may use a different TP size (`docs/features/mooncake_connector_usage.md` § HiSparse decoding, experimental).
 - Narrow applicability: sparse-MLA attention only, not a general-purpose CPU offload replacement. For dense/MHA/GQA models keep using native `OffloadingConnector`.
 
 ## MooncakeConnector — RDMA-backed disaggregated prefill
@@ -539,9 +569,9 @@ High-performance RDMA KV transfer between prefill and decode pods using `mooncak
 Example: `examples/disaggregated/mooncake_connector/run_mooncake_connector.sh`
 Docs: `docs/features/mooncake_connector_usage.md`
 
-From v0.33.0 (unchanged at v0.34.0) the connector exports `vllm:mooncake_xfer_time_seconds`, `_bytes_transferred`, `_num_descriptors` (histograms, prefill side only — Mooncake pushes), `_num_failed_transfers`, `_num_failed_recvs` and `_num_kv_expired_reqs` (counters). A rising `vllm:mooncake_num_kv_expired_reqs` on the prefiller means decoders read too late: raise `VLLM_MOONCAKE_ABORT_REQUEST_TIMEOUT` (default 480 s). From v0.34.0 set `kv_lease_duration` (same value on prefill and decode) so queued decode requests keep their prefilled blocks instead of relying on the fixed abort timeout. The default CUDA image carries the AWS EFA userspace; the `vllm/vllm-openai:v0.34.0-efa` image adds DeepEP for EFA.
+From v0.33.0 (unchanged at v0.35.0) the connector exports `vllm:mooncake_xfer_time_seconds`, `_bytes_transferred`, `_num_descriptors` (histograms, prefill side only — Mooncake pushes), `_num_failed_transfers`, `_num_failed_recvs` and `_num_kv_expired_reqs` (counters). A rising `vllm:mooncake_num_kv_expired_reqs` on the prefiller means decoders read too late: raise `VLLM_MOONCAKE_ABORT_REQUEST_TIMEOUT` (default 480 s). From v0.34.0 set `kv_lease_duration` (same value on prefill and decode) so queued decode requests keep their prefilled blocks instead of relying on the fixed abort timeout. The default CUDA image carries the AWS EFA userspace (`EFA_INSTALLER_VERSION` in the Dockerfile); `vllm/vllm-openai:v0.35.0-efa` exists alongside it. A decoder fails a pull as soon as its connection to a lost prefill worker closes, or after 10 s of unanswered ZMQ heartbeats (v0.35.0); the failure follows `kv_load_failure_policy`.
 
-Bundled in v0.14.0+ images; the pin is `mooncake-transfer-engine >= 0.3.14` from v0.34.0 (`>= 0.3.12` v0.29.0–v0.33.0, `>= 0.3.8` before).
+Bundled in v0.14.0+ images; the pin is `mooncake-transfer-engine == 0.3.14` at v0.35.0 (`>= 0.3.14` at v0.34.0, `>= 0.3.12` v0.29.0–v0.33.0, `>= 0.3.8` before). The Mooncake Store connector module moved from `kv_connector.v1.mooncake.store` to `kv_connector.v1.mooncake_store` in v0.35.0: a `kv_connector_module_path` with the old dotted path fails; the registered name `MooncakeStoreConnector` is unaffected.
 
 **Mooncake Store Connector heterogeneous TP sharing (v0.30.0+)** ([#53129](https://github.com/vllm-project/vllm/pull/53129), `docs/features/mooncake_store_connector_usage.md`). Before this, prefill and decode instances could only share a Mooncake Store KV cache if they ran the same TP size. Set a fixed `store_tp_size` (`store_tp_size >= local_tp_size` and `store_tp_size % local_tp_size == 0`) so a TP4 prefiller and a TP2 decoder can read/write the same Store keys:
 

@@ -67,7 +67,7 @@ vllm:external_prefix_cache_hits_total
 
 ### `vllm:kv_offload_*` — the offload tier's own gauges (v0.26.0+)
 
-The native offloading path publishes its own family, so you no longer have to infer tier health from the log line alone. Names present at tag v0.34.0 in `vllm/v1/kv_offload/cpu/common.py`, `tiering/base.py` and `vllm/v1/metrics/loggers.py`; the family has more members than listed (load/store bytes and times, promotion/cascade job counters) — `grep vllm:kv_offload_` on `/metrics` for the full set:
+The native offloading path publishes its own family, so you no longer have to infer tier health from the log line alone. Names present at tag v0.35.0 in `vllm/v1/kv_offload/cpu/common.py`, `tiering/base.py` and `vllm/v1/metrics/loggers.py`; the family has more members than listed (load/store bytes and times, promotion/cascade job counters) — `grep vllm:kv_offload_` on `/metrics` for the full set:
 
 ```
 vllm:kv_offload_stores_skipped                     # v0.25.x and earlier too
@@ -81,7 +81,11 @@ vllm:kv_offload_tiering_chunk_queries / _chunk_hits          # secondary-tier hi
 vllm:kv_offload_tiering_deferred_release_chunks / _deferred_release_hold_seconds   # gauge + histogram, new in v0.34.0: primary-tier chunks of failed promotions held until the tier's I/O is done
 vllm:kv_offload_tiering_backpressure_stores_dropped / _blocks_dropped  # v0.31.0+ (#50045)
 vllm:prompt_tokens_cached_by_source{source=device|host|disk|p2p|external_unspecified}  # v0.32.0+ (#56318)
+vllm:kv_offload_cpu_chunk_evictions_total{ever_used}   # new in v0.35.0 (#68178): capacity evictions, split by whether the chunk was ever demanded
+vllm:kv_offload_cpu_chunk_lifetime_seconds / _idle_before_evict_seconds / _time_to_first_demand_seconds   # histograms, new in v0.35.0
 ```
+
+`ever_used="false"` evictions are chunks stored and evicted without a single demand (a load, peer fetch or KVCR pin request). On NIXL P/D, `vllm:nixl_num_declined_expired_reads` (v0.35.0, counted on the decoder) counts reads declined because the prefiller's lease had run out; the producer-side view is `vllm:nixl_num_kv_expired_reqs`.
 
 `cpu_cache_usage_perc` pinned near 1.0 with a rising `stores_skipped` is the DRAM tier being too small — the same condition the bench section calls thrashing. The two `tiering_lookup_*_delay` histograms only appear under `TieringOffloadingSpec` and are the cost of consulting a secondary tier; a fat sync-delay tail means secondary lookups are blocking scheduling. A rising `backpressure_stores_dropped` means a secondary tier is too slow to absorb writes and stores are being shed — size or speed up that tier before reading its hit rate. On v0.32.0+, `prompt_tokens_cached_by_source` splits prefix hits by the tier that served them and sums to `prefix_cache_hits` + `external_prefix_cache_hits` — use it to tell an HBM hit from a DRAM, disk or peer hit. `SimpleCPUOffloadConnector` publishes its own `vllm:simple_kv_offload_*` family (v0.31.0+, #57251).
 
