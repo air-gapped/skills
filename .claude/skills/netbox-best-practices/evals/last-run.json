@@ -2,7 +2,12 @@
   "date": "2026-12-08",
   "content_hash": "ddf1eacadd330993",
   "cases": [
-    "01-sot-pattern-choice"
+    "05-chart-valkey-rename-upgrade",
+    "06-v2-token-bootstrap-chart",
+    "07-upgrade-4-2-to-4-7-breaking",
+    "08-branching-install-docker-image",
+    "09-ansible-collection-version-matrix",
+    "10-oidc-group-mapping-pipeline"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,10 +16,15 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-sot-pattern-choice": "haiku"
+    "05-chart-valkey-rename-upgrade": "sonnet",
+    "06-v2-token-bootstrap-chart": "sonnet",
+    "07-upgrade-4-2-to-4-7-breaking": "sonnet",
+    "08-branching-install-docker-image": "sonnet",
+    "09-ansible-collection-version-matrix": "sonnet",
+    "10-oidc-group-mapping-pipeline": "sonnet"
   },
-  "with_skill": 0.7222,
-  "without_skill": 0.2778,
+  "with_skill": 0.4907,
+  "without_skill": 0.2593,
   "without_from": "this run",
   "baselines": {
     "00-sot-ownership-rule": {
@@ -56,6 +66,60 @@
     "04-airgap-collection-pinning": {
       "score": 0.1667,
       "id": "19afc9097118",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "05-chart-valkey-rename-upgrade": {
+      "score": 0.0,
+      "id": "ea80e7c5535a",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "06-v2-token-bootstrap-chart": {
+      "score": 0.3889,
+      "id": "4893218761ec",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "07-upgrade-4-2-to-4-7-breaking": {
+      "score": 0.1667,
+      "id": "2e5690f5cef9",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "08-branching-install-docker-image": {
+      "score": 0.7778,
+      "id": "982114974e12",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "09-ansible-collection-version-matrix": {
+      "score": 0.0,
+      "id": "01ece58fdefb",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-08"
+    },
+    "10-oidc-group-mapping-pipeline": {
+      "score": 0.2222,
+      "id": "ace78cc4c73f",
       "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"

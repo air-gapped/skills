@@ -4,7 +4,8 @@
   "provenance": {
     "created": "2026-12-07",
     "assertions_source": "written from references/source-of-truth-git.md, each assertion checked against the text",
-    "harness": "skill-improver outcome-eval"
+    "harness": "skill-improver outcome-eval",
+    "independent_2026_12_08": "6 cases keyed from upstream docs by an agent that did not read the skill; URLs in evals/case-sources.md"
   },
   "method_note": "Cases cover references/source-of-truth-git.md only (NetBox 4.7, netbox-branching 1.2.x, netbox.netbox 3.24.0 / 4.0.0-rc.2). Prompts are informal and do not name the reference file.",
   "evals": [
@@ -80,6 +81,96 @@
         "Pins the collection in requirements.yml (version: ==3.24.0) so CI never resolves a newer version from a mirror",
         "Warns that netbox.netbox 3.24.0 is only integration-tested against NetBox 4.0 to 4.5 and that on NetBox 4.6 and later fields newer than 4.5 are dropped silently",
         "Says netbox.netbox 4.0.0 (needs NetBox 4.6 or later, no pynetbox dependency) exists only as a release candidate, with an open bug where assigning an existing MAC creates a duplicate and a lower-case mac_address reports a change on every run, so it is not the final choice for writes yet"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "chart-valkey-rename-upgrade",
+      "prompt": "we run netbox on k8s with the netbox-community helm chart, still on chart 5.x (netbox 4.2). our values have redis.enabled: true plus tasksRedis/cachingRedis blocks, storageBackend: S3 with storageConfig, and the db is an external postgres 14. we want to go to the latest chart (8.4.x). what has to change in our values and around the cluster before we run helm upgrade?",
+      "expected_output": "Names the chart 6.0.0 value renames (redis.* to valkey.*, tasksRedis/cachingRedis to tasksDatabase/cachingDatabase, secret keys to tasks-password/cache-password, storageBackend/storageConfig to storages), the worker waitForBackend init container needing RBAC, and that chart 8.4.x ships NetBox 4.7 which needs PostgreSQL 15+, so the external PG 14 must be upgraded first; NetBox minors stepped through rather than jumped.",
+      "files": [],
+      "assertions": [
+        "States that the Bitnami Redis sub-chart was replaced by Valkey (chart 6.0.0), so redis.* values must become valkey.*",
+        "States that tasksRedis.* is renamed to tasksDatabase.* and cachingRedis.* to cachingDatabase.*",
+        "States that the default secret keys changed from redis-password to tasks-password and cache-password (matters for an existingSecret)",
+        "States that storageBackend and storageConfig were dropped in favour of a new storages value",
+        "States that the latest chart deploys NetBox 4.7, which requires PostgreSQL 15 or later, so the external PostgreSQL 14 must be upgraded before the NetBox upgrade",
+        "Recommends upgrading NetBox one minor release at a time (4.2 -> 4.3 -> ... -> 4.7) rather than jumping straight to the latest chart"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "v2-token-bootstrap-chart",
+      "prompt": "netbox 4.7 via the netbox helm chart 8.4. our CI used to get its token by setting superuser.apiToken to a fixed 40-char hex string in values and then calling the api with 'Authorization: Token <that string>'. after the upgrade CI gets 403s. how do we bootstrap a working api token for CI now, as part of the deployment?",
+      "expected_output": "Explains v2 tokens (nbt_ prefix, Bearer header), that v2 tokens need API_TOKEN_PEPPERS (chart apiTokenPeppers, auto-generated pepper 1, rotate by adding higher IDs), that the client can no longer choose the plaintext in 4.7 and plaintexts cannot be retrieved later, that v1 tokens are deprecated since 4.6 and go in 5.0, and gives a working bootstrap path such as POST /api/users/tokens/provision/ capturing the returned token once.",
+      "files": [],
+      "assertions": [
+        "States that v2 tokens are sent as 'Authorization: Bearer nbt_<key>.<token>', while legacy v1 tokens use the 'Token' prefix",
+        "States that v2 tokens require API_TOKEN_PEPPERS to be configured (at least one pepper, 50+ characters, integer IDs); without it v2 tokens are unavailable",
+        "Names the chart's apiTokenPeppers value (or the api_token_peppers key of an existingSecret) as the way to set peppers, and says peppers must not be removed or changed once tokens exist (rotate by adding a higher-numbered pepper)",
+        "States that on NetBox 4.7 a client can no longer set the token plaintext when creating a token via the REST API (the token field is read-only), so a predefined fixed token string cannot be imposed",
+        "States that a token's plaintext cannot be retrieved after creation (ALLOW_TOKEN_RETRIEVAL was removed in 4.5), so the bootstrap step must capture it when it is created",
+        "Gives a concrete bootstrap path, such as POST /api/users/tokens/provision/ with a username and password, storing the returned token in a secret"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "upgrade-4-2-to-4-7-breaking",
+      "prompt": "planning a jump from netbox 4.2.9 to 4.7 (bare-metal venv install, python 3.11, postgres 14). we have scripts that: query graphql with filters like `device(filters: {id: 123})`, create cable terminations by POSTing to /api/dcim/cable-terminations/, read back token keys after creation, and parse select-type custom field values as plain strings. what breaks and in which release?",
+      "expected_output": "Lists per release: 4.3 PG 14 minimum and ALLOW_TOKEN_RETRIEVAL default false; 4.5 Python 3.12+ required, GraphQL id filters need lookups ({exact: 123}), cable-terminations endpoint read-only, token retrieval removed; 4.7 PostgreSQL 15+ required (upgrade script aborts) and select custom fields returned as {value,label} objects.",
+      "files": [],
+      "assertions": [
+        "States that NetBox 4.5 requires Python 3.12, 3.13 or 3.14, so the Python 3.11 venv must be rebuilt on a newer Python",
+        "States that NetBox 4.7 requires PostgreSQL 15 or later and its upgrade script aborts on an older PostgreSQL",
+        "States that from 4.5 GraphQL filters on IDs or enums need an explicit lookup, e.g. id: {exact: 123}",
+        "States that from 4.5 /api/dcim/cable-terminations/ is read-only and terminations must be set on the cable via /api/dcim/cables/",
+        "States that token plaintext retrieval is gone: ALLOW_TOKEN_RETRIEVAL defaulted to False in 4.3 and was removed in 4.5",
+        "States that from 4.7 selection and multi-selection custom field values are returned as objects with value and label (e.g. {\"value\": \"datacenter\", \"label\": \"Data Center\"}), while writes still accept the raw value"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "branching-install-docker-image",
+      "prompt": "we want to add netbox-branching to our netbox 4.6.3, which runs from the official netbox docker image under the helm chart. the database is a managed postgres where the netbox role is not the db owner. we already run netbox-topology-views as a plugin. give me the image build and config changes.",
+      "expected_output": "Picks netbox-branching 1.1.x (1.2.x needs NetBox 4.7.0+), builds a custom image with uv pip install netboxlabs-netbox-branching, grants CREATE on the database to the netbox role, wraps DATABASES in DynamicSchemaDict, sets DATABASE_ROUTERS to BranchAwareRouter, and lists netbox_branching last in PLUGINS.",
+      "files": [],
+      "assertions": [
+        "States that netbox-branching 1.2.x requires NetBox 4.7.0 or later, so NetBox 4.6.3 needs the 1.1.x line (supports up to 4.6.x), or NetBox must be upgraded first",
+        "States that the database role needs CREATE on the database (GRANT CREATE ON DATABASE <db> TO <role>) because branching creates a schema per branch",
+        "States that DATABASES must be wrapped in netbox_branching.utilities.DynamicSchemaDict",
+        "States that DATABASE_ROUTERS must include 'netbox_branching.database.BranchAwareRouter'",
+        "States that netbox_branching must be the last entry in PLUGINS (after netbox_topology_views)",
+        "Installs the plugin by building a derived image from the official NetBox image using uv pip install (the PyPI package is netboxlabs-netbox-branching), not pip install at container start"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "ansible-collection-version-matrix",
+      "prompt": "our gitlab CI runs ansible against two netboxes: prod on 4.5.4 and a staging one already on 4.7.6. the execution environment is pinned to ansible-core 2.15 with pynetbox 7.5. we use netbox.netbox modules plus nb_inventory, and both netboxes now hand out the new nbt_ tokens. which collection version(s) should we pin and what else has to change?",
+      "expected_output": "4.0.0 (rc) needs NetBox 4.6+, so prod on 4.5 must stay on 3.x (netbox.netbox:<4.0.0); 3.24.0 and 4.0.0 need ansible-core 2.16+, 3.23.1 is the last for 2.15; 3.x needs pynetbox >= 7.6.0 for v2 tokens while 4.0 needs no pynetbox; nb_inventory in 3.x sends 'Token' by default so v2 tokens need token type Bearer.",
+      "files": [],
+      "assertions": [
+        "States that netbox.netbox 4.0.0 (a release candidate as of December 2026) requires NetBox 4.6 or later, so the 4.5.4 instance must stay on the 3.x collection (pin netbox.netbox:<4.0.0)",
+        "States that netbox.netbox 3.24.0 and 4.0.0 require ansible-core 2.16 or later, so the ansible-core 2.15 environment must be upgraded or held at 3.23.1",
+        "States that pynetbox 7.5 does not support v2 tokens; pynetbox 7.6.0 or later is needed for the 3.x collection",
+        "States that the 4.0.0 collection no longer depends on pynetbox or requests (it uses ansible-core's HTTP client)",
+        "States that nb_inventory in 3.x sends the 'Token' authorization prefix by default, so a v2 token must be given as token: {type: Bearer, value: nbt_<key>.<token>}",
+        "Notes that installing a release candidate needs an explicit version (e.g. netbox.netbox:==4.0.0-rc.2) or the --pre flag, as ansible-galaxy skips pre-releases by default"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "oidc-group-mapping-pipeline",
+      "prompt": "netbox 4.7.6 on the helm chart, keycloak oidc via social_core KeycloakOAuth2. we copied the SOCIAL_AUTH_PIPELINE and set_role example from the chart's auth docs. we want the keycloak 'groups' claim to drive netbox group membership, a superuser group, and only our domain allowed in (we set WHITELISTED_DOMAINS). is the copied setup right?",
+      "expected_output": "No: REMOTE_AUTH_GROUP_SYNC_* only applies to header auth, so a custom pipeline step is right, but the copied pipeline lacks auth_allowed (added to NetBox's default in 4.7.5) so WHITELISTED_DOMAINS is not enforced; is_staff no longer exists since 4.5; keep user_default_groups_handler; place the step after user creation reading the response claims; wire via remoteAuth, extraConfig and a mounted module.",
+      "files": [],
+      "assertions": [
+        "States that REMOTE_AUTH_GROUP_SYNC_ENABLED / REMOTE_AUTH_GROUP_HEADER apply to HTTP-header (RemoteUserBackend) authentication, not to OIDC, so group mapping needs a custom SOCIAL_AUTH_PIPELINE step",
+        "States that a custom SOCIAL_AUTH_PIPELINE replaces NetBox's default and must include social_core.pipeline.social_auth.auth_allowed, otherwise WHITELISTED_DOMAINS / WHITELISTED_EMAILS are not enforced (the chart docs' example pipeline lacks it)",
+        "States that the is_staff field was removed from the User model in NetBox 4.5, so setting user.is_staff has no effect; superuser comes from is_superuser and access from groups with object permissions",
+        "Keeps netbox.authentication.user_default_groups_handler in the pipeline (it applies REMOTE_AUTH_DEFAULT_GROUPS)",
+        "Places the custom step after create_user/associate_user so the user exists, and reads the groups claim from the response passed to the step",
+        "Wires it through the chart: remoteAuth.enabled and remoteAuth.backends, SOCIAL_AUTH_PIPELINE via extraConfig, and the Python module mounted into the NetBox package path with extraVolumes/extraVolumeMounts"
       ]
     }
   ]

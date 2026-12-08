@@ -779,7 +779,7 @@
       "name": "netbox-best-practices",
       "source": "./",
       "description": "NetBox 4.2-4.7 deployment and upgrade knowledge the official netboxlabs/skills marketplace does not cover",
-      "version": "0.20261208.33",
+      "version": "0.20261208.34",
       "author": {
         "name": "Jörgen"
       },
