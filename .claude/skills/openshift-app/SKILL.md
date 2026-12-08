@@ -23,6 +23,7 @@ hardening, operational patterns, and disconnected environments.
 | Task | Go to |
 |------|-------|
 | Build a container image for OpenShift | [Container Images](#container-image-essentials) below; `references/container-images.md` for Podman, ImageStreams, certification |
+| Certify an image for the Red Hat Ecosystem Catalog (preflight, labels, recertification) | `references/container-images.md` (Red Hat Container Certification section) |
 | Choose Helm vs Kustomize vs Operator | [Packaging Decision Matrix](#packaging-decision-matrix) below; `references/packaging-formats.md` for OLM v1 RBAC and certified charts |
 | Fix SCC / permission errors | `references/security.md` (Restricted-v2 section) |
 | Set up CI/CD pipeline | `references/cicd-gitops.md` |
@@ -57,7 +58,7 @@ ENTRYPOINT ["/app/server"]
 
 Key rules:
 - **Files**: `chgrp -R 0 && chmod -R g=u` (mirror owner perms to root group)
-- **Ports**: must be > 1023 (no privileged ports under restricted SCC)
+- **Ports**: listen above 1023; for a lower port add `NET_BIND_SERVICE` to `capabilities.add` (the only capability restricted-v2 and PSS restricted allow back)
 - **USER**: set to 1001 for portability, but leave `runAsUser` empty in pod spec
 - **ENTRYPOINT**: always use exec form `["binary"]` (not shell form) for signal propagation
 - **`/etc/passwd`**: if app needs username lookup, make it group-writable and use entrypoint to append dynamic entry
@@ -65,37 +66,34 @@ Key rules:
 
 ### 2. restricted-v2 SCC (Default Since OCP 4.11)
 
-All authenticated users get `restricted-v2`. It is stricter than vanilla K8s PSS restricted:
+All authenticated users get `restricted-v2`. It enforces what K8s PSS restricted
+does and adds namespace-assigned identity; the UID, fsGroup and SELinux rows are
+what break K8s manifests:
 
-| Field | restricted-v2 | K8s PSS restricted |
+| Field | restricted-v2 SCC | K8s PSS restricted |
 |-------|--------------|-------------------|
-| Capabilities | Drop ALL | Drop some |
-| allowPrivilegeEscalation | false (enforced) | false |
-| seccompProfile | RuntimeDefault required | RuntimeDefault required |
-| runAsUser | MustRunAsRange (namespace range) | MustRunAsNonRoot |
-| Volume types | configMap, downwardAPI, emptyDir, PVC, projected, secret | Same + ephemeral |
+| Capabilities | drop ALL; only `NET_BIND_SERVICE` may be added | same |
+| allowPrivilegeEscalation | false | false |
+| seccompProfile | `runtime/default` only | RuntimeDefault or Localhost |
+| runAsUser | MustRunAsRange: assigned from the namespace range; a UID outside it is rejected | any non-zero; `runAsNonRoot: true` |
+| fsGroup, SELinux | MustRunAs (namespace values) | not constrained |
+| Volume types | configMap, csi, downwardAPI, emptyDir, ephemeral, PVC, projected, secret; 4.22 adds `image` | same list, no `image` |
 
-Minimum compliant pod securityContext:
+Minimum compliant securityContext (capabilities and allowPrivilegeEscalation
+exist only at container level; a pod-level copy is an unknown field and never takes effect):
 ```yaml
-securityContext:
-  runAsNonRoot: true
-  # Do NOT set runAsUser -- let OpenShift assign from namespace range
-  seccompProfile:
-    type: RuntimeDefault
-  allowPrivilegeEscalation: false
-  capabilities:
-    drop: ["ALL"]
+spec:
+  securityContext:            # pod level
+    runAsNonRoot: true        # no runAsUser/fsGroup: OpenShift assigns from the namespace range
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    securityContext:          # container level
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
 ```
-
-Confirm it took effect on a running pod — which SCC admitted it, and the UID
-actually assigned from the namespace range:
-```bash
-oc get pod NAME -o jsonpath='{.metadata.annotations.openshift\.io/scc}{"\n"}'
-oc get pod NAME -o jsonpath='{.spec.containers[0].securityContext}{"\n"}'
-oc get pod NAME -o jsonpath='{.spec.securityContext.runAsUser}{"\n"}'
-```
-An empty `runAsUser` with a populated SCC annotation is the expected result: the
-range assignment lands on the pod spec at admission, not in the manifest.
 
 PSA runs **in parallel** with SCCs. A pod must pass both. OpenShift auto-labels
 namespaces with PSA levels matching the most privileged SCC available.
@@ -136,24 +134,26 @@ metadata:
 ```
 Also set `lookupPolicy.local: true` on the ImageStream.
 
-### 5. OpenShift SDN Removed in OCP 4.17
+### 5. Cluster Removals That Break Apps on Upgrade
 
-Must migrate to OVN-Kubernetes before upgrading. Key impacts:
-- OVN reserves `100.64.0.0/16` and `100.88.0.0/16` (check for conflicts)
-- MTU decreases by 50 bytes (OVN overlay overhead)
-- Migration requires 2 node reboots (~double upgrade time)
-- Egress policies that couldn't be enforced before now CAN be -- audit existing NetworkPolicies
+OpenShift SDN (removed 4.17: MTU drops 50 bytes, `100.64.0.0/16` and
+`100.88.0.0/16` reserved), cgroup v1 (removed 4.19) and the EFK logging stack
+(removed in Logging 6.0, no in-place migration): `references/gotchas.md`.
 
-### 6. cgroup v1 Removed in OCP 4.19
+## Readiness Check -- Done When Every Line Holds
 
-All nodes must run cgroup v2 before upgrading. cgroup v2 was the default for
-new installs since 4.14, deprecated in 4.16.
+Run against every image and every workload the app ships; one failure means
+not done.
 
-### 7. Logging 6.0 Removes EFK Stack Entirely
-
-Elasticsearch, Fluentd, and Kibana are gone. Replaced by LokiStack + Vector +
-console UI plugin. Migration is NOT in-place -- deploy Loki/Vector in parallel,
-run both stacks during retention window, then retire Elasticsearch.
+| Check | Command | Pass |
+|---|---|---|
+| Image runs as an arbitrary UID | `podman run --rm --user 1000770000:0 IMAGE` | starts; writes only to group-0-writable paths |
+| No hardcoded UID/GID in manifests | `grep -rn -e runAsUser -e fsGroup -e runAsGroup <manifests>` | no hit, or `null` |
+| Namespace passes PSA restricted | `oc label --dry-run=server --overwrite ns NS pod-security.kubernetes.io/enforce=restricted` | no warnings |
+| Each pod admitted by the intended SCC | `oc get pods -o custom-columns=NAME:.metadata.name,SCC:.metadata.annotations.openshift\.io/scc` | `restricted-v2` (or an SCC granted on purpose) |
+| UID came from the namespace range | `oc get pod NAME -o jsonpath='{.spec.containers[0].securityContext.runAsUser}'` | a value inside `openshift.io/sa.scc.uid-range` of the namespace; the manifest itself stays empty |
+| No SCC denials | `oc get events -n NS --field-selector reason=FailedCreate` | no "unable to validate against any security context constraint" |
+| Chart renders the same on Helm 3 and Helm 4 | `diff <(helm3 template ...) <(helm4 template ...)` | empty diff, or every difference explained |
 
 ## Container Image Essentials
 
@@ -195,20 +195,6 @@ USER 1001
 EXPOSE 8080
 ENTRYPOINT ["/app/server"]
 ```
-
-### Red Hat Container Certification Requirements
-
-If certifying for the Red Hat Ecosystem Catalog:
-- **Base image**: must use UBI or RHEL base
-- **Required labels**: `name`, `vendor`, `version`, `release`, `summary`, `description`
-- **Required directory**: `/licenses` with software terms
-- **Layers**: max 40 (recommended 5-20)
-- **Security**: no critical/important CVEs in Red Hat components (`dnf update-minimal --security --sec-severity=Important --sec-severity=Critical`)
-- **Non-root**: recommended (required for restricted-v2 SCC)
-- **Preflight checks**: RunAsNonRoot, BasedOnUBI, HasLicense, HasRequiredLabel, LayerCountAcceptable, HasNoProhibitedPackages, etc.
-- **Recertification**: every 12 months or when critical CVE > 3 months old
-
-See `references/container-images.md` for full details.
 
 ## Packaging Decision Matrix
 

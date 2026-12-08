@@ -158,8 +158,8 @@ Workloads that:
 ### 2. Privileged Port Binding
 
 **Symptom**: Permission denied binding to port 80/443.
-**Cause**: Ports < 1024 require capabilities not available under restricted-v2.
-**Fix**: Configure app to listen on 8080/8443. Remap via Service/Route.
+**Cause**: Ports < 1024 need `NET_BIND_SERVICE`; restricted-v2 drops ALL capabilities unless the container adds it back.
+**Fix**: Listen on 8080/8443 and remap via Service/Route. When the port cannot change, add `NET_BIND_SERVICE` to the container's `capabilities.add` (restricted-v2 and PSS restricted both allow it).
 
 ### 3. Init Container chown
 

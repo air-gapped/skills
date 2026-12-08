@@ -2,6 +2,23 @@
 
 Tracks improvement hypotheses attempted but not landed in one atomic iteration, plus changes the metric registered this pass. Open is a work-not-done log, not a wishlist.
 
+## Resolved — 2026-12-08 (improve pass; stopped at the caller's 6-iteration cap, zero discards — not a mapped ceiling)
+
+- **restricted-v2 vs PSS table was wrong in both columns.** PSS restricted drops
+  ALL (not "some"), both allow `NET_BIND_SERVICE` back, both list `csi` and
+  `ephemeral`; 4.22 adds `image` to the SCC. The "ports must be > 1023" rule
+  became "listen above 1023, or add `NET_BIND_SERVICE`". Same fix in
+  `gotchas.md` and `security.md`.
+- **Minimum securityContext example** put container-only fields at pod level;
+  split into pod and container blocks.
+- **`security.md` said SCCs never mutate values**; admission fills unset
+  runAsUser/fsGroup/supplementalGroups/SELinux level from namespace annotations.
+- **Readiness Check table** replaced the three-command SCC spot check: seven
+  checks with pass conditions, run against every image and workload.
+- **Moved behind pointers (DUPLICATE of references):** Critical Gotchas 5-7
+  (SDN, cgroup v1, EFK → `gotchas.md`) and the certification checklist
+  (→ `container-images.md`). SKILL.md 266 → 253 lines.
+
 ## Resolved — 2026-09-15 (a compliance claim expiring in six days)
 
 - **"FIPS 140-2 validations remain active through September 21, 2026" had no

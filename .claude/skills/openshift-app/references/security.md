@@ -33,8 +33,13 @@ authenticated users. Upgraded clusters retain both, creating a divergence.
 2. Most restrictive wins (among equal priority)
 3. Alphabetical name (among equal restrictiveness)
 
-**SCC matching is validation-based, not mutation-based.** A pod's security context
-must fit within an SCC's allowed ranges. The SCC system does NOT mutate values.
+**SCC admission fills unset fields, then validates; it never rewrites a set one.**
+An unset `runAsUser` becomes the first UID of the namespace's
+`openshift.io/sa.scc.uid-range`; unset `fsGroup` and `supplementalGroups` become
+the first ID of `openshift.io/sa.scc.supplemental-groups`; unset SELinux level
+comes from `openshift.io/sa.scc.mcs`. An explicitly set value outside the range
+makes that SCC not match; when no SCC matches, the pod is rejected. Leave these
+fields unset rather than guessing a value.
 
 ### Minimum Compliant SecurityContext
 
@@ -58,7 +63,8 @@ spec:
 
 ### Allowed Volume Types (restricted-v2)
 
-configMap, downwardAPI, emptyDir, persistentVolumeClaim, projected, secret.
+configMap, csi, downwardAPI, emptyDir, ephemeral, persistentVolumeClaim,
+projected, secret; OCP 4.22 adds `image`.
 **No** hostPath, nfs, or other host-mounted volumes.
 
 ### Seccomp Profile Under restricted-v2
