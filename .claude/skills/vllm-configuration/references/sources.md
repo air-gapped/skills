@@ -105,6 +105,7 @@ Rows below were re-probed at tag **`v0.35.0`** (published 2026-12-08; v0.34.0 20
 | PRs #55387, #68457 (image CUDA 13.2, Python 3.14) | https://github.com/vllm-project/vllm/pull/68457 | 2026-12-08 | version-drift | Both MERGED (2026-11-10, 2026-11-19), in v0.35.0. `docker/Dockerfile` L25-26 and `docker/versions.json`: `CUDA_VERSION` 13.2.1, `PYTHON_VERSION` 3.14; Docker Hub `vllm/vllm-openai:v0.35.0` 200. Digest also lists `-efa`, ROCm, CPU and XPU image names and short aliases (`vllm/vllm`, `vllm/vllm-rocm`, `vllm/vllm-xpu`); not probed beyond `vllm-openai`. |
 | PRs #67679, #63830, #68789 (flag removals) | https://github.com/vllm-project/vllm/pull/67679 | 2026-12-08 | deprecation | All MERGED 2026-11-17 to 2026-11-20, in v0.35.0: `--log-config-file`, `--mamba-cache-mode`, `--disable-cascade-attn` (each had a "removed in v0.33.0 / v0.34.0" warning that was late). Gone from `arg_utils.py` and `config/cache.py`. |
 | PRs #65896, #66677 (copy-engine PP transport) | https://github.com/vllm-project/vllm/pull/65896 | 2026-12-08 | new-feature | Both MERGED 2026-11-10 and 2026-11-17, in v0.35.0. `VLLM_PP_TRANSPORT` (`envs.py` L1267) `auto` picks copy engines when every rank can; docs text in the `envs.py` comment. Not run: no multi-GPU host. |
+| vLLM #72631 `kv_cache_memory_bytes` 0 / negative | https://github.com/vllm-project/vllm/issues/72631 | 2026-12-09 | known-bug | OPEN (filed 2026-12-08, reproduced on v0.34.0). Fix PRs #72651 and #72662 OPEN (#72678 closed). `gh pr diff 72651` applies with `git apply --check` to the v0.35.0 tree. |
 
 ## Probe budget
 

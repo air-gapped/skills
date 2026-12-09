@@ -121,6 +121,10 @@ Server args only, not engine args. Must be on the `vllm serve` CLI, not in engin
 
 Below v0.15.0 the LoRA path ignores the flag. Upgrade to v0.15.0+, or download the adapter and pass `--lora-modules name=/local/path`.
 
+### `--kv-cache-memory-bytes 0` sizes the cache automatically (reported on v0.34.0, unchanged in v0.35.0)
+
+[#72631](https://github.com/vllm-project/vllm/issues/72631), open as of 2026-12-09: `0` is treated like unset (KV cache sized from free memory), and a negative value passes validation and fails only after the weights load, with advice to raise a utilization setting that this path ignores. Pass a positive byte count or leave the flag out. Fix PRs [PR #72651](https://github.com/vllm-project/vllm/pull/72651) and [PR #72662](https://github.com/vllm-project/vllm/pull/72662) (reject non-positive values at config time) are open; #72651 applies cleanly to the v0.35.0 tag.
+
 ### `max-num-seqs` seems ignored
 
 Check `max-num-batched-tokens` — it's often the actual constraint. If `max-num-batched-tokens` is too low (default auto-sizes from `max-model-len`), the scheduler won't pack as many sequences as `max-num-seqs` allows.
