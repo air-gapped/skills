@@ -508,6 +508,11 @@ of defense.
 `type_debug` prints the actual Python type at render time — the first
 check when a value is a string where a list/int/bool was expected.
 
+ansible-core ≥ 2.22 masks registered secrets (decrypted vault content,
+`no_log` option values, prompted passwords) as `$REDACTED$` in every output
+including `debug`; the real value still renders into templates and files. To
+inspect a vaulted value, `copy` it to a temp file, not `debug`.
+
 **`-vvv`** — three-verbose shows rendered task arguments. The fourth v adds
 connection-plugin noise, rarely worth it.
 

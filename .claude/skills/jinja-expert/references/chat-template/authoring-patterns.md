@@ -144,7 +144,9 @@ or inline blocks handling the content-format coercion (§4 below).
 Key choices:
 - Test `is string` first (strings are also sequences).
 - Guard the `sequence` branch with `is not string`.
-- Handle `None` explicitly; it's a legal shape for assistant-with-tool-calls.
+- Handle `None` explicitly; it's a legal shape for assistant-with-tool-calls
+  (transformers ≥ 5.23 removes None-valued keys, so the template sees an absent
+  key there — vLLM and sglang may still pass `None`; guard both).
 - Catch-all prevents silent failure on unexpected shapes.
 
 ---

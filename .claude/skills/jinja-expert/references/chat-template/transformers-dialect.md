@@ -48,7 +48,8 @@ jinja_env.globals["strftime_now"]    = strftime_now
 - **`keep_trailing_newline`** is not set, so the default `False` applies —
   the last `\n` of the template file is dropped.
 
-Requires `jinja2 >= 3.1.0`. Any env that matches these four things
+Requires `jinja2 >= 3.1.6` on transformers ≥ 5.23 (`>= 3.1.0` before); older Jinja raises at
+compile time. Any env that matches these four things
 (`ImmutableSandboxedEnvironment`, `trim_blocks`, `lstrip_blocks`,
 `keep_trailing_newline=False`) plus the three customizations below will
 render identically.
@@ -91,7 +92,9 @@ Safe to ignore unless building assistant-token masks for training.
 ### What this means for writing templates
 
 - Lists and dicts can't be mutated in place. Use `namespace()` to
-  accumulate state, or build lists with filter chains (`| map`, `| join`,
+  accumulate state (on transformers ≥ 5.23 a `namespace` attribute name
+  starting with `_` raises `SecurityError` — name it `ns.last`, not
+  `ns._last`; the `dict` global is reduced to `dict(...)` / `dict.fromkeys`), or build lists with filter chains (`| map`, `| join`,
   `| selectattr`).
 - `{% trans %}` for localization is unavailable. Chat templates aren't
   localized anyway.
@@ -205,7 +208,7 @@ And `PreTrainedTokenizerBase.apply_chat_template` injects before calling:
 ```python
 {
     "role": "system" | "user" | "assistant" | "tool",
-    "content": str | list[ContentPart] | None,
+    "content": str | list[ContentPart] | None,   # transformers ≥ 5.23 drops every None-valued key before rendering
     # Optional, present on assistant turns with tool use:
     "tool_calls": [
         {
