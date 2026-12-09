@@ -21,6 +21,7 @@ allowed-tools:
   - Bash(python3 .claude/skills/threat-model/scripts/checkpoint.py:*)
   - Grep
   - Write
+  - Agent
   - Bash(git:*)
   - Bash(gh api:*)
   - Bash(find:*)
