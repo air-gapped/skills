@@ -164,13 +164,10 @@ is actually in the rendered Deployment before upgrading.
 **Set `workers` >= number of Postgres clusters first.** With fewer workers
 than clusters, a cluster can wait on a pod informer that never starts, burn
 `pod_deletion_wait_timeout`, fail the sync, and wait a full `resync_period` to
-retry — rolling pods again each time. This is the mitigation the reporter
-landed on, and it is documented nowhere upstream.
+retry — rolling pods again each time. Upstream documents neither the trap
+nor this mitigation.
 
 ## Expectations that turned out wrong
-
-Both of these were plausible, both cost time, and both were settled by
-checking the live cluster rather than reasoning from the release notes.
 
 - **"The v2 CRDs are too big for `kubectl apply`."** They did grow ~7×
   (`postgresqls` 25 KB -> 189 KB, `operatorconfigurations` 25 KB -> 132 KB,
@@ -183,13 +180,12 @@ checking the live cluster rather than reasoning from the release notes.
   non-fatal and self-resolving.
 - **"CRD pruning will defeat the `kubernetes_use_configmaps` pin."** It does
   not. That option is **already present in the v1.14.0 CRD schema, with
-  `default: false`** — verified by dumping the live CRD, not assumed. Pruning
-  only affects options genuinely new in v2, and where the operator's Go
-  default equals the chart default the pruning is harmless. Applying CRDs
-  first is still right, for determinism.
+  `default: false`**. Pruning only affects options genuinely new in v2, and
+  where the operator's Go default equals the chart default the pruning is
+  harmless. Applying CRDs first is still right, for determinism.
 
-The transferable lesson: check whether a specific option is already in the
-*installed* CRD before assuming a pin will survive.
+Check whether a specific option is already in the *installed* CRD before
+assuming a pin will survive:
 
 ```bash
 kubectl get crd operatorconfigurations.acid.zalan.do -o yaml | grep <option>

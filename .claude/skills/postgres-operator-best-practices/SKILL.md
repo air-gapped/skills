@@ -224,9 +224,7 @@ The two highest-value knobs most deployments leave off:
 
 - Verify against the cluster, not the release notes. Release notes say what
   changed; only the live CRD and a rendered template say what will happen to
-  *this* deployment. Every claim in this skill that concerns a specific
-  deployment was checked with `kubectl`, and several release-note-derived
-  fears turned out not to apply.
+  *this* deployment.
 - Render and diff before upgrading: `helm template ... --validate` both
   versions and diff the rendered manifests. A five-line rendered diff is a
   safe upgrade; a fifty-line one needs reading.
@@ -235,6 +233,6 @@ The two highest-value knobs most deployments leave off:
   proves nothing.
 - **Enumerate releases unfiltered before choosing a target version.** A
   pattern built from the versions expected to be there can only confirm that
-  expectation — one such filter hid the entire v1.15.x line, and with it the
-  designed staging point. List everything, then narrow by reading.
+  expectation (a `v2|v1.14` filter hides the whole v1.15.x line). List
+  everything, then narrow by reading.
 - Citations, per-claim, with issue states: `references/sources.md`.
