@@ -202,7 +202,7 @@ Check in order, most common first:
 
 ## Known bugs to check before recommending offload
 
-Before authoring or approving an offload deploy, read `references/known-bugs.md` and recheck every row with `gh issue view <N> --repo <repo> --json state,stateReason`. It covers silent misses and stalls in native tiering (`TieringOffloadingSpec` secondary tiers, `OffloadingConnector` under long returning sessions), NVFP4 corruption over NixlConnector with mismatched block sizes, Mooncake Store under the BHLNC layout, and the in-process `LMCacheConnectorV1` defects that are no longer fixed upstream (including the lmcache ≥ 0.5.7 init failure).
+Before authoring or approving an offload deploy, read `references/known-bugs.md` and recheck every row with `gh issue view <N> --repo <repo> --json state,stateReason`. It covers silent misses and stalls in native tiering (`TieringOffloadingSpec` secondary tiers, `OffloadingConnector` under long returning sessions), NVFP4 corruption over NixlConnector with mismatched block sizes, Mooncake Store under the BHLNC layout, `sync_load_budget_bytes` > 0 on Mamba/GDN hybrids (wrong output), and the in-process `LMCacheConnectorV1` defects that are no longer fixed upstream (including the lmcache ≥ 0.5.7 init failure).
 
 ## Other long-context knobs worth tuning alongside offload
 
