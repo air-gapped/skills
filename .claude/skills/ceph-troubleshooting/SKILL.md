@@ -185,7 +185,13 @@ leaves a sleeping pod on its data for `ceph-objectstore-tool`,
 ## Versions to avoid; unresolved field reports
 
 Never run 18.2.5 / 18.2.6 (BlueStore corruption), or 20.2.0 with CSI read
-affinity. Mon slow ops in the tens of thousands after mon restarts on
+affinity. On 21.2.0 an active mgr whose memory grows steadily (faster with PG
+count and prometheus scrapes) is the MgrMapCache leak: run
+`ceph config set mgr mgr_map_cache_enabled false`, then `ceph mgr fail`; lowering
+the scrape interval only slows it. Fixed after 21.2.0: take the first 21.2.x
+point release. Squid and Tentacle are unaffected.
+
+Mon slow ops in the tens of thousands after mon restarts on
 ~1000+-OSD clusters, RGW multi-site latency after a Tentacle upgrade, or OSDs
 crash-looping after `allow_ec_optimizations` on an `ec_overwrites` pool:
 read `references/field-reports.md`.

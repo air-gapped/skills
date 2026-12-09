@@ -1,8 +1,8 @@
 {
   "date": "2026-12-09",
-  "content_hash": "a238ffc71a60d983",
+  "content_hash": "fc287edbdc84a9ec",
   "cases": [
-    "05-remove-failed-osd-host-cluster"
+    "03-osd-oomkilled-rook"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,10 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "05-remove-failed-osd-host-cluster": "haiku"
+    "03-osd-oomkilled-rook": "haiku"
   },
-  "with_skill": 0.9167,
-  "without_skill": 0.5,
+  "with_skill": 1.0,
+  "without_skill": 0.7778,
   "without_from": "this run",
   "baselines": {
     "05-remove-failed-osd-host-cluster": {
@@ -47,6 +47,15 @@
     "07-bluestore-slow-op-alert": {
       "score": 0.7778,
       "id": "ac1fe518ce75",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "03-osd-oomkilled-rook": {
+      "score": 0.7778,
+      "id": "ee2e8c79c519",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
