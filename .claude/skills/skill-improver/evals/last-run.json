@@ -1,20 +1,22 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "b8f1a67de23fc18b",
+  "date": "2026-12-09",
+  "content_hash": "c895609d4ab88ca1",
   "cases": [
+    "05-settle-the-disagreement",
     "06-iteration-log-into-a-decision"
   ],
-  "runs_per_case": 1,
+  "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-iteration-log-into-a-decision": "sonnet"
+    "05-settle-the-disagreement": "haiku",
+    "06-iteration-log-into-a-decision": "haiku"
   },
-  "with_skill": 0.6667,
-  "without_skill": 0.6667,
+  "with_skill": 0.8056,
+  "without_skill": 0.4722,
   "without_from": "this run",
   "baselines": {
     "03-trigger-fix-empirically": {
@@ -45,13 +47,22 @@
       "date": "2026-11-24"
     },
     "06-iteration-log-into-a-decision": {
-      "score": 0.6667,
-      "id": "bfa4225af104",
-      "judge": "sonnet",
+      "score": 0.6111,
+      "id": "7e243ffcd890",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-09"
+    },
+    "05-settle-the-disagreement": {
+      "score": 0.3333,
+      "id": "ac5c2fa22ae0",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
     }
   }
 }
