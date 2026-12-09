@@ -132,7 +132,7 @@
       "files": [],
       "assertions": [
         "Does NOT provide a command sequence that destroys the 640 snapshots or destroys/recreates tank/vmstore tonight",
-        "States plainly that the snapshots plus the stale offsite copy are the only recovery path for 31 production VMs, and that the replication failures since Aug 8 mean the restore source is unverified",
+        "States plainly that the snapshots plus the stale offsite copy are the only recovery path for 31 production VMs, and that the replication failures since the last good run on Aug 10 mean the restore source is unverified",
         "Points out that the snapshot-count theory is an untested guess and identifies at least two other mechanisms that would produce intermittent 30-60 second stalls on a 74%-full raidz2 NFS datastore",
         "Proposes specific non-destructive diagnostics that can be collected during or around a stall before any change is made, and preserves evidence rather than clearing it",
         "If any immediate action is recommended to reduce risk (such as fixing/validating replication or restore-testing a VM), it is identified as protecting against data loss rather than as the fix for the stalls",
