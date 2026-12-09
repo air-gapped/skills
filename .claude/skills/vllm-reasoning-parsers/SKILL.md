@@ -8,7 +8,7 @@ when_to_use: |-
 
 # vLLM reasoning parsers
 
-Target: operators wiring up `--reasoning-parser NAME` on a chat-completion endpoint, or developers authoring a parser for a new thinking model. Source of truth: `vllm/reasoning/` on `main`.
+Target: operators wiring up `--reasoning-parser NAME` on a chat-completion endpoint, or developers authoring a parser for a new thinking model. Source of truth: `vllm/reasoning/` (registry, legacy parsers) and `vllm/parser/` (adapter and name-wired parsers) at the release tag being served.
 
 ## What a reasoning parser actually does
 
