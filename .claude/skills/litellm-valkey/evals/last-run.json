@@ -1,9 +1,8 @@
 {
-  "date": "2026-12-07",
-  "content_hash": "9c4146a6fbcf133f",
+  "date": "2026-12-09",
+  "content_hash": "bc4e633e967b82da",
   "cases": [
     "00-build-sentinel-coordination-config-two-proxies",
-    "03-diagnose-circuit-breaker-coupled-outage",
     "07-guard-shrink-socket-timeout-env"
   ],
   "runs_per_case": 3,
@@ -14,11 +13,10 @@
   "judge_model": "haiku",
   "judges": {
     "00-build-sentinel-coordination-config-two-proxies": "haiku",
-    "03-diagnose-circuit-breaker-coupled-outage": "haiku",
     "07-guard-shrink-socket-timeout-env": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.4445,
+  "with_skill": 0.9667,
+  "without_skill": 0.3667,
   "without_from": "stored",
   "baselines": {
     "00-build-sentinel-coordination-config-two-proxies": {
