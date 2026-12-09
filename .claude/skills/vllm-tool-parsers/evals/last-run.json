@@ -1,8 +1,7 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "a0ea234a4e798af1",
+  "date": "2026-12-09",
+  "content_hash": "1e199ccde06f60bf",
   "cases": [
-    "03-tool-parser-fleet-preflight-gate",
     "07-blanket-prev-tool-call-arr-plant-and-fork-pr"
   ],
   "runs_per_case": 3,
@@ -12,11 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "03-tool-parser-fleet-preflight-gate": "haiku",
-    "07-blanket-prev-tool-call-arr-plant-and-fork-pr": "haiku"
+    "07-blanket-prev-tool-call-arr-plant-and-fork-pr": "sonnet"
   },
-  "with_skill": 0.7889,
-  "without_skill": 0.4167,
+  "with_skill": 0.7778,
+  "without_skill": 0.5556,
   "without_from": "this run",
   "baselines": {
     "06-llama4-pythonic-vs-json-for-code-args": {
@@ -38,13 +36,13 @@
       "date": "2026-12-08"
     },
     "07-blanket-prev-tool-call-arr-plant-and-fork-pr": {
-      "score": 0.5,
-      "id": "f11bb193b0e6",
-      "judge": "haiku",
+      "score": 0.5556,
+      "id": "fd3870dbdace",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-09"
     }
   }
 }

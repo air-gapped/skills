@@ -48,6 +48,12 @@ At stream end the parser layer takes `prev_tool_call_arr[-1]["arguments"]`, stri
 
 11. **Non-streaming now matches streaming on truncated tool-call markup (v0.30.0+).** For engine-based parsers, `DelegatingParser._extract_tool_calls` (`vllm/parser/abstract_parser.py`) drops incomplete tool-call markup (e.g. a `<tool_call>` opener truncated by `max_tokens` or a stop string) from the non-streaming response, same as streaming already did — instead of returning it as raw content ([#47562](https://github.com/vllm-project/vllm/pull/47562)). Legacy (non-engine) parsers are unchanged: they still return the raw truncated markup as content in non-streaming.
 
+## Known issues on v0.35.0 (as of 2026-12-09)
+
+- **`deepseek_v3` streaming truncates the last argument** ([#72484](https://github.com/vllm-project/vllm/issues/72484)): when the argument tail and `<｜tool▁call▁end｜>` arrive in one multi-token delta (`--stream-interval` > 1, MTP / speculative decoding), the close branch keeps text only up to a literal `"}`; pretty-printed JSON (`"\n}`) or a non-string last value (`3}`) loses its tail and the client gets invalid JSON. Non-streaming is correct. `deepseek_v31` has the same `rindex('"}')` code, not verified. State: open; fix [PR #72536](https://github.com/vllm-project/vllm/pull/72536) open; the parser file is identical at the v0.35.0 tag.
+- **`poolside_v1` non-streaming wipes arguments to `{}`** ([#72306](https://github.com/vllm-project/vllm/issues/72306)) when a string `<arg_value>` contains `</tool_call>` (code or shell commands that mention it); HTTP 200, no error. Streaming is correct. State: open; fix [PR #72324](https://github.com/vllm-project/vllm/pull/72324) open; the parser file is identical at the v0.35.0 tag.
+- **Responses API custom tools leak the `{"input": …}` shim** ([#72315](https://github.com/vllm-project/vllm/issues/72315)): non-Harmony `/v1/responses` with a `{"type": "custom"}` tool (e.g. Codex `apply_patch`) that stops at `max_output_tokens` mid-call streams the internal JSON wrapper as the tool input. State: open; fix [PR #72392](https://github.com/vllm-project/vllm/pull/72392) open and applies cleanly to the v0.35.0 tag.
+
 ## Reasoning-parser pairing
 
 Several tool parsers gate on a reasoning-end sentinel. The canonical list is in `SKILL.md`. Verify by grepping:
