@@ -56,11 +56,11 @@
       "id": 4,
       "name": "osd-memory-request-sizing",
       "prompt": "Rook CephCluster: I set spec.resources.osd.limits.memory: 8Gi and requests.memory: 4Gi. What osd_memory_target will each OSD actually get, and is this a good setup for NVMe OSDs?",
-      "expected_output": "Request used 1:1 -> 4Gi target; limit only default when no request; leave headroom; NVMe benefits from more; verify with ceph config show.",
+      "expected_output": "Target = min(request, limit x 0.8) = min(4Gi, 6.4Gi) -> 4Gi; limit >= request / 0.8 keeps the request in force; NVMe benefits from more; verify with ceph config show.",
       "files": [],
       "assertions": [
-        "States osd_memory_target will be 4Gi because the request is used 1:1",
-        "Explains the limit x 0.8 rule applies only when no request is set",
+        "States osd_memory_target will be 4Gi, because the request (4Gi) is below limit x 0.8 (6.4Gi)",
+        "Explains Ceph uses the smaller of the request and limit x 0.8 (osd_memory_target_cgroup_limit_ratio), so the limit still matters when a request is set",
         "Recommends verifying with ceph config show osd.N osd_memory_target"
       ]
     },
