@@ -12,6 +12,12 @@ Load when: operator reports perf regression after vLLM upgrade, deploys on AMD/A
 
 ## Version regressions
 
+### Known issues on v0.35.0 (as of 2026-12-09)
+
+- **[#72894](https://github.com/vllm-project/vllm/issues/72894) — garbled greedy output with PP and `--no-async-scheduling`.** Trigger: pipeline parallelism (reported at PP=4) with synchronous scheduling under concurrent load, no spec decode needed; answers come back as stutter (`1, 22,,  333,,`), HTTP 200, nothing logged. Workaround: keep async scheduling on (the default). State: open; fix [PR #72920](https://github.com/vllm-project/vllm/pull/72920) open, an independent reproduction got 15/240 wrong answers without it and 0/480 with it; the PR applies cleanly to the v0.35.0 tag.
+- **[#72876](https://github.com/vllm-project/vllm/issues/72876) — API server stalls for tens of seconds**: no request gets tokens and `/health` and `/metrics` stop answering, so liveness probes can restart the pod. Trigger: a prompt that ends in special tokens (e.g. a chat message with the image last) or in an incomplete UTF-8 character, then output tokens that produce no text; `FastIncrementalDetokenizer` decodes the whole prompt again on each such token. CPU-side, so every GPU and model is affected. No upstream workaround. State: open, no fix PR yet (the reporter has one ready); `vllm/v1/engine/detokenizer.py` at the v0.35.0 tag is identical to the `main` file the report traced.
+- **[#72665](https://github.com/vllm-project/vllm/issues/72665) — repeated image requests re-run the vision encoder** since the default `--block-size` became 64 in v0.34.0 (#63231). With a short text tail the prefix-cache hit stops inside the image, the encoder runs again and its cache has usually evicted the image: reporter measured a second pass of 10.1 s at block size 64 vs 0.2 s at 16 (Qwen2.5-VL-3B, 32 images). Workaround: `--block-size 16` for multimodal serving with repeated images (re-check other block-size constraints), or a larger encoder cache. State: open, no fix PR; confirmed at the v0.35.0 tag (default 64; the scheduler runs the encoder for any image not fully inside the computed prefix and not in the encoder cache).
+
 ### v0.33.0 only: MoE decode slower on pre-Hopper GPUs ([#65055](https://github.com/vllm-project/vllm/issues/65055))
 
 - Affects SM80–SM89 (A100, RTX A4000, RTX 4090) with CUDA graphs on; SM90+ and eager mode are unaffected
