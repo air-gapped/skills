@@ -1,6 +1,8 @@
 # Sources
 
-Freshened: 2026-12-09 — every row probed (all 29 URLs return 200; versions and issue states re-read). Helm v4.3.3 / v3.22.2 are security releases; the null-default measurement from 2026-10-27 stands for v4.2.4–v4.3.1 and was not re-run on v4.3.2/v4.3.3.
+Freshened: 2026-10-27 — every row probed. Helm v4.3.1 / v3.22.1; the null-default leak re-measured on five binaries is subchart-scoped, and two of the three CRD exemplars never templated their CRDs.
+
+Partial pass 2026-12-09 (stamp kept): all 29 URLs return 200 and versions and issue states were re-read; the null-default leak was not re-measured on v4.3.2/v4.3.3/v3.22.2 (binary download blocked); the Cilium CRD exemplar and the Bitnami common chart row were not fully re-read. Helm v4.3.3 / v3.22.2 are security releases.
 
 **Methodology note for the null-coalescing rows:** their release attributions are confirmable only from each release's own notes, **not** from git ancestry. This project backports, so a fix reaches an older patch release as a *different commit*; comparing the pull request's main-branch merge commit against that tag reports "diverged" even though the fix is in it. Measured here: #31644's merge commit is not an ancestor of v4.1.3, yet v4.1.3's notes credit #31644 — while v4.2.0, which does contain that commit, never mentions it.
 
