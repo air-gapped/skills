@@ -19,7 +19,7 @@ The single most error-prone area in `aiperf profile` is picking a scheduling mod
 | Replay a trace at exact timestamps | **fixed-schedule** | `--fixed-schedule` (auto-enabled for trace dataset types) |
 | Per-user gap-controlled multi-turn | **user-centric-rate** | `--user-centric-rate Q --num-users N --session-turns-mean ≥2` |
 
-If multiple are passed, AIPerf picks in this priority: `fixed-schedule` (or trace dataset) > `user-centric-rate` > `request-rate` > `concurrency-only`.
+Pass one mode. Mode selection order is `--fixed-schedule` (or a timestamped trace dataset) > `--user-centric-rate` > `--request-rate` > `--concurrency` alone, but a second mode flag is an error, not a tie-break: `--user-centric-rate` with `--request-rate` or `--arrival-pattern` is rejected, and a timestamped trace with `--request-rate`, `--user-centric-rate` or a comma-list sweep is rejected unless `--no-fixed-schedule` keeps the chosen mode and ignores the timestamps.
 
 ## Compatibility matrix
 

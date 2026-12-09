@@ -1,8 +1,8 @@
 {
   "date": "2026-12-09",
-  "content_hash": "ec12d511c86ff45e",
+  "content_hash": "c310e2f3211c2c39",
   "cases": [
-    "01-mooncake-trace-replay-with-goodput"
+    "03-multi-turn-user-centric-kv-ttl"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,10 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-mooncake-trace-replay-with-goodput": "haiku"
+    "03-multi-turn-user-centric-kv-ttl": "haiku"
   },
-  "with_skill": 0.9444,
-  "without_skill": 0.7778,
+  "with_skill": 1.0,
+  "without_skill": 0.8333,
   "without_from": "this run",
   "baselines": {
     "01-mooncake-trace-replay-with-goodput": {
@@ -34,6 +34,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-07"
+    },
+    "03-multi-turn-user-centric-kv-ttl": {
+      "score": 0.8333,
+      "id": "69e696b094c6",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
     }
   }
 }
