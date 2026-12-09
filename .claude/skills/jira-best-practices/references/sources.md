@@ -1,6 +1,6 @@
 # Sources
 
-Freshened: 2026-10-27 — every row probed; DC patch levels, 10.3 end-of-support proximity, four dead citations and jira-cli's name-only transitions corrected.
+Freshened: 2026-12-09 — every row probed; DC patch levels, 10.3 end-of-support passed, mcp-atlassian security floor raised to v0.24.1.
 
 **Contents:** Execution layer · Hierarchy · Work modeling / decomposition · Lean configuration · Workflows, automation, reporting · Non-software · Platform state (2026-08 pass) · Multilingual & discovery · Dread / critique
 
@@ -18,6 +18,8 @@ grep -oE 'https://[^ )|+]+' references/sources.md | sed -E 's/[.,]+$//' | sort -
 through the public REST endpoint
 `jira.atlassian.com/rest/api/2/issue/<KEY>?fields=status,resolution,updated`.
 
+Probed 2026-12-09: 122 of 131 URLs return 200; the rest are bot-blocked 403s (age-of-product, apwide.com, medium, tldrsec, pmi, scrum.org, servicenow, smartinsights) and were not browser-checked this pass.
+
 Re-verify before relying on dated facts (DC versions, EOL dates, Cloud-vs-DC
 feature splits) — these move.
 
@@ -30,7 +32,7 @@ Full research provenance: `autoresearch/results/lean-jira-best-practices-researc
 | Source | Tier | Supports | Last verified |
 |---|---|---|---|
 | https://github.com/sooperset/mcp-atlassian + /releases | A/B | mcp-atlassian: Jira+Confluence MCP, **DC supported (Jira v8.14+, PAT auth)**, key tools, ~98 tools (63 jira + 35 confluence `@tool` registrations at v0.23.0, 2026-07-18; repo active), READ_ONLY_MODE; v0.23.0 adds `jira_get_project_epic_hierarchy` + `jira_get_cross_project_dependencies` (#1286) | 2026-08-18 |
-| https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-5j8j-256g-vvp5 | A | v0.23.1 floor: `<= 0.23.0` run tools unauthenticated as the operator over `--transport sse` (CRITICAL, published 2026-08-19, patched 0.23.1); v0.23.1 also pins `atlassian-python-api<5.0.0` after an upstream major broke Confluence | 2026-12-08 |
+| https://github.com/sooperset/mcp-atlassian/security/advisories (GHSA-5j8j-256g-vvp5 SSE unauthenticated, patched 0.23.1; GHSA-2w5r-h8v2-c9cx SSE gate gap in 0.23.1, patched 0.24.1; GHSA-rh5v-38gg-q3jj header-URL SSRF, patched 0.24.1; GHSA-f5qp-f5cw-2r8f ID args outside allowlists, patched 0.24.5; latest v0.24.9 2026-12-09; servers/jira.py still has every tool the skill names; `jira_batch_create_issues` schema unchanged) | A | v0.24.1 floor (0.24.5+ adds project-filter fixes). Earlier floor: `<= 0.23.0` run tools unauthenticated as the operator over `--transport sse` (CRITICAL, published 2026-08-19, patched 0.23.1); v0.23.1 also pins `atlassian-python-api<5.0.0` after an upstream major broke Confluence | 2026-12-09 |
 | https://mcp-atlassian.soomiles.com/docs/tools-reference | A/B | Full jira_ tool list (read/write), `jira_get_transitions`/`jira_search_fields`/`jira_link_to_epic`/…; **no admin/schema tools** (URL 200 OK) | 2026-08-18 |
 | (sibling skill) `jira-cli` | — | `jira` CLI execution surface, automation contract, ADF, auth — the other execution path | 2026-06-07 |
 | https://github.com/ankitpokhrel/jira-cli/blob/main/internal/cmd/issue/move/move.go | A | `jira issue move` resolves the transition by **name only** (`verifyTransition`: case-insensitive match on `t.Name`; no id flag) — so the "transition by id" rule holds for `mcp-atlassian`/REST, not `jira-cli`. File unchanged v1.7.0 → main (2026-10-17) | 2026-10-27 |
@@ -135,7 +137,7 @@ Full provenance for `references/work-modeling.md`: `autoresearch/results/jira-wo
 | Source | Tier | Supports | Last verified |
 |---|---|---|---|
 | https://atlassian.com/licensing/data-center-end-of-life | A | DC EOL: sale-end 2026-03-30, renew 2028-03-30, read-only 2029-03-28 (all three dates re-confirmed on the live page) | 2026-08-18 |
-| https://endoflife.date/jira-software + https://my.atlassian.com/download/feeds/current/jira-software.json + https://my.atlassian.com/download/feeds/archived/jira-software.json | A | Server EOL 2024-02-15; latest **11.3.12 (2026-10-05)**; LTS 11.3 (EOL 2027-12-03) & 10.3 (latest **10.3.26**, 2026-10-05, EOL 2026-12-05 — 39 days out at the 2026-10-27 check). Both patch levels moved again, both EOL dates unchanged; endoflife.date and Atlassian's download feed show no 11.4 or 12.x release | 2026-10-27 |
+| https://endoflife.date/jira-software + https://my.atlassian.com/download/feeds/current/jira-software.json + https://my.atlassian.com/download/feeds/archived/jira-software.json | A | Server EOL 2024-02-15; latest **11.3.15 (2026-12-02)**; LTS 11.3 (EOL 2027-12-03) & 10.3 (latest **10.3.29**, 2026-12-01, EOL 2026-12-05, now passed). endoflife.date API shows no 11.4 or 12.x cycle; Atlassian's download feeds returned empty bodies on 2026-12-09 | 2026-12-09 |
 | https://confluence.atlassian.com/jirasoftware/jira-software-11-3-x-release-notes-1689288832.html | A | DC 11.x leanness guardrails (JQL cap, automation-rule restriction, optimizer, 10k board); release-notes index confirms **11.3 is still the newest DC line** (no 11.4; lists 11.3.12). A "12.0.x release notes" page exists in the space but is login-gated with no public content — not evidence of a 12.0 release | 2026-10-27 |
 | https://atlassian.com/software/jira/ai | A | Rovo/AI is **Cloud-only**; DC via Cloud connectors | 2026-06-07 |
 | https://community.developer.atlassian.com/t/work-is-the-new-collective-term-for-items-tracked-in-jira/88552 | A/B | issue→work item is **Cloud-only**; APIs keep "issue" | 2026-06-07 |
