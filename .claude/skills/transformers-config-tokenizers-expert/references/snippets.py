@@ -454,6 +454,7 @@ def build_chat_template_env():
     from datetime import datetime
 
     import jinja2
+    import jinja2.ext
     from jinja2.sandbox import ImmutableSandboxedEnvironment
 
     def _tojson(x, ensure_ascii=False, indent=None, separators=None, sort_keys=False):
@@ -476,6 +477,35 @@ def build_chat_template_env():
         # report if deterministic output needed.
         return datetime.now().strftime(fmt)
 
+    class _TemplateDict:
+        # transformers >= 5.22.2: `dict` exposes only a call and fromkeys.
+        def __call__(self, *args, **kwargs):
+            return dict(*args, **kwargs)
+
+        def fromkeys(self, *args, **kwargs):
+            return dict.fromkeys(*args, **kwargs)
+
+    class _TemplateNamespace(jinja2.utils.Namespace):
+        # transformers >= 5.22.2: an underscore-prefixed name raises
+        # SecurityError, as in apply_chat_template.
+        def __init__(*args, **kwargs):
+            self, args = args[0], args[1:]
+            attrs = dict(*args, **kwargs)
+            for name in attrs:
+                _TemplateNamespace._check_name(name)
+            jinja2.utils.Namespace.__init__(self, attrs)
+
+        def __setitem__(self, name, value):
+            _TemplateNamespace._check_name(name)
+            jinja2.utils.Namespace.__setitem__(self, name, value)
+
+        @staticmethod
+        def _check_name(name):
+            if isinstance(name, str) and name.startswith("_"):
+                raise jinja2.exceptions.SecurityError(
+                    f"underscore-prefixed namespace attribute {name!r}"
+                )
+
     env = ImmutableSandboxedEnvironment(
         trim_blocks=True,
         lstrip_blocks=True,
@@ -484,6 +514,8 @@ def build_chat_template_env():
     env.filters["tojson"] = _tojson
     env.globals["raise_exception"] = _raise_exception
     env.globals["strftime_now"] = _strftime_now
+    env.globals["dict"] = _TemplateDict()
+    env.globals["namespace"] = _TemplateNamespace
     return env
 
 

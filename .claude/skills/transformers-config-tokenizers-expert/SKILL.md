@@ -204,7 +204,7 @@ jinja_env.globals["raise_exception"] = raise_exception   # throws TemplateError
 jinja_env.globals["strftime_now"] = strftime_now         # LOCAL TZ, not UTC
 ```
 
-Four gotchas:
+Five gotchas:
 
 1. **`tojson` defaults to `ensure_ascii=False`** — stdlib Jinja's
    default is `True`. Templates that dump CJK/emoji tool schemas rely
@@ -220,6 +220,12 @@ Four gotchas:
 4. **`loopcontrols` enables `{% break %}` and `{% continue %}`.**
    Some templates depend on these; a stripped-down renderer missing
    the extension raises `TemplateSyntaxError`.
+5. **Sandbox hardening (5.22.2+, 5.23.0+).** The `dict` global exposes
+   only a call and `fromkeys`; `namespace(...)` and `ns[...] = ...` raise
+   `SecurityError` on a name starting with `_`; `apply_chat_template`
+   drops message keys whose value is `None`. A template that renders on
+   5.22.1 can fail on 5.22.2; rebuild the env with
+   `snippets.build_chat_template_env()` before blaming the model.
 
 `add_generation_prompt` semantics, `continue_final_message`,
 `apply_chat_template` resolution order, `AssistantTracker` offsets:
@@ -235,8 +241,8 @@ Predict per engine; the two diverge on every knob. File:line per knob:
 | Knob | vLLM | sglang | Detail |
 |---|---|---|---|
 | `chat_template_kwargs` | Request merges over `--default-chat-template-kwargs` (request wins), then an **allowlist** drops keys the template does not declare. Allowlist fix PR #27622 shipped in **v0.11.1**; earlier versions silently dropped every kwarg for tokenizers whose `apply_chat_template` takes `**kwargs` (Kimi K2) | Literal dict update, **no allowlist**: any key reaches `apply_chat_template` | `engine-knobs.md#chat-template-kwargs-allowlist` |
-| Per-request `chat_template` (top level or inside `chat_template_kwargs`) | Rejected unless `--trust-request-chat-template` (default off); other kwargs pass | Always accepted | `engine-knobs.md` (`validate_chat_template`) |
-| Request rewrite before sampling | `adjust_request`: reasoning parser, then tool parser; may change `tools`, `stop`, `structured_outputs`, `response_format` | No hook. Three hardcoded `skip_special_tokens=False` sites: gpt-oss/gemma4 models, `request.tools` present, Mistral `reasoning_effort` | `engine-knobs.md` |
+| Per-request `chat_template` (top level or inside `chat_template_kwargs`) | Rejected unless `--trust-request-chat-template` (default off); other kwargs pass | `chat_template` inside `chat_template_kwargs` rejected unless `--trust-request-chat-template` (default off, since v0.5.21); other kwargs pass | `engine-knobs.md` (`validate_chat_template`) |
+| Request rewrite before sampling | `adjust_request`: reasoning parser, then tool parser; may change `tools`, `stop`, `structured_outputs`, `response_format` | No hook. Hardcoded `skip_special_tokens=False`: gpt-oss/gemma4 models, `request.tools` present, and a reasoning-parser list (Mistral with `reasoning_effort`, kimi_k3, inkling, muse, others) | `engine-knobs.md` |
 | Stop tokens | Primary EOS plus the `generation_config.eos_token_id` list appended to `stop_token_ids`, unless `ignore_eos` | Union of `hf_config` and `hf_generation_config` EOS ids | `engine-knobs.md#stop-token-merge` |
 | Streaming detokenizer | Fast `DecodeStream`; slow path diffs `prefix_offset`/`read_offset` with a U+FFFD guard | `DetokenizerManager` subprocess, four offsets | `engine-knobs.md#incremental-detokenizer` |
 
@@ -270,7 +276,7 @@ Real incidents; token IDs, files and commit SHAs in
 | Model | Trap | Preflight check | Anchor |
 |---|---|---|---|
 | GLM-5.1 | EOS `[154820, 154827, 154829]`: 154827/154829 are `<\|user\|>`/`<\|observation\|>` turn primers; engines stop on turn boundaries, `skip_special_tokens=False` leaks them. `extra_special_tokens` is a **list**; `TokenizersBackend` fails import on transformers < 5.0 | `is_turn_marker_eos`, `cross_ref_files` | `#glm-5-1-three-id-eos` |
-| GLM-5.1-FP8 | Patch SHA `6ad52ee` not reachable from `main` (`a92f8155`): the fix is not live | `verify_commit_reachable` against HF `/refs` | `#glm-5-1-ap-45` |
+| GLM-5.1-FP8 | Patch SHA `6ad52ee` not reachable from `main` (`f396cf80`): the fix is not live | `verify_commit_reachable` against HF `/refs` | `#glm-5-1-ap-45` |
 | Gemma-4-26B-A4B-it | EOS `[1, 106, 50]`; `added_tokens_decoder` only in LFS `tokenizer.json`; sidecar `chat_template.jinja` not loaded by 5.5.0 (#45205); `format_argument` renders `None`, not `null` | `cross_ref_files`, render a tool call | `#gemma-4-ap-45` |
 | Kimi-K2.6 | EOS split: generation_config 163586 (`<\|im_end\|>`), tokenizer_config `[EOS]` 163585. vLLM (default `--generation-config auto`) and sglang stop on 163586; vLLM `--generation-config vllm` or a tokenizer-only reader stops on `[EOS]` alone and runs past the turn end. No `tokenizer.json`; needs `tiktoken` | `cross_ref_files` | `#kimi-k2-6-half-fix` |
 | Kimi-K2.6 | `quantization_config` under `text_config`; top level looks BF16, reality is W4A16 compressed-tensors | `find_nested_quantization_config` | `#kimi-k2-6-nested-quant` |

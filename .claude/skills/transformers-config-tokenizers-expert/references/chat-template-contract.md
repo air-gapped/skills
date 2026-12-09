@@ -3,13 +3,13 @@
 The environment transformers builds for `apply_chat_template`, the
 globals it registers, and the semantics of `add_generation_prompt`
 and `continue_final_message`. All pinned against
-`src/transformers/utils/chat_template_utils.py` (v5.0.0+).
+`src/transformers/utils/chat_template_utils.py` (v5.0.0+; globals re-read at v5.27.0).
 
 ---
 
 ## The environment
 
-`chat_template_utils.py:234`:
+Built in `_compile_jinja_template` in `chat_template_utils.py` (line ~663 at v5.27.0):
 
 ```python
 jinja_env = ImmutableSandboxedEnvironment(
@@ -18,6 +18,12 @@ jinja_env = ImmutableSandboxedEnvironment(
     extensions=[AssistantTracker, jinja2.ext.loopcontrols],
 )
 ```
+
+Since 5.22.2 (#50431) the env also refuses `jinja2 < 3.1.6` with an
+`ImportError`, replaces the `dict` global with a restricted `TemplateDict`
+(call and `fromkeys` only), and replaces `namespace` with a subclass that
+raises `SecurityError` for a name starting with `_`. `render_jinja_template`
+rebuilds message and tool data from plain JSON types before rendering.
 
 Import at line 16:
 
@@ -66,17 +72,32 @@ their env with these flags set.
 
 ## Registered globals and filters
 
-Lines ~233–236:
+Right after the env is built (v5.27.0):
 
 ```python
 jinja_env.filters["tojson"] = tojson
 jinja_env.globals["raise_exception"] = raise_exception
 jinja_env.globals["strftime_now"] = strftime_now
+jinja_env.globals["dict"] = TemplateDict()          # 5.22.2+
+jinja_env.globals["namespace"] = TemplateNamespace  # 5.22.2+
 ```
+
+### Message normalisation before render
+
+- **5.23.0 (#45422):** `apply_chat_template` drops every message key whose
+  value is `None` (`content`, `tool_calls`, `reasoning_content`, ...). An
+  OpenAI-style tool-call message with `content=None` no longer crashes
+  DeepSeek-V3-0528 or gpt-oss templates or renders a literal `None` in
+  GLM-5.1 and MiniMax templates. A template that reads `message.content is none`
+  now sees an absent key; DeepSeek-R1's template accepts `None` but crashes
+  on an absent key (the PR's own regression note).
+- **5.25.1 (#51599):** `sanitize_control_tokens` in `tokenizer_config.json`
+  is the default for tokenized `apply_chat_template` output when the caller
+  omits the argument; explicit `True`/`False` still win.
 
 ### `tojson` filter
 
-Defined at line 228 of `chat_template_utils.py`:
+Defined in `_compile_jinja_template` (`chat_template_utils.py`):
 
 ```python
 def tojson(x, ensure_ascii=False, indent=None, separators=None, sort_keys=False):
@@ -141,10 +162,9 @@ at render time if determinism needed.
 
 ## Compilation and caching
 
-- `_compile_jinja_template` at `chat_template_utils.py:209`,
+- `_compile_jinja_template` in `chat_template_utils.py`,
   `@lru_cache`-decorated. Memoized on the template source string.
-- `_cached_compile_jinja_template` at line 214 — public cache
-  wrapper.
+- `_cached_compile_jinja_template` — public cache wrapper.
 
 A template string is compiled once per process. Preflight tools
 that render many test fixtures against the same template benefit
@@ -154,7 +174,7 @@ from the cache automatically.
 
 ## `render_jinja_template` signature
 
-`chat_template_utils.py:445`:
+`render_jinja_template` in `chat_template_utils.py`:
 
 ```python
 def render_jinja_template(
@@ -321,6 +341,10 @@ def build_chat_template_env():
     return env
 ```
 
+This block omits the 5.22.2 `dict`/`namespace` restrictions; use
+`snippets.build_chat_template_env()` for a render that matches
+transformers ≥ 5.22.2.
+
 Missing from this minimal rebuild: `AssistantTracker` — only
 matters when rendering for training-time `return_assistant_tokens_mask`.
 For preflight inspection, the minimal env suffices.
@@ -329,8 +353,9 @@ For preflight inspection, the minimal env suffices.
 
 ## Primary sources
 
-- `src/transformers/utils/chat_template_utils.py:16, 209, 214,
-  228-236, 445` — environment, globals, render entrypoint
+- `src/transformers/utils/chat_template_utils.py` — environment, globals,
+  message normalisation, render entrypoint (resolve by symbol; line numbers
+  moved after 5.22.2)
 - `src/transformers/tokenization_utils_base.py` — `apply_chat_template`
   method
 - `src/transformers/utils/hub.py:30-32` — chat template file constants

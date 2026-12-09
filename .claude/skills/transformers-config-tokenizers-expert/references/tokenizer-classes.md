@@ -15,7 +15,7 @@ compatibility aliases exist for `<5.0` readers.
 | v5.0.0rc0 | 2025-12-01 | First v5 RC (extra_special_tokens list serialization lands) |
 | v5.0.0 | 2026-01-26 | GA; weekly minor cadence begins |
 | v5.5.4 | 2026-04-13 | Last v5.5.x patch |
-| v5.21.0 | 2026-10-26 | Latest (GitHub tag `v5.21`). No breaking tokenizer/chat-template API change from 5.9 through 5.21. |
+| v5.27.0 | 2026-12-07 | Latest. No breaking tokenizer-class change from 5.9 through 5.27. Chat-template behaviour changed in 5.22.2 (sandbox) and 5.23.0 (`None` keys dropped); see `chat-template-contract.md`. |
 
 Tags 4.58, 4.59, 4.60 **do not exist** — v5 replaced them. Gate on
 `parse(transformers.__version__) >= Version("5.0")` before using any
@@ -266,8 +266,9 @@ Act on it:
 
 - **vLLM inherits it.** vLLM tokenizes these model types through
   `AutoTokenizer`. vLLM v0.31.0 caps `transformers < 5.18.0`, so it cannot
-  load the right class. For v0.32.0, pin `transformers` at 5.18.0 or later,
-  inside its `< 5.20.0` cap.
+  load the right class. On v0.32.0 to v0.35.0 the floor is 5.16.1: pin
+  `transformers` at 5.18.0 or later, inside the release's cap (`< 5.20.0`,
+  `< 5.21.0`, `< 5.23.0`, `< 5.26.0`).
 - **Derivatives carry it in the file.** A quantized or fine-tuned derivative
   that was re-saved on 5.0.0–5.17.x has the regex without `\p{M}` written into
   its `tokenizer.json`. On ≥ 5.18.0, `AutoTokenizer` hides this. Anything that
@@ -276,7 +277,7 @@ Act on it:
   types, the `Split` pattern in `tokenizer.json["pre_tokenizer"]` must
   contain `\p{M}`. If it does not, copy `tokenizer.json` from the base repo.
 - **Other model types are still exposed.** `Qwen2Tokenizer` still overrides the
-  regex at v5.21.0, and the two follow-up PRs (#49114, #49341) are open. A
+  regex at v5.27.0, and the two follow-up PRs (#49114, #49341) are open. A
   checkpoint of any other model type that loads `Qwen2Tokenizer` and ships a
   different regex still gets wrong IDs.
 - **Check:** `AutoTokenizer.from_pretrained(p).encode(s, add_special_tokens=False)`

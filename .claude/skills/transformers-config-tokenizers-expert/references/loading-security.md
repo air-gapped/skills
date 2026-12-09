@@ -22,6 +22,9 @@ floor reaches it before relying on it:
 | v0.29.0, v0.30.0 | `transformers >= 5.10.4` | #46191 only |
 | v0.31.0 | `transformers >= 5.10.4, < 5.18.0` | #46191 only |
 | v0.32.0 | `transformers >= 5.16.1, < 5.20.0` | all three |
+| v0.33.0 | `transformers >= 5.16.1, < 5.21.0` | all three |
+| v0.34.0 | `transformers >= 5.16.1, < 5.23.0` | all three |
+| v0.35.0 | `transformers >= 5.16.1, < 5.26.0` | all three |
 
 On vLLM ≤ v0.31.0 an install resolving `transformers` from the engine floor
 alone lands on 5.10.4, leaving the arbitrary-file-read and the ReDoS open:
@@ -40,6 +43,9 @@ The version vLLM tests is a third number in a different file, and only
 A release-note line "Transformers bumped to X" can name the **test pin**, not
 the floor (v0.28.0 and v0.31.0 both did). Read both files at the tag you deploy,
 and prefer the test-pin version: it is inside the cap and it is the one CI ran.
+Test pins: v0.34.0 `5.22.0`, v0.35.0 `5.25.1`. The v0.35.0 pin is below the
+5.26.0 cap and above 5.22.2, the release that hardened the chat-template
+sandbox (`chat-template-contract.md`).
 
 Two traps in the third fix's version numbers, both of which point the wrong way:
 

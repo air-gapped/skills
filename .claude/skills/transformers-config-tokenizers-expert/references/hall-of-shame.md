@@ -96,7 +96,8 @@ Commit `6ad52ee1b15cd57ab3cc4dda698313579a47536e` (2026-04-10,
 proper list-handling branch. Users reading vLLM issues assume it
 shipped on main. **It did not.** The commit is unreachable from
 `refs/heads/main`. HF API `/refs` shows `refs/heads/main` at
-`a92f8155`.
+`f396cf80` ("update chat_template", 2026-04-16); `main`'s template still has
+the unguarded `.items()` call below.
 
 ### Symptom
 
@@ -142,7 +143,9 @@ Requires engine-side pre-parse or parser redesign.
 
 When `m.content is none`, `visible_text()` returns `None`. Without a
 `content is none` guard, line 80's `content.strip()` emits the
-literal string `"None"` into the prompt.
+literal string `"None"` into the prompt. transformers ≥ 5.23.0
+`apply_chat_template` drops `None`-valued message keys first, so this leak
+remains only where the template is rendered without that step.
 
 **Source:** HF repo tree + `/refs` API on `zai-org/GLM-5.1-FP8`
 

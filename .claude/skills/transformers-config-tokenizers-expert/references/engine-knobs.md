@@ -7,7 +7,7 @@ runtime knobs.
 
 Primary sources:
 - vLLM `main` (chat-template kwargs and `trust_request_chat_template` paths match current `main`; other line numbers come from an older tree — resolve them by symbol name)
-- sglang `main` (snapshot 2026-04-21)
+- sglang `v1.0.0` (2026-12-04) for the sglang sections below; vLLM `v0.35.0` (2026-12-08) paths and the stop-token merge re-read
 
 File:line citations are against `main`; line numbers drift
 release-to-release but symbol names are stable.
@@ -66,11 +66,11 @@ Unknown kwargs are filtered silently. No raise.
 ```python
 @lru_cache
 def _get_hf_base_chat_template_params():
-    sig = inspect.signature(PreTrainedTokenizer.apply_chat_template)
+    sig = inspect.signature(PythonBackend.apply_chat_template)
     return set(sig.parameters.keys())
 ```
 
-Uses `inspect.signature` on `PreTrainedTokenizer` base class. This is
+Uses `inspect.signature` on `PythonBackend.apply_chat_template` (v0.35.0; earlier trees read `PreTrainedTokenizer`). This is
 the fix from PR #27622 (merged 2025-10-28).
 
 ### Version gate
@@ -117,11 +117,13 @@ prompt_ids = self.tokenizer_manager.tokenizer.apply_chat_template(
 )
 ```
 
-### sglang has no `trust_request_chat_template`
+### sglang `--trust-request-chat-template` (v0.5.21+)
 
-Request kwargs are always accepted. For multi-tenant deployments
-where request kwargs need gating, add the filter at a reverse proxy
-or gateway layer — not in sglang.
+Default `False`. `_validate_request` in `serving_chat.py` rejects a
+`chat_template` key inside `chat_template_kwargs` unless the flag is set
+(sglang PR #28135, v0.5.21; `/v1/tokenize` too). Other kwargs still pass
+unfiltered. Before v0.5.21 every request kwarg was accepted, including
+`chat_template`. Gate other kwargs at a reverse proxy or gateway.
 
 ---
 
@@ -154,14 +156,16 @@ trusted (e.g. behind an auth-gated gateway).
 
 - Field at `python/sglang/srt/sampling/sampling_params.py:102`.
 - Default `True`.
-- Hard overrides to `False` at three sites in
-  `serving_chat.py`:
-  - Line 306: `if is_gpt_oss or is_gemma4`
-  - Line 315: `if request.tools and tool_choice != "none"`
-  - Line 397: Mistral reasoning parser with non-"none" `reasoning_effort`
+- Hard overrides to `False` in `serving_chat.py` (v1.0.0):
+  - `if self.is_gpt_oss or self.is_gemma4`
+  - `if effective_tools and request.tool_choice != "none"`
+  - `_patch_reasoning_skip_special_tokens`: reasoning parsers `apertus2509`,
+    `kimi_k3` (or `chat_encoding_spec == "kimi_k3"`), `xing4_0`, `inkling`,
+    `muse`, and `mistral` with a non-"none" `reasoning_effort`
 
-These three sites are sglang's equivalent of vLLM's per-parser
-`adjust_request` hooks — hardcoded instead of extensible.
+These are sglang's equivalent of vLLM's per-parser `adjust_request`
+hooks — hardcoded instead of extensible. Read the helper at the version you
+deploy; its list grows with each parser.
 
 ---
 
@@ -213,9 +217,7 @@ reasoning parser set.
 
 - `vllm/tool_parsers/hermes_tool_parser.py`
 - `vllm/tool_parsers/kimi_k2_tool_parser.py`
-- `vllm/tool_parsers/gemma4_tool_parser.py`
-- `vllm/tool_parsers/deepseekv32_tool_parser.py`
-- `vllm/tool_parsers/glm4_moe_tool_parser.py`
+- `vllm/tool_parsers/gemma4_engine_tool_parser.py`
 
 Each can mutate any request field before `to_sampling_params`.
 Common mutations: stop strings (to include `</tool_call>`),
@@ -505,14 +507,14 @@ second call sees the mutation.
 | Concern | vLLM | sglang |
 |---|---|---|
 | Chat-template kwargs allowlist | Yes (post PR #27622, v0.11.1+) | No — literal dict update |
-| Trust request chat template | `--trust-request-chat-template` flag | No equivalent |
+| Trust request chat template | `--trust-request-chat-template` flag | Same flag name since v0.5.21; gates `chat_template` inside `chat_template_kwargs` only |
 | Bundled templates dir | `vllm/transformers_utils/chat_templates/` | No direct equivalent (FastChat `conversation.py` registry) |
-| `adjust_request` hook | Per-parser (reasoning + tool), extensible | Hardcoded three sites |
+| `adjust_request` hook | Per-parser (reasoning + tool), extensible | Hardcoded sites plus a reasoning-parser list |
 | EOS merge | `generation_config.eos_token_id` appended to `stop_token_ids` | Union of `hf_config` + `hf_generation_config` EOS sets |
 | `ignore_eos` scope | Drops EOS merge only | Drops EOS merge AND template `stop_str` |
 | Detokenizer location | In-engine process | Separate DetokenizerManager process |
 | Detokenizer offsets | `prefix_offset` + `read_offset` | `surr_offset` + `read_offset` + `sent_offset` |
-| Tool choice affects tokenizer | No (passed through to parser) | Yes — forces `skip_special_tokens=False` at serving_chat.py:315 |
+| Tool choice affects tokenizer | No (passed through to parser) | Yes — forces `skip_special_tokens=False` when `effective_tools` and `tool_choice != "none"` |
 
 ---
 
@@ -542,7 +544,7 @@ second call sees the mutation.
 - `python/sglang/srt/sampling/sampling_params.py:80-170`
 - `python/sglang/srt/managers/detokenizer_manager.py:19, 57-63, 164-181, 250-310`
 - `python/sglang/srt/configs/model_config.py:580-598`
-- `python/sglang/srt/utils/hf_transformers/tokenizer.py:165-171, 292, 311-317`
+- `python/sglang/srt/hf_transformers/tokenizer.py` — `_fix_v5_tokenizer_components`, `_fix_v5_add_bos_eos_token` (moved from `srt/utils/`)
 - `python/sglang/srt/speculative/spec_info.py:14-18`
 - `python/sglang/srt/parser/reasoning_parser.py:436-451`
 - `python/sglang/srt/parser/conversation.py:57-58`
