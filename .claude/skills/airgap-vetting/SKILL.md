@@ -295,8 +295,5 @@ written, and — if static-only — the one dynamic test most worth running.
 
 ## Maintenance
 
-Smoke tests (expected grades for three known-products rows), design
-rationale, composition with sibling skills, and provenance live in
-`references/maintenance.md`. Re-verify the version-gated facts periodically
-— cosign v2 vs v3 flags, DCT shutdown 2026-12-08, and the dated
-known-products rows all drift.
+Editing or testing this skill (not running a vet): read
+`references/maintenance.md` — smoke tests, design notes, freshen targets.
