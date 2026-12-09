@@ -26,8 +26,8 @@ argument-hint: "[security|compat|sharding|multisite|rook] (optional focus area)"
 
 # ceph-s3
 
-Defaults read from `src/common/options/rgw.yaml.in` at v19.2.7 and v20.2.4;
-Rook docs at v1.21.1; tracker as cited. Check dates: `references/sources.md`.
+Defaults read from `src/common/options/rgw.yaml.in` at v19.2.7, v20.2.5 and
+v21.2.0; Rook docs at v1.21.3; tracker as cited. Check dates: `references/sources.md`.
 
 Focus argument → section: `security` → §19.2.6 / 20.2.4 fixes;
 `compat` → §AWS SDK checksums and §Tentacle S3 behaviour changes;
@@ -41,6 +41,7 @@ argument: match the symptom to a section heading.
 |---|---|---|
 | CVE-2026-54330 | SigV4 did not check that added `x-amz-*` headers on a presigned request were signed | 19.2.6, 20.2.4 |
 | CVE-2026-39944 | STS session-token fields (`is_admin`, account type) could be bit-flipped → RGW admin | 19.2.6, 20.2.4 |
+| CVE-2026-50152 | Any CephX key with `mon allow r` reads the whole mon config-key store (gateway credentials, certificates, LUKS keys) — after upgrading, rotate secrets kept there | 19.2.6, 20.2.4 |
 | CVE-2025-30156 | CephX (cluster-wide, not RGW-only) — see rook-ceph-best-practices | 19.2.6, 20.2.4 |
 
 The SigV4 fix breaks two things:
@@ -49,7 +50,8 @@ The SigV4 fix breaks two things:
    (boto3 presigned PUTs with a content type, aws-sdk-php, minio-go — so
    restic, Thanos, Loki, Mimir): bare `403 AccessDenied`, `debug_rgw` 5 logs
    `Signature rejected` (trackers 79674, 79803). Fixed in 19.2.7: upgrade
-   Squid straight to it, Tentacle to 20.2.5 (pr#71364). Until then:
+   Squid straight to it, Tentacle to 20.2.5 (pr#71364); Umbrella 21.2.0 has it
+   (pr#71363). Until then:
    `ceph config set client.rgw rgw_sigv4_insecure true`, runtime, no restart.
    Other unsigned `x-amz-*` headers fail on AWS too: fix the client.
    Mimir: per-version verdict and symptoms → `k8s-components-checker` → `compat/mimir.md`
@@ -59,7 +61,8 @@ The SigV4 fix breaks two things:
    forwarded requests (non-master → master, e.g. bucket create) still get
    `403 AccessDenied`, also set `rgw_s3_client_max_sig_ver: "2"` — Squid
    19.2.6 breaks forwarding even between all-19.2.6 zones (tracker 79698 →
-   74579); fixed in 19.2.7, and in Tentacle since 20.2.2. Under Rook, put
+   74579); fixed in 19.2.7, in Tentacle since 20.2.2 and in
+   Umbrella 21.2.0. Under Rook, put
    them in the CephObjectStore `gateway.rgwConfig` or `rook-config-override`.
 
 Both workarounds re-open CVE-2026-54330: scope them to the affected
@@ -137,7 +140,7 @@ pin the SDK/tool to a version before the change.
 
 ## Rook object CRDs
 
-| Need | Use | Status (v1.21.1) |
+| Need | Use | Status (v1.21.3) |
 |---|---|---|
 | Bucket for an app | `ObjectBucketClaim` + StorageClass | Stable, documented default |
 | Kubernetes-native buckets | COSI (`CephCOSIDriver`, `BucketClaim`) | **Experimental**; the COSI controller repo has moved — take the URL from the current Rook `cosi.md` |
