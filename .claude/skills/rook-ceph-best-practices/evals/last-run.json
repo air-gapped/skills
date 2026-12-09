@@ -1,21 +1,23 @@
 {
   "date": "2026-12-09",
-  "content_hash": "73696aca6891b22f",
+  "content_hash": "d5001e391d21fde3",
   "cases": [
-    "04-tentacle-prep"
+    "00-cve-fix-plan-from-old-rook",
+    "01-health-err-after-bump"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "haiku",
+  "judge_model": "sonnet",
   "judges": {
-    "04-tentacle-prep": "haiku"
+    "00-cve-fix-plan-from-old-rook": "sonnet",
+    "01-health-err-after-bump": "sonnet"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.4167,
-  "without_from": "this run",
+  "with_skill": 0.8167,
+  "without_skill": 0.1,
+  "without_from": "stored",
   "baselines": {
     "00-cve-fix-plan-from-old-rook": {
       "score": 0.0,
