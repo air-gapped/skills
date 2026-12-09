@@ -1,59 +1,105 @@
 {
   "date": "2026-12-09",
-  "content_hash": "86ffb855c4b87712",
+  "content_hash": "a8859592a3ee1ca2",
   "cases": [
+    "00-reasoning-model-genai-perf-migration",
     "01-mooncake-trace-replay-with-goodput",
+    "02-custom-rerank-endpoint-plugin",
     "03-multi-turn-user-centric-kv-ttl",
+    "04-accuracy-suite-finetune-gated-tokenizer",
+    "05-mooncake-replay-isl-collapse",
+    "06-six-hour-node-tp-decision",
     "07-percentile-goodput-into-baseline-dir"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
+    "00-reasoning-model-genai-perf-migration": "haiku",
     "01-mooncake-trace-replay-with-goodput": "haiku",
+    "02-custom-rerank-endpoint-plugin": "haiku",
     "03-multi-turn-user-centric-kv-ttl": "haiku",
+    "04-accuracy-suite-finetune-gated-tokenizer": "haiku",
+    "05-mooncake-replay-isl-collapse": "haiku",
+    "06-six-hour-node-tp-decision": "haiku",
     "07-percentile-goodput-into-baseline-dir": "haiku"
   },
-  "with_skill": 0.9074,
-  "without_skill": 0.7778,
-  "without_from": "this run",
+  "with_skill": 0.9,
+  "without_skill": 0.5292,
+  "without_from": "stored",
   "baselines": {
     "01-mooncake-trace-replay-with-goodput": {
-      "score": 0.7778,
-      "id": "e359984d7e03",
+      "score": 0.6333,
+      "id": "ec8069f78f9a",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
       "date": "2026-12-09"
     },
     "05-mooncake-replay-isl-collapse": {
-      "score": 0.6111,
-      "id": "283ca794d72a",
+      "score": 0.4333,
+      "id": "dc851c0c3dba",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-09"
     },
     "03-multi-turn-user-centric-kv-ttl": {
-      "score": 0.7778,
-      "id": "69e696b094c6",
+      "score": 0.8,
+      "id": "114671fd2ef2",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
       "date": "2026-12-09"
     },
     "07-percentile-goodput-into-baseline-dir": {
-      "score": 0.7778,
-      "id": "86a3aebaee10",
+      "score": 0.8,
+      "id": "38d7aea2556b",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "00-reasoning-model-genai-perf-migration": {
+      "score": 0.1667,
+      "id": "c3b21f65f9c8",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "02-custom-rerank-endpoint-plugin": {
+      "score": 0.3667,
+      "id": "76b9acb34693",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "04-accuracy-suite-finetune-gated-tokenizer": {
+      "score": 0.3667,
+      "id": "6626e3e4a09f",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "06-six-hour-node-tp-decision": {
+      "score": 0.6667,
+      "id": "69dbff3389b6",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
       ],
       "date": "2026-12-09"
     }
