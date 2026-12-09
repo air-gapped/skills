@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "1e199ccde06f60bf",
+  "date": "2026-12-10",
+  "content_hash": "223d2de30912f3e0",
   "cases": [
-    "07-blanket-prev-tool-call-arr-plant-and-fork-pr"
+    "03-tool-parser-fleet-preflight-gate"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,11 +11,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "07-blanket-prev-tool-call-arr-plant-and-fork-pr": "sonnet"
+    "03-tool-parser-fleet-preflight-gate": "haiku"
   },
-  "with_skill": 0.7778,
-  "without_skill": 0.5556,
-  "without_from": "this run",
+  "with_skill": 0.9333,
+  "without_skill": 0.3333,
+  "without_from": "stored",
   "baselines": {
     "06-llama4-pythonic-vs-json-for-code-args": {
       "score": 0.6,
