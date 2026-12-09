@@ -69,7 +69,7 @@ minor jump. Ground exact patch numbers / fix versions via `gh` at run time (Hous
   longhorn driver not found) — open, no clean fix; worst case for a self-managed-CP host. (harvester#10513, OPEN)
 - **Guest RKE2 1.35 stuck (Calico grabs the VIP)** — fixed in **RKE2 1.35.4 / Rancher 2.14.1**; or set Calico
   `nodeAddressAutodetectionV4: skipInterface: vip.*`. (harvester#10188, fixed)
-- **Failed live migration blocks the upgrade from v1.8.3** (release candidate only so far): see the 1.8→1.9 hop.
+- **Failed live migration blocks the upgrade from v1.8.3** (flagged pre-release so far): see the 1.8→1.9 hop.
 - **Start from 1.7.2+** — on 1.7.0/1.7.1 the CDI importer's 600M limit can OOM-kill the upgrade-repo ISO import
   (`importer-prime-*` CrashLoopBackOff); recovery as in the 1.8→1.9 hop.
 - **COS_STATE partition < 15 GB (cluster first installed ≤1.4.1 with a separate data disk, upgraded in place):** the
@@ -89,7 +89,7 @@ minor jump. Ground exact patch numbers / fix versions via `gh` at run time (Hous
   `cores * threads > 1` (`extra features: ht`); v1.9.1 fixes both and closes two authorization advisories. Run the
   pre-check with `-t v1.9.1` (it then skips the CPU-topology check). A cluster already on 1.9.0 takes a 1.9.0 → 1.9.1
   patch hop.
-- **A failed live migration now blocks the upgrade** (v1.9.1+, and v1.8.3+ once released): the VM keeps running and the
+- **A failed live migration now blocks the upgrade** (v1.9.1+, and v1.8.3+ once GA): the VM keeps running and the
   node upgrade waits, with no timeout, until the migration succeeds or the VM is stopped. To keep the old behaviour
   (VM shut down so the upgrade proceeds; it stays off afterwards, `restoreVM` does not restart it), set
   `shutdownVMOnMigrationFailure: true` in `upgrade-config` before starting: `kubectl edit settings.harvesterhci.io

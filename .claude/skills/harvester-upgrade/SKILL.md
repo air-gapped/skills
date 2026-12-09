@@ -72,7 +72,7 @@ explicitly defers Harvester host→guest coordination here). Respect the boundar
    member migrates or is cleanly stopped. **Do not assume a busy etcd VM will live-migrate** — write-heavy VMs
    often *never converge* in pre-copy (Harvester ships auto-converge off and a self-throttling `bandwidthPerMigration:
    0`), so for production etcd plan to take one member down **cleanly** per host and let quorum cover it, rather
-   than relying on live migration. From v1.9.1 (and v1.8.3, still a release candidate) a failed live migration no
+   than relying on live migration. From v1.9.1 (and v1.8.3, once GA; today flagged pre-release) a failed live migration no
    longer shuts the VM down: the upgrade waits, with no timeout, until the migration succeeds or the VM is stopped.
    Stop each etcd VM by hand when its host's turn comes, or set `shutdownVMOnMigrationFailure: true` in
    `upgrade-config` before the hop. `references/guest-rke2-survivability.md`.

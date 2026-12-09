@@ -38,12 +38,12 @@ version-skew note). The only supported paths are one minor at a time:
 The OS base bump lands at **1.7 (5.5→6.1)** and again at **1.8 (6.1→6.2)** — none at 1.5→1.6 or 1.8→1.9. The Rancher pair
 is what couples this to the external Rancher (`external-rancher-coupling.md`).
 
-## Release state — verified 2026-12-07
+## Release state — verified 2026-12-09
 
 | Line | Latest GA | Published |
 |---|---|---|
 | 1.9 | **v1.9.1** — the 1.9 target; v1.9.0 (2026-09-16) is superseded, never land on it (`per-hop-runbook.md` § Hop 1.8.x → 1.9.x) | 2026-11-10 |
-| **1.8** | **v1.8.2** (v1.8.3 exists only as a release candidate) | 2026-08-06 |
+| **1.8** | **v1.8.2** (v1.8.3 is tagged but still flagged pre-release: not a target until GA) | 2026-08-06 |
 | 1.7 | **v1.7.3** | 2026-08-07 |
 | 1.6 | **v1.6.1** | 2025-10-16 |
 
@@ -76,7 +76,7 @@ in 1.8.2).
 same bits** — not a separate, paywalled artifact set. Evidence (verify the real artifact, never infer):
 
 - Every patch ISO downloads publicly: `curl -I releases.rancher.com/harvester/<tag>/harvester-<tag>-amd64.iso`
-  → **HTTP 200**, multi-GB, for v1.5.2 / v1.6.1 / v1.7.1 / v1.8.0. Re-verified 2026-12-07 on the
+  → **HTTP 200**, multi-GB, for v1.5.2 / v1.6.1 / v1.7.1 / v1.8.0. Re-verified 2026-12-09 on the
   current patches: **v1.9.1**, **v1.8.2**, **v1.7.3**, **v1.6.1 → 200**.
 - All are real GA releases (`gh release ... --json isPrerelease` → `prerelease=false`).
 - Zero Prime-gating language in patch release notes. The only edition-ish line is v1.5.2's advisory: *"Only
