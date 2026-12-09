@@ -1,34 +1,20 @@
 {
   "date": "2026-12-09",
-  "content_hash": "a8859592a3ee1ca2",
+  "content_hash": "63b1eb2d4064f147",
   "cases": [
-    "00-reasoning-model-genai-perf-migration",
-    "01-mooncake-trace-replay-with-goodput",
-    "02-custom-rerank-endpoint-plugin",
-    "03-multi-turn-user-centric-kv-ttl",
-    "04-accuracy-suite-finetune-gated-tokenizer",
-    "05-mooncake-replay-isl-collapse",
-    "06-six-hour-node-tp-decision",
-    "07-percentile-goodput-into-baseline-dir"
+    "00-reasoning-model-genai-perf-migration"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-reasoning-model-genai-perf-migration": "haiku",
-    "01-mooncake-trace-replay-with-goodput": "haiku",
-    "02-custom-rerank-endpoint-plugin": "haiku",
-    "03-multi-turn-user-centric-kv-ttl": "haiku",
-    "04-accuracy-suite-finetune-gated-tokenizer": "haiku",
-    "05-mooncake-replay-isl-collapse": "haiku",
-    "06-six-hour-node-tp-decision": "haiku",
-    "07-percentile-goodput-into-baseline-dir": "haiku"
+    "00-reasoning-model-genai-perf-migration": "haiku"
   },
-  "with_skill": 0.9,
-  "without_skill": 0.5292,
+  "with_skill": 0.8889,
+  "without_skill": 0.1667,
   "without_from": "stored",
   "baselines": {
     "01-mooncake-trace-replay-with-goodput": {
