@@ -1,6 +1,6 @@
 # Sources
 
-Freshened: 2026-12-07
+Freshened: 2026-12-09
 
 External claims in this skill, with source, tier, and what they support. Dated facts (DC versions, EOL dates, Cloud-vs-DC feature splits, open-bug status) move — re-verify them before relying on them.
 
@@ -27,7 +27,7 @@ Full research provenance: `autoresearch/results/confluence-best-practices-resear
 |---|---|---|
 | confluence.atlassian.com/clean/clean-up-your-confluence-instance-1026047969.html | A | Cleanup levers: space-archive (excluded from search, index unchanged), retention 7.16+, trash purge, view-count sort, macro-usage report |
 | confluence.atlassian.com/doc/archive-a-space-284368719.html; .../Delete+and+archive+spaces | A | Space archive vs delete; archive excludes from search but stays indexed; can't move into archived space |
-| jira.atlassian.com/browse/CONFSERVER-31010 | A | **No native page-level archiving** on DC — re-probed 2026-07-21: still **Gathering Interest**, unresolved, 100 votes, and the ticket was **updated 2026-07-21** (still live discussion, 13 years on). Claim holds |
+| jira.atlassian.com/browse/CONFSERVER-31010 | A | **No native page-level archiving** on DC — re-probed 2026-12-09: still Gathering Interest, unresolved, 100 votes, updated 2026-11-06; earlier, 2026-07-21: still **Gathering Interest**, unresolved, 100 votes, and the ticket was **updated 2026-07-21** (still live discussion, 13 years on). Claim holds |
 | confluence.atlassian.com/enterprise/managing-the-number-of-spaces-in-confluence-data-center-1607598774.html | A | **<8,000 / 8–10k / >10k spaces** guardrail; cause = permission checks |
 | confluence.atlassian.com/doc/server-hardware-requirements-guide-30736403.html | A | Pages not a perf axis (80k <512MB); no documented pages/space cap. The page states no attachment maximum (re-read 2026-10-20) |
 | confluence.atlassian.com/doc/configuring-attachment-size-150040.html | A | Attachment Maximum Size default **100 MB**; text extraction caps 1 MB xlsx/pptx, 8 MB PDF, 16 MB docx, 100 MB text/XML (`atlassian.indexing.attachment.maxsize`) |
@@ -84,14 +84,14 @@ Full research provenance: `autoresearch/results/confluence-best-practices-resear
 | confluence.atlassian.com/doc/confluence-storage-format-790796544.html; confluence-wiki-markup-251003035.html | A | Storage format XML (ac:/ri:, CDATA); markdown is editor-input-only; wiki deprecated-as-storage |
 | developer.atlassian.com/cloud/confluence/deprecation-notice-user-privacy-api-migration-guide | A | `accountId` replaces username/userKey on Cloud |
 | developer.atlassian.com/cloud/confluence/rest/v1/api-group-space-permissions | A | Space-perms need space-admin; apps blocked from resource on Cloud |
-| community.developer.atlassian.com/t/update-to-confluence-v1-api-deprecation-timeline/79687; developer.atlassian.com/cloud/confluence/changelog; Cloud v1 content-body API; Cloud v2 OpenAPI (dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json) | A* | v1 still operational, no announced removal date (changelog read 2026-10-20; Oct 2026 entries move content restrictions to new v2 permissions endpoints, no date). Async convert covers storage/editor/atlas_doc_format only — no wiki→storage. v2 has read-only `GET /spaces/{id}/labels` (`prefix=team` = space categories per the v1 spec); no v2 write. 409 on a stale `version.number` is practitioner-reported (thread 68821), not in an official doc |
+| community.developer.atlassian.com/t/update-to-confluence-v1-api-deprecation-timeline/79687; developer.atlassian.com/cloud/confluence/changelog; Cloud v1 content-body API; Cloud v2 OpenAPI (dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json) | A* | v1 still operational, no announced removal date (changelog read 2026-10-20; Oct 2026 entries move content restrictions to new v2 permissions endpoints, no date; 2026-12-08 entry adds v2 restriction-state/permissions endpoints for Slides, not relevant to pages). Async convert covers storage/editor/atlas_doc_format only — no wiki→storage. v2 has read-only `GET /spaces/{id}/labels` (`prefix=team` = space categories per the v1 spec); no v2 write. 409 on a stale `version.number` is practitioner-reported (thread 68821), not in an official doc |
 | community.atlassian.com/forums/discussion/1430592 (CQL `lastmodified` thread) | B | One 2020 report of `lastmodified` returning out-of-window pages, suspected timezone; Atlassian could not reproduce. Supports "verify on the instance" only — it does not show camelCase is safer, and the field reference documents lowercase |
 
 ## Cloud-vs-DC / June-2026 state
 
 | Source | Tier | Supports |
 |---|---|---|
-| endoflife.date/confluence (+ `/api/confluence.json`) | A | 2026-12-07: 11.0 `lts: false`, latest **11.0.1 (2026-11-03)** (the API dates 11.0 as 2026-10-09; the release notes say 8 Oct, kept); **11.1.0 released 2026-12-01** per the 11.1 release notes (not yet in the API; listed under Development Releases; DC-only; no ZDU; no folders or other relevant feature changes); 10.2 LTS latest **10.2.23 (2026-12-01)** →2027-12-02; 9.2 LTS latest **9.2.31 (2026-12-01)** →2026-12-10 (3 days from 2026-12-07); 8.5 EOL 2025-12-15; Server EOL Feb 2024; 8.6+ DC-only |
+| endoflife.date/confluence (+ `/api/confluence.json`) | A | Re-probed 2026-12-09, no change (11.0.1, 10.2.23, 9.2.31, 11.1.0 still the newest release-notes entry; 9.2 EOL is 2026-12-10, the next day). 2026-12-07: 11.0 `lts: false`, latest **11.0.1 (2026-11-03)** (the API dates 11.0 as 2026-10-09; the release notes say 8 Oct, kept); **11.1.0 released 2026-12-01** per the 11.1 release notes (not yet in the API; listed under Development Releases; DC-only; no ZDU; no folders or other relevant feature changes); 10.2 LTS latest **10.2.23 (2026-12-01)** →2027-12-02; 9.2 LTS latest **9.2.31 (2026-12-01)** →2026-12-10 (3 days from 2026-12-07); 8.5 EOL 2025-12-15; Server EOL Feb 2024; 8.6+ DC-only |
 | confluence.atlassian.com/doc/confluence-11-0-release-notes-1875247238.html; confluence-11-1-release-notes-1904902356.html; confluence-11-1-upgrade-notes-1904476292.html | A | 11.1 (1 Dec 2026): keyboard-shortcut change only, no rolling upgrade. 11.0 (8 Oct 2026): Java 25 minimum; upgrade only from latest 10.2.x (10.2.13+); rate limiting on by default, per-endpoint REST limits answer **429 + `Retry-After`** |
 | atlassian.com/trust/security/bug-fix-policy | A | Critical security fixes: latest feature release, all supported LTS, and feature versions released within 6 months of the fix |
 | atlassian.com/licensing/data-center-end-of-life | A | DC sunset (announced 8 Sep 2025): sale-stop 30 Mar 2026, renewal 30 Mar 2028, read-only 28 Mar 2029; Bitbucket exception |
