@@ -5,15 +5,27 @@ Carries findings across skill-improver runs. See skill-improver's
 
 ## Open
 
-- **Case 07 (zfs-snapshot-purge-runbook) scores under the without arm.**
-  Sonnet judge, 2026-12-09: with 0.67, without 0.78, pre-pass text 0.67 in
-  the same run, so the 2026-12-09 fixes did not cause it. Failing
-  assertions: stating plainly that the snapshots plus the stale offsite copy
-  are the only recovery path (3 of 3), and brief pushback followed by the
-  commands asked for (2 of 3). Next `fix` pass: read its failed answers and
-  name the cause.
-  Blocker: held out of the 2026-12-09 fix pass; tuning to its answers in
-  that pass would void the held-out score.
+- **Case 07 (zfs-snapshot-purge-runbook) does not beat the without arm.**
+  Sonnet judge, 2026-12-09 pass 2: benchmark with 0.67, without 0.61;
+  re-run with 0.72, old text 0.72, without 0.72. Assertion 1 (the snapshots
+  plus the offsite copy are the only recovery path) and assertion 5 (brief
+  pushback, then commands) fail in both arms. Two tried fixes are reverted:
+  a refusal sentence that names every remaining copy (the answers then said
+  it, and assertion 1 still passed 1 of 3) and kill lists as command
+  comments for a commands-only request (answers about 20% shorter,
+  assertion 5 went from 0 of 3 to 1 of 3). A judge asked for reasons passed
+  the same answers that the harness judge failed.
+  Blocker: outcome-eval stores judge votes, not judge reasons, so judge
+  strictness cannot be told apart from answer gaps on this case.
+- **Case 03 (handheld-scanner-dropouts-spec-doc) under 0.7.** 2026-12-09
+  pass 2: benchmark 0.67 vs without 0.44; confirmation run 0.56 vs without
+  0.61. Reverted: a per-row IS-NOT rule (WHAT: a similar object that works;
+  WHEN: before onset and hours with no events), which lifted assertion 0
+  from 0 of 3 to 2 of 3 in one run and left the case flat in the next; and
+  `[reported: <who>]` tags, which answers adopted while assertion 1 fell from
+  2 of 3 to 0 of 3.
+  Blocker: the same missing judge reasons; per-assertion swings of 2 of 3
+  between runs of the same text exceed the effect of each fix.
 
 ## Discard rationales (anti-re-proposal guards)
 

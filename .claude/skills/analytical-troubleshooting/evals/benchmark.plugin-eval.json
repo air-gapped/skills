@@ -14,12 +14,12 @@
   "run_summary": {
     "with_skill": {
       "pass_rate": {
-        "mean": 0.7857
+        "mean": 0.8075
       }
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.6409
+        "mean": 0.6558
       }
     }
   }
