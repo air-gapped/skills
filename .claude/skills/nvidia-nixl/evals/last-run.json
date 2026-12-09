@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "ec16de717965f273",
+  "date": "2026-12-09",
+  "content_hash": "d345fe950f4af92d",
   "cases": [
     "00-backend-selection"
   ],
@@ -15,7 +15,7 @@
   },
   "with_skill": 0.8889,
   "without_skill": 0.2778,
-  "without_from": "this run",
+  "without_from": "stored",
   "baselines": {
     "00-backend-selection": {
       "score": 0.2778,
