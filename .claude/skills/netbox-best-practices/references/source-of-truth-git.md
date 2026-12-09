@@ -229,7 +229,7 @@ Pick the write path by the owner of the object type:
 
 - **Never give an agent a superuser token.** Create a user per agent with
   object permissions for exactly the types it edits; NetBox records that user
-  in the changelog. Run NetBox 4.7.6 or later: 4.7.4–4.7.6 fixed several paths
+  in the changelog. Run NetBox 4.7.7 or later: 4.7.4–4.7.7 fixed several paths
   (bulk component creation, virtual-chassis member adds, delete 409 listings)
   that skipped the user's object permissions.
 - **Dry run before every write.** Ansible: `--check --diff`. Branching:

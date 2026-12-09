@@ -1,6 +1,6 @@
 # Sources
 
-Freshened: 2026-12-07 — every row probed against v4.7.6 / chart 8.4.4 tags and the live docs.
+Freshened: 2026-12-07 — every row probed against v4.7.6 / chart 8.4.4 tags and the live docs. Partial pass 2026-12-09 (stamp kept): v4.7.7 release notes, chart index, branching, diode, mcp-server, pynetbox, ansible_modules, netbox-docker release lists.
 
 Dated index of every external source backing this skill's claims.
 
@@ -105,4 +105,5 @@ there returns `netbox-operator`, not the chart.
 | https://netboxlabs.com/docs/platform-mcp/ | Platform MCP Server: GA on NetBox Cloud, Enterprise "coming", not downloadable | 2026-12-08 |
 | netbox @v4.7.6 `core/api/urls.py`, `core/filtersets.py` (ObjectChangeFilterSet `time` range), `netbox/filtersets.py` (`last_updated`), `users/models/tokens.py` (`write_enabled`) | `/api/core/object-changes/?time_after=`; `last_updated` filter; read-only token flag | 2026-12-08 |
 | github.com/netboxlabs/skills @dba5394 (`netbox-branching`, `netbox-automation-patterns/references/gitops-workflows.md`) | Official coverage of branch lifecycle and pipeline shapes; this file avoids duplicating them | 2026-12-08 |
+| github.com/netbox-community/netbox releases v4.7.7 (2026-12-08) notes | `version-deltas.md` §4.7.4–4.7.7 rows: attribute-reference permission resolution (netbox-community/netbox#23943, #23944, #23942), pagination ordering fix (#23818), concurrent prefix fix (#23817); chart index 2026-12-09: 8.4.4 still pins v4.7.6; netbox-branching v1.2.5 (2026-12-09, COMPATIBILITY 4.7.0–4.7.x, bug fixes only); pynetbox v7.9.0 (2026-10-08); diode 2.4.2, plugin 1.19.2, mcp-server 1.5.1, ansible_modules 3.24.0/4.0.0-rc.2, netbox-docker 5.1.2 unchanged | 2026-12-09 |
 | Not verified | Ansible `headers: {X-NetBox-Branch: …}` routing writes into a branch end to end | — |

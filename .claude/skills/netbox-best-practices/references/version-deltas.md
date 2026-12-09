@@ -83,7 +83,7 @@ Anti-facts.
   there. [source: settings.py @v4.6.0, @v4.7.6]
 - **`housekeeping` command deprecated** (netbox-community/netbox#21304); removed in 4.7.
 
-## 4.7 (2026-09-02; 4.7.6 2026-11-24) — ltree hierarchies, target 4.7.6
+## 4.7 (2026-09-02; 4.7.7 2026-12-08) — ltree hierarchies, target 4.7.7
 
 Upgrade gates: `SKILL.md` §"Upgrading to 4.7".
 
@@ -98,7 +98,7 @@ Upgrade gates: `SKILL.md` §"Upgrading to 4.7".
 | 8.3.92–8.3.97 | 4.7.3 |
 | 8.3.98–8.3.102 | 4.7.4 |
 | 8.3.103–8.3.115 | 4.7.5 |
-| 8.3.116+, 8.4.x (latest 8.4.4) | 4.7.6 |
+| 8.3.116+, 8.4.x (latest 8.4.4) | 4.7.6 (no chart pins 4.7.7 yet) |
 
 8.3.66 → 8.3.96 in one hop works.
 Defects in early 4.7 [docs]:
@@ -173,7 +173,7 @@ copying 4.7.3 between two PostgreSQL operators.
   `preferred_username`, uid from `sub`), so existing `social_auth` rows stay
   valid [source @5.2.0; live 2026-10-27: login start only].
 
-### 4.7.4–4.7.6 — changes an agent acts on [docs]
+### 4.7.4–4.7.7 — changes an agent acts on [docs]
 
 | Release | Change | Do |
 |---|---|---|
@@ -186,13 +186,15 @@ copying 4.7.3 between two PostgreSQL operators.
 | 4.7.6 | Cable tracing through multi-position front ports and partially connected profiled cables (`1C4P:4C1P` with fewer than four legs) no longer reports a split path; paths already recorded stay split (netbox-community/netbox#21960, netbox-community/netbox#23490) | After the roll: `manage.py trace_paths --force`; on a large install delete only the split paths in `nbshell` (`CablePath.objects.filter(is_split=True).delete()`) and run `manage.py trace_paths` |
 | 4.7.6 | `MAINTENANCE_MODE` now blocks database writes on every path (netbox-community/netbox#23552) | Jobs, webhooks and API writers fail during a restore window; plan for it |
 | 4.7.6 | New `netbox.graphql.query` logger (INFO) records user, client IP, operation, query, duration and error count (netbox-community/netbox#23656) | Enable it to audit agent GraphQL reads |
+| 4.7.7 | Related objects named by attribute (`{"site": {"slug": "dc1"}}` in a REST write, `site.slug` columns in CSV import, nested GraphQL filters) resolve with the requesting user's view permissions (netbox-community/netbox#23943, netbox-community/netbox#23944, netbox-community/netbox#23942) | Scripts, plugins, management commands and `nbshell` code that validate serializers or import forms outside a web request must pass a request in the serializer context, or `user=` to the form; otherwise the references fail validation. Numeric IDs are unaffected. A scoped agent token needs view permission on every object type it references by attribute |
+| 4.7.7 | REST pagination no longer returns duplicate or missing objects when the default ordering is not unique, e.g. tenants, clusters, contacts (netbox-community/netbox#23818) | Re-run any full export or sync that paged those lists on 4.7.6 or earlier; concurrent prefix creation in a unique-space VRF is also serialised (netbox-community/netbox#23817) |
 
-4.7.4–4.7.6 also close object-permission gaps: bulk-created components,
+4.7.4–4.7.7 also close object-permission gaps: bulk-created components,
 component and template adds, virtual-chassis member adds, the jobs and images
 tabs, the scripts API's latest job, and the dependent-object list in delete
 409 responses now check the user's view or change permission, and a
 protocol-relative `return_url` no longer redirects off site. Scoped agent
-tokens (`source-of-truth-git.md`) hold only on 4.7.6.
+tokens (`source-of-truth-git.md`) hold only on 4.7.6 and later.
 
 ## Anti-facts (plausible, verified FALSE — do not repeat)
 
