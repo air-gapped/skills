@@ -1,6 +1,6 @@
 # sources.md — external references for `patch` (freshen index)
 
-Freshened: 2026-12-07 — every row probed (gh, local clones at `d3bea6b` / `2b4248b`, live Claude Code docs); the `vuln-pipeline patch` model requirement and exit-code semantics changed SKILL.md.
+Freshened: 2026-12-09 — every row probed (gh, live Claude Code docs); no claim changed. Harness still at `d3bea6b` (last push 2026-08-06), Visa harness still v1.6.0 (no push since 2026-11-21); `allowed-tools`, background-subagent and omitted-`subagent_type` docs statements unchanged.
 
 One row per external reference this skill depends on. `skill-improver freshen`
 probes every row and writes the single `Freshened:` header stamp above.
