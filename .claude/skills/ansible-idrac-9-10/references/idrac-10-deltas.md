@@ -284,10 +284,10 @@ These persist through 10.0.2:
 
 Listed as 17G / iDRAC 10 in KB 000137343:
 - Rack: R470, R570, R670, R770, R770AP, R6715, R6725, R7715, R7725, R7725xd
-- Modular: M7725
+- Modular: M7701, M7725
 - Accelerator XE (separate firmware branches that lead the mainline):
   XE9780 (branch 1.20.55.x), XE9785 (branch 1.20.95.x), XE7740, XE7745,
-  XE8712, XE9785L; XR8720t
+  XE9785L; "Dell Server 8712" (XE8712), "Dell Server 9712a", "Dell Server 9712b"; XR8720t
 
 R670 and R770 can ship with Open Server Manager instead of iDRAC 10
 (Redfish manager ID `bmc`); the iDRAC modules need iDRAC 10.
