@@ -21,7 +21,7 @@ Budget/spend issues are catalogued in `budgets-spend.md`; access-model issues in
 | #27005, #26555 | both closed unfixed | related non-admin update failures |
 | #33194 / #33212 | #33194 OPEN; #33212 closed unfixed | non-admins can't set max_budget on personal keys |
 | #29305 | closed unfixed | `/key/update` 403 when a previously-assigned MCP server was deleted |
-| #20962 | closed, not fixed (maintainer says so) | UI requires team for non-admin key creation while API blocks team assignment — deadlock. Workaround after #45870 ships (in v1.107.0-rc, not v1.106.5): a team admin creates keys for members once a proxy admin enables `create_member_keys` |
+| #20962 | closed, not fixed (maintainer says so) | UI requires team for non-admin key creation while API blocks team assignment — deadlock. Workaround from v1.108.0 (#45870): a team admin creates keys for members once a proxy admin enables `create_member_keys` |
 | #29073 | closed | v1.86.0: UI session's $0.25 budget became the ceiling for keys generated via UI |
 
 ## Team/org/user lifecycle integrity
@@ -29,10 +29,10 @@ Budget/spend issues are catalogued in `budgets-spend.md`; access-model issues in
 | Issue | State | Impact |
 |---|---|---|
 | #25951 | fixed v1.95.0 (#34185; per-team advisory lock v1.100.0, #37969) | below v1.95.0, `/team/member_add` read-modify-write race silently loses members under concurrency — serialize calls |
-| #34217 | OPEN (community fix PR #34218 closed unmerged — no fix in flight) | `/team/delete` leaves the team's keys **auth-valid in cache** until TTL (+ cache-key mismatch `team_id` vs `team_id:{id}` in invalidation) |
+| #34217 | fixed v1.98.0 (#36819) | below v1.98.0, `/team/delete` leaves the team's keys **auth-valid in cache** until TTL — verify with a live auth attempt |
 | #30798 | closed unfixed | `/team/info` leaks internal `model_name_{team_id}_{uuid}` keys; `/team/update` round-trips them → persistent `team.models` corruption |
 | #31447 | fixed v1.101.0 (#36328) | below v1.101.0, a `/team/update` setting `team_member_budget` replaces the team's entire `metadata` object |
-| #27294 / #30843 | #30843 OPEN; #27294 closed unfixed | org_admin 401 on `/team/update`; org admin can't add internal user |
+| #27294 / #30843 | #30843 and #27294 closed unfixed | org_admin 401 on `/team/update`; org admin can't add internal user |
 | #33941 | OPEN | `/customer/update` silently drops `budget_duration` |
 | #32062 / #30984 | both closed unfixed | `/key/list` filters OR'd instead of AND'd for team-visibility callers; `size` cap 100 bites the UI |
 | #31838 / #31839 | closed unfixed | `/customer/*` mutations don't invalidate Redis end-user caches/counters |

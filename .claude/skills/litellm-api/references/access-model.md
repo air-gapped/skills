@@ -62,7 +62,7 @@ its team, or when the org's `max_budget` is unset or `<= 0`.
 
 `no-default-models` sharp edges: teams configured with `models: ["no-default-models"]` produce a `/v1/models` response containing the literal string `no-default-models` as a model entry below v1.97.0 (#31438, fixed v1.97.0; #34998 `/v2/model/info` variant fixed v1.98.0), and access-group names placed in `models` brick the key rather than resolving.
 
-## Access groups are additive grants, NOT allow-lists (open #34296)
+## Access groups are additive grants, NOT allow-lists (#34296 closed unfixed)
 
 A key with `access_group_ids: [g1]` and `models: []` can call **everything** — the group *adds* models; the empty `models` still means all. To scope a key to exactly its groups: `models: ["no-default-models"], access_group_ids: [...]`. Compounding: the model access check ignores key-level `access_group_ids` in some paths (#28464 closed unfixed), and assigning access groups on a wildcard model is premium-gated (`key_management_endpoints.py:3565-3579`).
 

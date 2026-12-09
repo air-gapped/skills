@@ -14,17 +14,17 @@ description: >-
 
 # LiteLLM proxy management API — operator reference
 
-Target: operators scripting a LiteLLM proxy's control plane — key/team/user/org lifecycle, model management, budgets, spend — instead of clicking the Admin UI. Grounded in source @ `4d543245` (v1.95.0-dev, 2026-07-29) + docs corpus + issue-tracker sweep of 2026-07-30. **Latest stable is v1.106.5 (2026-10-27)** — eleven minors past the grounding tag, so re-verify file:line claims against the deployed tag; LiteLLM ships weekly.
+Target: operators scripting a LiteLLM proxy's control plane — key/team/user/org lifecycle, model management, budgets, spend — instead of clicking the Admin UI. Grounded in source @ `4d543245` (v1.95.0-dev, 2026-07-29) + docs corpus + issue-tracker sweep of 2026-07-30. **Latest stable is v1.113.0 (2026-12-08; LTS line 1.108.28)** — eighteen minors past the grounding tag, so re-verify file:line claims against the deployed tag; LiteLLM ships weekly.
 
 Siblings: multi-pod Redis/Valkey coordination is **`litellm-valkey`**; the inference protocols are `chat-completions-api` / `messages-api` / `responses-api`. BerriAI's official `litellm-skills` repo (add-key, add-team, …) is a set of thin curl templates — several of which emit exactly the dangerous values documented here (`"models": []`); treat them as UI sugar, not as a semantics reference.
 
-**Neither the docs nor `/openapi.json` is ground truth.** Measured: 746 route decorators, 624 unique paths, 447 non-inference; **225 of 359 management paths appear nowhere in the docs**; **91 endpoints set `include_in_schema=False`** (all of `/config/*`, `/global/spend/*`, `/invitation/*`, `/sso/*`, most `/customer/*` …); the OpenAPI schema for `budget_limits` documents field names the API rejects (#32695). The only complete live inventory is **`GET /routes`** — which is unauthenticated (it's in `public_routes`, so its auth dependency short-circuits).
+**Neither the docs nor `/openapi.json` is ground truth.** Measured at v1.113.0: ~717 route decorators, ~606 unique paths, **~110 endpoints set `include_in_schema=False`**; **most management paths appear nowhere in the docs** (all of `/config/*`, `/global/spend/*`, `/invitation/*`, `/sso/*`, most `/customer/*` …); the OpenAPI schema for `budget_limits` documents field names the API rejects (#32695). The only complete live inventory is **`GET /routes`** — which is unauthenticated (it's in `public_routes`, so its auth dependency short-circuits).
 
-## Security floor — run **≥ v1.100.4** (1.101.3 / 1.102.2 / 1.103.1 on those lines), and know why before auditing auth
+## Security floor — run **≥ v1.112.2** (current v1.113.0; on the 1.108 LTS line ≥ 1.108.25, which has no listed fix for the JWT/SSO email row), and know why before auditing auth
 
 This skill's subject *is* the auth model, so the version matters before any of it
 is worth reasoning about: **below the floor the proxy is inside at least one
-published advisory; three bypass authentication outright and one turns any
+published advisory; several bypass authentication or leak the master key, and one turns any
 `internal_user` into proxy admin.** Auditing
 `allowed_routes` on a build where auth can be skipped entirely is wasted work.
 
@@ -41,10 +41,17 @@ published advisory; three bypass authentication outright and one turns any
 | CVE-2026-114612 | **critical** | `>= 1.91.0, < 1.100.4`; 1.101.0–1.101.2; 1.102.0–1.102.1; 1.103.0 | **1.100.4** / 1.101.3 / 1.102.2 / 1.103.1 | `internal_user` → **proxy admin** + command execution: one key both seals secrets and mints session tokens (1.87–1.90 only with `EXPERIMENTAL_UI_LOGIN=true`) |
 | GHSA-g5ff-637f-6q2m | high | `< 1.95.0` | 1.95.0 | `internal_user_viewer` arbitrary local file read via `vertex_ai_credentials` |
 | GHSA-hhww-mrg2-969h | medium | `>= 1.65.5, < 1.85.0` | 1.85.0 | Reflected XSS in `/sso/debug/callback` |
+| GHSA-w4c7-34wj-hqm8 | **critical** | `< 1.106.5` | 1.106.5; per line 1.103.10 / 1.104.8 / 1.105.6 | Enterprise proxy: **unauthenticated file read leaks the master key** |
+| GHSA-m8fp-3f3g-j5p7 | high | `>= 1.63.2, < 1.103.0` | 1.103.0 | Client-side `api_base` persistently poisons a deployment |
+| GHSA-2rwg-2wh4-7c4f | high | `< 1.109.1` | 1.109.1; per line 1.106.9 / 1.108.6 / 1.110.0rc2 | Azure Entra credential parameters in the request body exfiltrate secrets |
+| CVE-2026-93355 | high | `< 1.111.0` | 1.111.0 (no 1.108 LTS backport listed) | JWT/SSO email fallback signs in as another user when the IdP lets users choose their email |
+| GHSA-mr5r-2ffj-28wp | high | `>= 1.87.0, < 1.108.25`; `>= 1.109.0, < 1.112.2`; `1.113.0.dev1`–`rc1` | 1.108.25 / 1.112.2 / 1.113.0rc2 | Gemini managed-agents routes let any key holder send proxy requests to arbitrary hosts |
+| GHSA-wpm4-hgr2-xjwr | medium | `>= 1.80.15, < 1.108.0` | 1.108.0 | Team and key `router_settings` fallbacks route to models the caller is not allowed to use |
+| GHSA-4xm2-x5g5-wc8q | medium | `< 1.106.12` | 1.106.12; per line 1.108.13 / 1.109.3 / 1.110.2 | Keys with no user read other userless keys' metadata via `/key/info` |
 
-**All ranges are bounded, so each upper bound is the floor directly.** Two are
-fixed per release line — the salt-key escalation (CVE-2026-114612) and the SSRF
-(CVE-2026-84377; 1.94.0 is still vulnerable): take the floor on the line you
+**All ranges are bounded, so each upper bound is the floor directly.** Several are
+fixed per release line — the salt-key escalation (CVE-2026-114612), the SSRF
+(CVE-2026-84377; 1.94.0 is still vulnerable), the Gemini agents SSRF and the Azure credential exfiltration: take the floor on the line you
 run, never "any newer minor".
 
 Two of these compound documented behaviour rather than sitting beside it. The
@@ -72,7 +79,7 @@ curl -s -H "Authorization: Bearer $K" $B/health/readiness | jq '{status, litellm
 
 Then remember three structural facts about the surface:
 
-1. **Lazy loading**: 33 feature families at the pin, 37 at v1.106.5 (`guardrails`, `policies`, `vector_store*`, `mcp_management`, `scim`, `access_groups`, …; `/tag/*` is eager) register routes on first matching request. Import failure = **permanent 404 until restart** (logged as a warning only). `POST /lazy/warm/{name}` force-loads (undocumented, hidden from schema).
+1. **Lazy loading**: 33 feature families at the pin, 40 at v1.113.0 (`guardrails`, `policies`, `vector_store*`, `mcp_management`, `scim`, `access_groups`, …; `/tag/*` is eager) register routes on first matching request. Import failure = **permanent 404 until restart** (logged as a warning only). `POST /lazy/warm/{name}` force-loads (undocumented, hidden from schema).
 2. **Enterprise gating is inconsistent**: enterprise-only routers that aren't installed **404** (not 402): `/audit`, `/project/*`, `/user/available_users`, `/email/event_settings*`. Premium-gated *features* inside OSS endpoints raise the "LiteLLM Enterprise" error — see the 403 trap below. `DISABLE_ADMIN_ENDPOINTS` blocks only 51 of ~315 admin paths (`/organization/*`, `/customer/*`, `/budget/*`, `/config/*`, `/guardrails/*` etc. all stay reachable) and returns **500**, not 403.
 3. **No master key set = the entire management API is open**: any request is treated as `INTERNAL_USER` and `common_checks` is skipped entirely (`user_api_key_auth.py:1406-1417`, `:2160-2165`). No doc page states this.
 
@@ -82,7 +89,7 @@ Then remember three structural facts about the surface:
 |---|---|---|
 | `models` on key/team/user | **ALL models** (`auth_checks.py:2948-2951`; default is `[]`) | `["no-default-models"]` — hard deny (but see its sharp edges in `references/access-model.md`) |
 | `allowed_routes` on a key | **ALL routes** — `None`, non-list, and `[]` all pass (`route_checks.py:99-104`); no deny-all exists | scope to named route groups (any `LiteLLMRoutes` enum name is accepted, e.g. `["management_routes"]`) — and it's **prefix-matched**: `"/key"` grants `/key/delete` |
-| `access_group_ids` + empty `models` | access groups are **additive grants, not allow-lists** → key can call **everything** (open #34296) | set `models: ["no-default-models"]` alongside the groups |
+| `access_group_ids` + empty `models` | access groups are **additive grants, not allow-lists** → key can call **everything** (#34296 closed unfixed) | set `models: ["no-default-models"]` alongside the groups (on a key it is only a non-empty list that matches nothing; the docs scope the sentinel to user `models`) |
 | `team_member_permissions: []` | baseline permissions still union in (`/key/info`, `/key/health`) — `[]` ≠ deny | there is no full-deny; baseline is the floor |
 | `mcp_servers` empty | **the team's servers** (key inherits; `require_key_mcp_access_defined: true` makes it none). No team/org list: a non-admin key gets only `allow_all_keys` servers; a proxy-admin key gets every server | `["no-mcp-servers"]` — also overrides team inheritance and access-group grants (`docs/mcp_control.md:107`) |
 
@@ -102,7 +109,7 @@ Full detail in `references/budgets-spend.md`. The load-bearing rules:
 - **Boundary inconsistency**: team check uses `>`, key/org use `>=` (`_team_max_budget_check`, #28020 closed unfixed) — budgets admit at exact limit for some entity types (#33321).
 - **Resets historically skip entity types**: org budgets never reset (#25495, stale-closed unfixed), tag budgets (#27481 closed unfixed), auto-created end-users (#25386 open; #24675 closed unfixed). `soft_budget` only alerts, never blocks; on `/team/new` it must be strictly < `max_budget` or 400.
 - **Never send `max_budget_in_team: null` on `/team/member_update`** — it leaves a null budget row that 401s every subsequent request from the whole team's members (#29066/#30437 closed unfixed). Member-budget edits are clone-on-write from the team default; per-member budget rows auto-disconnect when no meaningful limit remains.
-- **Spend numbers are eventually consistent in both directions**: enforcement can 429 on stale-high spend while `/key/info` shows under-budget (#27735), or admit despite over-budget (#26672). Spend-log writes are silently lost on shutdown/GC races (#34805 open; #31059's fix is on main but in no release through v1.106.5); cancelled-flush loss is fixed in v1.98.0 (#34820); DB-write failures requeue from v1.101.0 except non-Prisma exceptions, which still drop the batch (#33873 reopened). Rate limits and budgets across scopes are **AND-composition** — every applicable scope (key, team, member, user, org, customer, tag, model-within-key) enforces independently; effective limit = the minimum; a 429/BudgetExceeded doesn't say which scope tripped.
+- **Spend numbers are eventually consistent in both directions**: enforcement can 429 on stale-high spend while `/key/info` shows under-budget (#27735), or admit despite over-budget (#26672). Spend-log writes are silently lost on shutdown/GC races (#34805 open; #31059 fixed v1.109.0, #31074); cancelled-flush loss is fixed in v1.98.0 (#34820); DB-write failures requeue from v1.101.0 except non-Prisma exceptions, which still drop the batch (#33873 reopened). Rate limits and budgets across scopes are **AND-composition** — every applicable scope (key, team, member, user, org, customer, tag, model-within-key) enforces independently; effective limit = the minimum; a 429/BudgetExceeded doesn't say which scope tripped.
 
 ## Update calls: minimal-diff PATCH bodies only
 
@@ -120,7 +127,7 @@ With it on, DB rows deep-merge **over** YAML for `general_settings`/`router_sett
 
 ## Destructive ops don't propagate
 
-`/team/delete` leaves the team's virtual keys **auth-valid in cache** until TTL (open #34217); customer mutations don't invalidate Redis end-user counters (#31838/#31839). After any destructive op, verify with a live auth attempt, not the 200. Below v1.95.0, `/team/member_add` is a read-modify-write race that silently loses members — serialize concurrent membership calls there (#25951, fixed v1.95.0).
+`/team/delete` leaves the team's virtual keys **auth-valid in cache** until TTL (#34217, fixed v1.98.0); customer mutations don't invalidate Redis end-user counters (#31838/#31839). After any destructive op, verify with a live auth attempt, not the 200. Below v1.95.0, `/team/member_add` is a read-modify-write race that silently loses members — serialize concurrent membership calls there (#25951, fixed v1.95.0).
 
 ## Task → reference routing
 
