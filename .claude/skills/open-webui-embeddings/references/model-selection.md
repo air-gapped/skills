@@ -5,7 +5,7 @@ numbers, throughput estimates, and a complete copy-paste Open WebUI config block
 per model — because **every model needs different env vars**, and getting that
 wrong degrades retrieval silently.
 
-Leaderboard figures read from <https://mteb-leaderboard.hf.space> on **2026-12-07**.
+Leaderboard figures read from <https://mteb-leaderboard.hf.space> on **2026-12-09**.
 Re-read before trusting; this list moved substantially in the twelve months prior.
 
 ## Embedders — quality
@@ -345,14 +345,14 @@ and any harrier number you have not reproduced yourself.
 
 | Claim | Source | Verified |
 |---|---|---|
-| All MTEB(Multilingual, v2) scores, ZS column, Nemotron's `—` aggregate and rank | <https://mteb-leaderboard.hf.space/benchmark/MTEB(Multilingual,%20v2)>; machine-readable: `https://mteb-leaderboard-backend.hf.space/v1/benchmarks/MTEB(Multilingual,%20v2)/scores` | 2026-12-07 |
-| RTEB(beta) field size and Nemotron ranks | <https://mteb-leaderboard.hf.space/benchmark/RTEB(beta)>; backend `…/v1/benchmarks/RTEB(beta)/scores` (304 models; #1 `mongodb/voyage-4-large`, #2 Nemotron-3-Embed-8B, #22 the 1B) | 2026-12-07 |
-| MTEB publishes no speed metric | leaderboard MODELS page enumerates its own fields | 2026-12-07 |
-| Reranker table | `Qwen/Qwen3-Reranker-4B` → `README.md` §Evaluation | 2026-12-07 |
-| Third-party reranker ranking | <https://aimultiple.com/rerankers> §Key findings — the article has `dateModified` **2026-11-16** ("Retrieved November 16, 2026"); the Key findings figures cited above (Hit@1 77.67 / 83.00 / 81.33, 300 queries) are unchanged. The earlier 18-language BGE 67.64 vs Qwen3-0.6B 59.59 figures are no longer on the page | 2026-12-07 |
-| Nemotron self-reported RTEB / MMTEB-Retrieval | `nvidia/Nemotron-3-Embed-1B-BF16` → `README.md` | 2026-12-07 |
-| OpenRouter model lists | `GET https://openrouter.ai/api/v1/models?output_modalities={embeddings,rerank}` — 13 rerank models; prices now match the model pages; `voyageai/*` renamed `mongodb/*` | 2026-12-07 |
-| OpenRouter real prices | openrouter.ai/models model cards, `pricing_json` (the API pricing now agrees) | 2026-12-07 |
-| OpenRouter rerank request shape | `https://openrouter.ai/docs/client-sdks/python/sdks/rerank/README.md` — required `documents`, `model`, `query`, optional `top_n`; `documents` may also be `{text, image}` objects | 2026-12-07 |
-| OpenRouter rerank response shape | `https://openrouter.ai/docs/api/api-reference/rerank/submit-a-rerank-request.md` — `results` "sorted by relevance", items `index`, `relevance_score`, `document` (`{text, image}`) | 2026-12-07 |
+| All MTEB(Multilingual, v2) scores, ZS column, Nemotron's `—` aggregate and rank | <https://mteb-leaderboard.hf.space/benchmark/MTEB(Multilingual,%20v2)>; machine-readable: `https://mteb-leaderboard-backend.hf.space/v1/benchmarks/MTEB(Multilingual,%20v2)/scores` | 2026-12-09 |
+| RTEB(beta) field size and Nemotron ranks | <https://mteb-leaderboard.hf.space/benchmark/RTEB(beta)>; backend `…/v1/benchmarks/RTEB(beta)/scores` (304 models; #1 `mongodb/voyage-4-large`, #2 Nemotron-3-Embed-8B, #22 the 1B) | 2026-12-09 |
+| MTEB publishes no speed metric | leaderboard MODELS page enumerates its own fields | 2026-12-09 |
+| Reranker table | `Qwen/Qwen3-Reranker-4B` → `README.md` §Evaluation | 2026-12-09 |
+| Third-party reranker ranking | <https://aimultiple.com/rerankers> §Key findings — the article has `dateModified` **2026-11-16** ("Retrieved November 16, 2026"); the Key findings figures cited above (Hit@1 77.67 / 83.00 / 81.33, 300 queries) are unchanged. The earlier 18-language BGE 67.64 vs Qwen3-0.6B 59.59 figures are no longer on the page | 2026-12-09 |
+| Nemotron self-reported RTEB / MMTEB-Retrieval | `nvidia/Nemotron-3-Embed-1B-BF16` → `README.md` | 2026-12-09 |
+| OpenRouter model lists | `GET https://openrouter.ai/api/v1/models?output_modalities={embeddings,rerank}` — 13 rerank models; prices now match the model pages; `voyageai/*` renamed `mongodb/*` | 2026-12-09 |
+| OpenRouter real prices | openrouter.ai/models model cards, `pricing_json` (the API pricing now agrees) | 2026-12-09 |
+| OpenRouter rerank request shape | `https://openrouter.ai/docs/client-sdks/python/sdks/rerank/README.md` — required `documents`, `model`, `query`, optional `top_n`; `documents` may also be `{text, image}` objects | 2026-12-09 |
+| OpenRouter rerank response shape | `https://openrouter.ai/docs/api/api-reference/rerank/submit-a-rerank-request.md` — `results` "sorted by relevance", items `index`, `relevance_score`, `document` (`{text, image}`) | 2026-12-09 |
 | MFU calibration | this skill's `references/performance.md` BGE-M3 baseline (internal measurement, not a web source; not re-run) | 2026-08-05 |
