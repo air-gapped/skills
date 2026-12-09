@@ -7,13 +7,10 @@ argument-hint: "[topic: spec, backends, gateways, cloud, clients]"
 
 # Chat Completions Compatibility Reference
 
-Chat Completions is the lingua franca of LLM serving — and because everyone
-has implemented and extended it longest, it carries the MOST undocumented
-divergence of the three open protocols. OpenAI keeps it fully supported but
-second-choice ("we recommend trying Responses") — and since 2026-07-29
-OpenAI's own publications call it "our **legacy** Chat Completions API"
-(ARC-AGI-3 post; still no deprecation or sunset date); xAI labels it
-deprecated, and Groq and Azure steer OpenAI-model traffic to Responses.
+Expect more per-server divergence on Chat Completions (CC) than on Messages
+or Responses. OpenAI keeps CC fully supported with no sunset date but calls
+it legacy and recommends Responses; xAI labels it deprecated; Groq and Azure
+steer OpenAI-model traffic to Responses.
 Legacy `/v1/completions` is a local/third-party surface only: OpenAI has
 shut down every first-party completions model. OpenAI chat models keep
 shutting down (next: the `gpt-5` family and `o3` on **2026-12-11**); move a
