@@ -1,6 +1,6 @@
 {
   "date": "2026-12-09",
-  "content_hash": "ad30982d38941a74",
+  "content_hash": "6d58605c7607750c",
   "cases": [
     "00-just-redeployed-deepseek-r1-0528"
   ],
@@ -13,7 +13,7 @@
   "judges": {
     "00-just-redeployed-deepseek-r1-0528": "haiku"
   },
-  "with_skill": 0.7222,
+  "with_skill": 0.8333,
   "without_skill": 0.3333,
   "without_from": "this run",
   "baselines": {

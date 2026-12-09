@@ -17,7 +17,7 @@ Chat-template bugs span three layers. This skill owns the **prompt-rendering** l
 | Layer | Direction | Skill | What it covers |
 |---|---|---|---|
 | **Chat template (Jinja)** | messages → prompt string | **this skill** | template precedence, `--chat-template`, `chat_template_kwargs`, `examples/tool_chat_template_*.jinja`, bundled fallbacks |
-| **Reasoning parser** | model output → `reasoning_content` + `content` | `vllm-reasoning-parsers` | `--reasoning-parser`, `extract_reasoning`, `is_reasoning_end`, `<think>` splitting |
+| **Reasoning parser** | model output → `reasoning` (`reasoning_content` before v0.16.0) + `content` | `vllm-reasoning-parsers` | `--reasoning-parser`, `extract_reasoning`, `is_reasoning_end`, `<think>` splitting |
 | **Tool parser** | model output → `tool_calls[]` | `vllm-tool-parsers` | `--tool-call-parser`, streaming state machines, partial-JSON parsing |
 
 When in doubt: if the operator complains about what the **server receives**, it's this skill; if about what the **client receives**, it's one of the parser skills. Template and parser bugs often present the same symptom ("reasoning_content is null"), so all three skills name each other in diagnostics. This file stays on the Jinja side.
@@ -50,7 +50,7 @@ Use this table first. Load `references/model-families.md` for the specific model
 
 | Symptom | First suspect | Second suspect |
 |---|---|---|
-| `reasoning_content` is `null` or missing from response | `--reasoning-parser` flag missing/wrong, or client reads `reasoning_content` off a response that names it `reasoning` (pattern #15) | Template prefills `<think>` (DeepSeek-R1) — a cause only on vLLM ≤ v0.7.2 (pattern #3) |
+| `reasoning_content` is `null` or missing from response | `--reasoning-parser` flag missing/wrong, or, on v0.16.0+, client reads `reasoning_content` off a response that names it `reasoning` (pattern #15) | Template prefills `<think>` (DeepSeek-R1) — a cause only on vLLM ≤ v0.7.2 (pattern #3) |
 | `tool_calls` empty array `[]` but model emitted text | `--tool-call-parser` wrong for model family | `tool_choice="auto"` (try `"required"` or a named tool) |
 | Tool calls have malformed JSON / `arguments` empty | Wrong tool-call parser (Hermes vs pythonic vs XML vs model-specific) | Template doesn't inject `tools` correctly |
 | `enable_thinking=False` has no effect | Kwarg dropped by vLLM allowlist (need PR #27622 or ≥v0.11.1) | Downstream harness not forwarding `chat_template_kwargs` |
@@ -124,7 +124,7 @@ Consult this list for any "broken chat template" symptom. Most reports reduce to
 
 14. **`/v1/chat/completions` vs `/v1/responses` divergence.** gpt-oss tool calling works only on `/v1/responses` (#22578, permanent). Tool results ignored on chat-completions but honoured on `/v1/completions` → the template drops the tool-result message (GLM-5.1 #39611, fixed upstream).
 
-15. **API field name mismatch.** The **response** field on current vLLM is `reasoning`, *not* `reasoning_content` — at v0.35.0: `ChatMessage.reasoning` (`chat_completion/protocol.py`), `DeltaMessage.reasoning` (`generate/base/protocol.py`). The **request** side still accepts `reasoning_content` and normalizes it (RFC #27755). A client reading `reasoning_content` off a response sees `null` every time even when the parser ran perfectly — this looks exactly like a parser failure. Check with `jq '.choices[0].message | keys'` before debugging parsers.
+15. **API field name mismatch.** The **response** field is `reasoning` from v0.16.0 (#33402 removed `reasoning_content` from the output); below v0.16.0 it is still `reasoning_content`. At v0.35.0: `ChatMessage.reasoning` (`chat_completion/protocol.py`), `DeltaMessage.reasoning` (`generate/base/protocol.py`). The **request** side still accepts `reasoning_content` and normalizes it (RFC #27755). A client reading `reasoning_content` off a response sees `null` every time even when the parser ran perfectly — this looks exactly like a parser failure. Check with `jq '.choices[0].message | keys'` before debugging parsers.
 
 16. **Content-format auto-detection misses indirect access to `message.content`.** `_detect_content_format()` (`vllm/renderers/hf.py`) looks for a `for item in message['content']` loop. Detected as `string`, silently flattening multimodal content: a template that reaches the content only through a macro parameter (before v0.30.0, #53824), or that iterates a `namespace()` alias of `messages` — `{% set ns = namespace(rest=messages) %}` or `{% set ns.rest = messages %}` (before v0.33.0, #62622). The Rust frontend (v0.34.0+, #65293) decides by rendering probe conversations instead, so it has no such blind spot. Fix: upgrade past the listed version, or pass `--chat-template-content-format openai`.
 
@@ -147,7 +147,7 @@ Merging: server defaults (`--default-chat-template-kwargs`) ← request kwargs v
 ## Reasoning parser vs chat template (they're confused a lot)
 
 - **Chat template** (this skill) controls the *prompt* — where `<think>` tags go going *in* to the model, and how tool definitions get rendered.
-- **Reasoning parser** (`vllm-reasoning-parsers`) extracts `<think>` content from *output* into `reasoning_content`. On vLLM ≥ v0.7.3 no template prefill nulls `reasoning_content` (pattern #3); every current root cause lives in the parser skill.
+- **Reasoning parser** (`vllm-reasoning-parsers`) extracts `<think>` content from *output* into `reasoning` (`reasoning_content` before v0.16.0). On vLLM ≥ v0.7.3 no template prefill nulls `reasoning_content` (pattern #3); every current root cause lives in the parser skill.
 - **Tool-call parser** (`vllm-tool-parsers`) extracts `tool_calls[]` from *output*. Template-side causes of empty `tool_calls` are wrong tool template or `tool_choice="auto"` vs `"required"` (pattern #9); parser-selection and streaming state-machine debugging live in that skill.
 
 Raw-output capture (`--enable-log-requests` + no `--tool-call-parser`/`--reasoning-parser`) determines which layer is at fault: if the model emits the expected tags/JSON, the prompt is fine and the problem is parser-side; if not, the template is misrendering.
