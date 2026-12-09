@@ -37,9 +37,6 @@ a fuzzy WHEN can't acquit anyone.
 - For candidate causes, verify by **timeline correlation**: when did the
   metric start moving, when did the suspected condition start, what lag would
   the mechanism predict, and does the observed lag match?
-- Consider slow-accumulation mechanisms explicitly: leaks, fragmentation,
-  filling disks, cert/token aging, thermal dust, database bloat — causes that
-  *are* changes, just continuous ones.
 
 ## Intermittent faults — it comes and goes
 

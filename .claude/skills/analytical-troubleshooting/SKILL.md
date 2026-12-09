@@ -88,8 +88,6 @@ Before analyzing anything, make sure there is *one* analyzable problem.
   Different symptoms, different objects, different timelines → separate
   analyses. Bundled deviations contaminate each other's evidence; splitting
   them is often the single move that unsticks a stalled investigation.
-- **Prioritize** multiple deviations by current impact, urgency, and growth
-  potential. Fix the bleeding first, analyze the important.
 - **Entry gate.** Full analysis is warranted only if all three hold:
   1. There is a real deviation (a stateable SHOULD vs ACTUAL gap).
   2. The cause is unknown.
@@ -240,8 +238,6 @@ under one name (back to Stage 0).
 Confirm the most probable cause with the **safest, surest, cheapest, fastest**
 real-world check available:
 
-- **Observe** the mechanism in action (capture the packet, watch the counter,
-  catch the OOM kill in the log).
 - **Experiment**: swap the suspect component, or better, **reverse the
   suspected change** and watch the problem stop — then, ideally, re-apply it
   and watch the problem return (the strongest evidence there is).

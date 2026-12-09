@@ -15,11 +15,6 @@ single-fault assumptions and a strong heuristic beyond them. Two corollaries:
 - Update after every result: probabilities shift, so the ordering is a live
   queue, not a fixed plan.
 
-**Is a measurement worth taking at all?** Observe (rather than act) only when
-the observation's cost plus the expected cost of what you'll do *after it*
-beats acting now. Don't gold-plate certainty on a cause whose fix is cheaper
-than the next test — apply the fix as the test (Stage 5 "fix and monitor").
-
 ## Split the space, don't enumerate it
 
 Eliminating *classes* of causes is exponentially cheaper than testing causes
@@ -47,9 +42,6 @@ one at a time.
 - **One variable per experiment.** Change one thing, observe, record, revert
   if it didn't help. Multi-variable changes produce unattributable results
   and contaminate the spec table.
-- **Record every result, including boring ones.** "No change" is IS-NOT
-  data. Keep the audit trail in the spec/hypothesis file — memory of what
-  was tried decays within a session, never mind across days.
 - **Name the refutation target before running** (hard rule 3): "this test
   kills H2 if the counter is flat, kills H4 if it spikes". If a proposed test
   kills nothing, find a better test.
@@ -59,10 +51,6 @@ one at a time.
 - **Minimize the failing case** when reproduction is cheap: iteratively cut
   the input/config/diff in half, keeping whichever half still fails
   (delta debugging). The minimal failing case usually *is* the diagnosis.
-- **Swap symmetrically, interpret carefully:** if moving the suspect part
-  moves the problem, strong signal. If not — you've learned the part is
-  innocent, so update; don't keep swapping unfailing components "to be sure"
-  (part-shotgunning is the classic unbounded fast path).
 
 ## Agent-executed tests
 
