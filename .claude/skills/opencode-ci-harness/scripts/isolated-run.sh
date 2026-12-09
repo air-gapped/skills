@@ -175,11 +175,11 @@ OPENCODE_CONFIG_CONTENT="$(jq -n \
 export OPENCODE_CONFIG_CONTENT
 
 # --standalone: private server child (dies on stdin EOF) instead of the
-# operator's background service. cd: v2 `run` takes its root from $PWD.
+# operator's background service. cd: `run` takes its root from the working directory.
 cd "$WORKDIR"
 if [[ -n "$CREDENTIAL" ]]; then
-  # A fresh DB is bootstrapped from the schema, so a legacy auth.json is NOT
-  # imported; pipe the one credential through `auth import` instead.
+  # The scratch home holds no legacy auth.json; pipe the one credential
+  # through `auth import` instead.
   # Report the injector's status (3 = REFUSED), not the importer's: on a
   # refusal `auth import` reads empty stdin and fails with 1.
   set +e

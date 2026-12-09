@@ -89,7 +89,9 @@ bash ${CLAUDE_SKILL_DIR}/scripts/isolated-run.sh \
 - Pass `--context N` (N = served context length) whenever N is below 32000 plus the scenario's input — always under 40K. opencode then fits the output cap to the room left in N (floor 1024).
 - Read N from the engine (`GET /v1/models` `max_model_len`, or its startup log); auto-fit settings can land far below the model maximum.
 - Baseline request before the scenario prompt ≈ 5 KB, roughly 1.5K tokens (system prompt + schemas of the allowed tools; ≈ 7 KB with `--allow-shell`). Measured input per step: `jq 'select(.type=="step_finish") | .part.tokens.input' t.ndjson`.
-- The served model id picks the system prompt: an id containing `gpt`, `claude`, `kimi`, `trinity` or `muse` gets that family's prompt (baseline up to ≈ 13 KB). Compare runs only between ids in the same family.
+- Every new session first sends one title request to the served model (no tools, ≈ 2 KB, no `max_completion_tokens`), so the engine sees one request more than the run has steps; count requests that carry `tools`.
+- From v2.3.1 a session nearing its window also writes a compaction summary in the background, an extra request beside the next step; `compaction.background: false` in the config turns it off.
+- The served model id picks the system prompt: an id containing `gpt` (`gpt-6.2*` and `gpt-*-latest` ids get a longer one), `claude`, `trinity` or `muse` gets that family's prompt (baseline up to ≈ 12 KB). `kimi` ids get none from v2.4.6 on (older versions sent ≈ 13 KB). Compare runs only between ids in the same family.
 
 ## Scenario tiers
 

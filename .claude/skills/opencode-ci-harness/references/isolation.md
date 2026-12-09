@@ -8,14 +8,14 @@ variant of the runner or checking that isolation held.
 | Setting | Value | Effect |
 |---|---|---|
 | `--standalone` | flag on every `run`/`models`/`auth`/`session` call | Private server child that inherits this env and exits on stdin EOF. Without it the CLI attaches to the operator's background service |
-| `OPENCODE_TEST_HOME`, `HOME` | scratch dir | Home for `~/.claude` and `~/.agents` compatibility roots (skills, instructions) |
+| `OPENCODE_TEST_HOME`, `HOME` | scratch dir | Home for `~/.claude` and `~/.agents` compatibility roots (skills, instructions); from v2.3.1 `~/.claude/CLAUDE.md` is read when no global `AGENTS.md` exists, so a real home leaks the operator's instructions |
 | `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `XDG_STATE_HOME` | under the scratch dir | Global config, credential DB, model cache, service registry |
 | `TMPDIR` | under the scratch dir | Contains runtime extracts |
 | `OPENCODE_CONFIG_PROJECT_DISABLE=1` (+ `OPENCODE_DISABLE_PROJECT_CONFIG=1`) | | No `.opencode/` `.claude/` `.agents/` walk-up from the workdir |
 | `OPENCODE_DISABLE_MODELS_FETCH=1` | `--base-url` runs only | No catalog download; `--credential` runs need the catalog |
 | `OPENCODE_LOG_LEVEL=DEBUG` + `--print-logs` | | Server logs on stderr |
 | unset `OPENCODE_DB`, `OPENCODE_CONFIG`, `OPENCODE_CONFIG_DIR`, `OPENCODE_PASSWORD`, `OPENCODE_SERVER_PASSWORD` | | Caller overrides that bypass the scratch home. `OPENCODE_DB` moves the database (sessions and credentials) out of `XDG_DATA_HOME` |
-| `cd "$WORKDIR"` | | `run` takes its project root from `$PWD` |
+| `cd "$WORKDIR"` | | `run` takes its project root from the working directory (`$PWD` before v2.4.3) |
 | `</dev/null` when the prompt is an argument | | `run` appends any non-TTY stdin to the message. Before v2.2.6 it also waits for stdin to close before creating the session: an open pipe (`ssh` without `-n`, a spawned child's default stdio) hangs the run with no output |
 
 ## Config (`OPENCODE_CONFIG_CONTENT`)
@@ -50,7 +50,7 @@ v1-shaped keys are accepted and migrated by v2. The runner writes:
 
 The v2 credential store is the `credential` table in `$XDG_DATA_HOME/opencode/opencode.db`. Value types: `key`, `oauth` (`access`, `refresh`, `expires` ms, `methodID`, `metadata`), `external`.
 
-- A legacy `auth.json` in a fresh data dir is NOT imported (fresh DBs are bootstrapped from the schema). Use `opencode auth import --standalone`, which reads an `opencode auth export` JSON array on stdin.
+- From v2.2.7 a legacy `auth.json` in the data dir is imported when the database file is first created (before: not imported); the scratch home holds none, so credentials enter only through `auth import`. Use `opencode auth import --standalone`, which reads an `opencode auth export` JSON array on stdin.
 - OAuth refresh happens only when `expires` is within 5 min, and writes the rotated token back. A copy that refreshes can invalidate the operator's login. So `inject-credential.py` copies `access` with an empty `refresh`, and refuses when `expires` is earlier than now + `--timeout` + 600 s.
 - `external` credentials: refused (secrets live outside the store).
 
