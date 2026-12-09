@@ -140,12 +140,13 @@ Exact strings operators see, with meaning:
 
 Order of checks:
 
-1. Is `--reasoning-parser <name>` set and matching the model family?
-2. Is the model emitting `<think>...</think>` in raw output (step 3 above)?
-3. Is the template **prepending** `<think>\n` before generation? → DeepSeek-R1 pattern: output carries only `</think>`. Breaks the split only on vLLM ≤ v0.7.2; on v0.7.3+ the parser treats text before `</think>` as reasoning, so look elsewhere.
-4. Is `skip_special_tokens=true` stripping control tokens? Try `extra_body={"skip_special_tokens": false}`.
+1. On v0.16.0+, does the client read `reasoning`? The response no longer carries `reasoning_content`; run `jq '.choices[0].message | keys'` — `reasoning` present means the parser worked and the client needs fixing (SKILL.md pattern 15). Below v0.16.0 skip this check.
+2. Is `--reasoning-parser <name>` set and matching the model family?
+3. Is the model emitting `<think>...</think>` in raw output (step 3 above)?
+4. Is the template **prepending** `<think>\n` before generation? → DeepSeek-R1 pattern: output carries only `</think>`. Breaks the split only on vLLM ≤ v0.7.2; on v0.7.3+ the parser treats text before `</think>` as reasoning, so look elsewhere.
+5. Is `skip_special_tokens=true` stripping control tokens? Try `extra_body={"skip_special_tokens": false}`.
 
-If 3 applies: newer vLLM versions' `deepseek_r1` parser handles the missing open tag. Upgrade.
+If 4 applies: newer vLLM versions' `deepseek_r1` parser handles the missing open tag. Upgrade.
 
 ### Symptom: `tool_calls` is empty but model clearly tried
 

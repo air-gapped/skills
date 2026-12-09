@@ -1,8 +1,8 @@
 {
   "date": "2026-12-09",
-  "content_hash": "6f19fe41c13857da",
+  "content_hash": "cb3bc72c31b8fdc1",
   "cases": [
-    "06-gemma4-pad-tokens-under-load"
+    "00-just-redeployed-deepseek-r1-0528"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,10 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-gemma4-pad-tokens-under-load": "haiku"
+    "00-just-redeployed-deepseek-r1-0528": "haiku"
   },
-  "with_skill": 0.9444,
-  "without_skill": 0.2778,
+  "with_skill": 0.7778,
+  "without_skill": 0.3333,
   "without_from": "this run",
   "baselines": {
     "02-running-mistral-small-3-1": {
