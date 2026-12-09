@@ -81,7 +81,8 @@ eval cases.
    ends by listing the **weak cases** — the skill loses to the without arm or
    scores under 0.7 — with each failed assertion and how many runs failed it.
 2. For each weak case, read the failed answers in the printed `current.json`
-   (grader `evidence`) and name the cause: fact missing from the skill; fact
+   (grader `evidence`; `--reasons` adds the judge's reason per failed
+   assertion) and name the cause: fact missing from the skill; fact
    only in `sources.md` or buried; skill text wrong; assertion stale; judge
    noise (the answer was right). Cite the moment: case, run, and the quoted
    answer line where it goes wrong. A failure in 1 of 3 runs is noise until
@@ -91,8 +92,8 @@ eval cases.
    only with source evidence, in its own commit that cites the source. The
    report lists every changed assertion, before and after — a score that rose
    because a check got easier is not a better answer.
-4. Re-run just those cases: `--case '03-*,06-*'` (comma-separated globs). Keep a fix when the case rises,
-   stays above the without arm, and the re-run answers no longer show the
+4. Re-run just those cases: `--case '03-*,06-*'` (comma-separated globs). Keep a fix when the case rises
+   by 0.2 or more over the old text in the same re-run, stays above the without arm, and the re-run answers no longer show the
    cited moment; revert otherwise. A rise with the moment still present is
    noise.
 5. Done = every weak case fixed, shown to be noise, or recorded in the backlog
@@ -224,8 +225,12 @@ the with-skill arm and compares with the without-skill scores stored in
 - **Price it first:** \$0.10–0.30 per with-skill run and \$0.05–0.20 per without,
   times cases × runs × arms. The run ends by printing the tokens it used and,
   on a subscription, the plan's usage before and after.
-- **Read failures before concluding.** A per-case difference of one run, or a
-  total gap under ~0.15, is noise until the failed answers are read.
+- **Noise floor: at 3 runs, a case-score difference under 0.2 is noise.**
+  The answers vary, not the judge: on unchanged text about 4 in 10 assertions
+  split 2–1 across runs, and the same text's case mean moves up to 0.2 between
+  batches. Call a smaller gap no change, or raise `--runs` before claiming
+  it; a held-out gain counts only above this floor. Read the failed answers
+  before concluding either way.
 - **A skill that does not beat the without arm on a case** carries nothing the
   model lacks there — a deletion candidate, confirmed with `floor`.
 - `--write-benchmark` writes `evals/benchmark.plugin-eval.json`, which
