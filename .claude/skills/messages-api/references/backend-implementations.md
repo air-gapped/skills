@@ -34,7 +34,9 @@ pipeline (except OGX, which passes through to Messages-native providers).
 OpenAIServingChat`; full translation to ChatCompletionRequest and back.
 `count_tokens` does **real chat-template tokenization** (adds non-standard
 `context_management.original_input_tokens`); v0.34.0+ counts prompts longer
-than `max_model_len` instead of rejecting them.
+than `max_model_len` instead of rejecting them; v0.35.0+ answers HTTP 400 above
+`--max-tokenize-tokens` (default `max(2 × max_model_len, 131072)`, `<= 0`
+disables).
 
 - `thinking` request param: **silently ignored before v0.31.0** (not in the
   pydantic model). v0.31.0+: `enabled` → `thinking_token_budget` (rejects

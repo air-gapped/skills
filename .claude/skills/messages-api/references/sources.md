@@ -9,7 +9,7 @@ Each repo was first examined by source at the "Snapshot" commit (2026-07-19, ope
 | Ref | URL | Snapshot (version @ commit) | Latest at stamp | Notes |
 |-----|-----|-----------------------------|-----------------|-------|
 | Anthropic Messages API spec | https://platform.claude.com/docs/en/api/messages | — | live docs | docs.anthropic.com 301s here |
-| vLLM (anthropic entrypoint) | https://github.com/vllm-project/vllm | v0.25.1 @ 9243e0124e | v0.34.0 | |
+| vLLM (anthropic entrypoint) | https://github.com/vllm-project/vllm | v0.25.1 @ 9243e0124e | v0.35.0 (count_tokens only re-read) | |
 | SGLang | https://github.com/sgl-project/sglang | v0.5.15.post1 @ 99f5a6f46b | v1.0.0 | |
 | LiteLLM | https://github.com/BerriAI/litellm | main @ b83c60b (v1.92.0 live-tested) | v1.112.2 | |
 | Bifrost | https://github.com/maximhq/bifrost | main @ 7a1543e85 | transports/v2.8.0 | |
@@ -20,6 +20,14 @@ Each repo was first examined by source at the "Snapshot" commit (2026-07-19, ope
 | mistral.rs | https://github.com/EricLBuehler/mistral.rs | v0.9.0 @ 0ae0476 | v0.9.5 (unchanged; master ahead) | |
 | Llama Stack / OGX | https://github.com/ogx-ai/ogx | v1.2.1 @ f05b98f | v2.0.0 | renamed; `llamastack/llama-stack` redirects |
 | Lemonade (AMD) | https://github.com/lemonade-sdk/lemonade | v11.0.0 @ b09a0e9 | v2026.50.7 | |
+
+## 2026-12-09 partial freshen — vLLM v0.35.0 (stamp kept at 2026-12-07)
+
+| Finding | Source (ref checked) |
+|---|---|
+| vLLM v0.35.0 (2026-12-08): `/v1/messages/count_tokens` enforces `--max-tokenize-tokens` / `VLLM_MAX_TOKENIZE_TOKENS` (default `max(max_model_len * 2, 131072)`, `<= 0` disables; 400 above it; #67348). Other Anthropic-entrypoint commits in the window (#71234 multimodal cache isolation for token counting) change no skill claim; the full vLLM column was not re-read at v0.35.0 | vllm-project/vllm v0.35.0 `vllm/entrypoints/anthropic/serving.py` (`apply_max_tokenize_tokens`, `resolve_max_tokenize_tokens`); release notes |
+| Newer releases since 2026-12-07 not re-read in full: LiteLLM v1.113.0, Bifrost transports/v2.9.0, opencode v2.5.0 (betas in `anthropic-messages.ts` identical to v2.4.5), Lemonade v2026.50.10 (no Anthropic-route files changed since v2026.50.7) | gh compare against the 2026-12-07 tags |
+| `https://api.anthropic.com/v1` 404s: it is the Vercel AI SDK default base URL, not a page; `/v1/messages` is the endpoint. No change | vercel/ai `packages/ai/anthropic` provider default |
 
 ## 2026-12-07 freshen — claims re-checked at latest tags
 
