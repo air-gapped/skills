@@ -184,7 +184,7 @@ A request must meet **all** SLO criteria to count toward `good_request_count`. R
 | Operator framing | aiperf interpretation |
 |---|---|
 | "p99 TTFT ≤ 400 ms" | `--goodput "time_to_first_token:400"`, post-run check `goodput / request_throughput ≥ 0.99` |
-| "p95 TTFT ≤ 300 ms AND p99 latency ≤ 2 s" | `--goodput "time_to_first_token:300 request_latency:2000"`, check ratio ≥ 0.95 |
+| "p95 TTFT ≤ 300 ms AND p99 latency ≤ 2 s" (a different percentile per metric) | The joint ratio cannot answer it: ≥ 0.95 lets 5% of requests miss the p99 latency budget, ≥ 0.99 is stricter than the TTFT SLO. Compare each metric's exported percentile in `profile_export_aiperf.json` (TTFT p95, `request_latency` p99) with its threshold |
 | "every request must meet SLOs" | `--goodput "..."`, check ratio == 1.0 |
 
 The ratio `good_request_count / request_count` is the exact share of requests meeting all configured thresholds — that's the percentile floor. Reasoning models: use `time_to_first_output_token` not `time_to_first_token` so the SLO measures user-visible latency.
