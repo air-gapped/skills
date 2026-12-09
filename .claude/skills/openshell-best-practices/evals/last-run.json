@@ -1,10 +1,8 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "716ac5197e217741",
+  "date": "2026-12-09",
+  "content_hash": "8c353ad0971d0f22",
   "cases": [
-    "01-k8s-airgap-keycloak-traefik",
-    "04-airgap-internal-litellm-allowed-then-blocked",
-    "05-helm-upgrade-0-1-7-to-0-1-12"
+    "04-airgap-internal-litellm-allowed-then-blocked"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -13,13 +11,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-k8s-airgap-keycloak-traefik": "haiku",
-    "04-airgap-internal-litellm-allowed-then-blocked": "haiku",
-    "05-helm-upgrade-0-1-7-to-0-1-12": "haiku"
+    "04-airgap-internal-litellm-allowed-then-blocked": "haiku"
   },
-  "with_skill": 0.9815,
-  "without_skill": 0.1667,
-  "without_from": "this run",
+  "with_skill": 0.8889,
+  "without_skill": 0.3889,
+  "without_from": "stored",
   "baselines": {
     "01-k8s-airgap-keycloak-traefik": {
       "score": 0.1111,

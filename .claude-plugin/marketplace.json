@@ -807,7 +807,7 @@
       "name": "openshell-best-practices",
       "source": "./",
       "description": "Run NVIDIA OpenShell, the sandboxed runtime for AI agents: gateway and supervisor, network policy, providers and credentials, Helm deployment with Agent Sandbox, OIDC, and air-gapped operation",
-      "version": "0.20261209.18",
+      "version": "0.20261209.19",
       "author": {
         "name": "Jörgen"
       },
