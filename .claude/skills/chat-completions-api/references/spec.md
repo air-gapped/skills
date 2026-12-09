@@ -159,8 +159,9 @@ local implementation of this sub-surface (see backend-implementations.md).
 | Assistants API | Responses + Conversations | shutdown 2026-08-26 |
 
 **Upcoming chat-model shutdowns**: `gpt-5`, `gpt-5-mini`, `gpt-5-nano`,
-`o3` and `o3-pro` on **2026-12-11**; GPT-4o, GPT-4o mini, GPT-4.1 and
-GPT-4.1 mini on **2027-01-14**. A client still sending a shut-down model name
+`gpt-5-pro`, `o3` and `o3-pro` on **2026-12-11** (`gpt-5.1` and later
+`gpt-5.x` are not on that date; `gpt-5.1` shuts down 2027-04-01); GPT-4o,
+GPT-4o mini, GPT-4.1 and GPT-4.1 mini on **2027-01-14**. A client still sending a shut-down model name
 must move to a current model on `/v1/chat/completions` or Responses.
 
 ## Responses-only delta

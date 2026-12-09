@@ -13,8 +13,8 @@ it legacy and recommends Responses; xAI labels it deprecated; Groq and Azure
 steer OpenAI-model traffic to Responses.
 Legacy `/v1/completions` is a local/third-party surface only: OpenAI has
 shut down every first-party completions model. OpenAI chat models keep
-shutting down (next: the `gpt-5` family and `o3` on **2026-12-11**); move a
-client that sends a shut-down model name to a current model. Model lists and
+shutting down (next: `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3`
+and `o3-pro` on **2026-12-11**); move a client that sends a shut-down model name to a current model. Model lists and
 dates: `references/spec.md` §Legacy /v1/completions and §Deprecation
 archaeology.
 

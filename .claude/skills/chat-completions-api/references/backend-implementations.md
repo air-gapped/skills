@@ -16,7 +16,7 @@ the three protocols (contrast messages-api / responses-api skills).
 
 | Behavior | vLLM | SGLang | llama.cpp | Ollama | mistral.rs | OGX (Llama Stack) | Lemonade |
 |---|---|---|---|---|---|---|---|
-| Release examined | v0.34.0 | v1.0.0 | v1.1.1 | v0.40.21 | v0.9.5 | v2.0.0 | v2026.50.7 |
+| Release examined | v0.35.0 | v1.0.0 | v1.1.1 | v0.40.21 | v0.9.5 | v2.0.0 | v2026.50.10 |
 | Reasoning field out | **`reasoning`** (renames incoming `reasoning_content`→`reasoning`) | `reasoning_content` | `reasoning_content` (`reasoning_format` modes) | **`reasoning`** | `reasoning_content` | provider passthrough | backend's |
 | Notable silently-ignored params | `user`; `functions`/`function_call` (extra=allow) | `user`; `functions`/`function_call` | none — unknown keys pass through to native params | **`tool_choice`**, **`max_completion_tokens`**, `logit_bias`, `n`, `parallel_tool_calls`, `user` | `stream_options`, `parallel_tool_calls`, `user` | none — unknowns forwarded as `extra_body` | none — verbatim proxy |
 | Non-OpenAI finish_reasons | `abort`, `repetition` | `abort` | — (but default is `length`) | — | `canceled`, `generated_image`, `generated_speech` | declares deprecated `function_call` | backend's |
@@ -57,7 +57,8 @@ the default Python frontend.
   reasoning parser, `usage.completion_tokens_details.reasoning_tokens` is
   populated (v0.30.0+).
 - tool_choice: field default `"none"` but validator flips to `"auto"` when
-  tools present; `"auto"` needs `--enable-auto-tool-choice` + tool parser;
+  tools present; empty `tools: []` counts as no tools (`auto` falls back to
+  `none`, `required` 400s from v0.35.0, earlier releases coerced it to `none`); `"auto"` needs `--enable-auto-tool-choice` + tool parser;
   `required` is grammar-enforced as a JSON **array** schema; named
   tool_choice constrains to that tool's schema and returns finish_reason
   `"stop"`. Per-tool `strict:true` → xgrammar structural-tag constrained
