@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "30079ae5817bf4a2",
+  "date": "2026-12-09",
+  "content_hash": "d2e399f26430f720",
   "cases": [
-    "03-triage-prompt-overnight-loop"
+    "00-have-python-script-at-scripts"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "haiku",
+  "judge_model": "sonnet",
   "judges": {
-    "03-triage-prompt-overnight-loop": "haiku"
+    "00-have-python-script-at-scripts": "sonnet"
   },
-  "with_skill": 0.9444,
-  "without_skill": 0.5556,
-  "without_from": "this run",
+  "with_skill": 1.0,
+  "without_skill": 0.8889,
+  "without_from": "stored",
   "baselines": {
     "04-resume-stalled-parser-run": {
       "score": 0.8889,
