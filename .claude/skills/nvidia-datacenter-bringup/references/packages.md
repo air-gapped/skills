@@ -33,13 +33,13 @@ Ubuntu 24.04 CUDA repo's `Packages` index today:
 | `nvidia-driver-<b>`, `nvidia-driver-<b>-open`, `nvidia-open-<b>`, `cuda-drivers-<b>`, `nvlink5-<b>` | **580** | unsuffixed `nvidia-driver` / `nvidia-driver-open` / `nvidia-open` / `nvlink5` |
 | `nvidia-fabricmanager-<b>`, `cuda-drivers-fabricmanager-<b>`, `libnvidia-nscq-<b>`, `libnvsdm-<b>`, `nvidia-imex-<b>` | **575** | unsuffixed `nvidia-fabricmanager`, `libnvidia-nscq`, … |
 
-Branches **590, 595, 610 and 615** are published — `nvidia-driver`, `nvidia-open`,
-`nvlink5` and `nvidia-fabricmanager` all reach `615.71.10-1ubuntu1` — but only
+Branches **590, 595, 610, 615 and 620** are published — `nvidia-driver`, `nvidia-open`,
+`nvlink5` reach `620.70.10-1ubuntu1` and `nvidia-fabricmanager` reaches `620-1` — but only
 through the **unsuffixed** package names, with the branch encoded in the
 *version*. There is no `nvidia-open-610`.
 
 **So `apt install nvidia-open-<branch>` is not a general recipe above 580.**
-Pinning above 580 goes through `nvidia-driver-pinning-<branch>` (590/595/610/615 all
+Pinning above 580 goes through `nvidia-driver-pinning-<branch>` (590/595/610/615/620 all
 present) or `nvidia-driver-pinning-<version>`, then installing the *unsuffixed*
 meta. The 580-based recipes in [[recipe]] and [[hopper-recipe]] remain valid
 because 580 is the last branch on the suffixed scheme — that is luck, not design,
@@ -55,7 +55,7 @@ or never existed is not resolvable from the index alone — what is certain is w
 | Package | Type | Variants | What it is |
 |---|---|---|---|
 | `cuda-keyring` | repo bootstrap | `1.1-1_all` | Installs `/usr/share/keyrings/cuda-archive-keyring.gpg` + `/etc/apt/sources.list.d/cuda-*.list` |
-| `nvidia-driver-pinning-<branch>` | apt pin file | 570, 575, 580, 590, 595, 610, **615** | Installs an apt-preferences file at priority 1000; allows downgrades |
+| `nvidia-driver-pinning-<branch>` | apt pin file | 570, 575, 580, 590, 595, 610, 615, **620** | Installs an apt-preferences file at priority 1000; allows downgrades |
 | `nvidia-driver-pinning-<version>` | apt pin file | 580.126.20, 580.159.03, 590.48.01, 595.71.05, ... | Patch-level pin |
 | `nvidia-open` | meta (open, latest) | bare | `Depends: nvidia-driver-open`; conflicts with `cuda-drivers` + `nvidia-driver` |
 | `nvidia-open-<branch>` | meta (open, branch-pinned) | 560, 565, 570, 575, 580 | `Depends: nvidia-driver-<branch>-open \| nvidia-driver-<branch>-server-open` |
@@ -71,7 +71,7 @@ or never existed is not resolvable from the index alone — what is certain is w
 | `libnvidia-nscq-<branch>` | shared lib | 550–**575** + bare | NVSwitch Configuration and Query library. Same cliff |
 | `nvidia-modprobe` | binary | floating, branch-encoded in version | All driver minors back to 580.82.07 present |
 | `nvidia-persistenced` | binary | floating | Persistence daemon |
-| `nvidia-container-toolkit` | binary | floating | Container runtime, latest 1.20.1-1 |
+| `nvidia-container-toolkit` | binary | floating | Container runtime, latest 1.20.2-1 |
 | `nvidia-container-toolkit-base` | binary | floating | Base subset (no runtime hooks) |
 | `datacenter-gpu-manager-4-{core,cuda11,cuda12,cuda13,cuda-all}` | DCGM v4 | per CUDA major | Pick `cuda13` for current |
 | `datacenter-gpu-manager-4-{multinode,proprietary,proprietary-cuda12,proprietary-cuda13}` | DCGM v4 ext | per use case | Multi-node diagnostics and proprietary binaries |

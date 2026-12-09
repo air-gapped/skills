@@ -11,7 +11,8 @@ The skill's scope ends at the host being healthy. This file documents what gpu-o
 - **v26.3.3** (2026-06-25) — last 26.3.x. Device Plugin + GFD to v0.19.3, and a fix for a **v26.3.2 regression** that unconditionally enabled `MOFED_ENABLED` / `GDS_ENABLED`, injecting unintended network interfaces and disrupting RDMA workloads. On an RDMA chassis, skip 26.3.2 and go straight to 26.3.3. Default driver still 580.126.20.
 - **v26.7.0** (2026-08-21) — **default driver moves to 595.91.07** (R595 Production Branch); Container Toolkit 1.20.0, Device Plugin v0.20.0, DCGM 4.6.0. Fixes the driver pod failing on kernels without `CONFIG_MEMORY_HOTPLUG` (#2463) and host-driver validation not finding `nvidia-smi` behind an absolute `/usr/bin` symlink. Pre-installed mode ignores the default driver — the host's branch is what runs.
 - **v26.7.1** (2026-09-23) — adds driver 615.71.09 support; Toolkit 1.20.1, Device Plugin + GFD v0.20.1, DCGM 4.6.1.
-- **v26.7.2** (2026-10-14) — **latest.** DRA driver v0.5.1 and OpenShift/MPS fixes. Its one new known issue (driver pods blocking a DOCA-OFED update) applies only when both the GPU driver and DOCA-OFED run as operator-managed containers — not to the host-installed stack this skill builds.
+- **v26.7.2** (2026-10-14) — DRA driver v0.5.1 and OpenShift/MPS fixes. Its one new known issue (driver pods blocking a DOCA-OFED update) applies only when both the GPU driver and DOCA-OFED run as operator-managed containers — not to the host-installed stack this skill builds.
+- **v26.7.3** (2026-11-17) — **latest.** DCGM Exporter 4.9.0 renames the default metrics to DCGM 4.7 field names and changes units on 11 of them (`DCGM_FI_DEV_GPU_UTIL` percent becomes `DCGM_FI_DEV_GPU_UTIL_RATIO` 0-1, `DCGM_FI_DEV_FB_USED` MiB becomes `DCGM_FI_DEV_FB_USED_BYTES`; the driver-version label becomes `DCGM_FI_SYSTEM_DRIVER_VERSION`): update dashboards and alerts before upgrading. Toolkit 1.20.2, Device Plugin v0.20.2, DCGM 4.7.0. Upgrading from 26.3.x no longer deletes the driver DaemonSets. Known issue: moving a node's driver from 595.91.07 to 615 or 620 without a reboot leaves the GPUs unusable (`RmInitAdapter failed`, `nvidia-smi` reports no devices) — reboot after any driver-branch change.
 
 ## Pre-installed driver mode
 
@@ -23,7 +24,7 @@ Helm install command:
 helm install --wait gpu-operator \
   -n gpu-operator --create-namespace \
   nvidia/gpu-operator \
-  --version=v26.7.2 \
+  --version=v26.7.3 \
   --set driver.enabled=false \
   --set toolkit.enabled=false
 ```
@@ -154,7 +155,7 @@ time="2026-03-18T15:43:34Z" level=warning msg="unable to get device name: failed
 time="2026-03-18T15:43:37Z" level=info msg="Creating link /host-dev-char/195:0 => /dev/nvidia0"
 ```
 
-Status: closed upstream, warning **not** fixed. The closing change (v26.7.0) only maps `0x318210DE` to a vGPU profile. The warning comes from go-nvlib's `nvpci` name lookup against a vendored `pci.ids` that has no `3182` entry through v26.7.2, so every operator release still logs it on B300.
+Status: closed upstream, warning **not** fixed. The closing change (v26.7.0) only maps `0x318210DE` to a vGPU profile. The warning comes from go-nvlib's `nvpci` name lookup against a vendored `pci.ids` that has no `3182` entry through v26.7.3, so every operator release still logs it on B300.
 
 **Impact**: cosmetic. The `nvidia-operator-validator` init container loops on the warning but the device symlinks ARE created and real workloads function. Operator-validator may stay in Init state cosmetically.
 
@@ -184,20 +185,20 @@ Affects only operator-managed driver mode. Pre-installing the driver and putting
 
 ## Air-gap operator install
 
-Mirror these images for v26.7.2 pre-installed mode (tags from the chart's `values.yaml` at that tag — re-read it for any other version):
+Mirror these images for v26.7.3 pre-installed mode (tags from the chart's `values.yaml` at that tag — re-read it for any other version):
 
 ```
-nvcr.io/nvidia/gpu-operator:v26.7.2                       # operator + validator
-nvcr.io/nvidia/k8s-device-plugin:v0.20.1                  # device plugin AND gpu-feature-discovery (same image)
-nvcr.io/nvidia/k8s/dcgm-exporter:4.6.1-4.8.4-distroless
+nvcr.io/nvidia/gpu-operator:v26.7.3                       # operator + validator
+nvcr.io/nvidia/k8s-device-plugin:v0.20.2                  # device plugin AND gpu-feature-discovery (same image)
+nvcr.io/nvidia/k8s/dcgm-exporter:4.7.0-4.9.0-distroless
 nvcr.io/nvidia/cloud-native/k8s-driver-manager:v0.12.1    # only needed for operator-managed driver mode
-nvcr.io/nvidia/cloud-native/dcgm:4.6.1-1-ubuntu24.04      # only if dcgm.enabled=true (default false)
-nvcr.io/nvidia/cloud-native/k8s-mig-manager:v0.15.1       # only if using MIG
+nvcr.io/nvidia/cloud-native/dcgm:4.7.0-ubuntu24.04        # only if dcgm.enabled=true (default false)
+nvcr.io/nvidia/cloud-native/k8s-mig-manager:v0.15.2       # only if using MIG
 nvcr.io/nvidia/cloud-native/nvidia-fs:2.29.4              # only if using GDS
-nvcr.io/nvidia/cloud-native/k8s-cc-manager:v0.4.4         # only if using Confidential Containers
+nvcr.io/nvidia/cloud-native/k8s-cc-manager:v0.4.5         # only if using Confidential Containers
 ```
 
-Plus the NFD image (subchart `node-feature-discovery` 0.19.0). Use `skopeo sync` or a Harbor pull-through cache. Then in helm values:
+Plus the NFD image (subchart `node-feature-discovery` 0.20.1). Use `skopeo sync` or a Harbor pull-through cache. Then in helm values:
 
 ```yaml
 operator:

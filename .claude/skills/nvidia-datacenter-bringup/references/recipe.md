@@ -122,9 +122,10 @@ Pick from NVIDIA's datacenter support table only:
 |---|---|---|
 | 580 | Long Term Support Branch | June 2028 |
 | 595 | Production Branch (gpu-operator 26.7.x default) | March 2027 |
-| 610, 615 | New Feature Branch — not for production | 610: August 2026 |
+| 620 | Long Term Support Branch | September 2029 |
+| 610, 615 | New Feature Branch — not for production; no EOL date, short-lived (610 is past its August 2026 end) | — |
 
-590 is not in the table. For B300 production, 580 is the conservative choice. Above 580 there is no `nvidia-open-<branch>` / `nvlink5-<branch>`: install `nvidia-driver-pinning-595`, then the unsuffixed metas (`nvidia-open`, `nvlink5`) in Steps 6–7. See [[packages]] for the full branch matrix.
+590 is not in the table. For B300 production, 580 (LTS) or 620 (LTS) is the conservative choice. Above 580 there is no `nvidia-open-<branch>` / `nvlink5-<branch>`: install `nvidia-driver-pinning-595`, then the unsuffixed metas (`nvidia-open`, `nvlink5`) in Steps 6–7. See [[packages]] for the full branch matrix.
 
 ## Step 6 — Install the driver
 
@@ -240,7 +241,7 @@ Quick install (pre-installed driver mode, gpu-operator 26.7.x):
 helm install --wait gpu-operator \
   -n gpu-operator --create-namespace \
   nvidia/gpu-operator \
-  --version=v26.7.2 \
+  --version=v26.7.3 \
   --set driver.enabled=false \
   --set toolkit.enabled=false
 ```
