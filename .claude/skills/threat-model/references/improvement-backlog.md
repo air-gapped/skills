@@ -3,6 +3,22 @@
 Carries ceiling findings across `skill-improver` runs. Read in Phase 0;
 updated in Phase 6.
 
+## Resolved this pass (2026-12-09)
+
+Blind 78 → 79; comparators 3/3 IMPROVED (final); 6 iterations, 6 kept, 0
+discarded — stopped at the pass's 6-iteration cap, not a mapped ceiling.
+- Kept: `Agent` back in allowed-tools and Stage 1 names the Agent tool. The
+  2026-09-15 removal below searched SKILL.md and references/ only and missed
+  the bootstrap.md swarm; its own re-add condition (a call site) was met all along.
+- Kept: SKILL.md Step 2 points at the mode files' hand-back lists instead of a
+  divergent list of its own.
+- Kept: Advisory fetcher adds one NVD keywordSearch call (WebFetch granted)
+  for targets with no package mapping.
+- Kept: History miner base set drops bare `fix`; diffs read capped at 30.
+- Kept: license provenance moved from SKILL.md to README.md.
+- Kept: the three per-file re-read notes removed (SKILL.md's Context
+  durability rule covers them).
+
 ## Resolved — 2026-09-15 (least privilege: dropped an unused tool grant)
 
 - **`Agent` was in `allowed-tools` and this skill never spawns a subagent.**
