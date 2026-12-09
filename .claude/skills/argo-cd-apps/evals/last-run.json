@@ -1,74 +1,103 @@
 {
-  "date": "2026-12-07",
-  "content_hash": "ca4bf50c2dc1721a",
+  "date": "2026-12-09",
+  "content_hash": "7e12ba81e25737c9",
   "cases": [
+    "00-applicationset-helm-oci-per-dir",
     "01-outofsync-hpa-replicas",
     "03-appproject-multitenant-with-impersonation",
-    "04-upgrade-3.1-to-3.3-app-author-perspective",
     "05-multisource-oci-chart-git-values",
+    "06-prune-ignores-preupgrade-resources",
     "07-mutation-webhook-compare-option-cve"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
+    "00-applicationset-helm-oci-per-dir": "haiku",
     "01-outofsync-hpa-replicas": "haiku",
-    "03-appproject-multitenant-with-impersonation": "sonnet",
-    "04-upgrade-3.1-to-3.3-app-author-perspective": "haiku",
+    "03-appproject-multitenant-with-impersonation": "haiku",
     "05-multisource-oci-chart-git-values": "haiku",
+    "06-prune-ignores-preupgrade-resources": "sonnet",
     "07-mutation-webhook-compare-option-cve": "haiku"
   },
-  "with_skill": 0.8905,
-  "without_skill": 0.6159,
-  "without_from": "this run",
+  "with_skill": 0.8743,
+  "without_skill": 0.6119,
+  "without_from": "stored",
   "baselines": {
     "03-appproject-multitenant-with-impersonation": {
       "score": 0.7143,
-      "id": "015833502c93",
-      "judge": "sonnet",
+      "id": "1f6468274580",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-09"
     },
     "04-upgrade-3.1-to-3.3-app-author-perspective": {
       "score": 0.1429,
-      "id": "b9f27257779d",
-      "judge": "haiku",
+      "id": "cc35e48a96fd",
+      "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-09"
     },
     "05-multisource-oci-chart-git-values": {
-      "score": 1.0,
-      "id": "0752ab6cbd42",
+      "score": 0.8333,
+      "id": "ec3d5a5130fd",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-09"
     },
     "07-mutation-webhook-compare-option-cve": {
-      "score": 0.2222,
-      "id": "13d406d95f0b",
+      "score": 0.2,
+      "id": "b1ee597fee08",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-09"
     },
     "01-outofsync-hpa-replicas": {
       "score": 1.0,
-      "id": "0e5ad54e7992",
+      "id": "763c971ba306",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-09"
+    },
+    "00-applicationset-helm-oci-per-dir": {
+      "score": 0.7714,
+      "id": "88f4a6f56fc0",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "02-presync-db-migration-hook": {
+      "score": 0.68,
+      "id": "03341eac60e4",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "06-prune-ignores-preupgrade-resources": {
+      "score": 0.52,
+      "id": "37695365152b",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-09"
     }
   }
 }
