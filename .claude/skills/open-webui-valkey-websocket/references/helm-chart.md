@@ -1,6 +1,6 @@
 # Helm chart reference (`open-webui/helm-charts`)
 
-Chart **v18.5.0 → appVersion 0.13.5** (2026-11-25); no chart carries v0.14.0, so reaching the v0.14.0 floor needs `image.tag` set explicitly (`v0.14.0` and `0.14.0` both resolve on ghcr.io). The chart follows the app release by release (18.1.0–18.5.0 for 0.13.1–0.13.5), but only after a delay. Every 17.x and 18.x bump is an appVersion bump only: `values.yaml` and the templates are byte-identical from 17.0.0 to 18.5.0, and the major moves with each 0.x minor because it "may include breaking migrations". 0.13.0, 0.13.1, 0.13.5 and 0.14.0 change the schema: on a Deployment set `strategy: {type: Recreate}` for the hop (values `strategy:`; `workload-manager.yaml` renders it as `updateStrategy` on a StatefulSet, which accepts only `RollingUpdate`/`OnDelete` — scale that to 0 instead). See SKILL.md §Version upgrades. The `websocket:` block, `replicaCount: 1`, `workload.kind` auto-selection, the env wiring and the no-PVC bundled Redis below are unchanged at 18.5.0. Repo URL: `https://helm.openwebui.com/`. The maintainers describe the repo as volunteer-run: *"this repo is maintained by volunteers and is admittedly not always perfect."*
+Chart **v19.0.0 → appVersion 0.14.0** (2026-12-08), which meets the v0.14.0 floor with the default `image.tag`. The chart follows the app release by release (18.1.0–18.5.0 for 0.13.1–0.13.5, 19.0.0 for 0.14.0), but only after a delay of hours to days. Every 17.x, 18.x and 19.0.0 bump is an appVersion bump only: `values.yaml` and the templates are byte-identical from 17.0.0 to 19.0.0, and the major moves with each 0.x minor because it "may include breaking migrations". 0.13.0, 0.13.1, 0.13.5 and 0.14.0 change the schema: on a Deployment set `strategy: {type: Recreate}` for the hop (values `strategy:`; `workload-manager.yaml` renders it as `updateStrategy` on a StatefulSet, which accepts only `RollingUpdate`/`OnDelete` — scale that to 0 instead). See SKILL.md §Version upgrades. The `websocket:` block, `replicaCount: 1`, `workload.kind` auto-selection, the env wiring and the no-PVC bundled Redis below are unchanged at 19.0.0. Repo URL: `https://helm.openwebui.com/`. The maintainers describe the repo as volunteer-run: *"this repo is maintained by volunteers and is admittedly not always perfect."*
 
 This is the supported Kubernetes deployment path (per the maintainer's own confirmation on issue #338, 2026-02-01) but it ships sparse defaults. The list below is what to override and what the chart doesn't cover.
 
@@ -200,7 +200,8 @@ startupProbe:
 
 | Version | Change |
 |---|---|
-| v18.5.0 | appVersion 0.13.5. 2026-11-25. **Current stable.** |
+| v19.0.0 | appVersion 0.14.0. 2026-12-08. **Current stable.** |
+| v18.5.0 | appVersion 0.13.5. 2026-11-25. |
 | v18.1.0–v18.4.0 | appVersion 0.13.1–0.13.4. 18.1.0–18.3.0 on 2026-11-12, 18.4.0 on 2026-11-18. |
 | v18.0.0 | appVersion 0.13.0. 2026-11-03. |
 | v17.5.0 | appVersion 0.12.5. 2026-10-30. |
