@@ -110,7 +110,7 @@ actually reads the variable. Verify polarity in source, not docs.
 Repo topology, hardcoded base URLs, BYOK-routing docs, pricing-page
 "self-hosted = Enterprise" tells, mandatory-login issues.
 
-**Q4 — Runtime downloads.** Same file, §Downloads. Build-time vs runtime is
+**Q4 — Runtime downloads.** Same file, §Runtime downloads. Build-time vs runtime is
 the organizing principle. For Helm charts, enumerate images from rendered
 `helm template` output, never values.yaml alone; runtime-computed image
 names are an automatic `no-go`.
