@@ -1,10 +1,8 @@
 {
   "date": "2026-12-09",
-  "content_hash": "2e4f1d816263a6c0",
+  "content_hash": "42e45c11109795d9",
   "cases": [
-    "03-appliance-syslog-into-existing-loki-pipeline",
-    "04-cluster-scope-audit-archive-to-s3",
-    "07-rollback-to-6-5-2-and-wipe-buffers"
+    "00-re-rke2-containerd-kube-logging"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -13,13 +11,11 @@
   ],
   "judge_model": "sonnet",
   "judges": {
-    "03-appliance-syslog-into-existing-loki-pipeline": "sonnet",
-    "04-cluster-scope-audit-archive-to-s3": "sonnet",
-    "07-rollback-to-6-5-2-and-wipe-buffers": "sonnet"
+    "00-re-rke2-containerd-kube-logging": "sonnet"
   },
-  "with_skill": 0.9333,
-  "without_skill": 0.6,
-  "without_from": "this run",
+  "with_skill": 0.7778,
+  "without_skill": 0.5,
+  "without_from": "stored",
   "baselines": {
     "00-re-rke2-containerd-kube-logging": {
       "score": 0.5,
