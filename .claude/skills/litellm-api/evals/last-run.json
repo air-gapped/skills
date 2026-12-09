@@ -1,14 +1,11 @@
 {
-  "date": "2026-11-20",
-  "content_hash": "a231187778ce33d0",
+  "date": "2026-12-09",
+  "content_hash": "3b969405c6fb9bda",
   "cases": [
-    "00-build-least-privilege-ci-key",
     "01-diagnose-team-key-full-access-via-access-group",
     "02-diagnose-budget-duration-instant-429",
     "03-decide-personal-budgets-team-keys-v1105",
-    "04-guard-full-object-roundtrip-update-script",
     "05-guard-team-delete-offboarding",
-    "06-diagnose-model-new-200-not-persisted",
     "07-decide-upgrade-target-before-auth-audit"
   ],
   "runs_per_case": 3,
@@ -17,9 +14,16 @@
     "claude-sonnet-5-5"
   ],
   "judge_model": "haiku",
-  "with_skill": 0.9187,
-  "without_skill": 0.6896,
-  "without_from": "this run",
+  "judges": {
+    "01-diagnose-team-key-full-access-via-access-group": "haiku",
+    "02-diagnose-budget-duration-instant-429": "haiku",
+    "03-decide-personal-budgets-team-keys-v1105": "haiku",
+    "05-guard-team-delete-offboarding": "sonnet",
+    "07-decide-upgrade-target-before-auth-audit": "haiku"
+  },
+  "with_skill": 0.9467,
+  "without_skill": 0.6762,
+  "without_from": "stored",
   "baselines": {
     "00-build-least-privilege-ci-key": {
       "score": 0.8,
@@ -62,12 +66,13 @@
       "date": "2026-11-20"
     },
     "05-guard-team-delete-offboarding": {
-      "score": 1.0,
-      "id": "adba83d69500",
+      "score": 0.9167,
+      "id": "f42f97f28e51",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-09"
     },
     "06-diagnose-model-new-200-not-persisted": {
       "score": 1.0,
