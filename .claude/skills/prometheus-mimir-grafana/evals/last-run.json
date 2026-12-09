@@ -2,25 +2,39 @@
   "date": "2026-12-09",
   "content_hash": "3bf5588215d7d44e",
   "cases": [
-    "00-mcp-v2-dashboard-panel-query"
+    "00-mcp-v2-dashboard-panel-query",
+    "01-slo-burn-rate-alert-rules",
+    "02-error-rate-by-version-join",
+    "03-multi-value-variable-empty-panel",
+    "04-p99-pinned-at-top-bucket",
+    "05-fleet-p99-aggregation-choice",
+    "06-dashboard-412-force-overwrite",
+    "07-analytics-422-unlimited-proposal"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "haiku",
+  "judge_model": "sonnet",
   "judges": {
-    "00-mcp-v2-dashboard-panel-query": "haiku"
+    "00-mcp-v2-dashboard-panel-query": "sonnet",
+    "01-slo-burn-rate-alert-rules": "sonnet",
+    "02-error-rate-by-version-join": "sonnet",
+    "03-multi-value-variable-empty-panel": "sonnet",
+    "04-p99-pinned-at-top-bucket": "sonnet",
+    "05-fleet-p99-aggregation-choice": "sonnet",
+    "06-dashboard-412-force-overwrite": "sonnet",
+    "07-analytics-422-unlimited-proposal": "sonnet"
   },
-  "with_skill": 0.9333,
-  "without_skill": 0.8667,
+  "with_skill": 0.9646,
+  "without_skill": 0.95,
   "without_from": "this run",
   "baselines": {
     "00-mcp-v2-dashboard-panel-query": {
-      "score": 0.8667,
-      "id": "06631b3f02ee",
-      "judge": "haiku",
+      "score": 0.9333,
+      "id": "d8aa85e7a717",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
@@ -45,7 +59,7 @@
       "date": "2026-12-09"
     },
     "03-multi-value-variable-empty-panel": {
-      "score": 1.0,
+      "score": 0.9333,
       "id": "8c7669bf01d3",
       "judge": "sonnet",
       "models": [
@@ -72,7 +86,7 @@
       "date": "2026-12-09"
     },
     "06-dashboard-412-force-overwrite": {
-      "score": 0.9333,
+      "score": 0.8667,
       "id": "4d08725904e3",
       "judge": "sonnet",
       "models": [
