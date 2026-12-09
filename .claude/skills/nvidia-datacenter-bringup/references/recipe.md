@@ -125,7 +125,7 @@ Pick from NVIDIA's datacenter support table only:
 | 620 | Long Term Support Branch | September 2029 |
 | 610, 615 | New Feature Branch — not for production; no EOL date, short-lived (610 is past its August 2026 end) | — |
 
-590 is not in the table. For B300 production, 580 (LTS) or 620 (LTS) is the conservative choice. Above 580 there is no `nvidia-open-<branch>` / `nvlink5-<branch>`: install `nvidia-driver-pinning-595`, then the unsuffixed metas (`nvidia-open`, `nvlink5`) in Steps 6–7. See [[packages]] for the full branch matrix.
+590 is not in the table. For B300 production, 580 (LTS) or 620 (LTS) is the conservative choice. Above 580 there is no `nvidia-open-<branch>` / `nvlink5-<branch>`: install `nvidia-driver-pinning-<branch>`, then the unsuffixed `nvidia-open` in Step 6. Fabric stack in Step 7: 595 can use the deprecated `nvlink5` meta; 610 and later (incl. 620) have an empty `nvlink5`, so install the packages explicitly. See [[packages]] for the full branch matrix.
 
 ## Step 6 — Install the driver
 
@@ -155,7 +155,7 @@ If `nvidia-smi` reports no GPUs at this point, see [[troubleshooting]] § "nvidi
 sudo apt install -y nvlink5-580
 ```
 
-If `nvlink5-580` is unavailable in the CUDA-repo snapshot (some patch levels don't ship the meta), fall back to explicit packages:
+If `nvlink5-580` is unavailable in the CUDA-repo snapshot (some patch levels don't ship the meta), or the branch is 610 or later (empty `nvlink5`), use explicit packages. On 610+ drop the `-580` suffixes (`nvidia-fabricmanager`, `libnvidia-nscq`) and add `nvidia-imex`; the pinning package from Step 5 selects the branch:
 
 ```bash
 sudo apt install -y \
@@ -167,7 +167,7 @@ sudo apt install -y \
   infiniband-diags
 ```
 
-Enable and start:
+Enable and start (branch 620 and later: the packages do not enable the services; also `nvidia-imex`):
 
 ```bash
 sudo systemctl enable --now nvidia-fabricmanager
@@ -257,7 +257,7 @@ sudo apt dist-upgrade --autoremove --purge
 sudo reboot
 ```
 
-The new pinning package replaces the old; dist-upgrade pulls the matching driver, FM, NVLSM, and toolkit versions. Coherence is automatic because everything traces back through `nvlink5-<branch>` and `cuda-drivers-fabricmanager-<branch>` to the same branch.
+The new pinning package replaces the old; dist-upgrade pulls the matching driver, FM, NVLSM, and toolkit versions. Up to branch 595 coherence is automatic because everything traces back through the `nvlink5` meta and the pinning package to the same branch. On 610 and later the empty `nvlink5` pulls nothing: `nvidia-fabricmanager`, `nvidia-imex`, `libnvidia-nscq`, `libnvsdm` and `nvlsm` upgrade only if installed explicitly. Moving 620 down to 615 needs an explicit FM/IMEX swap and purge of `libnvidia-fmdrv1 libnvidia-imex1`: `apt-get install --allow-downgrades --purge nvidia-fabricmanager nvidia-fabricmanager-dev nvidia-imex`, then `apt-get purge libnvidia-fmdrv1 libnvidia-imex1`, with the 615 pin in place.
 
 ## Kernel upgrades
 

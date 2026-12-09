@@ -70,14 +70,14 @@ sudo journalctl --no-pager -u nvidia-fabricmanager -b | tail -50
    cat /proc/driver/nvidia/version | head -1     # driver version
    nv-fabricmanager --version                    # FM version
    ```
-   They must match major.minor.patch. Cure: use `nvlink5-<branch>` meta which keeps them coherent, or install matching versions explicitly.
+   On branch 615 and earlier they must match major.minor.patch. Cure: on 580 use the `nvlink5-580` meta; otherwise install matching versions explicitly. On branch 620 and later FM is versioned independently (`2.0.0.*`, no match to the driver version); an abort there means `libnvidia-fmdrv1` does not match the loaded driver, or FM/IMEX were left from an older branch after a downgrade (see [[recipe]] branch changes). Also check `systemctl is-enabled nvidia-fabricmanager`: 620 packages do not enable it.
 
 3. **NVLSM not running on B200/B300** — FM journal shows "Failed to connect to NVLSM" or "subnet manager unavailable". Check:
    ```bash
    systemctl status nvidia-nvlsm
    ls -la /var/run/nvidia-fabricmanager/fm_sm_ipc.socket
    ```
-   On B200/B300, NVLSM is mandatory (4th-gen NVSwitch). Cure: `apt install nvlsm` (or reinstall `nvlink5-<branch>` to pull it).
+   On B200/B300, NVLSM is mandatory (4th-gen NVSwitch). Cure: `apt install nvlsm` (or reinstall `nvlink5-580` to pull it; on 610 and later `nvlink5` is empty).
 
 4. **CX bridge device not identified** — FM can't find the SMDL=SW_MNG VPD signature. Usually means OFED isn't fully loaded or PCIe enumeration failed.
    ```bash

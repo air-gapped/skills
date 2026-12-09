@@ -34,7 +34,7 @@ Ubuntu 24.04 CUDA repo's `Packages` index today:
 | `nvidia-fabricmanager-<b>`, `cuda-drivers-fabricmanager-<b>`, `libnvidia-nscq-<b>`, `libnvsdm-<b>`, `nvidia-imex-<b>` | **575** | unsuffixed `nvidia-fabricmanager`, `libnvidia-nscq`, … |
 
 Branches **590, 595, 610, 615 and 620** are published — `nvidia-driver`, `nvidia-open`,
-`nvlink5` reach `620.70.10-1ubuntu1` and `nvidia-fabricmanager` reaches `620-1` — but only
+`nvlink5` reach `620.70.10-1ubuntu1` and `nvidia-fabricmanager` reaches `620-1` (a transitional package that depends on `nvidia-fabricmanager-direct`, FM `2.0.0.rel106-1`; `nvidia-imex` `620-1` likewise on `nvidia-imex-direct` `2.0.0.rel49-1`; the driver supplies `libnvidia-fmdrv1` / `libnvidia-imex1` compatibility libraries) — but only
 through the **unsuffixed** package names, with the branch encoded in the
 *version*. There is no `nvidia-open-610`.
 
@@ -61,7 +61,7 @@ or never existed is not resolvable from the index alone — what is certain is w
 | `nvidia-open-<branch>` | meta (open, branch-pinned) | 560, 565, 570, 575, 580 | `Depends: nvidia-driver-<branch>-open \| nvidia-driver-<branch>-server-open` |
 | `cuda-drivers` | meta (proprietary, latest) | bare | UNSUITABLE for Blackwell |
 | `cuda-drivers-<branch>` | meta (proprietary, branch) | various | UNSUITABLE for Blackwell |
-| `nvlink5` | meta (latest) | bare | Pulls fabric stack — verify on a real B300 |
+| `nvlink5` | meta (latest) | bare | Branch 595: deprecated meta that pulls FM, NSCQ, NVSDM, IMEX, nvlsm, mft, collectx. Branch 610, 615, 620: **empty transitional package, pulls nothing** |
 | `nvlink5-<branch>` | meta (branch-pinned) | 570, 575, 580 only — newer branches use unsuffixed `nvlink5` | Pulls FM + NVLSM + libnvsdm + libibumad3 + infiniband-diags coherent to branch |
 | `nvlsm` | binary | floating (calver `2025.12.211-1`) | NVLink Subnet Manager. `Depends: build-essential, libgcc1, libc6, libstdc++6, libibumad3` |
 | `libnvsdm` | shared lib | bare + 560/565/570/575 | NVSDM library for telemetry from QM switches |

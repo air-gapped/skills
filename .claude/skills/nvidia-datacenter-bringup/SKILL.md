@@ -23,7 +23,7 @@ ACS, persistence mode, the pinned-host↔GPU memcpy ceiling — belongs to the
 | HGX 4-GPU SXM (H100 in XE8640, A100 4-GPU)? | Yes | **No NVSwitch on this baseboard** — direct NVLink mesh between 4 GPUs. **Skip fabricmanager entirely** + DOCA + NVLSM. Three-package install: driver + container-toolkit [[hopper-recipe]] |
 | HGX A100 8-GPU (2nd-gen NVSwitch)? | Yes | Same as 8-GPU SXM H100 path. Min driver 450.xx. ALI not available — FM trains NVLinks at boot |
 | L40S, L40, L4, H200 NVL, or other PCIe-only? | Yes | Driver + container-toolkit only. **Skip** DOCA-OFED, fabricmanager, NVLSM entirely. Validation reduces to `nvidia-smi` clean — no fabric registration to check |
-| 4th-gen NVSwitch (B200/B300/B100)? | Yes | Must install `nvlink5-<branch>` meta (or `nvlsm + libnvsdm + libibumad3 + infiniband-diags` separately). FM talks to switches via CX7 bridge — DOCA-OFED is non-optional [[fabric-manager-guide]] §"Additional Steps for B200/B300" |
+| 4th-gen NVSwitch (B200/B300/B100)? | Yes | Branch 580: install the `nvlink5-580` meta. Branch 595: `nvlink5` is a deprecated meta that still pulls the stack. Branch 610 and later (incl. 620 LTS): `nvlink5` is an empty transitional package, so install `nvidia-fabricmanager libnvidia-nscq libnvsdm nvidia-imex nvlsm libibumad3 infiniband-diags` explicitly. FM talks to switches via CX7 bridge — DOCA-OFED is non-optional [[fabric-manager-guide]] §"Additional Steps for B200/B300" |
 | Dell XE9780 or XE9785 chassis? | Yes | **Step 0 is firmware ≥ v1.4.30**. Use Redfish `DellOemChassis.ExtendedReset`, NOT BIOS Full Power Cycle [[dell-firmware]] |
 | Dell XE9680 / XE9640 / XE8640? | Yes | Enable **iDRAC Direct USB Port in BIOS** before GPU baseboard FW updates (KB 000308105). Same `DellOemChassis.ExtendedReset` activation pattern [[dell-firmware]] |
 | Secure Boot enabled? | Yes | Enroll one DKMS MOK — signs both NVIDIA and DOCA-OFED modules [[secure-boot]] |
@@ -63,7 +63,7 @@ The mistakes that cost hours, ordered by frequency in the wild:
 
 5. **MOK enrolled for NVIDIA but not for DOCA-OFED (or vice versa).** Both stacks are DKMS-built. One `/var/lib/dkms/mok.pub` signs both — enroll once, covers everything. There is no Canonical-signed precompiled HWE module for ConnectX, so MOK is unavoidable on B300 + Secure Boot. See [[secure-boot]].
 
-6. **`cudaErrorSystemNotReady` blamed on driver.** This is the textbook FM-not-running signature on any NVSwitch system. The fix is always: confirm `nvidia-fabricmanager.service` is `active (running)` and its version matches the loaded driver. See [[troubleshooting]] and [[gpu-operator]].
+6. **`cudaErrorSystemNotReady` blamed on driver.** This is the textbook FM-not-running signature on any NVSwitch system. The fix is always: confirm `nvidia-fabricmanager.service` is `active (running)` and, on branch 615 and earlier, that its version matches the loaded driver. Branch 620 and later: FM and IMEX are versioned separately (`2.0.0.*`), their services are not enabled by the package, and `systemctl enable --now nvidia-fabricmanager nvidia-imex` is required. See [[troubleshooting]] and [[gpu-operator]].
 
 7. **gpu-operator B300 PCI ID warning loop (#2231).** Cosmetic, not fatal. `nvidia-operator-validator` logs `unable to get device name: failed to find device with id '3182'`. Upstream closed the issue with a vGPU-profile change only; the validator's vendored PCI-ID table still lacks `0x3182` through v26.7.2, so expect the warning on every operator release. Pods still work — do not chase it. See [[gpu-operator]].
 
