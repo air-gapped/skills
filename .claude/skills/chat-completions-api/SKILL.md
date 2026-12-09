@@ -133,6 +133,21 @@ the messages-api skill, CC↔Responses mapping in the responses-api skill.
    otherwise unsupported params surface as HTTP 400 UnsupportedParamsError.
 3. Statelessness makes any replica valid — no affinity needed.
 
+### Getting schema-constrained JSON from a local server
+1. Send `response_format: {"type":"json_schema","json_schema":{"name":"<n>","schema":{...}}}`.
+   Avoid `json_object` for portable output: SGLang and mistral.rs enforce it
+   as `{"type":"object"}` (top-level arrays rejected), Ollama maps it to
+   native `format:"json"`.
+2. Expect `strict` to change nothing: local servers enforce the schema
+   regardless. Ollama silently ignores an unknown `response_format` type, so
+   a typo returns free text, not a 400.
+3. Combining `response_format` with `tool_choice:"auto"` needs vLLM v0.31.0+.
+   Through Anthropic's CC layer only `json_schema` with `strict:true` is
+   accepted (`json_object`/`text` → 400).
+4. Done when `finish_reason` is `stop` (`length` = truncated JSON: raise
+   `max_tokens`) and `choices[0].message.content` parses and validates
+   against the schema client-side.
+
 ### Debugging a CC streaming issue
 1. Capture raw SSE:
    ```bash
