@@ -58,6 +58,7 @@ skill assumes the decision is to stay.
 | PDB blocking a node drain | `references/operations.md` §"Pod Disruption Budgets" |
 | `v1 Endpoints is deprecated` warning | `references/dcs-endpoints.md` |
 | Logical-backup cronjob, password rotation, connection pooler / pgbouncer | `references/operations.md` |
+| WAL-G archive, PITR restore, clone, standby cluster | `references/operations.md` §"Physical backups, clones and standby clusters" |
 | Roles re-`ALTER`ed every 30 min; pgbouncer logins failing twice an hour | scram bug #3170 — upgrade to v2.0.2 or later |
 
 ## The four things that cause unplanned downtime

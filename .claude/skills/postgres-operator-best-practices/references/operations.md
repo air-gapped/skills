@@ -9,6 +9,7 @@ check dates in `sources.md`.
 - [Pod Disruption Budgets](#pod-disruption-budgets)
 - [Delete protection](#delete-protection)
 - [Password rotation in K8s secrets](#password-rotation-in-k8s-secrets)
+- [Physical backups, clones and standby clusters](#physical-backups-clones-and-standby-clusters)
 - [Logical backups](#logical-backups)
 - [Connection pooler](#connection-pooler)
 - [Configuration hygiene worth auditing](#configuration-hygiene-worth-auditing)
@@ -121,6 +122,56 @@ system users `postgres`, `standby` and `pooler`.
 
 Shortening the interval does not take effect immediately: it only applies once
 the already-scheduled next rotation date is further away than the new interval.
+
+## Physical backups, clones and standby clusters
+
+Spilo ships WAL-E and WAL-G. Out of the box WAL-E pushes WAL and backups
+(`USE_WALG_BACKUP: true` only on Azure and SSH), WAL-G restores on S3, Azure
+and SSH (`USE_WALG_RESTORE`); a basebackup runs nightly at 01:00 UTC
+(`BACKUP_SCHEDULE`) and 5 are kept (`BACKUP_NUM_TO_RETAIN`). Configure the
+archive in `configuration.aws_or_gcp`: `wal_s3_bucket`, `aws_region`, and
+`kube_iam_role` or, on EKS, `irsa_role_arn` (both may coexist while pods
+rotate).
+
+Two S3 settings that break backup or restore without an error at apply time:
+
+- **`WAL_S3_BUCKET` overridden in `pod_environment_configmap`** — also set
+  `WAL_BUCKET_SCOPE_PREFIX: ""`, or restores and clones cannot find the
+  basebackups.
+- **`AWS_REGION` together with `AWS_ENDPOINT` or `WALE_S3_ENDPOINT`** — WAL-E
+  backups fail. Set `USE_WALG_BACKUP: "true"`.
+
+Prove the archive works from inside a Spilo pod before relying on it:
+
+```bash
+envdir /run/etc/wal-e.d/env wal-g backup-list   # basebackups Spilo can see
+envdir /run/etc/wal-e.d/env /scripts/postgres_backup.sh /home/postgres/pgdata/pgroot/data  # push one now
+```
+
+**Point-in-time recovery is a clone.** Create a new `postgresql` (new name)
+with `spec.clone`: `cluster` (source name), `uid` (the source CR's
+`metadata.uid` — the archive path is keyed on it) and `timestamp` with an
+explicit offset (`2026-12-01T12:00:00+00:00`). Non-AWS S3 adds
+`s3_wal_path`, `s3_endpoint`, `s3_access_key_id`, `s3_secret_access_key`,
+`s3_force_path_style` under `clone`. Without `timestamp` the operator
+instead runs `pg_basebackup` against the source's Service: same namespace
+only, and it loads the source. Credentials passed through custom pod env need
+a `CLONE_` copy of each variable (`STANDBY_` for standby clusters).
+
+**Restore in place** (same name, so clients need no change) means stopping
+writes, deleting the `postgresql` CR, and re-creating it with a `clone`
+section naming itself and its *original* UID. The old archive stays under the
+original UID, so a retry is possible — but restore to a temporary clone first
+to find the right timestamp.
+
+**Standby clusters** need the same Postgres major as the source.
+`spec.standby` takes `s3_wal_path` or `gs_wal_path` (mutually exclusive)
+and/or `standby_host` (+ `standby_port`, default 5432). With `standby_host`,
+or with standby replicas, copy the source's credentials into the standby's
+secrets first, or users cannot log in and the sync fails. Promote by removing
+the `standby` section (rolling update, then Patroni promotes). Never add
+`standby` to a running cluster: it goes read-only and does not resync —
+delete and re-create instead.
 
 ## Logical backups
 
