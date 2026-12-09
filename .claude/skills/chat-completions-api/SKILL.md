@@ -57,8 +57,9 @@ Messages; no server-side session state to break load-balanced fleets
   `seed` AND `system_fingerprint`.
 - **`json_object` ≠ json mode everywhere**: SGLang and mistral.rs implement
   it as schema `{"type":"object"}` — top-level arrays forbidden.
-  `json_schema.strict` is ignored by ALL local servers (always fully
-  enforced anyway).
+  `json_schema.strict` is ignored by the five engines (vLLM, SGLang,
+  llama.cpp, Ollama, mistral.rs), which enforce the schema anyway; OGX and
+  Lemonade forward it to their backend.
 - **Tool-call streaming split**: whole-blob single delta (Ollama,
   mistral.rs) vs incremental argument diffs (vLLM, SGLang, llama.cpp).
   First delta must carry `id`+`function.name` or AI-SDK clients kill the
@@ -138,9 +139,9 @@ the messages-api skill, CC↔Responses mapping in the responses-api skill.
    Avoid `json_object` for portable output: SGLang and mistral.rs enforce it
    as `{"type":"object"}` (top-level arrays rejected), Ollama maps it to
    native `format:"json"`.
-2. Expect `strict` to change nothing: local servers enforce the schema
-   regardless. Ollama silently ignores an unknown `response_format` type, so
-   a typo returns free text, not a 400.
+2. Expect `strict` to change nothing on the five engines; through OGX or
+   Lemonade it reaches the backend. Ollama silently ignores an unknown
+   `response_format` type, so a typo returns free text, not a 400.
 3. Combining `response_format` with `tool_choice:"auto"` needs vLLM v0.31.0+.
    Through Anthropic's CC layer only `json_schema` with `strict:true` is
    accepted (`json_object`/`text` → 400).
