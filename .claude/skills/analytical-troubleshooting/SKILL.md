@@ -113,7 +113,10 @@ but under discipline, with a strict exit.
   in a chain of components; see `references/test-toolkit.md`).
 - **Fixed windows get a cut line.** When tests must fit a bounded outage,
   put the restore deadline in the plan and state which steps are dropped or
-  deferred, in order, if time runs short.
+  deferred, in order, if time runs short. For an intermittent fault, use the
+  window to set up the split (half-split the chain), then leave it in service
+  and read the result over several times the longest gap: a window shorter
+  than that gap is no reason to skip the split.
 - **One change per test.** Vary one thing, observe, record. Shotgun changes
   destroy the evidence Stage 2 will need. Cleaning, reseating, reconnecting
   and rebooting are changes too: inspect and record first, then alter one
