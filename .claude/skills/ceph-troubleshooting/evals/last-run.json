@@ -1,9 +1,8 @@
 {
   "date": "2026-12-09",
-  "content_hash": "ce3b749c5a9e27cf",
+  "content_hash": "a238ffc71a60d983",
   "cases": [
-    "04-mon-quorum-lost-rook",
-    "07-bluestore-slow-op-alert"
+    "05-remove-failed-osd-host-cluster"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -12,15 +11,14 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "04-mon-quorum-lost-rook": "haiku",
-    "07-bluestore-slow-op-alert": "haiku"
+    "05-remove-failed-osd-host-cluster": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.8333,
+  "with_skill": 0.9167,
+  "without_skill": 0.5,
   "without_from": "this run",
   "baselines": {
     "05-remove-failed-osd-host-cluster": {
-      "score": 0.3333,
+      "score": 0.5,
       "id": "80e928451002",
       "judge": "haiku",
       "models": [

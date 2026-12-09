@@ -28,7 +28,7 @@ argument-hint: "[recovery|pg|osd|mon|csi] (optional focus area)"
 
 # ceph-troubleshooting
 
-Defaults below hold for Reef 18.2 through Tentacle 20.2; procedures for Rook
+Defaults below hold for Reef 18.2 through Umbrella 21.2; procedures for Rook
 1.20–1.21. On a live cluster, `ceph config show osd.N <opt>` beats any
 default written here.
 
@@ -153,10 +153,10 @@ PVC-based OSDs or `osdsPerDevice` > 1.
 
 `osd`/`osd-prepare` pods stuck in `lvs` (D state; the node then needs a hard
 reset) on a node that maps `/dev/rbd*` whose OSDs are down: LVM scans the RBD
-devices. Rook 1.20.9 / 1.21.0 filter them in raw-mode activation only;
-host-based osd-prepare is unfixed (rook#18402) — the reporter's workaround
-mounts an `lvm.conf` with `filter = [ "r|/dev/rbd.*|", "a|.*|" ]` into the
-OSD pods.
+devices. Rook 1.21.2+ filters them for host-based OSDs too; 1.20.9 /
+1.21.0 filter raw-mode activation only. On Rook 1.20.x, or 1.21.0–1.21.1,
+host-based osd-prepare is unfixed: mount an `lvm.conf` with
+`filter = [ "r|/dev/rbd.*|", "a|.*|" ]` into the OSD pods.
 
 ## PVC will not attach after a node died
 
@@ -174,7 +174,8 @@ has completed a full power cycle.
 
 ## kubectl-rook-ceph commands models tend not to know
 
-`rook purge-osd`, `maintenance start|stop <deployment>` (stops the mon/OSD and
+`exec [toolbox|operator|mon-a|osd-0…]`, `logs <target>`, `health` (all
+new in plugin 0.10.0), `rook purge-osd`, `maintenance start|stop <deployment>` (stops the mon/OSD and
 leaves a sleeping pod on its data for `ceph-objectstore-tool`,
 `ceph-bluestore-tool`, `ceph-monstore-tool`; `--alternate-image` optional),
 `mons restore-quorum`, `subvolume ls --stale`
