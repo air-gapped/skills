@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "8b0ebd0fe73d5eca",
+  "date": "2026-12-10",
+  "content_hash": "53058731bd31a5e7",
   "cases": [
-    "06-h200-kv-bound-weights-vs-kvcache"
+    "00-gb300-deepseek-multiturn-garbage"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,11 +11,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-h200-kv-bound-weights-vs-kvcache": "haiku"
+    "00-gb300-deepseek-multiturn-garbage": "haiku"
   },
-  "with_skill": 0.8333,
-  "without_skill": 0.7778,
-  "without_from": "this run",
+  "with_skill": 0.7222,
+  "without_skill": 0.6111,
+  "without_from": "stored",
   "baselines": {
     "00-gb300-deepseek-multiturn-garbage": {
       "score": 0.6111,
