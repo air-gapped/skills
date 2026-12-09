@@ -1,11 +1,8 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "ddbe4dc3a325985f",
+  "date": "2026-12-09",
+  "content_hash": "da6183b207f9e971",
   "cases": [
-    "00-airgap-ladder-2-12-to-2-15-with-trailing-downstreams",
-    "03-sort-v-picked-prime-only-tag",
-    "04-cve-patch-in-place-vs-minor-hop",
-    "06-guard-skip-straight-to-2-15"
+    "00-airgap-ladder-2-12-to-2-15-with-trailing-downstreams"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -14,14 +11,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-airgap-ladder-2-12-to-2-15-with-trailing-downstreams": "haiku",
-    "03-sort-v-picked-prime-only-tag": "haiku",
-    "04-cve-patch-in-place-vs-minor-hop": "sonnet",
-    "06-guard-skip-straight-to-2-15": "haiku"
+    "00-airgap-ladder-2-12-to-2-15-with-trailing-downstreams": "haiku"
   },
-  "with_skill": 0.8111,
-  "without_skill": 0.4333,
-  "without_from": "this run",
+  "with_skill": 0.7778,
+  "without_skill": 0.6667,
+  "without_from": "stored",
   "baselines": {
     "04-cve-patch-in-place-vs-minor-hop": {
       "score": 0.6,
