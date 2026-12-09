@@ -1,5 +1,7 @@
 # External references — verification audit
 
+Freshened: 2026-12-09 — every row re-probed against vLLM v0.35.0 (still latest; no release since 2026-12-08): 212 issue/PR states in GraphQL batches, every non-tracker URL, HF model IDs via the Hub API, release list, tags and PyPI. Findings: the 2026-12-09 section.
+
 Freshened: 2026-12-08 — every row probed against vLLM v0.35.0 (2026-12-08): URLs, 174 issue/PR numbers in one GraphQL batch plus merge-commit ancestry against both tags, source anchors at the v0.35.0 tag, HF model IDs via the Hub API, release list and PyPI. Findings: the 2026-12-08 section.
 
 Freshened: 2026-11-24 — every row probed against vLLM v0.34.0 (2026-11-16): URLs, 167 issue/PR numbers in one GraphQL batch, source anchors at the v0.34.0 tag, HF model IDs via the Hub API, release list and PyPI. Findings: the 2026-11-24 section.
@@ -23,6 +25,14 @@ records when the reference was last verified and its classification:
 - **broken** — 404 / moved / unreachable; skill updated with replacement
   or "unverifiable" note.
 - **unverifiable** — reachable but couldn't confirm the claim.
+
+## 2026-12-09 freshen (v0.35.0, no new release)
+
+Release list and tags read unfiltered: latest is still v0.35.0 (2026-12-08T11:07:57Z), PyPI `vllm 0.35.0`. All 212 issue/PR numbers named in this file re-queried: no state changed since 2026-12-08 (OPEN: PRs 57540, 63133, 68229, 68382; issues 47172, 62848, 63121, 67999, 68212, 68381, 72032, 72142, 72316, 72622, 69855, 72721, 72735, 71672, 71651, 70862, 71186). Every non-tracker URL 200; Hub IDs 200 except the known 307s (`rednote-hilab/dots.ocr`, `ibm-granite/granite-for-docling-2b`, `cross-encoder/ms-marco-MiniLM-L-6-v2`). Issues opened since 2026-12-08 swept (embedding, rerank, score, pooling, matryoshka, whisper, transcription, OCR, colbert, jina): one new on this surface.
+
+| Ref | URL | Classification | Notes |
+|---|---|---|---|
+| Issue #73056 — Voxtral Realtime batched transcription | <https://github.com/vllm-project/vllm/issues/73056> | open | Opened 2026-12-09, single reporter, reproduction on main (0.35.0rc1.dev212), not run here. `voxtral_realtime.py` at v0.35.0: `embed_input_ids` ignores `is_multimodal` and returns `_flatten_embeddings(multimodal_embeddings)` as the whole `inputs_embeds`, matching the reporter's cause. Reporter: WER 12.64% with `--max-num-seqs 1`, 105.4% with default batching. Applied to stt.md §9. |
 
 ## 2026-12-08 freshen (v0.34.0 → v0.35.0)
 

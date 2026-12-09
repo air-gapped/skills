@@ -271,6 +271,12 @@ Source URL: <https://developers.redhat.com/articles/2026/03/06/private-transcrip
    and a separator chosen from the source language on `/v1/audio/translations`
    (issue #72316 open at v0.35.0). Normalise whitespace client-side when exact
    text matters.
+11. **Voxtral Realtime (`mistralai/Voxtral-Mini-4B-Realtime-2602`) returns other
+   requests' speech under batching** (issue #73056 open at v0.35.0): a request
+   that decodes past the end of its audio shifts the multimodal rows of every
+   later request in the batch, and `/v1/audio/transcriptions` sets `max_tokens`
+   from `max_model_len`, so it triggers routinely. Serve it with
+   `--max-num-seqs 1`, or cap `max_tokens` near the audio length.
 
 ## 10. Metrics
 
