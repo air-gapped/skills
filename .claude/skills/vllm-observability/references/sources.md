@@ -1,6 +1,6 @@
 # External sources — last-verified inventory
 
-Freshened: 2026-12-08 — every row probed against vLLM v0.35.0 (2026-12-08, tag 4cc0dd4c). Tree-wide `"vllm:…"` name diff v0.34.0 -> v0.35.0 over `*.py` and `*.rs` is additions only (252 -> 274 strings, one removal that is a custom-op name, not a metric); one semantic change (`num_preemptions`). Exceptions: Medium (403), DeepWiki and hud.pytorch.org (429) refuse curl and no browser was available in this pass; their last browser check is 2026-11-24 and they were not re-read. Rows carry no date of their own: this line is the stamp.
+Freshened: 2026-12-09 — every row probed against vLLM v0.35.0 (2026-12-08, tag 4cc0dd4c); no newer vLLM tag, PyPI release, dcgm-exporter (4.10.0), production-stack chart (0.1.14) or Ray-relevant change affecting a claim; issues #66648 and #64014 still open. Medium, DeepWiki and hud.pytorch.org refuse curl (403/429) and were read through Brave's index instead (titles and content match). Tree-wide `"vllm:…"` name diff v0.34.0 -> v0.35.0 over `*.py` and `*.rs` is additions only (252 -> 274 strings, one removal that is a custom-op name, not a metric); one semantic change (`num_preemptions`). Rows carry no date of their own: this line is the stamp.
 
 **Earlier pass, 2026-11-24:** every row probed against vLLM v0.34.0 (2026-11-16). Name diff v0.33.0 -> v0.34.0 additions only.
 
