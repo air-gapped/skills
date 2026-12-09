@@ -1,14 +1,8 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "dbc063d624d29438",
+  "date": "2026-12-09",
+  "content_hash": "dac77dc2cfa7493c",
   "cases": [
-    "00-build-dc-migration-issue-set",
-    "01-diagnose-reports-count-reopened-as-resolved",
-    "02-decide-ops-team-hierarchy-feature-level",
-    "03-guard-translate-german-statuses",
-    "04-diagnose-epic-children-missing-from-roadmap",
-    "05-build-lean-create-screen-for-it-requests",
-    "06-guard-automation-to-fix-stale-reports"
+    "05-build-lean-create-screen-for-it-requests"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -17,17 +11,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-build-dc-migration-issue-set": "haiku",
-    "01-diagnose-reports-count-reopened-as-resolved": "haiku",
-    "02-decide-ops-team-hierarchy-feature-level": "haiku",
-    "03-guard-translate-german-statuses": "haiku",
-    "04-diagnose-epic-children-missing-from-roadmap": "sonnet",
-    "05-build-lean-create-screen-for-it-requests": "haiku",
-    "06-guard-automation-to-fix-stale-reports": "haiku"
+    "05-build-lean-create-screen-for-it-requests": "haiku"
   },
-  "with_skill": 0.9286,
-  "without_skill": 0.7206,
-  "without_from": "this run",
+  "with_skill": 0.8,
+  "without_skill": 0.8,
+  "without_from": "stored",
   "baselines": {
     "00-build-dc-migration-issue-set": {
       "score": 0.4444,
