@@ -47,7 +47,7 @@
       "expected_output": "Index shard over 200000 key threshold; bucket limit check; reshard to more shards; warning clears after next deep scrub; dynamic resharding default 100000 objs/shard.",
       "files": [],
       "assertions": [
-        "Identifies a bucket index shard exceeding the large-omap key threshold (200000 keys)",
+        "Explains the warning means a bucket index shard object holds more omap keys than osd_deep_scrub_large_omap_object_key_threshold (200000 keys by default)",
         "Recommends radosgw-admin bucket limit check and resharding the bucket (radosgw-admin bucket reshard --num-shards)",
         "Explains the warning only clears after the next deep scrub of the affected PG (or suggests triggering a deep scrub)"
       ]
