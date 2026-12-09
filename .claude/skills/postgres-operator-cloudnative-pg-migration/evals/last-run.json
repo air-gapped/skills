@@ -1,11 +1,8 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "481c6beacd558670",
+  "date": "2026-12-09",
+  "content_hash": "f63449de1b983418",
   "cases": [
-    "00-run-zalando-postgres-operator-air",
-    "05-first-barman-plugin-backup-unrestorable",
-    "06-4tb-events-path-choice-with-tight-window",
-    "07-reuse-acid-payments-name-to-avoid-app-changes"
+    "00-run-zalando-postgres-operator-air"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -14,14 +11,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-run-zalando-postgres-operator-air": "haiku",
-    "05-first-barman-plugin-backup-unrestorable": "haiku",
-    "06-4tb-events-path-choice-with-tight-window": "haiku",
-    "07-reuse-acid-payments-name-to-avoid-app-changes": "haiku"
+    "00-run-zalando-postgres-operator-air": "haiku"
   },
-  "with_skill": 0.8778,
-  "without_skill": 0.6139,
-  "without_from": "this run",
+  "with_skill": 1.0,
+  "without_skill": 0.4667,
+  "without_from": "stored",
   "baselines": {
     "05-first-barman-plugin-backup-unrestorable": {
       "score": 0.6,
