@@ -1,6 +1,6 @@
 # Components: names, removals, stability, distributions
 
-Checked against core v0.165.0 and contrib v0.165.1. A component's name, stability and
+Checked against core v0.167.0 and contrib v0.166.0. A component's name, stability and
 presence in a distribution change between releases — re-check on the version
 you run (`otelcol components` lists what a binary contains).
 
@@ -27,6 +27,7 @@ name fails to start the collector — so match names to the version.
 | version not recorded | `logdedup` → `log_dedup` |
 | core v0.162 | processor `queuebatch` → `queue_batch` (**breaking**, no alias noted) |
 | v0.163–v0.164 | `sqlserver` → `sql_server`, extension `googleclientauth` → `google_client_auth` (aliases kept) |
+| v0.166 | `azuredataexplorer` → `azure_data_explorer`, extension `basicauth` → `basic_auth` (aliases kept) |
 
 - Unchanged names: `otlp` (receiver), `transform`, `filter`, `attributes`,
   `prometheus`, `kafka`, `syslog`, `zipkin`, `journald`, `tail_sampling`,
@@ -64,7 +65,8 @@ release; prefer stable/beta in production paths.
 | `k8s_attributes` processor | stable (v0.161) — the only v1 contrib module |
 | `prometheus` receiver, `prometheus` and `prometheus_remote_write` exporters | beta |
 | `file_log`, `k8s_objects`, `file_storage` | beta |
-| `batch`, `memory_limiter` processors | beta (not deprecated) |
+| `memory_limiter` processor | beta |
+| `batch` processor | beta, **deprecated v0.167**, removal planned v0.177 → `sending_queue.batch` or `queue_batch` |
 | `queue_batch` processor | beta (v0.165) |
 | `transform` | beta; `filter` alpha (traces/metrics/logs) |
 | `clickhouse` exporter | beta traces/logs, alpha metrics |

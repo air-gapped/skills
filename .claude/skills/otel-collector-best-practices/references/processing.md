@@ -128,7 +128,9 @@ Checked against contrib v0.162.0 component READMEs and pkg/ottl docs,
   `NoTranslation`) replaces the deprecated `add_metric_suffixes`; the
   `prometheus` exporter ignores `add_metric_suffixes` since v0.154.
   `resource_to_telemetry_conversion` is deprecated (v0.160) for
-  `resource_constant_labels`. `PermissiveLabelSanitization` is on by default
+  `resource_constant_labels` and, from v0.166, off by default (gate
+  `exporter.prometheus.DisableResourceToTelemetryConversion` beta): resource
+  attributes stop appearing as labels unless moved to `resource_constant_labels`. `PermissiveLabelSanitization` is on by default
   since v0.162 and cannot be turned off from v0.164: remove
   `-pkg.translator.prometheus.PermissiveLabelSanitization` from
   `--feature-gates`, or the collector fails to start.

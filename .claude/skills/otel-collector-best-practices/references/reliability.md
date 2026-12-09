@@ -1,8 +1,8 @@
 # Reliability: queues, batching, memory, tiers, self-monitoring
 
-Checked against core v0.160.0–v0.162.0 (exporterhelper, memory_limiter,
-batch READMEs) and opentelemetry.io docs (resiliency, scaling, internal
-telemetry), 2026-10.
+Checked against core v0.160.0–v0.167.0 (exporterhelper, memory_limiter,
+batch READMEs, batching-migration post) and opentelemetry.io docs
+(resiliency, scaling, internal telemetry), 2026-12.
 
 ## Contents
 - Exporter queue and retry
@@ -28,7 +28,7 @@ Every exporter built on exporterhelper (`otlp_grpc`, `otlp_http`,
 | `num_consumers` | 10 | parallel senders |
 | `block_on_overflow` | false | false: reject new data when full (`ErrQueueIsFull`, counted in `otelcol_exporter_enqueue_failed_*`); true: block the caller |
 | `wait_for_result` | false | **not allowed together with `storage`** (config validation fails) |
-| `storage` | none | name of a storage extension → persistent queue, no in-memory queue |
+| `storage` | none | name of a storage extension → persistent queue, no in-memory queue. v0.167 dropped migration of the pre-v0.130 queue metadata format: such a queue starts empty |
 | `retry_on_failure.initial_interval` / `max_interval` / `multiplier` | 5s / 30s / 1.5 | backoff |
 | `retry_on_failure.max_elapsed_time` | 300s | give up after 5 min; `0` = retry forever |
 | per-attempt `timeout` | 5s | |
@@ -108,14 +108,28 @@ extensions:
 
 ## Batching: processor vs exporter-side
 
-- The `batch` processor (beta) is **not deprecated**: defaults
-  `send_batch_size` 8192, `timeout` 200ms.
-- Upstream now steers new configs to exporter-side batching:
-  `sending_queue.batch: {}` (off by default; `flush_timeout` 200ms,
-  `min_size` 8192, `sizer` items/bytes, `partition.metadata_keys`). Several
-  contrib exporters dropped their own `batcher` field for it.
+- The `batch` processor is **deprecated** (v0.167; logs a migration warning
+  at startup; exporter-level batching on by default in most exporters planned
+  v0.171, removal from core and distributions planned v0.177). Defaults:
+  `send_batch_size` 8192, `timeout` 200ms. Replace it in new and existing
+  configs.
+- Replacement: exporter-side `sending_queue.batch: {enabled: true}` (off by
+  default today; `flush_timeout` 200ms, `min_size` 8192, `sizer`
+  items/bytes, `partition.metadata_keys`). Several contrib exporters dropped
+  their own `batcher` field for it. Batching then happens *after* the queue,
+  so the 1000-request default queue holds small unbatched requests: raise
+  `queue_size` or switch it to `items`/`bytes`, and watch
+  `otelcol_exporter_queue_size` against `otelcol_exporter_queue_capacity`.
+- Batching inside the pipeline is still possible with `queue_batch` (use it
+  before an aggregation processor, or when several exporters share one
+  batcher).
+- The chart's default pipelines still list the `batch` processor: enabling
+  `sending_queue.batch` there needs `batch` removed from `processors`.
+- `pkg.exporterhelper.queueBatchEnabled` (feature gate) tests the future
+  batching-by-default.
 - Use one or the other, **never both** on a pipeline (double batching).
-  Since v0.165 the collector warns at startup when a pipeline has both; the
+  Since v0.165 the collector warns at startup when a pipeline has both (remove
+  the `batch` processor); the
   check does not look across connectors.
 - `queue_batch` (renamed from `queuebatch` in v0.162) can deadlock on
   partition eviction with `num_consumers: 1` and `metadata_keys` set (open

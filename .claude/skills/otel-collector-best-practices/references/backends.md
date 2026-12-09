@@ -1,8 +1,8 @@
 # Backend notes
 
 What the backend does with OTLP decides how collector data looks there.
-Checked 2026-11 against VictoriaMetrics v1.156, VictoriaLogs v1.54,
-VictoriaTraces v0.13, contrib v0.165.1.
+Checked 2026-12 against VictoriaMetrics v1.158, VictoriaLogs v1.55,
+VictoriaTraces v0.13, contrib v0.166.0.
 
 ## VictoriaLogs
 
@@ -27,6 +27,9 @@ VictoriaTraces v0.13, contrib v0.165.1.
 
   A `_msg,object.note` header kept across the upgrade to v1.54 leaves every
   pod log without a message: `_msg` no longer exists at ingest.
+- v1.55.0 adds `-opentelemetry.consistentPrefix` (off by default): it prefixes
+  the source onto field names built from attributes and key-value bodies, so
+  turning it on renames fields that queries and dashboards use.
 - `VL-Ignore-Fields` drops noisy fields (e.g. `log.file.path`).
 - Multi-tenancy by `AccountID`/`ProjectID` headers; default tenant `0:0`.
   Queries without the headers see only `0:0`.

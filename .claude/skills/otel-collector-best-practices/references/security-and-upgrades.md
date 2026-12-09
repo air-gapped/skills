@@ -1,8 +1,8 @@
 # Security, supply chain, upgrades
 
-Checked 2026-11-19: GitHub security advisories for collector, contrib,
+Checked 2026-12-09: GitHub security advisories for collector, contrib,
 releases, operator and helm-charts; opentelemetry.io security docs; releases
-repo at v0.165.0.
+repo at v0.166.0.
 
 ## Contents
 - Advisories and upgrade floors
@@ -27,10 +27,12 @@ repo at v0.165.0.
 | GHSA-cx3c-rmcx-ff35 | core `exporterhelper` partitioned batching mixes tenants' data on metadata key collisions (≥ 0.147) | medium | collector v0.164.0 |
 | GHSA-xcv6-86p2-hfq3 | core `configtls` keeps trusting a removed client CA after the file is recreated | medium | collector v0.158.0 (configtls 1.64.0) |
 | GHSA-6qvg-78vr-vgm7 | `yang_grpc` receiver allowlist and rate limit bypassed for streaming RPCs | medium | contrib 0.163.0 |
+| GHSA-m2j3-hx6v-pcqh | operator CRD conversion webhook silently drops `DenyFSAccessThroughSMs`, disabling the CVE-2026-47701 defense | medium | operator 0.163.0 |
+| GHSA-qm5g-657m-r5pp | operator: shell command injection via Apache/Nginx auto-instrumentation `configPath` | medium | operator 0.151.0 |
 | GHSA-xpvr-wrwx-rm99 | `oidc` extension `public_keys_file` symlink rotation leaves revoked keys valid until restart | medium | contrib 0.160.0 |
 
 Floors: **collector and contrib ≥ 0.165.0** (zstd DoS), **operator ≥
-0.152.0**. No advisories for the releases repo or the Helm charts. Security fixes are
+0.163.0**. No advisories for the releases repo or the Helm charts. Security fixes are
 promised within 30 days of disclosure (5 business days for CVSS ≥ 9.0).
 
 ## Hardening
@@ -38,9 +40,10 @@ promised within 30 days of disclosure (5 business days for CVSS ≥ 9.0).
 - Server components bind to `localhost` by default since v0.110.0 — bind
   deliberately, never `0.0.0.0` without need.
 - TLS: `min_version` defaults to 1.2; mTLS with `client_ca_file` on the
-  receiver, `ca_file`/`cert_file`/`key_file` on the exporter; avoid
+  receiver (v0.167 rejects a server config that sets `ca_file`/`ca_pem` without
+  `client_ca_file`; servers ignore `ca_file`; gate `pkg.configtls.ValidateServerCAFile`), `ca_file`/`cert_file`/`key_file` on the exporter; avoid
   `insecure_skip_verify`.
-- Authenticate server-like receivers (`bearertokenauth`, `basicauth`,
+- Authenticate server-like receivers (`bearertokenauth`, `basic_auth` (alias `basicauth`),
   `oidc`).
 - Minimise components (custom `ocb` build); expose only needed ports.
 - Run non-root where possible (the contrib image is `FROM scratch`,

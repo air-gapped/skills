@@ -1,13 +1,13 @@
 # Collector on Kubernetes
 
-Checked against Helm chart `opentelemetry-collector` 0.180.0 (default image
-v0.163.2), operator v0.163.0, contrib v0.165.1, 2026-11.
+Checked against Helm chart `opentelemetry-collector` 0.184.3 (appVersion
+0.166.0), operator v0.165.0, contrib v0.166.0, 2026-12.
 
 ## Contents
 - Helm chart or operator
 - Chart presets
 - Chart gotchas
-- Chart upgrade notes (0.157 → 0.180)
+- Chart upgrade notes (0.157 → 0.184)
 - k8s_attributes
 - file_log for pod logs
 - Cluster-wide receivers and leader election
@@ -15,6 +15,10 @@ v0.163.2), operator v0.163.0, contrib v0.165.1, 2026-11.
 - Field-tested checks
 
 ## Helm chart or operator
+
+Operator v0.164 stopped serving `OpenTelemetryCollector` `v1alpha1`: manifests
+need `apiVersion: opentelemetry.io/v1beta1`, and objects stored as v1alpha1
+must be migrated (automatic on Kubernetes 1.30+).
 
 | | Helm chart | Operator |
 |---|---|---|
@@ -93,7 +97,7 @@ receiver next to a preset — the preset already renders it.
 - `extraEnvs`/`extraEnvsFrom` are templated since 0.171.1 — escape literal
   `{{ }}`.
 
-## Chart upgrade notes (0.157 → 0.180)
+## Chart upgrade notes (0.157 → 0.184)
 
 | Chart | Change |
 |---|---|
@@ -106,6 +110,7 @@ receiver next to a preset — the preset already renders it.
 | 0.174.0 | appVersion 0.161.0 |
 | 0.178.0 | resource attributes move to `telemetry.resourceAttributes.{default,extra}`; a map under `config.service.telemetry.resource` still works but is deprecated. Turn a default off with `enabled: false` |
 | 0.179.0 | `kubernetesAttributes` preset extracts `container.image.tags` (a list) instead of `container.image.tag`: needs collector ≥ 0.152 with `EmitV1K8sConventions` (default from 0.161); update queries |
+| 0.183.0 | `rewriteDeprecatedComponentNames` also renames `kubeletstats` → `kubelet_stats`: set it `false` on images older than v0.152.0 |
 | 0.180.0 | `rewriteDeprecatedComponentNames` also renames `hostmetrics` → `host_metrics`: set it `false` on images older than v0.151.0. `presets.hostMetrics.hardenedMode` mounts only /proc and /sys and disables the filesystem scraper |
 
 ## k8s_attributes

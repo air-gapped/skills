@@ -23,8 +23,8 @@ memory is often written for a collector that no longer exists. This skill
 carries what changed, the defaults that silently lose or duplicate data, and
 a working order for writing and verifying a config.
 
-Facts here were checked against collector v0.165.0 (contrib v0.165.1,
-2026-11-09) and Helm chart 0.180.0 (2026-11-18). For anything version-bound, check the installed
+Facts here were checked against collector v0.167.0 (contrib v0.166.0,
+2026-11-24) and Helm chart 0.184.3 (2026-12-04). For anything version-bound, check the installed
 version first and the release notes of every hop since; see
 `references/sources.md` for where each fact came from.
 
@@ -51,8 +51,11 @@ Work through these in order. Each step names the trap it prevents.
    (`${env:MY_POD_IP}:4317`), or nothing outside the pod can reach it.
 4. **Order processors:** `memory_limiter` first, then enrichment
    (`k8s_attributes` before anything that batches or samples), then
-   filtering/sampling, then batching last. Batch either with the `batch`
-   processor or with exporter-side `sending_queue.batch` — not both.
+   filtering/sampling, then batching last. Batch with exporter-side
+   `sending_queue.batch` (the `batch` processor is deprecated since v0.167;
+   removal planned v0.177) — never both. Moving batching into the queue
+   means the queue holds unbatched requests: raise `queue_size` or size it
+   in items/bytes.
 5. **Size the exporter queue in bytes and decide what happens when it is
    full.** Defaults: `queue_size: 1000` counted in *requests* (batches),
    `block_on_overflow: false` — when full, new data is **dropped**. A batch
