@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-09",
+  "content_hash": "d8bed914b908d1ee",
+  "cases": [
+    "04-mon-quorum-lost-rook",
+    "07-bluestore-slow-op-alert"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "04-mon-quorum-lost-rook": "haiku",
+    "07-bluestore-slow-op-alert": "haiku"
+  },
+  "with_skill": 1.0,
+  "without_skill": 0.9444,
+  "without_from": "this run",
+  "baselines": {
+    "05-remove-failed-osd-host-cluster": {
+      "score": 0.3333,
+      "id": "80e928451002",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "06-pvc-stuck-after-node-loss": {
+      "score": 0.9167,
+      "id": "f18f34a2f4b1",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "04-mon-quorum-lost-rook": {
+      "score": 1.0,
+      "id": "7dba4cdf6d8b",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "07-bluestore-slow-op-alert": {
+      "score": 0.8889,
+      "id": "ac1fe518ce75",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    }
+  }
+}

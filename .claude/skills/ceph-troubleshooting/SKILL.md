@@ -36,7 +36,7 @@ live cluster, `ceph config show osd.N <opt>` beats any default written here.
 
 1. `ceph health detail` — work from the codes, not from `ceph status`.
 2. Under Rook, run Ceph commands through the toolbox or
-   `kubectl rook-ceph ceph <args>` (plugin v0.9.6, 2026-03-31). If the
+   `kubectl rook-ceph ceph <args>`. If the
    toolbox fails with `handle_auth_bad_method` / errno 13 right after a
    Ceph upgrade, it is a key rotation, not an outage — see
    rook-ceph-best-practices.
@@ -95,9 +95,8 @@ add capacity; raise a ratio (`ceph osd set-full-ratio` /
 - `SLOW_OPS`: client ops older than `osd_op_complaint_time` (30 s).
 - `BLUESTORE_SLOW_OP_ALERT`: BlueStore-internal slow ops — count in the last
   `bluestore_slow_ops_warn_lifetime` (86 400 s) ≥
-  `bluestore_slow_ops_warn_threshold` (1). Arrived via a Reef backport
-  (ceph/ceph#59466, 2024-11-28). Points at the device or its DB/WAL, not the
-  network: check `ceph daemon osd.N dump_historic_ops`, device health, and
+  `bluestore_slow_ops_warn_threshold` (1); exists from 18.2.5 on. Points at
+  the device or its DB/WAL, not the network: check `ceph daemon osd.N dump_historic_ops`, device health, and
   BlueFS spillover.
 - A warning that clears within 24 h of a one-off stall is this lifetime
   window, not a recurring problem.
@@ -120,9 +119,8 @@ least request ÷ 0.8 in the CephCluster; verify with
    operator down, edits the monmap, and asks for `yes-really-restore`, then
    `continue` before Rook recreates the other mons.
 2. Never re-create a mon store (`monmaptool --mkfs`, a fresh mon) to force
-   quorum: on 20.2.4 an operator did that during the AES256K rollout and OSDs
-   crashed in `PGLog::merge_log` with 278 unfound objects (ceph-users
-   2026-09-11).
+   quorum: on 20.2.4 it has left OSDs crashing in `PGLog::merge_log` with
+   hundreds of unfound objects.
 3. A **new** mon quorum that never forms because kubelet kills healthy mons on
    probe timeouts, and operator `ceph` calls hang: run `ulimit -n` in a mon
    container. An unbounded open-files limit (e.g. Docker 27 on Ubuntu 26.04,
