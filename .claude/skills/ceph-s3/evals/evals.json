@@ -106,7 +106,7 @@
       "files": [],
       "assertions": [
         "Warns that --bypass-gc can corrupt/delete data of objects created by server-side CopyObject that share tail objects",
-        "Recommends not using --bypass-gc here (use normal GC deletion)"
+        "Says to check the RGW version and not use --bypass-gc on Squid releases before 19.2.4, deleting through normal GC instead"
       ]
     }
   ]
