@@ -7,6 +7,16 @@ Append-only; carry open items forward with a `(carried <date>)` marker.
 
 (none)
 
+## Resolved this pass (2026-12-09)
+
+Improve pass from 930c4f81: blind baseline 75 → final 80; self 78 → 81. A/B comparator 3 of 3 for the final text (IMPROVED, margin slight). Cap reached (6 iterations, 0 discards — stopped early, no ceiling mapped). Each change decided by a `--case --against HEAD` re-run.
+- Kept: one-paragraph job statement replaces the audience line and "Why this matters" (case 00 held).
+- Kept: response reasoning field named `reasoning` with its v0.16.0 gate in the scope table, triage row, pattern 15 and parser section (case 00 held; answers apply the gate to a 0.14.0 server).
+- Kept: CVE and render-bound bullets moved to `debugging.md` § Rendering limits and request-supplied templates (case 07 held).
+- Kept: one File | Load when reference table replaces two pointer sections and the footer (case 06 held).
+- Kept: pattern 12 rules the Gemma-4 `<pad>` bug out of the parser and special-token layers, with a confirmation test (case 06: assertion a5 failed 3/3 on the old text, passed 3/3 on the new).
+- Kept: `debugging.md` reasoning-null checklist starts with the v0.16.0 field check (case 00 held).
+
 ## Resolved this pass (2026-11-10)
 
 Trigger pass on `claude-sonnet-5-5`, 7 runs/query, 33 queries (19 should, 14 should-not, 11 of them sibling-skill territory): train 21/21, test 10/12 (should 5/7, should-not 5/5). No should-not query reached the 0.5 threshold. Converged at baseline; frontmatter unchanged at 1,492 chars.
