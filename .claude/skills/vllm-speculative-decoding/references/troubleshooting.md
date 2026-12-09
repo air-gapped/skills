@@ -152,6 +152,13 @@ subset) when:
 - Reproducibility-critical evals (logprob stability not guaranteed with
   spec-dec)
 
+## Known issues on v0.35.0 (as of 2026-12-09)
+
+Recheck with `gh issue view <N> -R vllm-project/vllm --json state` before quoting.
+
+- **[#72748](https://github.com/vllm-project/vllm/issues/72748) — `IndexError: list index out of range` in `find_longest_cache_hit`.** Trigger: prefix caching with a speculator whose hash lookahead L is 2 or more (multi-module MTP sets L to `num_speculative_tokens`) and a prompt whose length n has 1 ≤ n mod block_size ≤ L−1, even on an empty cache. Raised from `Scheduler.schedule()` when the only KV group is sliding-window or Mamba, or for full attention + Mamba behind a connector with divergent hybrid hits (NixlConnector). Workaround: L = 1 (`num_speculative_tokens: 1`) does not fail, or turn prefix caching off. State: open; fix PRs [PR #72749](https://github.com/vllm-project/vllm/pull/72749), [PR #72929](https://github.com/vllm-project/vllm/pull/72929) open. Confirmed by reading the code at the v0.35.0 tag: hashes cover n−L tokens, the lookup reaches block (n−1)//block_size.
+- **[#72390](https://github.com/vllm-project/vllm/issues/72390) — startup never finishes** with TP > 1 + PP > 1 + `--attention-backend FLASHINFER` + any speculative config, hung in the FlashInfer attention warmup. Dropping any one of the four starts normally. State: open; fix [PR #72545](https://github.com/vllm-project/vllm/pull/72545) (load every XQA decode variant during JIT warmup) open, the reporter's retest started 3/3 with it; the PR applies cleanly to the v0.35.0 tag.
+
 ## When the bug is not yours
 
 Spec-dec has shipped a flurry of bugfixes through v0.19. On a build older
