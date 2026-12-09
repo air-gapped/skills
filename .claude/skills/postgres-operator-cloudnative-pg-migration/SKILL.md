@@ -37,7 +37,7 @@ Patroni) to CloudNativePG with data intact, indexes trustworthy, backups
 restorable at every phase, and no dependency left on maintenance-mode
 artifacts. Version anchor: Zalando v2.0.3 (Spilo-18 4.1-p2, PG 14–18;
 v2.0.0 and v2.0.1 are both defective), CNPG 1.30.2 (PG 15–18; 1.29 EOL
-2026-09-29; 1.31 is at RC and adds PG 19, due ~Dec 2026 — target 1.30.x),
+2026-09-29; 1.31 is at RC and, with 1.30.3, adds PG 19; both due 2026-12-10 — target 1.30.x),
 plugin-barman-cloud v0.16.0 (requires CNPG ≥1.30). Check each against its upstream release list before pinning;
 where each claim comes from: `references/sources.md`.
 

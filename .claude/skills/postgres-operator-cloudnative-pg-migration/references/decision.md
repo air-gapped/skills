@@ -111,7 +111,7 @@ before quoting a cadence.
    caused a silent backup-metrics regression (#8902). Conservative
    teams may prefer landing after the removal release ships — that is
    1.32.0, which the upcoming-releases table puts at ~Mar 2027 with
-   1.31 at ~Dec 2026, both marked uncertain. "Wait for removal" is
+   1.31 at 2026-12-10 per its release notes, 1.32 marked uncertain. "Wait for removal" is
    therefore a wait of months, not a scheduled date.
 4. **Feature losses.** Teams API / OAuth credential automation,
    credential rotation, operator UI, preparedDatabases automation,

@@ -1,12 +1,12 @@
 # Sources — postgres-operator-cloudnative-pg-migration
 
-Freshened: 2026-12-08 — every row probed, no exceptions. CNPG 1.30.2 (PG 15–18; PG14 dropped) with 1.31.0-rc2 preview (PG 19), plugin v0.16.0 (CNPG ≥1.30 floor, chart 0.9.0), CNCF incubation passed, #10547 fixed in 1.31 RC2, Percona v3.1.1; Zalando v2.0.3 still latest.
+Freshened: 2026-12-09 — every row probed, no exceptions. Docs on CNPG main (2026-12-09) carry release notes for 1.31.0 and 1.30.3, both dated 2026-12-10, no tag yet: 1.30.3 adds PG 19 and fixes GHSA-725c-v6f3-3fwv (monolith import logged role password verifiers; advisory not yet public); re-check the tags next pass. CNPG 1.30.2 (PG 15–18; PG14 dropped) with 1.31.0-rc2 preview (PG 19), plugin v0.16.0 (CNPG ≥1.30 floor, chart 0.9.0), CNCF incubation passed, #10547 fixed in 1.31 RC2, Percona v3.1.1; Zalando v2.0.3 still latest.
 
 Per-URL index backing this skill's factual claims. Freshen Mode probes every
 row and rewrites the stamp above; rows it could not reach carry an inline
 exception note instead.
 
-Pass history: 2026-10-27 (full pass: isolation-check misread corrected, 1.30.1, plugin v0.15.1, removal moved to 1.32.0), 2026-09-22 and 2026-09-15 restamped after full probes. The
+Pass history: 2026-12-08 (full; CNPG 1.30.2, plugin v0.16.0), 2026-10-27 (full pass: isolation-check misread corrected, 1.30.1, plugin v0.15.1, removal moved to 1.32.0), 2026-09-22 and 2026-09-15 restamped after full probes. The
 2026-08-25 pass, described here, was a full pass. URL liveness swept in
 bulk; issue and PR states batched per repo through the GitHub API;
 release lists for CNPG, Zalando and plugin-barman-cloud enumerated
@@ -40,7 +40,7 @@ authoritative.
 | Bartolini Recipe #5 | https://www.gabrielebartolini.it/articles/2024/03/cloudnativepg-recipe-5-how-to-migrate-your-postgresql-database-in-kubernetes-with-~0-downtime-from-anywhere/ | canonical path A recipe (schemaOnly import + pub/sub + sync-sequences) | 2026-07-24 | — |
 | Patroni failsafe docs | https://github.com/patroni/patroni/blob/master/docs/dcs_failsafe_mode.rst | Patroni demote-on-lock-failure; failsafe ALL-members rule | 2026-07-24 | — |
 | PG logical replication — replica identity | https://www.postgresql.org/docs/current/logical-replication-publication.html §29.1.1 | tables without a usable replica identity in a publication: UPDATE/DELETE "will result in an error on the publisher"; FULL as fallback (migration-paths.md path A) | 2026-12-08 | — |
-| glibc collation break | https://wiki.postgresql.org/wiki/Locale_data_changes | glibc 2.28 ISO-14651 corruption background | 2026-07-24 | — |
+| glibc collation break | https://wiki.postgresql.org/wiki/Locale_data_changes | glibc 2.28 ISO-14651 corruption background | 2026-12-09 | last page revision 2026-03-31 (MediaWiki API); the newer Last-Modified header was a rebuild |
 
 ## Issues / discussions (state-sensitive — re-check on freshen)
 
@@ -68,7 +68,7 @@ authoritative.
 |---|---|---|---|
 | Wilsher migration writeup | https://shawnwilsher.com/2026/01/migrating-from-zalados-postgres-operator-to-cloudnativepg/ | clone-cluster import pattern, extension + search_path traps, 1.15.0 trigger | 2026-07-24 |
 | Bartolini 2025 year-in-review | https://www.gabrielebartolini.it/articles/2025/12/cloudnativepg-in-2025-cncf-sandbox-postgresql-18-and-a-new-era-for-extensions/ | CNPG metrics, extension_control_path (insider, factual) | 2026-07-24 |
-| EDB survey blog | https://www.enterprisedb.com/blog/cloudnativepg-the-most-popular-postgres-operator-in-2023 | 2023 share numbers (vendor-published; no neutral 2025/26 survey exists) | 2026-07-24 |
+| EDB survey blog | https://www.enterprisedb.com/blog/cloudnativepg-the-most-popular-postgres-operator-in-2023 | 2023 share numbers (vendor-published; no neutral 2025/26 survey exists) | 2026-12-09 (body unchanged: 27.6% / Stackgres 13.2% / Zalando 7.9%; the newer Last-Modified header was a rebuild) |
 | Percona PG Operator releases | https://github.com/percona/percona-postgresql-operator/releases | decision.md alternatives row: v3.0.0 2026-05-22, v3.1.0 2026-09-09, v3.1.1 2026-12-01 (isLatest at 2026-12-08) | 2026-12-08 |
 | GitHub star counts | `gh api repos/<o>/<r> --jq .stargazers_count` | decision.md CNPG-vs-Zalando stars (9,721 / 5,275 on 2026-12-08; 9,029 / 5,208 at authoring) | 2026-12-08 |
 | Crunchy glibc blog | https://www.crunchydata.com/blog/glibc-collations-and-data-corruption | collation-corruption mechanics | 2026-07-24 |

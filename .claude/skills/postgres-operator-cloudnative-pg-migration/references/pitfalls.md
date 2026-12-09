@@ -39,6 +39,11 @@ gates verified 2026-07-24.
    import imports no roles at all.** Either re-grant deliberately
    post-import or (better) inventory which roles truly need superuser
    and stop granting it.
+6b. **A monolith import with `roles` writes every source role's password
+   verifier (SCRAM or md5) to the import Job logs** on CNPG before 1.30.3
+   and 1.31.0 (GHSA-725c-v6f3-3fwv). Target 1.30.3+ once tagged; on an
+   older minor, restrict access to the import pod logs, and if they were
+   retained, rotate the source and imported role passwords and purge them.
 7. **md5 password hashes** survive physical/monolith moves and then fail
    against scram-only pg_hba — looks like an outage at first app
    connect. Pre-flight finds them (`substr(rolpassword,1,6)='md5…'`);
