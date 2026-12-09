@@ -1,29 +1,23 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "f30fbc69ff3e0f7d",
+  "date": "2026-12-09",
+  "content_hash": "0da03e1302181531",
   "cases": [
-    "11-module-type-profile-attributes",
-    "12-front-port-mappings-4-5",
-    "13-chart-external-sentinel-postgres",
-    "14-upgrade-4-7-ltree-maintenance",
-    "15-ci-writes-changelog-background"
+    "09-ansible-collection-version-matrix",
+    "10-oidc-group-mapping-pipeline"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "haiku",
+  "judge_model": "sonnet",
   "judges": {
-    "11-module-type-profile-attributes": "haiku",
-    "12-front-port-mappings-4-5": "sonnet",
-    "13-chart-external-sentinel-postgres": "sonnet",
-    "14-upgrade-4-7-ltree-maintenance": "sonnet",
-    "15-ci-writes-changelog-background": "sonnet"
+    "09-ansible-collection-version-matrix": "sonnet",
+    "10-oidc-group-mapping-pipeline": "sonnet"
   },
-  "with_skill": 0.4778,
-  "without_skill": 0.2222,
-  "without_from": "this run",
+  "with_skill": 0.6389,
+  "without_skill": 0.1111,
+  "without_from": "stored",
   "baselines": {
     "00-sot-ownership-rule": {
       "score": 0.2222,
