@@ -142,7 +142,7 @@ test is a reference to the `vllm.parser` package:
 cohere file only names `vllm.parser.cohere_command` in a docstring, so that
 pattern misses both.
 
-Copy a **legacy-path** parser as the template for a custom one. Shape:
+Copy a **legacy-path** parser as the template for a custom one, and run the `grep` test above on the file first: a hit means it is a shim, and the logic to copy is elsewhere. Shape:
 
 ```python
 from vllm.reasoning import ReasoningParser, ReasoningParserManager
