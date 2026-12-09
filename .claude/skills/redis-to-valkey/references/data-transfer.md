@@ -79,6 +79,13 @@ valkey-cli INFO persistence            # wait: aof_rewrite_in_progress:0,
 Changing the config and restarting instead starts from an empty AOF and
 loses the data.
 
+**An instance that booted empty overwrites `dump.rdb` when it stops.**
+`SHUTDOWN` and SIGTERM perform a blocking SAVE if any save point is
+configured, and the built-in default is `save 3600 1 300 100 60 10000`.
+Before scaling down or restarting a pod that came up empty, copy
+`dump.rdb` out of the PVC (or keep the source Redis PVC untouched) and
+check its size after the pod stops.
+
 ## Logical: RedisShake (any Redis version → any Valkey)
 
 RedisShake decodes source data itself and re-issues plain commands, so RDB

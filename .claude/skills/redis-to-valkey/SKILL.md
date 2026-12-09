@@ -103,6 +103,10 @@ Two layers exist; pick by source version and data class:
   `aof_rewrite_in_progress:0` and `aof_last_bgrewrite_status:ok`, then set
   `appendonly yes` in the chart values. Flipping the chart value and
   restarting instead boots from the empty AOF and loses the data.
+  **A Valkey that booted empty overwrites the copied `dump.rdb` on
+  shutdown**: SIGTERM runs a blocking SAVE whenever a save point is set, and
+  the built-in default sets three. Before scaling it down or restarting it,
+  copy `dump.rdb` aside and keep the source Redis PVC as the safe copy.
 
 **Version-agnostic (logical replay) — any Redis version → any Valkey:**
 Tools that decode the data themselves and re-issue plain commands; the

@@ -22,7 +22,9 @@ gates verified 2026-08-26.
    with AOF off, verify data, then re-enable with `CONFIG SET appendonly
    yes` on the running server (AOF rewrites from the loaded set), wait for
    the rewrite to finish, and only then set it in the chart values — a
-   config flip plus restart boots from an empty AOF.
+   config flip plus restart boots from an empty AOF. If the instance already
+   booted empty, copy `dump.rdb` aside before stopping it: shutdown SAVEs
+   the empty dataset over it whenever a save point is set (the default).
 3. **Valkey 9 one-way door**: RDB v80 loads nowhere else (not Redis, not
    Valkey 8). Archive the final Redis RDB before decommissioning — it is
    the only rollback artifact. If a rollback window matters, land on
