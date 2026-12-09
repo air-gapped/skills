@@ -8,7 +8,7 @@ when_to_use: |-
 
 # vLLM chat templates — operator triage
 
-Target audience: operators deploying vLLM in production. Assumes OpenAI-API-compatible frontend (`/v1/chat/completions` or `/v1/responses`), multi-GPU, mid-2024 through 2026 model families.
+Given a symptom, decide whether the template, a parser, a dropped kwarg or the API endpoint is at fault, then apply the known fix. Template failures are silent: the server returns 200 while tool calls come back garbled, the reasoning field is null, or `enable_thinking=false` does nothing — no exception, no log line. A one-character whitespace change in a template can take tool-call success from near 100% to 0%.
 
 ## Scope — three sibling skills, three layers
 
@@ -21,14 +21,6 @@ Chat-template bugs span three layers. This skill owns the **prompt-rendering** l
 | **Tool parser** | model output → `tool_calls[]` | `vllm-tool-parsers` | `--tool-call-parser`, streaming state machines, partial-JSON parsing |
 
 When in doubt: if the operator complains about what the **server receives**, it's this skill; if about what the **client receives**, it's one of the parser skills. Template and parser bugs often present the same symptom ("reasoning_content is null"), so all three skills name each other in diagnostics. This file stays on the Jinja side.
-
-## Why this matters
-
-Chat templates are the **Jinja layer between structured messages and the raw prompt string the model sees**. Tool-calling and reasoning models are extremely sensitive to this layer — a one-character whitespace difference in a template can send tool-call success rate from 99% to 0%, silently.
-
-The hardest class of bug in vLLM deployments is **template silent failure**: the server starts, requests return 200s, but the model emits garbled tool calls, or `reasoning_content` is `null`, or `enable_thinking=false` has no effect. No exception, no log line, just wrong outputs. Operators often chase parser bugs when the real fix is a template override (or vice versa — override a template when the real fix is a parser flag).
-
-This skill's job: given a symptom, identify whether it's a template, a parser, a kwarg, or an API-endpoint issue, and point at the known fix.
 
 ## Template resolution precedence (memorize this)
 
