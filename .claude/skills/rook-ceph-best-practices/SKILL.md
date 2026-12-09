@@ -50,7 +50,10 @@ images are Rocky Linux 10 and need an x86-64-v3 CPU; older hosts cannot run
 the daemons. Ceph tests rolling upgrades only from the last two stable
 releases, so Umbrella is entered from Squid or Tentacle, never Reef. Existing
 pools may autoscale to more PGs after the hop (`mon_target_pg_per_osd` 100 →
-200). Do not run **20.2.0** (data corruption with CSI read affinity,
+200). Before 21.2.0 (mgr memory leak, fixed after it), set
+`ceph config set mgr mgr_map_cache_enabled false` or wait for the first 21.2.x
+point release; under Rook set it in the toolbox, or `spec.cephConfig.mgr.mgr_map_cache_enabled: "false"`
+in the CephCluster, then `ceph mgr fail`. Do not run **20.2.0** (data corruption with CSI read affinity,
 rook#16839) or **18.2.5/18.2.6**
 (BlueStore corruption regression, fixed 18.2.7). `x.2.z` is a stable
 release; a `v19.3.0`-style tag is a development tag, never deploy it.

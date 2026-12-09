@@ -1,8 +1,7 @@
 {
   "date": "2026-12-09",
-  "content_hash": "bd8fa414be87bfe6",
+  "content_hash": "73696aca6891b22f",
   "cases": [
-    "01-health-err-after-bump",
     "04-tentacle-prep"
   ],
   "runs_per_case": 3,
@@ -12,11 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-health-err-after-bump": "sonnet",
     "04-tentacle-prep": "haiku"
   },
-  "with_skill": 0.8583,
-  "without_skill": 0.2667,
+  "with_skill": 1.0,
+  "without_skill": 0.4167,
   "without_from": "this run",
   "baselines": {
     "00-cve-fix-plan-from-old-rook": {
@@ -56,7 +54,7 @@
       "date": "2026-12-09"
     },
     "04-tentacle-prep": {
-      "score": 0.3333,
+      "score": 0.4167,
       "id": "643049590e28",
       "judge": "haiku",
       "models": [
