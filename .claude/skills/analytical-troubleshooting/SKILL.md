@@ -124,7 +124,9 @@ but under discipline, with a strict exit.
 - **One change per test.** Vary one thing, observe, record. Shotgun changes
   destroy the evidence Stage 2 will need. Cleaning, reseating, reconnecting
   and rebooting are changes too: inspect and record first, then alter one
-  element per step.
+  element per step. Each connector, cable or module is one element:
+  cleaning every connector, or swapping a module and its cable together,
+  in one step is several changes.
 - **Exit condition (count honestly):** after **~3 failed hypotheses**, or when
   the candidate space is clearly large/opaque, or when any single test is
   expensive, slow, risky, or the fault won't reproduce on demand — stop
