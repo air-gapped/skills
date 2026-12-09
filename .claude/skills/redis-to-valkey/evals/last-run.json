@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-09",
+  "content_hash": "38b230284aae5798",
+  "cases": [
+    "01-translate-these-bitnami-redis-chart",
+    "05-sentinel-phantom-replicas-flapping",
+    "07-replicaof-from-74-then-delete-redis"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "sonnet",
+  "judges": {
+    "01-translate-these-bitnami-redis-chart": "sonnet",
+    "05-sentinel-phantom-replicas-flapping": "sonnet",
+    "07-replicaof-from-74-then-delete-redis": "sonnet"
+  },
+  "with_skill": 0.8571,
+  "without_skill": 0.2328,
+  "without_from": "this run",
+  "baselines": {
+    "00-app-uses-bitnami-redis-helm": {
+      "score": 0.5,
+      "id": "f327b583c768",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "01-translate-these-bitnami-redis-chart": {
+      "score": 0.1429,
+      "id": "faa371e2ba5e",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "02-manage-everything-argo-cd-multi": {
+      "score": 0.2917,
+      "id": "682b860b4a06",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "03-airgap-redis74-queues-to-valkey81": {
+      "score": 0.2778,
+      "id": "7640836293e6",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "04-valkey-empty-after-rdb-restore": {
+      "score": 0.7333,
+      "id": "4101c642ca11",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "05-sentinel-phantom-replicas-flapping": {
+      "score": 0.3333,
+      "id": "1a04ce534ec9",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "06-pick-valkey-sentinel-chart-regulated-airgap": {
+      "score": 0.3889,
+      "id": "a68c992d05b4",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "07-replicaof-from-74-then-delete-redis": {
+      "score": 0.2222,
+      "id": "c6bd8bbec488",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    }
+  }
+}
