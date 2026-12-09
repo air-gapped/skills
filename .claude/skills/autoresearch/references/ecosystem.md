@@ -161,10 +161,10 @@ Descendants whose contribution is a specific loop mechanism rather than a port.
 - [dzhng/deep-research](https://github.com/dzhng/deep-research) — Minimal recursive
   depth+breadth implementation in <500 lines.
 - **Actively-maintained alternatives to a dormant STORM**, if the codebase rather
-  than the pattern is what's wanted (all verified 2026-10-27):
+  than the pattern is what's wanted (all verified 2026-12-09):
   [assafelovic/gpt-researcher](https://github.com/assafelovic/gpt-researcher)
   (parallelized plan-and-solve: static planner decomposes, concurrent retrieval
-  agents execute; **v3.7.0** 2026-09-26) and
+  agents execute; **v3.8.0** 2026-11-09) and
   [langchain-ai/open_deep_research](https://github.com/langchain-ai/open_deep_research),
   which was **archived 2026-08-10 and is now read-only** — still worth reading for the
   pattern, but do not adopt it as a live dependency. Both are outline-or-plan-driven
