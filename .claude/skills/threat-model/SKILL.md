@@ -148,24 +148,17 @@ in this directory. **Read `schema.md` immediately before writing the file**,
 not at routing time; in interview mode the gap between routing and emit can be
 many turns, and an early read will be evicted before it's used.
 
-After writing the file, print to the user:
+After writing the file, print the hand-back list at the end of the mode file
+(`bootstrap.md` Stage 5, `interview.md` §Emit; `bootstrap-then-interview`
+prints the interview one), then the next step in the loop as a runnable line:
 
-1. The path to `THREAT_MODEL.md`.
-2. The top 5 threats by likelihood × impact (id, one-line description, L×I).
-3. For `bootstrap`: any open questions the code could not answer (these seed a
-   later `interview` pass).
-4. For `interview`: any owner statements that could not be verified in code
-   (these seed follow-up code review).
-5. The next step in the loop, as a runnable line:
+```
+Next step: > /vuln-scan <target-dir>
+```
 
-   ```
-   Next step: > /vuln-scan <target-dir>
-   ```
-
-   `/vuln-scan` picks up `THREAT_MODEL.md` from `<target-dir>` automatically
-   and uses its entry points, assets, and threat classes to scope the scan and
-   calibrate severity. Full loop: `/threat-model` → `/vuln-scan` → `/triage`
-   → `/patch`.
+`/vuln-scan` picks up `THREAT_MODEL.md` from `<target-dir>` automatically and uses
+its entry points, assets, and threat classes to scope the scan and calibrate
+severity.
 
 ---
 
