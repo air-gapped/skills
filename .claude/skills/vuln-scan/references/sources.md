@@ -1,6 +1,6 @@
 # sources.md — external references for `vuln-scan` (freshen index)
 
-Freshened: 2026-10-27 — every row probed, no exceptions; the Visa harness is at v1.5.1, whose s5 split and lens-skill rewrite the Visa row maps.
+Freshened: 2026-12-09 — every row probed, no exceptions; the Visa harness is at v1.6.0, whose s5 gates, lens skills and s3/s6 behaviour the Visa row maps unchanged from v1.5.1.
 
 One row per external reference this skill depends on. `skill-improver freshen`
 probes every row and writes the single `Freshened:` stamp above.
@@ -16,7 +16,7 @@ security-review tooling changes.
   its autonomous `find`/`recon` pipeline prompts: the focus-area recon pattern
   and the memory-safety quality tiers, applied statically. `HARNESS.md` points operators
   here for execution-verified scanning.
-- State 2026-10-27: active, not archived, no releases or tags; last push
+- State 2026-12-09 (re-probed; last full read 2026-10-27): active, not archived, no releases or tags; last push
   2026-08-06 (`d3bea6b`, merge of anthropics/defending-code-reference-harness#44) and no commits since 2026-09-16. Next
   pass: sweep commits since the day after the `Freshened:` stamp.
 - HARNESS.md facts re-read in a local clone at `d3bea6b`: README "reference,
@@ -52,8 +52,8 @@ security-review tooling changes.
 - Note: the review-brief category menu, DO-NOT-REPORT exclusions, per-finding
   confidence pass, and `exploit_scenario`/`recommendation` fields originate in
   this action's `/security-review` command.
-- State 2026-10-27: active, not archived, no releases or tags, last push
-  still 2026-02-11. `.claude/commands/security-review.md` still carries the
+- State 2026-12-09: active, not archived, no releases or tags, last push
+  still 2026-02-11 (no commits since 2026-10-27). `.claude/commands/security-review.md` still carries the
   "EXCLUSIONS: Do NOT report" list and "HARD EXCLUSIONS", a 1-10 confidence
   score, and the exploit-scenario and recommendation output fields.
 
@@ -79,7 +79,7 @@ security-review tooling changes.
   this skill reserves. The `source_ref`/`sink_ref` fields carry the
   semantics of the s4 finding schema. s3 at v1.5.1 builds one investigation unit per threat
   id (`threat_unit_id`); through v1.4.0 each chunk cited a `threat_id`.
-  Checked 2026-10-27 in a local clone at v1.5.1 (`0e6f00d`).
+  Checked 2026-12-09 in a local clone at v1.6.0 (`2b4248b`, released 2026-11-21, latest): `EXCLUDE_PATH_RE` and `SECRET_TEXT_RX` still in `s5/rules.py`; `s5/gates.py` still drops a finding whose line is outside 1..len(file) and clamps `line_end` to EOF; 17 lens `SKILL.md` files under `vvaharness/skills/`; `s6/prompts.py` still says a missing graph edge is not by itself a refutation; `threat_unit_id` still used in s3. The v1.5.1..v1.6.0 delta touches none of these.
 
 ## "Using LLMs to secure source code" (methodology write-up)
 
@@ -97,17 +97,19 @@ security-review tooling changes.
 - URL: https://code.claude.com/docs/en/skills
 - Probe: bare `curl -sS -L https://code.claude.com/docs/en/skills.md`, read
   "Pre-approve tools for a skill".
-- Supports SKILL.md § Tool fallbacks: `allowed-tools` "grants permission for
-  the listed tools during the turn that invokes the skill"; "The grant clears
-  when you send your next message"; "It does not restrict which tools are
-  available: every tool remains callable". Restricting tools is the separate
-  `disallowed-tools` field.
+- Supports SKILL.md § Tool fallbacks (re-read 2026-12-09; wording changed, meaning
+  did not): `allowed-tools` is "Tools Claude can temporarily use without
+  asking permission once this skill is invoked"; "in the main conversation,
+  the grant clears when you send a message after the turn that invokes the
+  skill ends"; "Unlisted tools: Claude can still call tools that aren't
+  listed". Restricting tools is the separate `disallowed-tools` field.
 
 ## Claude Security (managed alternative named in HARNESS.md)
 
 - URL: https://claude.com/product/claude-security
 - Probe: bare `curl -sS -L` — expect HTTP 200 and the product still named
-  "Claude Security".
+  "Claude Security" (2026-12-09: HTTP 200; the page now also names Claude
+  Mythos as the scanning model; the quoted claims below still appear).
 - Supports HARNESS.md "Managed alternative": the page says Claude "scans your
   codebase for vulnerabilities, validates findings, and recommends patches";
   "Every finding passes adversarial verification before it reaches your
