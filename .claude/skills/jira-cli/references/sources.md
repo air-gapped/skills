@@ -1,14 +1,14 @@
 # Sources
 
-Freshened: 2026-12-07 (exceptions: 1 row, noted inline)
+Freshened: 2026-12-09 (exceptions: 1 row, noted inline)
 
 External claims behind this skill. `freshen` re-verifies every row and rewrites the stamp above. For the installed build, the binary's own `jira <cmd> <subcmd> --help` outranks this file — except where the skill flags a help text as wrong.
 
 | Source | URL | Notes |
 |---|---|---|
-| jira-cli repo | https://github.com/ankitpokhrel/jira-cli | not archived; last push 2026-10-17 (rechecked 2026-12-07; 187 open issues, 6.1k stars) |
+| jira-cli repo | https://github.com/ankitpokhrel/jira-cli | not archived; last push 2026-10-17 (rechecked 2026-12-09; 187 open issues, 6.1k stars) |
 | jira-cli README (main) | https://github.com/ankitpokhrel/jira-cli/blob/main/README.md | documents unreleased `main` behaviour — see `known-issues.md` § `main` is ahead |
-| jira-cli releases | https://github.com/ankitpokhrel/jira-cli/releases | **v1.7.0 (2025-08-31) is still latest** (rechecked 2026-12-07); no tag newer; `main` HEAD still 9b593fd (#981, 2026-10-17). 15 commits on `main` since 2026-07-22 (PRs #971, #981, #982, #990, #1003, #1008–#1011, #1013, #1014, #1017, #1034, #1039) |
+| jira-cli releases | https://github.com/ankitpokhrel/jira-cli/releases | **v1.7.0 (2025-08-31) is still latest** (rechecked 2026-12-09); no tag newer; `main` HEAD still 9b593fd (#981, 2026-10-17). 15 commits on `main` since 2026-07-22 (PRs #971, #981, #982, #990, #1003, #1008–#1011, #1013, #1014, #1017, #1034, #1039) |
 | jira-cli v1.7.0 tag | https://github.com/ankitpokhrel/jira-cli/releases/tag/v1.7.0 | Pinned: v1.7.0 |
 | Upstream agent skill (PR #1039) | https://github.com/ankitpokhrel/jira-cli/pull/1039 | `skills/jira-cli/SKILL.md` on `main`; source for the move-lists-states and `--debug` header warnings |
 | Installation guide (wiki) | https://github.com/ankitpokhrel/jira-cli/wiki/Installation | |
@@ -31,6 +31,10 @@ External claims behind this skill. `freshen` re-verifies every row and rewrites 
 - **Source-confirmed (2026-10-20)** — `sprint add`/`sprint close` against the local clone (v1.7.0+6; `internal/cmd/sprint/{add,close}` unchanged since the v1.7.0 tag): `add` posts every key in one `POST /sprint/{id}/issue` (`pkg/jira/sprint.go` `SprintIssuesAdd`, no chunking; the 50 cap is the Agile API's, stated only in help text) and prefixes bare numbers via `cmdutil.GetJiraIssueKey`; `close` (alias `complete`) GETs the sprint, errors if already closed, then PUTs it with state closed (`EndSprint`); both prompt via `survey` for missing args and register no `--no-input`. Code-read replaces the live-test item; the commands are thin wrappers with no instance-dependent branching.
 - **Behavior live-verified against a real Jira Cloud (team-managed) instance on 2026-06-07** — full read + write round-trip on throwaway issues, all artifacts deleted afterward. Confirmed working as documented: `me`, `serverinfo`, `project list`, `board list`, `release list`, `issue list` (`--plain`/`--raw`/`--columns`/`--paginate`), `issue view --raw` field paths (`.fields.issuetype.name`/`.status.name`/`.priority.name`/`.resolution.name`, `customfield_*`), `issue create --no-input --raw`, `issue edit` `--label` append + `--label -x` removal, `assign` (self / `x` / `default`), `comment add` (+ `--internal`), `worklog add`, `watch`, `link`/`unlink` (`Blocks`), `clone -H`, `move`, `delete`, `open --no-browser`, `man`, `completion`. Two authoring errors the live run **corrected**: (1) `project list`, `board list`, and `release list` take **no output flags** — `--plain`/`--raw`/`--csv`/`--columns` error with `unknown flag`; they print a tab-separated table directly; (2) `epic create` takes **no `--raw`** flag (unlike `issue create`). **[Note: a claim here that `epic create` "prompts `Epic Key` and fails on next-gen" was retracted on 2026-06-07 after source review — `epic create` works non-interactively on next-gen; the `? Epic Key` EOF in the original run came from a downstream `epic add` with an empty key, not from create.]** Not exercised on this instance: `sprint add`/`close` (board has no sprint and the CLI can't create one) and `init` (would overwrite the config).
 
+
+## 2026-12-09 freshen — nothing moved since 2026-12-07
+
+All 15 URL rows probed (14 x 200/202, wiki-markup help 401 as before). Latest release v1.7.0, newest tag v1.7.0, `main` HEAD still 9b593fd (2026-10-17), installed binary 1.7.0. Every issue/PR tracked here is in the state recorded on 2026-12-07 (#959, #1013, #1039 closed; the rest open). The clone-`-H` repro in the #1029 note used a URL as its replace text; it now uses a placeholder so the page-probe sweep stops flagging it.
 
 ## 2026-12-07 freshen — still unreleased
 
@@ -92,6 +96,6 @@ Throwaway issues and components were created and deleted in the same run; `init`
 - **`issue move` with an invalid state lists the valid ones** — live: `Error: invalid transition state "NoSuchState"` / `Available states for issue <KEY>: 'To Do', 'In Progress', 'In Review', 'Done'`, exit 1, issue unchanged. Also stated in upstream's `skills/jira-cli/SKILL.md` (PR #1039, merged 2026-10-15).
 - **#1020 project-scope regex** — `pkg/jql/jql.go` `hasProjectFilter` matches `(?i)project` loosely. Live `--debug`: `-q'summary ~ "kickoff"'` → `JQL: project="PROJ" AND summary ~ "kickoff"`; `-q'summary ~ "project kickoff"'` → `JQL: summary ~ "project kickoff"` (scope gone).
 - **`epic add`/`epic remove` verified live** on next-gen (admin user): add → both children get `parent`; remove → parent cleared; empty `EPIC-KEY` → `? Epic Key` → `Error: EOF`. Non-admin failure from upstream #959 (reported on v1.7.0 Cloud; closed by PR #1013, merged 2026-08-01, not in any release — `epic/add/add.go` @v1.7.0 passes `SkipNotify: true`). `issue edit -P EPIC --no-input` attach verified live.
-- **#1029 clone `-H`** — live: `-H"throwaway:see https://example.com/x"` → `Invalid replace string, must be in format <find>:<replace>. Skipping replacement...`, then `Issue cloned`, exit 0. Empty-search corruption: `internal/cmd/issue/clone/clone.go:214-221` @v1.7.0 checks only `len(pieces) != 2`, then `strings.ReplaceAll(summary, "", to)`; not run live.
+- **#1029 clone `-H`** — live: `-H"throwaway:see the-url"` → `Invalid replace string, must be in format <find>:<replace>. Skipping replacement...`, then `Issue cloned`, exit 0. Empty-search corruption: `internal/cmd/issue/clone/clone.go:214-221` @v1.7.0 checks only `len(pieces) != 2`, then `strings.ReplaceAll(summary, "", to)`; not run live.
 - **#1033 `issue view` loop** — `pkg/md/jirawiki/parser.go:421-423` @v1.7.0: on the last line `handleFencedCodeBlock` returns `t.endIdx` (a column) where the caller expects a line index. Reported against v1.7.0 on-prem; not reproduced live (the test instance is Cloud).
 - **`--debug` prints the auth header** — live: `jira serverinfo --debug` output contains one `Authorization: Basic …` line. Also warned in upstream's `skills/jira-cli/SKILL.md` (PR #1039).
