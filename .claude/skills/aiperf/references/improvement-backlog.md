@@ -10,6 +10,12 @@ Prior skill-improver runs and ceiling findings.
 
 - **No bundled helper scripts (2026-10-20).** Analysis helpers would duplicate upstream's Pydantic export models; plugin scaffolds have no recurring use case that the `plugins.md` examples don't already cover. A script added only to lift Dim 7 is padding. Re-open only if a concrete repeated task needs one.
 
+## Resolved this pass (2026-12-09)
+
+Improve pass: blind 80 → 80 (scorer spread), comparator 3/3 IMPROVED. Stop: 6-iteration cap set for the pass (5 keeps, 1 discard): stopped early, ceiling not mapped.
+- Kept: description + when_to_use fit the 1536-char listing cap (was 1546); Versions section states facts, PR history moved to sources.md; pitfall 4 names trace auto-promotion and the `--no-fixed-schedule` / `--ignore-trace-delays` remedy (case 01 0.94 vs old 0.89); timing-modes.md no longer calls a second mode flag a priority tie-break (case 03 1.00 vs 1.00); mixed-percentile SLOs checked per metric, not by one goodput ratio (case 07 0.89 vs 0.83).
+- Discard: rewording the "upstream repo is authoritative" paragraph into a docs pointer — same length, a wording preference, no observed wrong decision.
+
 ## Resolved this pass (2026-10-20)
 
 Freshen v0.12.0 → v0.13.0 (all rows probed); fix: cases 02/04/05 0.89/0.83/0.89 → 0.94/1.00/1.00; improve blind 79 → 80, comparator 3/3 IMPROVED (outcome vs pre-improve ref: 0.958 vs 0.979, inside noise; per-case gaps are single runs).
