@@ -142,10 +142,8 @@ default, which is now `ghcr.io/zalando/postgres-operator/pgbouncer:<ver>`.
 
 ### Deploy v2.0.3 — v2.0.0 and v2.0.1 are both defective
 
-Do not read "2.0.1 has the real release notes" as "2.0.1 is the release".
-v2.0.0's notes are a single line redirecting to v2.0.1's, which is where the
-full v2 changelog lives — but the *artifact* to deploy is v2.0.2 or later;
-v2.0.3 is the current patch.
+v2.0.0's notes redirect to v2.0.1's, which hold the full v2 changelog; neither
+is deployable. v2.0.2 is the first viable v2, v2.0.3 the current patch.
 
 - **v2.0.0** — generated CRD rejected by the apiserver; the operator fatals
   on startup (#3143).
@@ -166,9 +164,8 @@ Mechanisms, blast radius and fix PRs: `references/upgrade-v1-v2.md`.
 
 ### Three v2-upgrade traps that are only in the issue tracker
 
-None of them is in the release notes or `migrate.md`. All three come from
-**#3163 (still open)**, with a detailed field report from an operator who hit
-the whole cascade:
+None is in the release notes or `migrate.md`; all three are from **#3163
+(open)**:
 
 - **Expect ~20-30 minutes un-Ready.** The v2 operator serves `/readyz` only
   after every cluster has reconciled; v1.15.1 served it before the sync. Do
