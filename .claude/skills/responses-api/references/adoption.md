@@ -89,20 +89,20 @@ OpenAI's own publications describe it as "our legacy Chat Completions API".
 ### Responses API ONLY
 
 - **Codex CLI** — `wire_api` flag dropped from client-side in PR #10498
-  (2026-02-03); Responses is hard-coded. Latest: rust-v0.174.0 (2026-12-04).
+  (2026-02-03); Responses is hard-coded. Latest: rust-v0.175.0 (2026-12-09).
   Sends `client_metadata` (`installation_id`, `session_id`, `thread_id`, `turn_id`, `window_id`, ...) on every
   request, plus `x-codex-*` headers and an `x-client-request-id` header;
   `is_azure_responses_provider` flag for Azure routing; remote compaction through a trailing
   `compaction_trigger` input item.
 - **OpenAI Agents SDK** (Python + TypeScript) — Built natively on Responses API.
-  Python v0.26.2 (2026-12-01; v1.0.0 alpha pre-releases since) has Tool Search, WebSocket, `AnyLLMModel`
+  Python v0.27.0 (2026-12-09; v1.0.0 alpha pre-releases since) has Tool Search, WebSocket, `AnyLLMModel`
   adapter for Mozilla any-llm project.
 
 ### Responses API preferred (default), Chat Completions fallback
 
 - **OpenCode** — OpenAI provider uses `sdk.responses()`; `openai-compatible`
-  provider still Chat Completions. Issue #7793 (Chat Completions for the OpenAI provider) closed `NOT_PLANNED` 2026-07-03. Latest v2.4.5
-  (2026-12-04).
+  provider still Chat Completions. Issue #7793 (Chat Completions for the OpenAI provider) closed `NOT_PLANNED` 2026-07-03. Latest v2.5.1
+  (2026-12-09).
   **Pitfall (live-verified v1.18.3, 2026-07-19; not re-run on v2.x):** the built-in `openai`
   provider with a custom `baseURL` **hangs at init — no request is ever
   sent** — when the model ID is not in opencode's models.dev catalog
@@ -153,12 +153,12 @@ OpenAI's own publications describe it as "our legacy Chat Completions API".
 
 ### Responses API supported via provider switch
 
-- **Pydantic AI** — v2.79.0 (2026-12-04).
+- **Pydantic AI** — v2.80.0 (2026-12-08).
   `OpenAIResponsesModel` coexists with Chat Completions model. **Added 2026**: server-side compaction via
   `OpenAICompaction` + `AnthropicCompaction` (PR #4943, 2026-04-10), stateful
   compaction mode (#5108), `openai_previous_response_id='auto'` fix (#5086).
 - **Block Goose** — the OpenAI provider calls `v1/responses` for Responses-class models (aaif-goose/goose; v1.62.0, 2026-12-04).
-- **CrewAI** — `api="responses"` on the OpenAI LLM selects the Responses API; the default stays `"completions"` (v1.15.50, 2026-12-04).
+- **CrewAI** — `api="responses"` on the OpenAI LLM selects the Responses API; the default stays `"completions"` (v1.15.51, 2026-12-08).
 - **LangChain / langchain-openai** — Responses auto-selected for gpt-5.x codex
   and pro models (PR #35058). `phase` param support (#36161). Content blocks
   without `type` in Responses conversion (#36725).

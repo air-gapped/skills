@@ -17,14 +17,14 @@ native handling.
 
 Version row read from each project's release feed 2026-12-07. **llama.cpp publishes semver
 releases** (`v1.1.1`) alongside the daily `b####` builds; a pin to a `b` tag is still valid, it is just
-not what the feed calls latest. **Lemonade is calendar-versioned** (`v2026.50.7`). **Bifrost's** HTTP
+not what the feed calls latest. **Lemonade is calendar-versioned** (`v2026.50.10`). **Bifrost's** HTTP
 line is `transports/vX`; enterprise tags are `ent-vX-base`. **TensorRT-LLM** tags a stable
 release (v1.3.0, 2026-11-20) next to `v1.4.0rcN` pre-releases. The per-backend sections
 below carry the version each was last read against.
 
 | Feature | vLLM | llama.cpp | mistral.rs | Ollama | LiteLLM | SGLang | Llama Stack | TensorRT-LLM | Bifrost | Lemonade |
 |---------|------|-----------|------------|--------|---------|--------|-------------|--------------|---------|----------|
-| Latest version (2026-12-07) | v0.34.0 | v1.1.1 | v0.9.5 | v0.40.21 | v1.112.3 | v1.0.0 | v2.0.0 | v1.3.0 | transports/v2.8.0 | v2026.50.7 |
+| Latest version (2026-12-09) | v0.35.0 | v1.1.1 | v0.9.5 | v0.40.21 | v1.113.0 | v1.0.0 | v2.0.0 | v1.3.0 | transports/v2.9.0 | v2026.50.10 |
 | Streaming | Full | Full | Full | Partial | Full | Partial/buggy | Full | Yes | Full | Yes |
 | Tool calls (non-stream) | Yes | Yes | Yes | Yes | Yes | `function` yes; `custom` ≥ v0.5.20; built-in needs a tool server | Yes | Yes | Yes | Yes |
 | Tool calls (stream) | Yes (parallel fixed ≥ v0.25; #36435 XML leak with reasoning + tool parser) | Yes + `--tools` | Yes | ? | Yes | `function_call_arguments` and custom-tool events emitted | Yes | Yes | Yes | Yes |
@@ -33,7 +33,7 @@ below carry the version each was last read against.
 | `background` | Yes | No | Yes (stream-broken) | No | No (bridged chat models rejected up front) | Yes with `--enable-response-store` and `store=true` | Yes | No (flag ignored, runs foreground) | Yes | No |
 | `store`/retrieve | Opt-in: `VLLM_ENABLE_RESPONSES_API_STORE=1` env | No | Yes (in-memory, stream-broken) | No | Yes (stream cache) | Opt-in: `--enable-response-store` (not in PD mode) | Yes | Yes (GET + DELETE; off if `TRTLLM_RESPONSES_API_DISABLE_STORE` is set) | Yes | No |
 | Compaction (`/compact`) | No | No | No | **Yes** (stateless, Codex format) | Passthrough (+ bridge answers `compaction_trigger`) | No | **Yes** | No | Passthrough (OpenAI, Azure, xAI, Vertex-OpenAI) | No |
-| Built-in tools | MCP, web_search, code_interpreter, shell | via `--tools all` | No | web_search (local server, not the cloud API), tool_search | web_search (param), file_search | web_search needs `EXA_API_KEY` or an MCP tool server; else rejected | Extensive | web_search (server-run) | Multi | No |
+| Built-in tools | MCP, web_search, code_interpreter, shell, client-executed tool_search (≥ v0.35.0) | via `--tools all` | No | web_search (local server, not the cloud API), tool_search | web_search (param), file_search | web_search needs `EXA_API_KEY` or an MCP tool server; else rejected | Extensive | web_search (server-run) | Multi | No |
 | `[DONE]` marker | Omitted | Omitted | Sent | ? | Passthrough | ? | Sent | ? | Sent | ? |
 | `sequence_number` | Proper (fixed by v0.25.1) | Omitted | Proper | ? | Monkey-patched | Assigned at emit time | Proper | ? | Proper | ? |
 | WebSocket transport | No | No | No | No | Yes (#22559, #22771) | No | No | No | Yes (#1748) | No |
@@ -41,7 +41,7 @@ below carry the version each was last read against.
 ## vLLM (most mature)
 
 **Source**: `vllm/entrypoints/openai/responses/serving.py` (~1700 lines)
-**Last read (2026-12-07)**: v0.34.0 (2026-11-16) — the store gating env var, plain-dict store, GET + POST `/cancel`
+**Last read (2026-12-09)**: v0.35.0 (2026-12-08) — the store gating env var, plain-dict store, GET + POST `/cancel`
 router and absent `[DONE]` are unchanged there; claims marked v0.25.1 predate it
 
 - Full SSE streaming with proper event lifecycle
@@ -76,6 +76,7 @@ router and absent `[DONE]` are unchanged there; claims marked v0.25.1 predate it
   opencode's anthropic provider, multi-step tool calling included.
 - **Fixed**: Instructions leak via `previous_response_id` (PR #37727,
   2026-04-13). Prior-response system messages now stripped when chaining.
+- **v0.35.0**: client-executed `tool_search` (`execution: "client"`) works: the call returns as a `tool_search_call` item (no argument delta event) and `tool_search_call`/`tool_search_output` input items replay instead of 400 (#69211); `additional_tools` input items are accepted on the Rust frontend (#69019); validation stops on the first invalid item (#68907).
 - **v0.32.0–v0.34.0**: reasoning streams as `content_part` events with `part.type="reasoning_text"` (#59652);
   `chat_template` in Responses `chat_template_kwargs` is rejected; Responses `min_p`, `stop_token_ids` and
   `thinking_token_budget` (#63896) accepted; incomplete assistant/reasoning history from Codex is accepted (#35508);
@@ -182,7 +183,7 @@ handling onto `HarmonyParser`. Closed the parallel-tool-call crash **#39584**
 ## LiteLLM (translation layer, ~100+ providers)
 
 **Source**: `litellm/responses/` (multiple files)
-**Last read (2026-12-07)**: v1.112.3 (2026-12-07)
+**Last read (2026-12-09)**: v1.113.0 (2026-12-08)
 
 - Two modes: (1) passthrough for OpenAI/Azure, (2) Chat Completions translation
   for all other providers
@@ -315,12 +316,12 @@ PR #9946 merged 2025-12-15 added docs + examples. Harmony parser fixes (#12045, 
 **PRs:**
 - **#10104** (background): closed unmerged 2026-08-28
 - **#10107** (list input items): closed unmerged
-- **#10030** (benchmark_serving integration): open
+- **#10030** (benchmark_serving integration): closed unmerged 2026-12-08
 
 ## Bifrost (expanded)
 
 **Last read (2026-12-07)**: the repo tags per component — the HTTP-transport line is
-`transports/vX`: **transports/v2.8.0** (2026-12-02); enterprise tags are a
+`transports/vX`: **transports/v2.9.0** (2026-12-08); enterprise tags are a
 separate line (`ent-vX-base`)
 
 - Native Responses API support with WebSocket transport (PR #1748)
