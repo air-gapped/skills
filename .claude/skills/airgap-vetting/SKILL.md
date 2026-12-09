@@ -59,11 +59,10 @@ denying egress **after** activation and checking the product keeps working.
 | 7 | Can it be kept alive offline (day-two)? | `references/sustainment.md` |
 | 8 | Overall verdict grade | rubric below |
 
-Read each reference file at its question — they carry the exact hostnames,
-env vars, grep patterns, and known counter-examples. Do not answer a
-question from general knowledge when the reference has a table for it: the
-tables encode verified, sourced fingerprints, including several cases where
-docs and behavior disagree.
+Read each reference file at its question — it carries the exact hostnames,
+env vars, grep patterns, and known counter-examples. Answer from its tables,
+not from general knowledge; where docs and behavior disagree, the table
+says which.
 
 ---
 
