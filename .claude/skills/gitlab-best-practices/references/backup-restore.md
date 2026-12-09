@@ -46,6 +46,8 @@ Store it outside the cluster and outside any repo, mode 600. Without it, CI/CD
 variables, runner tokens and 2FA data are undecryptable after restore — and the
 documented recovery for broken 2FA is *"disable 2FA for everyone"*. **[A]**
 
+Take the copy again before every chart upgrade: charts before 10.4.14 / 10.5.12 / 10.6.4 let the shared-secrets Job regenerate every Rails key when it could not parse `secrets.yml`.
+
 Confirm the captured secret parses and carries the four that matter —
 `secret_key_base`, `db_key_base`, `otp_key_base`,
 `encrypted_settings_key_base` — plus the `active_record_encryption_*` keys on

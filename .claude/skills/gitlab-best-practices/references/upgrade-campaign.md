@@ -169,7 +169,7 @@ was deprecated for `orbit` with removal planned for 19.5 — itself the next
 required stop. Sites are forced through stops, so that is where removals are
 aimed. After finishing a campaign, grep the new stock values for `Deprecated`
 and note anything whose removal milestone equals the next stop. **A planned
-removal milestone is a target, not an event:** chart 10.6.3 (GitLab 19.6.2)
+removal milestone is a target, not an event:** chart 10.6.4 (GitLab 19.6.3)
 still accepts `knowledgeGraph` with the same "planned for removal in 19.5"
 comment, a milestone that has passed. Migrate the key anyway, and re-grep at every hop rather than assuming
 the removal happened.
