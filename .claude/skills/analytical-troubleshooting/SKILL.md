@@ -58,7 +58,11 @@ Why each mechanism is here: `references/evidence.md`.
 3. **Every planned test names its targets.** Before running or requesting any
    test, list each possible result and the candidates that result kills
    ("counter flat → H2 dead; counter climbs → H1, H4 dead"). Skip any
-   test whose every result leaves all candidates alive.
+   test whose every result leaves all candidates alive. In a written plan,
+   every test step carries this list, with "kills none" where true (a clean
+   reading of an intermittent fault kills nothing); "weakens" or "favors"
+   is not a kill. Label steps that test nothing (snapshot, restore) as
+   setup.
 4. **The spec table is the analysis.** Maintain it continuously and re-emit
    the current table whenever it changes materially or the conversation grows
    long. Long sessions silently lose mid-context evidence; the re-emitted
