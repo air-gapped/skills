@@ -65,8 +65,19 @@ redis-cli LASTSAVE          # poll until timestamp advances
 
 **Critical**: start Valkey with AOF **disabled** for the first boot
 (`appendonly no`) — if AOF is enabled, the (empty) AOF takes precedence and
-the RDB is silently ignored. Re-enable AOF after verifying data, which
-rewrites it from the loaded dataset.
+the RDB is silently ignored. Re-enable AOF after verifying data, on the
+running server, then persist the setting:
+
+```
+valkey-cli CONFIG SET appendonly yes   # AOF rewrite from the loaded dataset
+valkey-cli INFO persistence            # wait: aof_rewrite_in_progress:0,
+                                       # aof_rewrite_scheduled:0,
+                                       # aof_last_bgrewrite_status:ok
+# only now set appendonly yes in the chart values / valkey.conf
+```
+
+Changing the config and restarting instead starts from an empty AOF and
+loses the data.
 
 ## Logical: RedisShake (any Redis version → any Valkey)
 

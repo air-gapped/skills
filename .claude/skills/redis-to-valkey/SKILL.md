@@ -97,8 +97,12 @@ Two layers exist; pick by source version and data class:
   `REPLICAOF NO ONE`.
 - Offline: `BGSAVE` → poll `LASTSAVE` → stop Redis → place `dump.rdb` in
   Valkey's data dir → start Valkey **with AOF disabled for the first boot**
-  (an enabled AOF silently wins over the RDB and the server boots empty), re-enable
-  after.
+  (an enabled AOF silently wins over the RDB and the server boots empty) →
+  verify keys on every DB index → re-enable AOF **live**:
+  `CONFIG SET appendonly yes` rewrites the AOF from memory; wait for
+  `aof_rewrite_in_progress:0` and `aof_last_bgrewrite_status:ok`, then set
+  `appendonly yes` in the chart values. Flipping the chart value and
+  restarting instead boots from the empty AOF and loses the data.
 
 **Version-agnostic (logical replay) — any Redis version → any Valkey:**
 Tools that decode the data themselves and re-issue plain commands; the

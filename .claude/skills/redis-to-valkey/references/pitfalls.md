@@ -19,8 +19,10 @@ gates verified 2026-08-26.
    so RDB load is rejected or misparsed and full sync loops. Use 9.1.3+.
 2. **AOF masks RDB import on first boot**: with `appendonly yes` at first
    start, a copied-in dump.rdb is silently ignored (empty AOF wins). Boot
-   with AOF off, verify data, then re-enable (AOF rewrites from the loaded
-   set).
+   with AOF off, verify data, then re-enable with `CONFIG SET appendonly
+   yes` on the running server (AOF rewrites from the loaded set), wait for
+   the rewrite to finish, and only then set it in the chart values — a
+   config flip plus restart boots from an empty AOF.
 3. **Valkey 9 one-way door**: RDB v80 loads nowhere else (not Redis, not
    Valkey 8). Archive the final Redis RDB before decommissioning — it is
    the only rollback artifact. If a rollback window matters, land on
