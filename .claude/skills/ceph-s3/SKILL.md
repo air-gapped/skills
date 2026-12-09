@@ -90,8 +90,10 @@ pin the SDK/tool to a version before the change.
 | `rgw_max_dynamic_shards` | 1999 |
 | `osd_deep_scrub_large_omap_object_key_threshold` | 200 000 keys |
 
-- `LARGE_OMAP_OBJECTS` on an index pool = a bucket index shard over the
-  key threshold: `radosgw-admin bucket limit check`, then
+- `LARGE_OMAP_OBJECTS` on an index pool means a deep scrub found a bucket
+  index shard object holding more omap keys (about one per object) than
+  `osd_deep_scrub_large_omap_object_key_threshold` (200 000). State that
+  cause before the fix. Fix: `radosgw-admin bucket limit check`, then
   `radosgw-admin bucket reshard --bucket <b> --num-shards <n>`. The warning
   clears only after the next deep scrub of that PG.
 - Squid: resharding a very large bucket blocks writes for minutes (clients

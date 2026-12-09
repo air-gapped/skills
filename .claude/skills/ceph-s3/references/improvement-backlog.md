@@ -9,6 +9,17 @@
   current AWS SDK. Re-checked 2026-12-09 (unchanged since 2026-10-27): Squid backports 70736 and 71682
   still New; the 19.2.7 notes carry no checksum entry.
 
+## Resolved — fix pass 2026-12-09 (case 03 follow-up)
+
+Case 03, 5 runs, sonnet judge. Every a0 failure buried the 200 000-key
+threshold after a "What to do" list, the order of the old bullet
+("= a shard over the key threshold: `bucket limit check`, then reshard").
+The bullet now states the cause first. Same run vs the old text: new 1.00,
+old 0.87, without 0.87; 5 of 5 new answers open with the cause, 5 of 5 old
+answers open with "What to do". Held-out 00, 05, 06: 1.00 on both texts.
+- Kept: the large-omap bullet names the cause before the fix (attributed by
+  the answer moment, which the discard below lacked).
+
 ## Resolved — fix pass 2026-12-09
 
 Benchmark (9 cases × 3, sonnet judge): with 0.907, without 0.469. Weak:

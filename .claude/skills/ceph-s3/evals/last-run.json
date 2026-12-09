@@ -1,30 +1,30 @@
 {
   "date": "2026-12-09",
-  "content_hash": "8bc65ccfd14ad5ae",
+  "content_hash": "9c76b24a38c74f61",
   "cases": [
     "00-restic-presigned-broke",
-    "01-multisite-403-after-upgrade",
-    "05-rgw-accounts-rook"
+    "05-rgw-accounts-rook",
+    "06-reshard-stale-multisite"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "haiku",
+  "judge_model": "sonnet",
   "judges": {
-    "00-restic-presigned-broke": "haiku",
-    "01-multisite-403-after-upgrade": "haiku",
-    "05-rgw-accounts-rook": "haiku"
+    "00-restic-presigned-broke": "sonnet",
+    "05-rgw-accounts-rook": "sonnet",
+    "06-reshard-stale-multisite": "sonnet"
   },
   "with_skill": 1.0,
-  "without_skill": 0.1111,
+  "without_skill": 0.3519,
   "without_from": "this run",
   "baselines": {
     "00-restic-presigned-broke": {
       "score": 0.0,
-      "id": "4eb03d4f7f98",
-      "judge": "haiku",
+      "id": "450856e8bdd1",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
@@ -49,7 +49,7 @@
       "date": "2026-12-09"
     },
     "03-large-omap-index": {
-      "score": 1.0,
+      "score": 0.8667,
       "id": "27c24c6111b0",
       "judge": "sonnet",
       "models": [
@@ -67,16 +67,16 @@
       "date": "2026-12-09"
     },
     "05-rgw-accounts-rook": {
-      "score": 0.3333,
-      "id": "86817d385d5e",
-      "judge": "haiku",
+      "score": 0.2222,
+      "id": "c2c6bfcc9db7",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-09"
     },
     "06-reshard-stale-multisite": {
-      "score": 0.5,
+      "score": 0.8333,
       "id": "25f937ea57bd",
       "judge": "sonnet",
       "models": [
