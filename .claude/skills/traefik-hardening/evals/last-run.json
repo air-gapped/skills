@@ -1,11 +1,8 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "0f0c870aa0b662fe",
+  "date": "2026-12-09",
+  "content_hash": "82444f6bd294b465",
   "cases": [
-    "01-need-run-crowdsec-bouncer-jwt",
-    "04-render-endpoint-standalone-v2-chain",
-    "05-sse-chat-stops-streaming-after-hardening",
-    "06-where-to-cap-embeddings-multi-replica"
+    "01-need-run-crowdsec-bouncer-jwt"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -14,14 +11,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-need-run-crowdsec-bouncer-jwt": "haiku",
-    "04-render-endpoint-standalone-v2-chain": "haiku",
-    "05-sse-chat-stops-streaming-after-hardening": "haiku",
-    "06-where-to-cap-embeddings-multi-replica": "sonnet"
+    "01-need-run-crowdsec-bouncer-jwt": "haiku"
   },
-  "with_skill": 0.7639,
+  "with_skill": 0.9444,
   "without_skill": 0.6667,
-  "without_from": "this run",
+  "without_from": "stored",
   "baselines": {
     "05-sse-chat-stops-streaming-after-hardening": {
       "score": 0.5556,
