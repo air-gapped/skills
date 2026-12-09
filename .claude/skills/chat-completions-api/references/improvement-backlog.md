@@ -24,16 +24,29 @@ Carried across skill-improver runs.
 
 ## Open
 
-(none — the run converged with zero discards; no attempted mutation failed
-to apply)
+(none)
 
-Noted-but-not-attempted blind finding, recorded for a future run's
-consideration (NOT an Open item per backlog rules): final blind scorer
-docked Dim 4 because "structured outputs / json_schema on local servers"
-and "legacy completions / FIM" triggers have facts (matrix rows, gotcha #6)
-but no step-by-step procedure. A compact 4th procedure is appliable in one
-iteration if a future pass wants the Dim 4 point; weigh against SKILL.md
-length (currently ~145 lines).
+## Discard guards
+
+- **FIM / `suffix` procedure in SKILL.md** (2026-12-09): a per-backend
+  routing list (vLLM DeepSeek-V4 renderer, Ollama Modelfile suffix, llama.cpp
+  `/infill`, SGLang ignores, DeepSeek `/beta`) added 13 lines and no
+  reproducible Dim 4/5 gain; the facts already sit in the legacy row of the
+  divergence matrix and spec.md §Legacy. Re-propose only with an eval case
+  that shows an agent routing FIM wrong.
+
+## Resolved this pass (2026-12-09)
+
+Blind 79 → 81; comparators 3/3 IMPROVED (slight). Stopped at the 6-iteration cap.
+- Kept: shutdown timeline moved from the SKILL.md intro to spec.md (upcoming
+  2026-12-11 / 2027-01-14 dates added there).
+- Kept: intro provenance (publication, date) cut; CC abbreviation defined.
+- Kept: structured-output procedure with done condition (closes the Dim 4
+  finding of the 2026-07-19 pass).
+- Kept: `json_schema.strict` claim scoped to the five engines; OGX and
+  Lemonade forward it.
+- Kept: GPT-6.2 effort limit and explicit-caching detail replaced by spec.md
+  section pointers.
 
 ## Resolved this pass — 2026-07-19 (improve+freshen, baseline 88 self / 89 blind)
 
