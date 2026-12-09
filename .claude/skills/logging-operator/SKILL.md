@@ -60,7 +60,9 @@ Output / ClusterOutput (destination + buffer)
   first. A destination only the other mode has does not force the whole cluster
   over: add a second Logging in that mode (a LoggingRoute target scoped by its
   `watchNamespaces`) for the logs that need it.
-  Different CR families: Flow/Output vs SyslogNGFlow/SyslogNGOutput.
+  Different CR families: Flow/Output vs SyslogNGFlow/SyslogNGOutput (list vs tree
+  `match`), so switching a Logging's mode later means rewriting every Flow and
+  Output, not flipping a field.
 - CRs become a rendered config in Secret `<logging-name>-fluentd-app` (key
   `fluentd.conf`) / `<logging-name>-syslogng-app`, gated by a **configcheck pod**
   that must Complete before rollout. A failed configcheck **silently blocks all
