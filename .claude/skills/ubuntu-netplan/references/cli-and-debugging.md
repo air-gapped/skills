@@ -95,12 +95,12 @@ Frequent root causes:
 - Tabs in YAML (illegal) or mis-indentation silently re-scoping keys.
 - `netplan generate`/`apply` run under `umask 0077` (automation, guest agents)
   writes `/run/systemd/network/10-netplan-*` as `0600`; networkd logs
-  `Permission denied` and drops the links. Unfixed in released netplan through
-  1.2.2: check `ls -l /run/systemd/network/`, then re-run as
-  `(umask 022; netplan apply)`.
+  `Permission denied` and drops the links. Fixed upstream in 1.2.3, but 24.04
+  (1.1.2) and 26.04 (1.2) packages lack the fix until an SRU lands: check
+  `ls -l /run/systemd/network/`, then re-run as `(umask 022; netplan apply)`.
 - DHCP client settings lost (`dhcp-identifier: mac`, `dhcp4-overrides`) when another
   drop-in (installer, cloud-init) defines its own `[DHCPv4]` section: netplan
-  1.2.2 emits the legacy `[DHCP]` section, which newer systemd ignores in that
+  1.2.2 and 1.2.3 emit the legacy `[DHCP]` section, which newer systemd ignores in that
   case, so the client falls back to DUID. Fix not released: check
   `networkctl status <iface>` for the identifier, then remove the competing
   `[DHCPv4]` drop-in or set the value there.

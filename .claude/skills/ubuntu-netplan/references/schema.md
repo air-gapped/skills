@@ -54,7 +54,7 @@ These apply to (almost) every device type.
 | `wakeonlan` | bool, default off. |
 | `optional` | bool, networkd-only — don't wait for this link at boot. |
 | `optional-addresses` | e.g. `[ipv4-ll, dhcp6]` — don't block "online" on these. |
-| `critical` | keep IP across daemon restart (networkd-only). |
+| `critical` | keep IP across daemon restart (networkd-only). Bool, or from 1.2.3 a `KeepConfiguration=` scalar: `static`, `dynamic`, `dynamic-on-stop` (aliases `dhcp`, `dhcp-on-stop`); `true` keeps all. Absent from the 24.04 and 26.04 packages. |
 | `activation-mode` | `manual` / `off` (since 0.103; implies `optional`; networkd v248+). |
 | `ignore-carrier` | since 0.104, networkd-only. |
 | `link-local` | `[ipv4]`, `[ipv4, ipv6]`, or `[]` to disable link-local entirely. |

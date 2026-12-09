@@ -45,12 +45,7 @@ passes hadn't run.**
 
 ## Open
 
-- **`critical` scalar values** (Dim 9) — `references/schema.md` §2 `critical`
-  row. `main` accepts `static`/`dynamic`/`dynamic-on-stop` (aliases `dhcp`/`dhcp-on-stop`; canonical/netplan#599);
-  **blocked on a netplan release that contains it**. When it ships: add the
-  values with a "since <ver>" gate, and in the same pass re-check whether the
-  umask fix (#614) shipped — update the "Unfixed … through 1.2.2" line in
-  `cli-and-debugging.md` Frequent root causes.
+None.
 
 ## Decided — do not re-propose
 
