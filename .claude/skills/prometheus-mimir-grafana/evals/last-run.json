@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-09",
+  "content_hash": "e596d80afa7d0ae6",
+  "cases": [
+    "00-mcp-v2-dashboard-panel-query",
+    "01-slo-burn-rate-alert-rules",
+    "04-p99-pinned-at-top-bucket"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "sonnet",
+  "judges": {
+    "00-mcp-v2-dashboard-panel-query": "sonnet",
+    "01-slo-burn-rate-alert-rules": "sonnet",
+    "04-p99-pinned-at-top-bucket": "sonnet"
+  },
+  "with_skill": 0.9593,
+  "without_skill": 0.9778,
+  "without_from": "this run",
+  "baselines": {
+    "00-mcp-v2-dashboard-panel-query": {
+      "score": 0.9333,
+      "id": "d8aa85e7a717",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "01-slo-burn-rate-alert-rules": {
+      "score": 1.0,
+      "id": "a2b6998d8e64",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "02-error-rate-by-version-join": {
+      "score": 0.8667,
+      "id": "074bc7b91920",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "03-multi-value-variable-empty-panel": {
+      "score": 1.0,
+      "id": "8c7669bf01d3",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "04-p99-pinned-at-top-bucket": {
+      "score": 1.0,
+      "id": "ef18740b6f10",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "05-fleet-p99-aggregation-choice": {
+      "score": 1.0,
+      "id": "d50f1217b106",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "06-dashboard-412-force-overwrite": {
+      "score": 0.9333,
+      "id": "4d08725904e3",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "07-analytics-422-unlimited-proposal": {
+      "score": 1.0,
+      "id": "34bc9459c460",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    }
+  }
+}
