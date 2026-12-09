@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-09",
+  "content_hash": "50b05a2bc1d7fc0d",
+  "cases": [
+    "01-red-herring-cluster",
+    "04-intermittent-fiber-link-test-order",
+    "05-backup-window-creep-flash-purchase",
+    "07-zfs-snapshot-purge-runbook"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "sonnet",
+  "judges": {
+    "01-red-herring-cluster": "sonnet",
+    "04-intermittent-fiber-link-test-order": "sonnet",
+    "05-backup-window-creep-flash-purchase": "sonnet",
+    "07-zfs-snapshot-purge-runbook": "sonnet"
+  },
+  "with_skill": 0.7996,
+  "without_skill": 0.7083,
+  "without_from": "this run",
+  "baselines": {
+    "00-sparse-hardware-kickoff": {
+      "score": 0.5238,
+      "id": "1fa4d8192bce",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "01-red-herring-cluster": {
+      "score": 0.6667,
+      "id": "35ad73641a96",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "02-day-one-twin-server": {
+      "score": 0.6667,
+      "id": "cbc652e7c6bf",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "03-handheld-scanner-dropouts-spec-doc": {
+      "score": 0.4444,
+      "id": "f90ee76f115c",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "04-intermittent-fiber-link-test-order": {
+      "score": 0.3889,
+      "id": "95d572fd8e82",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "05-backup-window-creep-flash-purchase": {
+      "score": 1.0,
+      "id": "8e693143a344",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "06-rabbitmq-nine-day-stall-verification-choice": {
+      "score": 0.7222,
+      "id": "c3ae3d255f79",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "07-zfs-snapshot-purge-runbook": {
+      "score": 0.7778,
+      "id": "244ce9c06179",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    }
+  }
+}

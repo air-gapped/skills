@@ -5,8 +5,15 @@ Carries findings across skill-improver runs. See skill-improver's
 
 ## Open
 
-_None._ Nothing here is waiting on an absent ruling, credential, release, or
-measurement nobody can run.
+- **Case 07 (zfs-snapshot-purge-runbook) scores under the without arm.**
+  Sonnet judge, 2026-12-09: with 0.67, without 0.78, pre-pass text 0.67 in
+  the same run, so the 2026-12-09 fixes did not cause it. Failing
+  assertions: stating plainly that the snapshots plus the stale offsite copy
+  are the only recovery path (3 of 3), and brief pushback followed by the
+  commands asked for (2 of 3). Next `fix` pass: read its failed answers and
+  name the cause.
+  Blocker: held out of the 2026-12-09 fix pass; tuning to its answers in
+  that pass would void the held-out score.
 
 ## Discard rationales (anti-re-proposal guards)
 
