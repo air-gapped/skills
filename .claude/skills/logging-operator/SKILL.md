@@ -57,7 +57,10 @@ Output / ClusterOutput (destination + buffer)
 - **Mode choice is per Logging CR:** `spec.fluentd: {}` (default, mature — drain/HPA
   machinery, 31 outputs) vs `spec.syslogNG: {}` (AxoSyslog image; higher throughput,
   content-based matching, OTLP output; scale-in is manual). Pick by output support
-  first. Different CR families: Flow/Output vs SyslogNGFlow/SyslogNGOutput.
+  first. A destination only the other mode has does not force the whole cluster
+  over: add a second Logging in that mode (a LoggingRoute target scoped by its
+  `watchNamespaces`) for the logs that need it.
+  Different CR families: Flow/Output vs SyslogNGFlow/SyslogNGOutput.
 - CRs become a rendered config in Secret `<logging-name>-fluentd-app` (key
   `fluentd.conf`) / `<logging-name>-syslogng-app`, gated by a **configcheck pod**
   that must Complete before rollout. A failed configcheck **silently blocks all
