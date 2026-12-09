@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-09",
+  "content_hash": "e454ced2fac06f8f",
+  "cases": [
+    "02-fast-ec-existing-pool",
+    "05-pg-autoscaler-target"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "02-fast-ec-existing-pool": "haiku",
+    "05-pg-autoscaler-target": "haiku"
+  },
+  "with_skill": 0.9167,
+  "without_skill": 0.6806,
+  "without_from": "this run",
+  "baselines": {
+    "02-fast-ec-existing-pool": {
+      "score": 0.5833,
+      "id": "4aafc7893581",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "05-pg-autoscaler-target": {
+      "score": 0.7778,
+      "id": "7cbab4dc140d",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    }
+  }
+}

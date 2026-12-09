@@ -8,7 +8,8 @@ description: >-
   (mon_target_pg_per_osd, bulk, target_size_ratio), public/cluster network
   and Multus choices, msgr2 modes, Tentacle Fast EC (allow_ec_optimizations,
   stripe_unit), krbd vs rbd-nbd in ceph-csi, librbd cache, and benchmark
-  method (rados bench, rbd bench, fio). Squid 19.2 and Tentacle 20.2.
+  method (rados bench, rbd bench, fio). Squid 19.2, Tentacle 20.2 and
+  Umbrella 21.2.
 when_to_use: >-
   Use when making a working Ceph cluster faster or sizing one: "ceph
   performance", "tune ceph", "mclock profile", "osd_mclock_max_capacity_iops",
@@ -27,9 +28,11 @@ argument-hint: "[mclock|memory|pg|network|ec|client|bench] (optional focus area)
 
 # ceph-performance
 
-Defaults below hold at Ceph v19.2.7 and v20.2.4
-(`src/common/options/*.yaml.in`) and Rook v1.21.1; sources in
-`references/sources.md`.
+Defaults below hold at Ceph v19.2.7, v20.2.5 and v21.2.0 (Umbrella)
+(`src/common/options/*.yaml.in`) and Rook v1.21.3 unless a line names a
+release; sources in `references/sources.md`. Rook v1.21 supports Squid and
+Tentacle; running Umbrella under it needs `allowUnsupported: true` on the
+CephCluster.
 Measure before and after every change; `ceph config show osd.N <opt>` is
 the value actually in force.
 
@@ -84,10 +87,16 @@ drop as a fault.
 
 | Knob | Default | Guidance |
 |---|---|---|
-| `mon_target_pg_per_osd` (mgr option) | 100 | Docs recommend **200** for all but the smallest clusters; above 500 costs peering and RAM |
+| `mon_target_pg_per_osd` (mgr option) | 100 (Squid, Tentacle); **200** from Umbrella | Docs recommend **200** for all but the smallest clusters; above 500 costs peering and RAM |
+| `mon_max_pg_per_osd` | 250 (Squid, Tentacle); **500** from Umbrella | Failsafe cap, not a target |
 | pool `bulk` flag | false | Set on pools that will hold most of the data so they start with a full PG count instead of growing |
 | `target_size_ratio` | unset | Set on each large pool; otherwise the autoscaler sizes from current usage only |
 | `pg_num_min` / `pg_num_max` | unset | Bound pools the autoscaler keeps shrinking |
+
+Upgrading to Umbrella: existing pools may split to more PGs once the new
+default applies. Where the effective `osd_memory_target` is under 4 GiB, or
+SSDs are split into more than two OSDs each, set `mon_target_pg_per_osd`
+100 and `mon_max_pg_per_osd` 250 before the upgrade.
 
 ## Network
 
@@ -101,10 +110,10 @@ drop as a fault.
   CRC is used unless a peer requires secure. Forcing `secure` everywhere
   encrypts all traffic and costs CPU/throughput — benchmark before and after.
 
-## Erasure coding (Tentacle)
+## Erasure coding (Tentacle and Umbrella)
 
-- New pools default to the **ISA-L** plugin (Jerasure before); existing
-  pools keep their plugin on upgrade.
+- New pools default to the **ISA-L** plugin (Jerasure before, and no longer
+  maintained); existing pools keep their plugin on upgrade.
 - Fast EC: `ceph osd pool set <pool> allow_ec_optimizations true` — partial
   reads/writes, parity-delta writes; 2–3× small-I/O gains in Ceph's own
   benchmark. **Irreversible** for the pool. Works with Jerasure and ISA-L
@@ -115,8 +124,8 @@ drop as a fault.
 - Enable it only where `(stripe_width / k) % 4096 == 0` (read both from
   `ceph osd pool ls detail` and the EC profile). On 20.2.0 a non-4 KiB-
   aligned chunk size crash-loops every OSD serving the pool
-  (`interval_set.h:365`) with no way back; 20.2.1+ refuses the flag on
-  such pools. Upgrade to ≥ 20.2.1 first.
+  (an `interval_set.h` assert) with no way back; 20.2.1+ and Umbrella refuse the
+  flag on such pools. Upgrade to ≥ 20.2.1 first.
 - Replicated size 3 still outperforms EC; EC wins on cost per byte.
 
 ## Crimson / SeaStore
