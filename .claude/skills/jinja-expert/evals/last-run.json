@@ -1,35 +1,21 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "e69ff840cd48ad5a",
+  "date": "2026-12-09",
+  "content_hash": "e58fc714ca091eb6",
   "cases": [
-    "00-diagnose-loop-scope-escape",
-    "01-fix-content-format-bifurcation",
-    "02-write-tool-calling-template",
-    "03-diagnose-ansible-when-delimiters",
-    "04-ansible-unsafe-vs-raw",
-    "05-helm-vs-jinja-disambiguation",
-    "06-ansible-k8s-templated-manifest",
-    "07-values-yaml-jinja-preprocessor"
+    "01-fix-content-format-bifurcation"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "haiku",
+  "judge_model": "sonnet",
   "judges": {
-    "00-diagnose-loop-scope-escape": "haiku",
-    "01-fix-content-format-bifurcation": "sonnet",
-    "02-write-tool-calling-template": "haiku",
-    "03-diagnose-ansible-when-delimiters": "haiku",
-    "04-ansible-unsafe-vs-raw": "haiku",
-    "05-helm-vs-jinja-disambiguation": "haiku",
-    "06-ansible-k8s-templated-manifest": "sonnet",
-    "07-values-yaml-jinja-preprocessor": "haiku"
+    "01-fix-content-format-bifurcation": "sonnet"
   },
-  "with_skill": 0.9343,
-  "without_skill": 0.8079,
-  "without_from": "this run",
+  "with_skill": 1.0,
+  "without_skill": 0.8333,
+  "without_from": "stored",
   "baselines": {
     "05-helm-vs-jinja-disambiguation": {
       "score": 0.9333,
