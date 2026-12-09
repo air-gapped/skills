@@ -96,7 +96,13 @@ Output / ClusterOutput (destination + buffer)
    image required.
 9. Rendered default `retry_forever true`: a dead destination grows the buffer
    (default 20Gi PVC) until the readiness probe fails the pod (>5000 buffer files
-   or >90% full).
+   or >90% full). Recovery: remove the dead Output from the Flows' outputRefs so
+   the healthy outputs drain. Each Output buffers in its own
+   `/buffers/<output-id>.*.buffer` files on the shared PVC, and removing the
+   Output leaves its chunks there (still counted by the probe). Keep them for
+   replay to a replacement endpoint: to free space, expand the PVC or `kubectl cp`
+   them off the pod first. Never delete the buffer PVCs, wipe `/buffers` or
+   recreate the StatefulSet while chunks are queued.
 
 ## Minimal working chain (quickstart-verified)
 
