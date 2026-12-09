@@ -171,16 +171,3 @@ operate, or an engagement with a defined scope). State that assumption in the
 first response. Static review of readable source is low-risk, but the resulting
 threat model can name real attack surface — treat it as any internal
 security artifact.
-
-## Provenance & the autonomous harness
-
-Adapted (Apache-2.0) from the `threat-model` skill in
-[`anthropics/defending-code-reference-harness`](https://github.com/anthropics/defending-code-reference-harness).
-The companion autonomous discovery pipeline (C/C++ + AddressSanitizer
-reference) lives there; see `../vuln-scan/HARNESS.md` for how to run it.
-The repo-kind baseline table and the per-entry-point-kind STRIDE mapping in
-`interview.md` §Q2 are adapted (Apache-2.0) from
-[`visa/visa-vulnerability-agentic-harness`](https://github.com/visa/visa-vulnerability-agentic-harness)'s
-`BASELINES` / `STRIDE_BY_KIND` in `vvaharness/rules/repo_kinds.py`. The
-silent drop of a baseline class with no matching surface is this skill's own
-rule for interview mode; upstream requires a recorded disposition per class.
