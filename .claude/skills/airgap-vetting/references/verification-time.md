@@ -22,9 +22,9 @@ Two traps:
    verified offline" prints statically regardless of actual behavior
    (maintainer-confirmed, cosign#3423). Never accept cosign output as
    no-egress evidence; observe the network.
-2. **v2→v3 flag break** — v2.6.3 `verify` has `--offline`,
+2. **v2→v3 flag break** — v2.6.6 `verify` has `--offline`,
    `--private-infrastructure`, `--new-bundle-format`, `--rekor-url`; cosign
-   v3 removed all four (still true at v3.1.4), replaced
+   v3 removed all four (still true at v3.1.6), replaced
    by bundle-by-default + `--trusted-root <json>` + `--local-image`.
    Version-gate any guidance emitted in the report.
 
@@ -39,7 +39,7 @@ historically panicked (`failed to decode timestamp.json: expired at …`,
 cosign#1293). `--trusted-root` bypasses the TUF client (and its expiry
 checks) entirely. Env escape hatches: `SIGSTORE_ROOT_FILE`,
 `SIGSTORE_REKOR_PUBLIC_KEY`, `SIGSTORE_CT_LOG_PUBLIC_KEY_FILE` (still
-defined at v3.1.4 — `pkg/cosign/env/env.go`).
+defined at v3.1.6).
 
 Policy engines: Kyverno `rekor.ignoreTlog: true` / inline pubkeys (ignored
 pre-1.12 — kyverno#10115, fixed in 1.12.0 by PR #9957; still test, don't
@@ -56,9 +56,9 @@ no callout, and oc-mirror v2 mirrors sigstore signatures alongside images
   status is unknown" failures (notation#959). Opt out per-policy:
   `"override": { "revocation": "skip" }` (or `"log"`) in
   `trustpolicy.json`. CRL caching landed v1.3.0.
-- **Docker Content Trust is retired** (announced July 2025;
-  `notary.docker.io` shuts down 2026-12-08). Flag any runbook still setting
-  `DOCKER_CONTENT_TRUST=1` as verifying against a corpse.
+- **Docker Content Trust is retired** (`notary.docker.io` shut down
+  2026-12-08 and answers HTTP 410 `DCT_RETIRED`). Flag any runbook still
+  setting `DOCKER_CONTENT_TRUST=1` as verifying against a corpse.
 - **GPG** verifies offline by default (`--no-auto-key-retrieve` since
   2017), but `auto-key-retrieve` in gpg.conf turns unknown-key-signature
   verification into a keyserver/WKD lookup — grep for it.
