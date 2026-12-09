@@ -3,6 +3,29 @@
 ## Open
 
 
+## Discard guards
+
+- Do not cut SKILL.md pitfall 13 to its mechanism plus a pointer to
+  `pitfalls.md` §13. Tried 2026-12-09: case 04 fell from 0.83 to 0.78, and
+  the assertion that the reasoning-end boundary also releases grammar
+  enforcement failed 2 of 3 runs on the cut text and 0 of 3 on the old one.
+  The full pitfall 13 text carries the grammar consequence. Blind scorers
+  propose this cut every pass, so expect to see it again.
+
+## Resolved this pass (2026-12-09, improve, v0.35.0)
+
+Blind 82 → 82 (no dimension moved); comparators 4 of 4 IMPROVED (three
+runs with baseline as DIR A, plus one run with the order swapped).
+Stop: stopped early after 5 iterations (4 kept, 1 discarded); ceiling not mapped.
+- Kept: the field-name note carries the `jq` keys check and the duplicate-field
+  400; pitfall 15 points to it (case 00: old 0.89, new 1.00).
+- Kept: the intro names `vllm/parser/` and the served release tag as the
+  source of truth (case 06: old 0.61, new 0.78; the weak assertion did not move).
+- Kept: the template-copy step runs the shim `grep` on the file first (case 06:
+  old 0.67, new 0.94; the shim-test assertion went from 0 of 3 to 2 of 3).
+- Kept: the description no longer names a release.
+- Discard: pitfall 13 cut (see Discard guards).
+
 ## Resolved this pass (2026-10-18, improve, v0.32.0)
 
 Blind baseline 79 at a8a15f7; final blind score and A/B comparator run by the
