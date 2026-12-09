@@ -1,8 +1,7 @@
 {
   "date": "2026-12-09",
-  "content_hash": "fb2a7693424f0c9f",
+  "content_hash": "2e4f1d816263a6c0",
   "cases": [
-    "05-all-destinations-stopped-after-splunk-decom",
     "06-aggregator-mode-choice-new-platform-cluster"
   ],
   "runs_per_case": 3,
@@ -12,11 +11,10 @@
   ],
   "judge_model": "sonnet",
   "judges": {
-    "05-all-destinations-stopped-after-splunk-decom": "sonnet",
     "06-aggregator-mode-choice-new-platform-cluster": "sonnet"
   },
-  "with_skill": 0.8056,
-  "without_skill": 0.5556,
+  "with_skill": 0.7778,
+  "without_skill": 0.4444,
   "without_from": "this run",
   "baselines": {
     "00-re-rke2-containerd-kube-logging": {
