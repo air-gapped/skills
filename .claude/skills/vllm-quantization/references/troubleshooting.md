@@ -30,7 +30,7 @@ Organised by symptom. Look up the symptom, read the issue, apply the workaround.
 | BF16 NVFP4 Marlin garbled on non-FP4 GPU | H100, older | [#34694](https://github.com/vllm-project/vllm/issues/34694) | Partial fix [PR #34577](https://github.com/vllm-project/vllm/pull/34577) v0.17; latent cases remain |
 | Wrong output with float16 activations (`--dtype float16` or an fp16 checkpoint), correct with `bfloat16` | NVFP4 linear or MoE on Marlin — the `auto` pick on SM75 – SM89, and on SM90 with Humming disabled — when the checkpoint's E4M3 block scales are not normalized toward 448. v0.32.0 – v0.35.0, unfixed on `main` | [#66109](https://github.com/vllm-project/vllm/issues/66109) — open, fix [PR #66110](https://github.com/vllm-project/vllm/pull/66110) unmerged; upstream report without maintainer confirmation on 2026-11-09 | Marlin zeroes every block scale below 2^-6 and skips its power-of-two rescale for float16. Serve with `--dtype bfloat16` (SM80+). Detect: startup logs `Using MarlinNvFp4LinearKernel for NVFP4 GEMM`, model dtype is float16, and a `weight_scale` tensor's largest value is well below 448 — every block under 2^-6 in it is dropped |
 | FP8 MLA KV gibberish from scale inconsistency | DeepSeek V3/V3.2, GLM-4.5/4.6/4.7, Kimi K2 | Fixed [PR #37054](https://github.com/vllm-project/vllm/pull/37054) (merged 2026-03-18) | v0.19 — **this is the same defect as the #38652 row above** |
-| Empty output FP8 + TP=2 Qwen3-8B | Qwen3-8B | [#36583](https://github.com/vllm-project/vllm/issues/36583) | Open |
+| Empty output FP8 + TP=2 Qwen3-8B | Qwen3-8B | [#36583](https://github.com/vllm-project/vllm/issues/36583) | Closed by the inactivity bot, no fix (2026-07-09) |
 | GPTQ exclamation-point-only output | Qwen3.5 397B on ROCm | [#37996](https://github.com/vllm-project/vllm/issues/37996) | Not reproduced on v0.25.1 (gfx942; AWQ and GPTQ-Int4 builds serve normally) — upgrade |
 | Marlin wrong first Harmony token | GPT-OSS-120B SM121 | [#37030](https://github.com/vllm-project/vllm/issues/37030) | Open; SM121 not production |
 | Repetition loops and long-context degradation; MTP acceptance near 0 % | MLA model on ROCm with `VLLM_ROCM_USE_AITER=1`, ≤ v0.32.x — `kv_b_proj` is re-quantized online by default whatever precision the checkpoint asked for | Fixed [PR #53123](https://github.com/vllm-project/vllm/pull/53123) (both defaults flipped off) | Upgrade to v0.33.0, or set `VLLM_ROCM_USE_AITER_FP8BMM=0 VLLM_ROCM_USE_AITER_FP4BMM=0` |
@@ -50,9 +50,9 @@ Organised by symptom. Look up the symptom, read the issue, apply the workaround.
 | Uninitialised `PerTensorScaleParameter` → NaN | Fused-QKV NVFP4, below v0.20.0 | [#39764](https://github.com/vllm-project/vllm/issues/39764) | Upgrade to v0.20.0+ ([PR #39765](https://github.com/vllm-project/vllm/pull/39765)); below it use split-QKV checkpoints |
 | `quant_algo MIXED_PRECISION` rejected | NGC vLLM 26.02 + Nemotron-3 NVFP4 | [#37854](https://github.com/vllm-project/vllm/issues/37854) | Use plain NVFP4 config; allow-list gap |
 | PTX toolchain error | Kimi-K2.5 compressed-tensors MoE on H200 | [#38619](https://github.com/vllm-project/vllm/issues/38619) | Driver ≥ 575 or rebuild Marlin |
-| Gemma 4 MoE NVFP4 `expert_params_mapping` | Gemma 4 | [#38912](https://github.com/vllm-project/vllm/issues/38912) | Open |
+| Gemma 4 MoE NVFP4 `expert_params_mapping` | Gemma 4 | [#38912](https://github.com/vllm-project/vllm/issues/38912) | Closed by the inactivity bot, no fix (2026-08-06) |
 | Can't start Qwen3.5-397B NVFP4 on 2×/4× B200 | SM100 | [#38550](https://github.com/vllm-project/vllm/issues/38550) | Use 8× B200 |
-| "Waiting for core engine" hang | Mistral Large 3 NVFP4 on 8× B300 | [#34133](https://github.com/vllm-project/vllm/issues/34133) | Open |
+| "Waiting for core engine" hang | Mistral Large 3 NVFP4 on 8× B300 | [#34133](https://github.com/vllm-project/vllm/issues/34133) | Closed by the inactivity bot, no fix (2026-07-02) |
 | Qwen3.5 AWQ crash with Triton OOM | RTX 5090 | [#36450](https://github.com/vllm-project/vllm/issues/36450) | Workaround: TP=1, manual Triton cache clear |
 | Qwen3-14b-AWQ PTX toolchain error v0.16.0 | — | [#36235](https://github.com/vllm-project/vllm/issues/36235) | Upgrade driver |
 | MemoryError loading AWQ/GPTQ v0.11.1+ | — | [#29762](https://github.com/vllm-project/vllm/issues/29762) | `parse_safetensors_file_metadata` regression |
@@ -65,7 +65,7 @@ Organised by symptom. Look up the symptom, read the issue, apply the workaround.
 |---|---|---|---|
 | GPU OOM processing AWQ Marlin with UVA offload | — | [#21864](https://github.com/vllm-project/vllm/issues/21864) | Disable UVA or load less aggressively |
 | Gemma-4-31B-IT-NVFP4 OOM RTX 5090 | — | [#40291](https://github.com/vllm-project/vllm/issues/40291) | Not a vLLM bug: the published checkpoint is 32.7 GB on disk (BF16 and FP8 tensors beside the FP4 ones). Size a checkpoint from its files, not its name |
-| Qwen3.5 INT4 memory > FP8 (unexpected) | — | [#37080](https://github.com/vllm-project/vllm/issues/37080) | Open |
+| Qwen3.5 INT4 memory > FP8 (unexpected) | — | [#37080](https://github.com/vllm-project/vllm/issues/37080) | Closed by the inactivity bot, no fix (2026-07-13) |
 | Gemma 4 31B INT4 on 2×24 GB: log reports a 25K-token KV cache at 131K ctx | — | [#39133](https://github.com/vllm-project/vllm/issues/39133) | The figure was a logging artifact, since corrected. On SM86 `fp8_e4m3` KV is a hardware limit (needs SM89+) — use `fp8_e5m2`, accepted for INT4 checkpoints from v0.24.0 ([PR #45040](https://github.com/vllm-project/vllm/pull/45040)) |
 | Online FP8 drops bias → memory surprises | below v0.21.0 only | [#39663](https://github.com/vllm-project/vllm/issues/39663) | Fixed in v0.21.0 (PR #41424); below that, use a pre-quantized checkpoint |
 | Online FP8 + MoE + TP/EP: single-GPU OOM | Qwen3-Next | [#34129](https://github.com/vllm-project/vllm/issues/34129) | Use pre-quantized checkpoint |
@@ -74,12 +74,12 @@ Organised by symptom. Look up the symptom, read the issue, apply the workaround.
 
 | Symptom | Model / scenario | Issue | Fix |
 |---|---|---|---|
-| CUDA illegal memory access awq_marlin | — | [#32834](https://github.com/vllm-project/vllm/issues/32834) | Open; try `--enforce-eager` |
+| CUDA illegal memory access awq_marlin | — | [#32834](https://github.com/vllm-project/vllm/issues/32834) | Closed by the inactivity bot, no fix (2026-06-05); try `--enforce-eager` |
 | CUDA graph replay triggers Xid 13 | Qwen3-32B-AWQ TP=2 | [#40121](https://github.com/vllm-project/vllm/issues/40121) | `--enforce-eager` |
 | CUDA illegal instruction during NVFP4 decode | aarch64 GB10 DGX Spark | [#35519](https://github.com/vllm-project/vllm/issues/35519), [#39761](https://github.com/vllm-project/vllm/issues/39761) | Tracked [#37141](https://github.com/vllm-project/vllm/issues/37141) |
-| CUDA illegal memory access GPTQ Marlin | — | [#36811](https://github.com/vllm-project/vllm/issues/36811) | Open |
+| CUDA illegal memory access GPTQ Marlin | — | [#36811](https://github.com/vllm-project/vllm/issues/36811) | Closed by the inactivity bot, no fix (2026-08-01) |
 | CUDA illegal memory access at the first MTP verify step | b12x attention on SM120, v0.33.0 – v0.35.0 (not v0.32.0) | [#65139](https://github.com/vllm-project/vllm/issues/65139) | Open; fix [PR #66277](https://github.com/vllm-project/vllm/pull/66277) not merged. Stay on v0.32.0 for b12x with MTP |
-| Hang mid-inference FP8 | Qwen3.5-35B-A3B-FP8 | [#36736](https://github.com/vllm-project/vllm/issues/36736) | Open |
+| Hang mid-inference FP8 | Qwen3.5-35B-A3B-FP8 | [#36736](https://github.com/vllm-project/vllm/issues/36736) | Closed by the inactivity bot, no fix (2026-07-12) |
 | FlashInfer FP8 ScaledMM segfault SM100 | — | [#39814](https://github.com/vllm-project/vllm/issues/39814) | Pin to CUTLASS backend |
 
 ## Kernel / backend not dispatched
@@ -87,22 +87,22 @@ Organised by symptom. Look up the symptom, read the issue, apply the workaround.
 | Symptom | Model / scenario | Issue | Fix |
 |---|---|---|---|
 | `No NvFp4 MoE backend supports the deployment configuration` | RTX 5090 (SM120) | [#35065](https://github.com/vllm-project/vllm/issues/35065) | SM120 gap [#31085](https://github.com/vllm-project/vllm/issues/31085); partial [PR #33417](https://github.com/vllm-project/vllm/pull/33417). Not production. |
-| MXFP4 Marlin MoE fails K=N=2880 | GPT-OSS-20B | [#38022](https://github.com/vllm-project/vllm/issues/38022) | Open — not aligned for Marlin thread config |
+| MXFP4 Marlin MoE fails K=N=2880 | GPT-OSS-20B | [#38022](https://github.com/vllm-project/vllm/issues/38022) | Closed by the inactivity bot, no fix (2026-07-23); K=N=2880 is not aligned for the Marlin thread config |
 | GPT-OSS-120b SM120 → kernel not dispatched | RTX Pro 6000 | [#34817](https://github.com/vllm-project/vllm/issues/34817) | SM120 gap |
-| GLM-5 MXFP4 sparse MLA decode crash MI355x | — | [#38924](https://github.com/vllm-project/vllm/issues/38924) | Open |
-| Triton MXFP4 MoE device capability `<(11,0)` breaks RDNA3.5 | — | [#40301](https://github.com/vllm-project/vllm/issues/40301) | Open |
+| GLM-5 MXFP4 sparse MLA decode crash MI355x | — | [#38924](https://github.com/vllm-project/vllm/issues/38924) | Closed by the inactivity bot, no fix (2026-08-02) |
+| Triton MXFP4 MoE device capability `<(11,0)` breaks RDNA3.5 | — | [#40301](https://github.com/vllm-project/vllm/issues/40301) | Closed `COMPLETED` 2026-06-08; linked PR [#37826](https://github.com/vllm-project/vllm/pull/37826) (merged 2026-05-15) widens the Triton MoE capability range to gfx12 |
 | Misleading FP8 error about CUDA version (below v0.22.0) | torchao FP8 on an unsupported GPU | [#36805](https://github.com/vllm-project/vllm/issues/36805) | Message corrected in v0.22.0 ([PR #36854](https://github.com/vllm-project/vllm/pull/36854)); on older releases read it as an SM-capability failure |
-| Gemma 4 MoE 26B-A4B MXFP4 crash | — | [#39000](https://github.com/vllm-project/vllm/issues/39000) | Open |
-| `CompressedTensorsWNA16MarlinMoEMethod` crash actorder=null AWQ MoE | — | [#35303](https://github.com/vllm-project/vllm/issues/35303) | Open |
+| Gemma 4 MoE 26B-A4B MXFP4 crash | — | [#39000](https://github.com/vllm-project/vllm/issues/39000) | Closed by the inactivity bot 2026-12-09, no fix merged |
+| `CompressedTensorsWNA16MarlinMoEMethod` crash actorder=null AWQ MoE | — | [#35303](https://github.com/vllm-project/vllm/issues/35303) | Closed by the inactivity bot, no fix (2026-06-27) |
 | `CutlassW4A8LinearKernel` dim alignment DeepSeek-V3.1 W4AF8 (K=7168, N=2112) | — | [#33783](https://github.com/vllm-project/vllm/issues/33783) | Dims must be %128==0 |
-| FP8 + FlashInfer on Llama-4 B200 | — | [#32488](https://github.com/vllm-project/vllm/issues/32488), [#32862](https://github.com/vllm-project/vllm/issues/32862) | Open |
+| FP8 + FlashInfer on Llama-4 B200 | — | [#32488](https://github.com/vllm-project/vllm/issues/32488), [#32862](https://github.com/vllm-project/vllm/issues/32862) | #32862 closed 2026-04-23 (a torch 2.9 bug, fixed in a newer torch); #32488 closed unfixed 2026-05-20, FlashInfer-side change landed, PR [#40957](https://github.com/vllm-project/vllm/pull/40957) still open |
 
 ## Performance regression
 
 | Symptom | Issue | Fix |
 |---|---|---|
 | FP8 speed regression 0.16.0rc2 | [#34377](https://github.com/vllm-project/vllm/issues/34377) | Upgrade |
-| W4Afp8 slower than FP8-W8A8 | [#34212](https://github.com/vllm-project/vllm/issues/34212) | Open — format doesn't pay off |
+| W4Afp8 slower than FP8-W8A8 | [#34212](https://github.com/vllm-project/vllm/issues/34212) | Closed by the inactivity bot, no fix (2026-07-02); the format does not pay off |
 | AWQ-Marlin long-input perf (closed 2026-03-04) | [#27956](https://github.com/vllm-project/vllm/issues/27956) | Upgrade |
 | FP8 MoE backend regression Nemotron-3 v0.15.0/0.15.1 | [#34356](https://github.com/vllm-project/vllm/issues/34356) | Upgrade to v0.16+ |
 
@@ -121,7 +121,7 @@ Organised by symptom. Look up the symptom, read the issue, apply the workaround.
 
 | Symptom | Issue | Fix |
 |---|---|---|
-| Qwen3.5-122B-A10B-FP8 EngineCore crash on concurrent image requests | [#37602](https://github.com/vllm-project/vllm/issues/37602) | Open |
+| Qwen3.5-122B-A10B-FP8 EngineCore crash on concurrent image requests | [#37602](https://github.com/vllm-project/vllm/issues/37602) | Closed `COMPLETED` 2026-07-23; a commenter traced a TP=2 hang on aarch64 to NCCL 2.28.x-2.29.2 (fixed in 2.29.7 or later), not vLLM |
 
 ## Decision pattern for common "my quantized model X is broken" cases
 

@@ -1,6 +1,6 @@
 # NVIDIA ModelOpt — PTQ + speculative-decoding training
 
-Canonical repo: [NVIDIA/Model-Optimizer](https://github.com/NVIDIA/Model-Optimizer) (formerly TensorRT-Model-Optimizer; old URLs redirect). Current release **0.48.0** (2026-11-02); 0.47.1 (2026-11-06) is a later patch on the previous line, so read `isLatest`, not the newest date.
+Canonical repo: [NVIDIA/Model-Optimizer](https://github.com/NVIDIA/Model-Optimizer) (formerly TensorRT-Model-Optimizer; old URLs redirect). Current release **0.49.0** (2026-12-09); 0.48.1 (2026-12-09) is a patch on the previous line, so read `isLatest`, not the newest date.
 
 Produces vLLM-loadable checkpoints via `--quantization modelopt` / `modelopt_fp4` / `modelopt_mxfp8` / `modelopt_mixed`. Also produces TRT-LLM engines (not our concern).
 
@@ -32,7 +32,14 @@ python examples/hf_ptq/hf_ptq.py \
     --export_path export/llama-3.1-70b-nvfp4
 ```
 
-**Select the scheme with `--recipe`** — a path under `modelopt_recipes/`, e.g. `general/ptq/nvfp4_default-kv_fp8_cast`, `general/ptq/nvfp4_mlp_only-kv_fp8_cast`, `general/ptq/fp8_default-kv_fp8_cast`; a recipe carries weight format, calibration algorithm and KV-cache setting together and already overrode the flags. From 0.48.0 `--qformat` / `--kv_cache_qformat` are deprecated (still accepted, `FutureWarning` when passed); on ≤ 0.47.x `--qformat` takes a preset basename from `modelopt_recipes/configs/ptq/presets/model/` (`nvfp4`, `nvfp4_mlp_only`, `fp8`, `w4a16_nvfp4`, `mxfp8`, …). 0.48.0 also resolves `--recipe` filesystem-first: a same-named file under the current directory shadows the built-in. 0.47.0 removed the short aliases `nvfp4_awq`, `nvfp4_mse`, `int8_sq`, `int8_wo`, `w4a8_awq`, `fp8_pb_wo`, `fp8_pc_pt` — use `nvfp4_awq_lite`, `nvfp4_w4a4_weight_mse_fp8_sweep`, `int8_smoothquant`, `int8_weight_only`, `w4a8_awq_beta`, `fp8_2d_blockwise_weight_only`, `fp8_per_channel_per_token`. The `--auto_quantize_*` flags are gone too — use an AutoQuantize `--recipe`. `--batch_size 0` (default) sizes calibration batches automatically.
+**Select the scheme with `--recipe`** — a path under `modelopt_recipes/`, e.g. `general/ptq/nvfp4_default-kv_fp8_cast`, `general/ptq/nvfp4_mlp_only-kv_fp8_cast`, `general/ptq/fp8_default-kv_fp8_cast`; a recipe carries weight format, calibration algorithm and KV-cache setting together and already overrode the flags. From 0.48.0 `--qformat` / `--kv_cache_qformat` are deprecated (still accepted, `FutureWarning` when passed); on ≤ 0.47.x `--qformat` takes a preset basename from `modelopt_recipes/configs/ptq/presets/model/` (`nvfp4`, `nvfp4_mlp_only`, `fp8`, `w4a16_nvfp4`, `mxfp8`, …). 0.48.0 also resolves `--recipe` filesystem-first: a same-named file under the current directory shadows the built-in. 0.47.0 removed the short aliases `nvfp4_awq`, `nvfp4_mse`, `int8_sq`, `int8_wo`, `w4a8_awq`, `fp8_pb_wo`, `fp8_pc_pt` — use `nvfp4_awq_lite`, `nvfp4_w4a4_weight_mse_fp8_sweep`, `int8_smoothquant`, `int8_weight_only`, `w4a8_awq_beta`, `fp8_2d_blockwise_weight_only`, `fp8_per_channel_per_token`. The `--auto_quantize_*` selection flags are gone too — use an AutoQuantize `--recipe`; only the resume flags `--auto_quantize_checkpoint` / `--kv_auto_quantize_checkpoint` and, from 0.49.0, `--auto_quantize_format_shard` / `--auto_quantize_merge_shards` remain. `--batch_size 0` (default) sizes calibration batches automatically.
+
+**0.49.0 changes that alter a quantized checkpoint or a launch:**
+
+- HF fused-MoE experts now calibrate on Transformers' default `grouped_mm` backend instead of a forced `eager` one; activation scales can move by up to about 10%. Pass `--experts_implementation eager` to reproduce 0.48 scales.
+- `hf_ptq.py` under `torchrun` on several ranks without `--use_fsdp2` is now one distributed job (MoE: expert-parallel; other models: replicated, rank 0 exports). Such a launch refuses `--low_memory_mode`, `--offload_folder` and AutoQuantize recipes. `--use_fsdp2` on several GPUs refuses AWQ-Lite/Full, SVDQuant, local Hessian and imatrix.
+- Re-quantize after these fixes: dynamic NVFP4 with block size other than 16 (`W4A8_NVFP4_FP8_CFG`, `NVFP4_MLP_WEIGHT_ONLY_CFG`) used blocks of 16 on SM89+ in fake-quant paths (QAT, GPTQ, AWQ, layerwise calibration); `--use_fsdp2` exports wrote a default `generation_config.json` that dropped `eos_token_id`; default PTQ presets quantized `nn.LayerNorm` inputs since 0.44.
+- `--kld_eval` prints top-k KL divergence between the original and quantized model before export.
 
 Output:
 
