@@ -2,36 +2,101 @@
   "date": "2026-12-09",
   "content_hash": "e454ced2fac06f8f",
   "cases": [
-    "02-fast-ec-existing-pool",
-    "05-pg-autoscaler-target"
+    "00-nvme-iops-low",
+    "05-pg-autoscaler-target",
+    "08-rados-bench-method"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "haiku",
+  "judge_model": "sonnet",
   "judges": {
-    "02-fast-ec-existing-pool": "haiku",
-    "05-pg-autoscaler-target": "haiku"
+    "00-nvme-iops-low": "sonnet",
+    "05-pg-autoscaler-target": "sonnet",
+    "08-rados-bench-method": "sonnet"
   },
-  "with_skill": 0.9167,
-  "without_skill": 0.6806,
+  "with_skill": 1.0,
+  "without_skill": 0.9259,
   "without_from": "this run",
   "baselines": {
     "02-fast-ec-existing-pool": {
-      "score": 0.5833,
-      "id": "4aafc7893581",
-      "judge": "haiku",
+      "score": 0.5,
+      "id": "77a611fb7e4e",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-09"
     },
     "05-pg-autoscaler-target": {
+      "score": 1.0,
+      "id": "a9e44b1fbb90",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "00-nvme-iops-low": {
       "score": 0.7778,
-      "id": "7cbab4dc140d",
-      "judge": "haiku",
+      "id": "0d187594b755",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "01-separate-cluster-network": {
+      "score": 0.4444,
+      "id": "afe4b37aec8e",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "03-min-alloc-size-hdd": {
+      "score": 0.7778,
+      "id": "d69108df5348",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "04-osd-memory-request-sizing": {
+      "score": 0.5556,
+      "id": "9c232d9950b9",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "06-rbd-cache-krbd": {
+      "score": 0.6667,
+      "id": "6534442145c0",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "07-crimson-production": {
+      "score": 1.0,
+      "id": "93ec829f451c",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "08-rados-bench-method": {
+      "score": 1.0,
+      "id": "d7944d5b3f48",
+      "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
       ],
