@@ -27,8 +27,10 @@ ghcr.io/axoflow/axosyslog-metrics-exporter:0.0.15                # syslog-ng mod
 ghcr.io/kube-logging/eventrouter:1.0.0                           # EventTailer
 ```
 
-Pin digests at mirror time. (The old rancher/mirrored-kube-logging-* images can be
-retired from the mirror after rollback confidence is reached.)
+Pin digests at mirror time. (The old Rancher images — `rancher/mirrored-kube-logging-*`
+on charts before `+up4.10.0-rancher.27`, `rancher/kube-logging-*`, `rancher/fluentd`,
+`rancher/fluent-bit` on `.27` — can be retired from the mirror after rollback
+confidence is reached; keep whichever generation the running chart uses until then.)
 
 ## 2. Mirror the chart (OCI-only since 4.3)
 

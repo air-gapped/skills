@@ -1,39 +1,37 @@
 {
   "date": "2026-12-09",
-  "content_hash": "006c980d3fc0dec3",
+  "content_hash": "58a4e99cf16d50ac",
   "cases": [
-    "02-found-old-rke2-cluster-where",
-    "03-port-cr-set-to-6-7-with-pruning-preflight",
-    "07-just-give-me-the-uninstall-commands"
+    "00-run-rancher-2-12-air",
+    "01-security-team-asking-whether-rancher"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
-    "02-found-old-rke2-cluster-where": "sonnet",
-    "03-port-cr-set-to-6-7-with-pruning-preflight": "sonnet",
-    "07-just-give-me-the-uninstall-commands": "sonnet"
+    "00-run-rancher-2-12-air": "haiku",
+    "01-security-team-asking-whether-rancher": "haiku"
   },
-  "with_skill": 0.9444,
-  "without_skill": 0.373,
+  "with_skill": 0.8899,
+  "without_skill": 0.1756,
   "without_from": "this run",
   "baselines": {
     "00-run-rancher-2-12-air": {
-      "score": 0.3333,
-      "id": "8964a92fbffd",
-      "judge": "sonnet",
+      "score": 0.2083,
+      "id": "1962b5ba0545",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-09"
     },
     "01-security-team-asking-whether-rancher": {
-      "score": 0.0,
-      "id": "a09fff079ef7",
-      "judge": "sonnet",
+      "score": 0.1429,
+      "id": "206bf6fcb9c5",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],

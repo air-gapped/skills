@@ -14,8 +14,8 @@ kubectl get logging-all -A 2>/dev/null || kubectl get loggings,flows,clusterflow
 fluent-bit pods running, CRs ACTIVE=true. → `runbook.md` Strategy A.
 
 Check the chart version prefix to date it: `10X.y.z+up4.10.0-rancher.N` where
-102=Rancher 2.7 … 106=2.11, 107=2.12, 108=2.13, 109=2.14, 110=2.15. ALL of
-106–110 carry upstream base 4.10.0. Anything `+up3.x` is Rancher ≤2.8-era and
+102=Rancher 2.7 … 106=2.11, 107=2.12, 108=2.13, 109=2.14, 110=2.15, 111=2.16.
+ALL of 106–111 carry upstream base 4.10.0. Anything `+up3.x` is Rancher ≤2.8-era and
 even more urgent. Full matrix: k8s-components-checker
 `references/compat/rancher-logging.md`.
 

@@ -1,12 +1,12 @@
 ---
 name: rancher-logging-exit
 description: >-
-  Migrate off the Rancher-bundled `rancher-logging` chart (cattle-logging-system,
-  rancher/mirrored-kube-logging-* images) to the upstream kube-logging
-  logging-operator ≥6.7.0 — air-gap-first. Rancher 2.11 through 2.16-dev all
-  bundle a frozen operator 4.10.0 that is inside the affected range of
-  CVE-2026-54680 (CVSS 9.9 config-injection RCE, no SUSE fix) — so the exit is
-  security-urgent. Covers the maintainer-endorsed helm-release-secret strategy
+  Migrate off the Rancher-bundled `rancher-logging` chart (cattle-logging-system;
+  rancher/mirrored-kube-logging-* or rancher/kube-logging-logging-operator
+  images) to upstream kube-logging logging-operator ≥6.7.0 — air-gap-first.
+  Rancher 2.11 through 2.16 bundle a frozen operator 4.10.0 in the affected
+  range of CVE-2026-54680 (CVSS 9.9 config-injection RCE); no released chart
+  carries the fix — so the exit is security-urgent. Covers the maintainer-endorsed helm-release-secret strategy
   (near-zero gap; NOT `helm uninstall rancher-logging-crd`, which
   cascade-deletes every CR and the data plane), CR compatibility 4.10→6.7
   (silent field pruning), server-side CRD apply (828KB CRDs), buffer-PVC
@@ -16,20 +16,19 @@ when_to_use: >-
   Use for anything about leaving or reconciling Rancher's bundled logging:
   migrate rancher-logging to upstream, uninstall it safely, its frozen
   operator version, whether `rancher-logging` / `cattle-logging-system` is
-  exposed to CVE-2026-54680, or cleaning up leftover logging.banzaicloud.io
-  CRDs / a `rancher-logging-crd` release. Triggers on
-  rancher/mirrored-kube-logging images and 10x.y+up4.10.0-rancher.N chart
-  versions. Air-gapped clusters are the primary audience. Not for: configuring
+  exposed to CVE-2026-54680, or cleaning up leftover logging.banzaicloud.io CRDs / a `rancher-logging-crd` release. Triggers on mirrored-kube-logging
+  and kube-logging-logging-operator:v4.10.0_rancher.N images and
+  1xx.y+up4.10.0-rancher.N chart versions. Not for: configuring
   a healthy logging-operator pipeline (use the logging-operator skill); a
   generic Rancher version upgrade (2.x→2.y) or upgrading another Rancher chart
-  (monitoring, etc.) when logging is not the subject; or the legacy
+  when logging is not the subject; or the legacy
   pre-operator `clusterloggings.management.cattle.io` v1 logging.
 argument-hint: "[why|runbook|airgap|cr-compat|debris|rollback] (optional focus)"
 ---
 
 # rancher-logging-exit — Rancher-bundled → upstream logging-operator
 
-Migration reference, verified 2026-07-22. Target: **upstream ≥6.7.0** (6.6.0 fixes
+Migration reference. Target: **upstream ≥6.7.0** (6.6.0 fixes
 the CVE but breaks newline-containing passwords, #2254 — 6.7.0 has the corrected
 fix). Version matrix authority: `k8s-components-checker`
 `references/compat/rancher-logging.md`. Day-2 configuration of the migrated
@@ -37,24 +36,31 @@ pipeline: the **logging-operator** skill.
 
 ## Why migrate (the honest urgency statement)
 
-- **Frozen**: every Rancher minor 2.11 → 2.15 (and the 2.16 branches) ships the same
-  upstream base **operator 4.10.0** (Oct 2024) — only `-rancher.N` chart respins.
-  The `-rancher.N` fork is **chart-level only** (rancher/ob-team-charts); the
-  operator image is a stock upstream mirror. "Wait for Rancher" has been dead for
-  20+ months of releases.
-  **Re-confirmed 2026-10-27**: the newest chart in `rancher/charts` is
-  **`110.0.0+up4.10.0-rancher.24`**. A whole chart major has landed since this
-  skill was written and the upstream base in the version string is *still*
-  `up4.10.0`. The chart major number moving while the `up` component does not is
-  exactly the shape that makes "we're on the latest chart" feel like currency
-  when it is not.
+- **Frozen**: every Rancher minor 2.11 → 2.16 ships the same upstream base
+  **operator 4.10.0** (Oct 2024) — only `-rancher.N` chart respins. "Wait for
+  Rancher" has been dead for 20+ months of releases. The chart major number moving
+  (106 → 111) while the `up` component stays `up4.10.0` is what makes "we're on
+  the latest chart" feel like currency when it is not.
+- **Image names changed, content did not**: charts `+up4.10.0-rancher.27` (all
+  branches 2.12 → 2.16) replace `rancher/mirrored-kube-logging-*` with Rancher-built
+  images — operator `rancher/kube-logging-logging-operator:v4.10.0_rancher.1`,
+  `rancher/fluentd:v1.16-4.10_rancher.1`, `rancher/fluent-bit:v3.1.8_rancher.1`,
+  `rancher/kube-logging-config-reloader:v0.0.6_rancher.1`. Mirror and rollback lists
+  need both generations (older charts: `mirrored-` names). A new image name is not
+  a patch: the `v4.10.0_rancher.1` operator source is upstream 4.10.0 plus
+  build/Dockerfile changes, with no change to the fluentd config renderer, so it is
+  still in the affected range.
 - **CVE-2026-54680** (GHSA-mjqf-28ph-426h, CVSS 9.9): operator ≤6.5.2 renders
   CRD/secret values into fluent.conf unescaped — a newline in a Flow/Output field
   or referenced Secret injects arbitrary fluentd directives (`<match **>
   @type exec` ⇒ RCE in the aggregator). 4.10.0 is affected; the fix exists only on
-  the 6.x line; **no SUSE fix exists as of 2026-10-27** (SUSE's CVE page lists
-  only its `govulncheck-vulndb` entry, Rancher advisories silent, no ob-team-charts
-  logging commits post-CVE) and none CAN ship as a chart respin.
+  the 6.x line. **No released Rancher chart carries the fix**: SUSE's CVE page lists
+  only its `govulncheck-vulndb` entry and Rancher advisories are silent. Rancher
+  did build a backport of the escaping fix into operator images
+  `v4.10.0_rancher.2` and `_rancher.3`, but no chart in `rancher/charts` references
+  them — read the newest chart's `image.tag` (`values.yaml`) before telling anyone a
+  Rancher update fixes it. The backport lacks 6.7.0's trailing-newline trim, so it
+  is not a substitute for ≥6.7.0 (`references/security-urgency.md`).
 - **Who can trigger it**: the chart aggregates a `logging-admin` ClusterRole
   (verbs `*` on flows/outputs) into the k8s `admin` role ⇒ **any Rancher
   project-owner**. Blast radius: the aggregator holds every output credential and

@@ -1,6 +1,6 @@
 # Security detail — CVE-2026-54680 and the precise exposure statement
 
-For convincing stakeholders with facts, not FUD. All claims verified 2026-10-27.
+For convincing stakeholders with facts, not FUD. Claims below are checked against the sources in `sources.md`.
 
 ## The vulnerability
 
@@ -15,16 +15,27 @@ in 6.7.0 (#2255). **Deploy 6.7.0, not 6.6.0.**
 
 ## Why Rancher installs are affected with no fix
 
-- Bundled operator = `rancher/mirrored-kube-logging-logging-operator:4.10.0` — a
-  stock mirror of upstream 4.10.0, which predates the escaping fix and shares the
-  vulnerable renderer. The 4.x line is EOL upstream; no backport exists.
-- The `-rancher.N` fork (rancher/ob-team-charts) is **chart-level only** — a fix
-  cannot ship as a chart respin; it requires a new operator line.
-- No-fix status re-verified 2026-10-27: SUSE's CVE page lists only its
-  `govulncheck-vulndb` tracking entry, no rancher-logging/logging-operator
-  package · Rancher Security Advisories page lists nothing for logging/fluentd ·
-  zero logging commits in ob-team-charts since the advisory.
-  This is verified "affected, unfixed" — not "not affected".
+- Bundled operator: charts before `+up4.10.0-rancher.27` use
+  `rancher/mirrored-kube-logging-logging-operator:4.10.0` (stock upstream mirror);
+  `.27` charts use `rancher/kube-logging-logging-operator:v4.10.0_rancher.1`
+  (image built from the `rancher/kube-logging-logging-operator` fork). The
+  `_rancher.1` source differs from upstream 4.10.0 only in build files and
+  dependencies — the renderer that writes fluent.conf is untouched, so it is
+  affected like 4.10.0. The 4.x line is EOL upstream.
+- Fork builds with the fix exist but are not shipped: `v4.10.0_rancher.2` cherry-picks
+  upstream's escaping/validation commit (newline values quoted and escaped, newlines
+  in names/tags/ids rejected); `v4.10.0_rancher.3` additionally narrows the fluentd
+  and syslog-ng Role to read-only on Secrets. Both tags are on Docker Hub, and no
+  chart in `rancher/charts` references either. No documented Rancher upgrade path
+  or support statement covers pinning them by hand.
+- The backport matches 6.6.0's renderer, not 6.7.0's: it lacks the
+  trailing-newline trim (#2255), so a value or Secret ending in a newline gets
+  quoted and escaped. Treat a pin as an interim measure at best; ≥6.7.0 stays the target.
+- Chart-level conclusion: **no chart in `rancher/charts` ships a fixed operator**;
+  SUSE's CVE page lists only its `govulncheck-vulndb` tracking entry, no
+  rancher-logging/logging-operator package; Rancher Security Advisories lists
+  nothing for logging/fluentd. Verified "affected, unfixed in shipped charts" — not
+  "not affected". Re-read the newest chart's `image.tag` before repeating this.
 
 ## Who can trigger it (Rancher RBAC, from the shipped chart)
 
