@@ -5,7 +5,7 @@ description: >-
   HA mode) to Valkey on Kubernetes, including fully air-gapped clusters.
   Core knowledge: the RDB-version wall (Valkey replicates/loads only from
   Redis ≤ 7.2.x; Redis 7.4+ writes RDB v12 which Valkey rejects; Valkey 9
-  writes its own v80 — a one-way door), the two transfer layers
+  writes its own v80/v81 — a one-way door), the two transfer layers
   (version-bound REPLICAOF/DUMP-RESTORE vs version-agnostic logical replay
   with RedisShake or rdb-cli), a side-by-side cutover runbook, Valkey chart
   selection (groundhog2k / CloudPirates / official valkey-io tradeoffs),
@@ -33,7 +33,7 @@ argument-hint: "[chart|data|cutover|apps|airgap] (optional focus area)"
 Migrate Redis (Bitnami-chart Sentinel HA or any standalone/replicated Redis)
 to Valkey on Kubernetes with data intact, clients reconnected, and no
 dependency left on dead-ended Bitnami artifacts. Facts below were verified
-2026-08-26 against primary sources (valkey source at release tags, chart
+2026-12-09 against primary sources (valkey source at release tags, chart
 repos, vendor docs); re-verify anything version-gated before relying on it in
 a later year.
 
@@ -55,9 +55,11 @@ the fork point, then diverged on their own path:
 |---|---|---|
 | Redis 7.0 | v10 | ≤ v10 |
 | Redis 7.2 | v11 | ≤ v11 |
-| Redis 7.4 / 8.x | **v12** | ≤ v12 |
+| Redis 7.4 – 8.4 | **v12** | ≤ v12 |
+| Redis 8.6 – 8.12 | **v13 – v17** (8.12: v17) | ≤ own version |
 | Valkey 8.0 / 8.1 | v11 | ≤ v11 (v12+ rejected as foreign) |
-| Valkey 9.0 / 9.1 | **v80** (own numbering) | v11 and v80; Redis v12+ rejected |
+| Valkey 9.0 / 9.1 | **v80** (own numbering) | v11 and v80; Redis v12 – v79 rejected |
+| Valkey 9.2 | **v81** | v11, v80 and v81 |
 
 (Verified in `src/rdb.h` at release tags: `RDB_VERSION`, `RDB_FOREIGN_VERSION_MIN 12`.)
 
@@ -66,11 +68,11 @@ Consequences:
 1. **`REPLICAOF`, RDB file copy, `DUMP`/`RESTORE`, and `MIGRATE` work only
    from Redis ≤ 7.2.x sources.** A full sync ships an RDB stream; a DUMP
    payload embeds RDB encodings. From Redis 7.4+ these fail with
-   `Can't handle RDB format version 12`.
+   `Can't handle RDB format version N` (N = 12 on Redis 7.4 – 8.4, 13 – 17 on 8.6+).
 2. **Below Valkey 9.1.0, a replica FLUSHES its own dataset before it
    discovers the incoming RDB is unreadable** (valkey-io/valkey#2588). Fixed
    by PR #2600 — validation now precedes `emptyData` — and that fix is
-   contained in **9.1.0+ only**, not 8.1.x and not 9.0.x (verified by tag
+   contained in **9.1.0+ (9.2.x included)**, not 8.1.x and not 9.0.x (verified by tag
    compare). Never point a Valkey holding data at a source "to see if
    replication works" regardless: on 9.1.0+ the replica survives, but the
    replication attempt still fails.
@@ -78,11 +80,15 @@ Consequences:
    a listpack length field as written by Redis and Valkey ≤ 9.0: any entry of
    exactly 16383, 2097151 or 268435455 encoded bytes (a 16378-byte stream
    value suffices) makes the RDB load fail or misparse, and a full sync abort
-   and restart forever (valkey-io/valkey#4818). Logical replay is unaffected.
-   Chart defaults still ship 9.1.0/9.1.2 — set the image tag explicitly.
-4. **Valkey 9 is a one-way door.** Its v80 snapshots load on nothing else —
-   not Redis, not Valkey 8. The final pre-cutover Redis RDB is the only
-   rollback artifact; archive it before decommissioning.
+   and restart forever (valkey-io/valkey#4818). Logical replay and 9.2.x are
+   unaffected. Some chart defaults still ship 9.1.0 — set the image tag explicitly.
+4. **Valkey 9 is a one-way door.** Its v80 snapshots (9.2: v81) load on no
+   Redis and no older Valkey; v81 does not load on 9.0/9.1. The final
+   pre-cutover Redis RDB is the only rollback artifact; archive it before
+   decommissioning. A 9.1+ primary does downgrade the stream for a replica
+   that syncs diskless (an older Valkey announces its version, anything
+   unannounced gets v11), but keys with hash-field TTLs or path hashes cannot
+   be written that way and abort the sync — not a rollback plan.
 5. The wall is about **persistence formats, not the wire protocol**. Any
    client speaking RESP to Redis 7.2 works against Valkey — which is exactly
    why logical replay (next section) is version-agnostic.
@@ -111,13 +117,15 @@ Two layers exist; pick by source version and data class:
 **Version-agnostic (logical replay) — any Redis version → any Valkey:**
 Tools that decode the data themselves and re-issue plain commands; the
 target only ever sees ordinary RESP traffic.
-- **RedisShake** (tair-opensource, v4.6+): live PSync sync (keeps target in
+- **RedisShake** (tair-opensource, v4.9.0 current): live PSync sync (keeps target in
   sync while apps are repointed one at a time), RDB-file reader, SCAN reader.
-  Supports Redis 2.8–8.4.x → Valkey 8–9, standalone/Sentinel/cluster.
+  Supports Redis 2.8–8.12.x → Valkey 8–9.2.x, standalone/Sentinel/cluster.
+  From a Redis 8.x source set `target_redis_proto_max_bulk_len = 0`
+  (`[advanced]`), or RESTORE of engine-specific encodings fails.
   Caveats: no resume (restart = full recopy); panics on topology change —
   quiesce failovers during the run.
 - **rdb-cli** (redis/librdb): parses any-version `dump.rdb` offline and
-  replays it as commands. Best for maintenance-window cutovers.
+  replays it as commands (a Redis 8.12 dump, RDB v17, needs librdb ≥ 3.0.0). Best for maintenance-window cutovers.
 
 **No transfer (fresh start)** — legitimate for disposable data classes:
 
@@ -157,13 +165,13 @@ charts. Deploy Valkey next to Redis, move data, repoint, decommission:
 
 ## Chart selection and values translation
 
-Sentinel-capable charts, as of 2026-08-26:
+Sentinel-capable charts, as of 2026-12-09:
 
 | Chart | Verdict |
 |---|---|
 | **groundhog2k/valkey** | Production-ready. `haMode`, upstream images, tracks Valkey within days — **bus factor 1** |
 | **CloudPirates valkey** | Production-ready. Adds `externalReplica` (cutover helper) and `sentinel.masterProxy` (HAProxy front-end giving non-Sentinel-aware clients a stable master endpoint); costs one extra OCI library chart to mirror |
-| valkey-io (official) | **No Sentinel in any release yet** — replication without automatic failover. Sentinel + HAProxy are merged for the breaking 1.0 (sentinel password always required, master set `mymaster`); once 1.0 is released, a first-party chart likely wins long-term |
+| valkey-io (official) | Sentinel + optional HAProxy master front-end since chart 1.0.0; requires Valkey ≥ 9.0 (one-way door applies). Sentinel always needs its own password and a fixed ACL user `sentinel`, so clients must send a Sentinel username. Releases are weeks old and Sentinel startup/failover fixes are still open: pin the chart version and test a failover |
 | Bitnami valkey · valkey-operator | Do not adopt. Every free image is `:latest`-only (version pins are paid) · cluster-mode-only and self-declared not production-ready |
 
 Bitnami-redis values do NOT translate 1:1. The traps that break clients or

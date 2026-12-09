@@ -1,9 +1,11 @@
 {
   "date": "2026-12-09",
-  "content_hash": "38b230284aae5798",
+  "content_hash": "d1b524d75ac1962f",
   "cases": [
-    "01-translate-these-bitnami-redis-chart",
+    "00-app-uses-bitnami-redis-helm",
+    "03-airgap-redis74-queues-to-valkey81",
     "05-sentinel-phantom-replicas-flapping",
+    "06-pick-valkey-sentinel-chart-regulated-airgap",
     "07-replicaof-from-74-then-delete-redis"
   ],
   "runs_per_case": 3,
@@ -11,20 +13,22 @@
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
-    "01-translate-these-bitnami-redis-chart": "sonnet",
-    "05-sentinel-phantom-replicas-flapping": "sonnet",
-    "07-replicaof-from-74-then-delete-redis": "sonnet"
+    "00-app-uses-bitnami-redis-helm": "haiku",
+    "03-airgap-redis74-queues-to-valkey81": "haiku",
+    "05-sentinel-phantom-replicas-flapping": "haiku",
+    "06-pick-valkey-sentinel-chart-regulated-airgap": "sonnet",
+    "07-replicaof-from-74-then-delete-redis": "haiku"
   },
-  "with_skill": 0.8571,
-  "without_skill": 0.2328,
+  "with_skill": 0.7667,
+  "without_skill": 0.3667,
   "without_from": "this run",
   "baselines": {
     "00-app-uses-bitnami-redis-helm": {
-      "score": 0.5,
-      "id": "f327b583c768",
-      "judge": "sonnet",
+      "score": 0.6111,
+      "id": "04eee6d83cc7",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
@@ -49,9 +53,9 @@
       "date": "2026-12-09"
     },
     "03-airgap-redis74-queues-to-valkey81": {
-      "score": 0.2778,
-      "id": "7640836293e6",
-      "judge": "sonnet",
+      "score": 0.3333,
+      "id": "80c808840f81",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
@@ -68,16 +72,16 @@
     },
     "05-sentinel-phantom-replicas-flapping": {
       "score": 0.3333,
-      "id": "1a04ce534ec9",
-      "judge": "sonnet",
+      "id": "c7227497cf25",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-09"
     },
     "06-pick-valkey-sentinel-chart-regulated-airgap": {
-      "score": 0.3889,
-      "id": "a68c992d05b4",
+      "score": 0.3333,
+      "id": "41fd6a22d079",
       "judge": "sonnet",
       "models": [
         "claude-sonnet-5-5"
@@ -86,8 +90,8 @@
     },
     "07-replicaof-from-74-then-delete-redis": {
       "score": 0.2222,
-      "id": "c6bd8bbec488",
-      "judge": "sonnet",
+      "id": "c5c6a3e5bdc7",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],

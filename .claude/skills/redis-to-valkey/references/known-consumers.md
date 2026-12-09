@@ -4,6 +4,17 @@ Append-only product findings (research pass 2026-07-18, primary sources).
 Config-surface classes refer to `app-cutover.md`. Re-verify anything
 version-gated at use time.
 
+## 2026-12-09 — freshen delta (supersedes the dated entries below where noted)
+
+- **Harbor 2.16.0 is GA** (2026-11-10) and carries the Valkey cache backend;
+  the "no 2.16.0 exists" note below is obsolete. harbor-helm is still
+  v1.19.4 (internal default `goharbor/valkey-photon`); no chart for 2.16 yet.
+- **GitLab — `global.redis.sentinelAuth.username` arrived in 19.6.** A
+  Sentinel that authenticates an ACL user (the official valkey chart's fixed
+  user `sentinel`) needs it set; below 19.6 only the password key exists.
+- **Open WebUI v0.14.0** stops presence updates stalling while Sentinel elects
+  a new primary; the Sentinel floor stays v0.12.1.
+
 ## 2026-10-27 — freshen delta (supersedes the dated entries below where noted)
 
 - **Open WebUI — Sentinel floor is v0.12.1**, superseding the ≥0.9.5 floor

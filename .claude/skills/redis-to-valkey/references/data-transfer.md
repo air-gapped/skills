@@ -1,6 +1,6 @@
 # Data transfer: Redis → Valkey
 
-Facts verified 2026-08-26. Version-gate everything here against the actual
+Facts verified 2026-12-09. Version-gate everything here against the actual
 source/target versions before running.
 
 ## Table of Contents
@@ -26,7 +26,7 @@ Data class?
                     (maintenance mode + wait for workers) then fresh start
 ```
 
-Target Valkey major matters too: Valkey 9 writes RDB v80 — once data lands
+Target Valkey major matters too: Valkey 9 writes RDB v80 (9.2: v81) — once data lands
 on 9.x there is no path back to Redis or Valkey 8 (archive the last Redis
 RDB as the rollback artifact). Choosing Valkey 8.1.x as an intermediate
 target keeps snapshots at v11 (Redis-7.2-compatible) if a rollback window
@@ -89,8 +89,9 @@ check its size after the pod stops.
 ## Logical: RedisShake (any Redis version → any Valkey)
 
 RedisShake decodes source data itself and re-issues plain commands, so RDB
-version is irrelevant. v4.6+ supports Redis 2.8–8.4.x and Valkey 8.x–9.x,
-standalone / master-replica / Sentinel / cluster on both ends.
+version is irrelevant. v4.9.0 supports Redis 2.8–8.12.x and Valkey 8.x–9.2.x,
+standalone / master-replica / Sentinel / cluster on both ends; use v4.9.0 or
+newer for a Redis 8.6+ source or a Valkey 9.2 target.
 
 Three readers (pick one in `shake.toml`):
 
@@ -112,6 +113,21 @@ address = "<valkey-master>:6379"     # resolve via SENTINEL get-master-addr-by-n
 password = "<target-password>"
 ```
 
+**Redis 8.x source: rewrite every key as commands.** Redis 8 and Valkey 9 use
+different RDB type ids (type 22/23, streams), so RESTORE across engines fails
+with `ERR Bad data format`. Set in `shake.toml`:
+
+```toml
+[advanced]
+target_redis_proto_max_bulk_len = 0   # default 512000000; 0 = no RESTORE, all keys as plain commands
+```
+
+This sends more commands (slower full sync) and overwrites existing target
+keys. Redis-only types have no Valkey equivalent and cannot be copied: set
+member expiry (8.12), sparse arrays (8.8+), roaring bitmaps, vector sets,
+unknown modules. Inventory them on the source before the cutover and filter out the
+engine-specific commands from the incremental stream.
+
 Operational caveats (from the maintainers):
 - **No resume** — a restart means a full re-copy. Size the window accordingly.
 - **Panics on topology change** (failover, resharding) on either end mid-run
@@ -127,7 +143,7 @@ Operational caveats (from the maintainers):
 - **Static binaries**: GitHub releases publish per-platform tarballs
   (`redis-shake-vX.Y.Z-linux-amd64.tar.gz`, also arm64) — a single Go
   binary + example configs. One file to carry across the gap; no runtime
-  deps. (Verified present on v4.7.0, 2026-10-20.)
+  deps. (Present on v4.9.0.)
 - **Container image**: `ghcr.io/tair-opensource/redisshake` — mirror it to
   run the transfer as a Job/Pod inside the cluster (often the
   only place with network reach to both Redis and Valkey services).
@@ -137,7 +153,7 @@ Operational caveats (from the maintainers):
 ## Logical: rdb-cli (offline, any RDB version)
 
 From redis/librdb (C library; build from source — releases carry no
-prebuilt binaries; latest tag v2.4.0):
+prebuilt binaries; latest tag v3.0.0; v17 dumps from Redis 8.12 need ≥ 3.0.0):
 
 ```
 git clone https://github.com/redis/librdb && cd librdb && make

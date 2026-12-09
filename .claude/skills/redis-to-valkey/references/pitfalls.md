@@ -1,7 +1,7 @@
 # Pitfalls catalog
 
 Scan before executing any migration plan. Ordered by severity. Version
-gates verified 2026-08-26.
+gates verified 2026-12-09.
 
 ## Data-destroying
 
@@ -9,14 +9,15 @@ gates verified 2026-08-26.
    (valkey-io/valkey#2588): during full sync a Valkey replica runs its flush
    *before* discovering the incoming RDB (Redis 7.4+/v12) is unparseable —
    the replica ends up empty AND unsynced. **Fixed by PR #2600 (validate
-   before `emptyData`), contained in 9.1.0+ only** — verified absent from
-   tags 8.1.11 and 9.0.7 by compare. On 8.x/9.0.x the hazard is live; on
+   before `emptyData`), contained in 9.1.0+ and 9.2.x only** — verified
+   absent from tags 8.1.13 and 9.0.9 by compare. On 8.x/9.0.x the hazard is live; on
    9.1.0+ the replica keeps its data and the sync merely fails. Never point a
    Valkey that holds data at a >7.2 source on any version.
    **Even a ≤7.2 source fails into 9.1.0–9.1.2** (valkey-io/valkey#4818):
    those builds misread the listpack backlen width Redis writes for entries
    of exactly 16383 / 2097151 / 268435455 bytes (a 16378-byte stream value),
-   so RDB load is rejected or misparsed and full sync loops. Use 9.1.3+.
+   so RDB load is rejected or misparsed and full sync loops. Use 9.1.3+ (9.2.x
+   is unaffected).
 2. **AOF masks RDB import on first boot**: with `appendonly yes` at first
    start, a copied-in dump.rdb is silently ignored (empty AOF wins). Boot
    with AOF off, verify data, then re-enable with `CONFIG SET appendonly
@@ -25,12 +26,12 @@ gates verified 2026-08-26.
    config flip plus restart boots from an empty AOF. If the instance already
    booted empty, copy `dump.rdb` aside before stopping it: shutdown SAVEs
    the empty dataset over it whenever a save point is set (the default).
-3. **Valkey 9 one-way door**: RDB v80 loads nowhere else (not Redis, not
-   Valkey 8). Archive the final Redis RDB before decommissioning — it is
+3. **Valkey 9 one-way door**: RDB v80 (9.2: v81) loads on no Redis and no
+   older Valkey (SKILL.md wall, consequence 4). Archive the final Redis RDB before decommissioning — it is
    the only rollback artifact. If a rollback window matters, land on
    Valkey 8.1.x first (still writes Redis-7.2-compatible v11) — but weigh it
    against #1 and #5: both the foreign-RDB flush and the dual-channel
-   Sentinel bug are fixed **only in 9.1.0+**, so 8.1.x buys rollback at the
+   Sentinel bug are fixed **only in 9.1.0+ and 9.2.x**, so 8.1.x buys rollback at the
    cost of carrying both live hazards.
 4. **Persistence defaults**: some charts (groundhog2k) default to emptyDir
    unless a storage size is set — an HA deployment that "works" until the
@@ -44,8 +45,13 @@ gates verified 2026-08-26.
    `replica-announce-ip`, the RDB channel connects from the pod's ephemeral
    IP; Sentinel records a phantom second replica and can elect a
    self-replicating "master". Fix (PR #2846, merged 2026-02-23) shipped in
-   **Valkey 9.1.0 only** — not in 8.1.11 or 9.0.7. Upstream default is `no`;
-   keep it off below 9.1.0. (Managed services may enable it by default.)
+   **Valkey 9.1.0+ and 9.2.x** — not in 8.1.13 or 9.0.9. Upstream default is
+   `no`; keep it off below 9.1.0. (Managed services may enable it by default.)
+5b. **Sentinel hello bugs**: hello messages disclose the primary's password
+   and can redirect monitoring to an attacker address (CVE-2026-125944); a
+   newline in a hello hostname injects Sentinel config (CVE-2026-125945).
+   Fixed in every line: run Valkey ≥ 9.2.2, 9.1.5, 9.0.9, 8.1.13, 8.0.14 or
+   7.2.17.
 6. **`failoverWait` vs `downAfterMilliseconds` cross-unit trap**
    (groundhog2k): failoverWait is seconds, downAfter is milliseconds; the
    forced-failover logic misfires if failoverWait ≤ downAfter. Tuning
@@ -57,7 +63,7 @@ gates verified 2026-08-26.
    for the duration of a sync (temporarily raise down-after, or accept the
    full-recopy risk; there is no resume). Resume is not coming: maintainers
    declined it as out of scope for a sync tool (issue #1016, still open at
-   v4.7.0) — plan the window around a full recopy rather than waiting.
+   v4.9.0) — plan the window around a full recopy rather than waiting.
 
 ## Client-breaking
 

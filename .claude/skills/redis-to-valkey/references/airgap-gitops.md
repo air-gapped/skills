@@ -53,11 +53,11 @@ Release-name preservation: if the old app pinned `helm.releaseName`, choose
 the new release name deliberately — resource names (services, secrets,
 configmaps) derive from it, and client configs reference those DNS names.
 
-## Bitnami endpoint risk model (as of 2026-10-27)
+## Bitnami endpoint risk model (as of 2026-12-09)
 
 - `charts.bitnami.com` 302-redirects to `repo.broadcom.com/bitnami-files`
-  and still serves the full index + old tarballs (re-probed 2026-10-27: 200,
-  index last-modified 2026-10-27, 144 chart entries). **Still no announced
+  and still serves the full index + old tarballs (re-probed 2026-12-09: 200,
+  index last-modified 2026-12-09, 144 chart entries). **Still no announced
   sunset** — re-checked against bitnami/charts#35164, quiet since 2025-09-16
   — but Broadcom labels the legacy arrangement temporary. Absence of a date
   is not a reprieve; it removes the deadline, not the dead end.
