@@ -42,6 +42,8 @@ relying on it for a newer release.
 | v1.20.x | 1.31–1.37 | Squid 19.2.0+, Tentacle 20.2.1+; Umbrella only with `allowUnsupported: true` | **Rook no longer deploys CSI** — ceph-csi-operator + new `ceph-csi-drivers` chart required. AES256K from v1.20.5; CVE floor **v1.20.6**. v1.20.7 ships ceph-csi 3.17.1. |
 | v1.21.x | 1.32–1.37 | Squid 19.2.0+, Tentacle 20.2.1+, Umbrella 21.2.0+ (no `allowUnsupported`) | **msgr2 required by default**: kernel clients need 5.11+, else set `network.connections.requireMsgr2: false` before the hop. Rook pins no CSI images. |
 
+**Security floor: v1.21.4 or v1.20.11.** Five high-severity advisories (cephx keys leaked in OSD prepare logs, the OSD status ConfigMap and world-readable keyrings on the node; a crash-collector key with full mgr command rights; forged OSD prepare ConfigMaps that run commands in privileged OSD pods; `requireMsgr2` leaving the msgr v1 port open on dual-stack) are fixed only there. v1.19.x and older get no fix: move to v1.20.11+.
+
 Ceph lines: Reef 18.2.x is EOL (last 18.2.8, 2026-03-20). Squid 19.2.x
 latest 19.2.7, estimated EOL **2026-12-02** (passed) — plan the Tentacle
 or Umbrella hop. Tentacle 20.2.x latest 20.2.5. Umbrella 21.2.0 (2026-10-28)
