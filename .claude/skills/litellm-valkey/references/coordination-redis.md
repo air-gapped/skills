@@ -1,6 +1,6 @@
 # The coordination Redis — resolution, config surface, verification
 
-Line numbers in this file are from the July snapshot and have moved: find code by symbol. The resolution order below holds through v1.112.x.
+Line numbers in this file are from the July snapshot and have moved: find code by symbol. The resolution order below holds through v1.113.x.
 
 ## What "coordination" covers (and what it doesn't)
 
@@ -54,7 +54,7 @@ Validate the rendered config with `helm template | yq '.data' | grep -A8 coordin
 
 ## Namespacing — two deployments, one Valkey
 
-`cache_params.namespace` sets `self.cache.namespace` and `check_and_fix_namespace` prefixes every key on that client — **including** rate-limit and lock keys *when the client is borrowed*. `CoordinationRedisParams` declares no `namespace` field but allows extra keys and forwards them to `RedisCache`, so `namespace: <name>` in the block prefixes coordination keys too. Without it — and always for env-only coordination, which cannot carry one — keys are **unprefixed**: `cronjob_lock:*`, `litellm_spend_update_buffer`, `{api_key:…}:requests`. Two LiteLLM deployments pointed at one Valkey DB then interleave locks and counters. Give each deployment its own namespace, logical DB, or instance.
+`cache_params.namespace` sets `self.cache.namespace` and `check_and_fix_namespace` prefixes every key on that client — **including** rate-limit and lock keys *when the client is borrowed*. `CoordinationRedisParams` declares no `namespace` field but allows extra keys and forwards them to `RedisCache`, so `namespace: <name>` in the block prefixes coordination keys too. `cache_params.namespace` on its own (no `coordination_redis` block) prefixed the native Rust stores only from **v1.113.0**; on v1.110.0–v1.112.x those keys stayed unprefixed. Without it — and always for env-only coordination, which cannot carry one — keys are **unprefixed**: `cronjob_lock:*`, `litellm_spend_update_buffer`, `{api_key:…}:requests`. Two LiteLLM deployments pointed at one Valkey DB then interleave locks and counters. Give each deployment its own namespace, logical DB, or instance.
 
 Before v1.100.0, `check_and_fix_namespace` used `key.startswith(self.namespace)`, so a key that begins with the namespace string (e.g. `litellm_spend_update_buffer` under namespace `litellm`) escaped prefixing — and an ACL scoped to `~<namespace>:*` denies it. v1.100.0+ requires the `:` delimiter.
 
