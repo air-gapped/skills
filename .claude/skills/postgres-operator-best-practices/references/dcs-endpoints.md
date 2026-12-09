@@ -77,8 +77,9 @@ migrating every cluster at once:
   own config (ConfigMaps enabled) and a `CONTROLLER_ID` set; annotate
   individual Postgres manifests with that controller id to move one cluster at
   a time. See `docs/administrator.md` §"Operators with defined ownership of
-  certain Postgres clusters". Caveat: **#3151 (open)** — the operator skips a
-  cluster update when the controller ID changes.
+  certain Postgres clusters". Caveat: **#3151** — on v2.0.3 the operator
+  queues nothing when the controller ID changes to its own, so the cluster
+  waits for the next `resync_period` (fixed on master only).
 - **Via standby clusters** (lowest downtime). Second operator with ConfigMaps
   and a `CONTROLLER_ID`; create a standby cluster for each source, copy the
   source secrets beforehand to avoid connection issues, then stop writes and

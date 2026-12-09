@@ -272,8 +272,10 @@ cause from the event text, then confirm `Running` after that sync.
   operators, worker starvation. Covered in `upgrade-v1-v2.md`.
 - **#3161 (open)** — credentials exposed as env vars rather than read-only
   mounts.
-- **#3151 (open)** — the operator skips a cluster update when the controller
-  ID changes. Matters for the per-cluster DCS migration path.
+- **#3151 (closed on master, not in any release; v2.0.3 still has it)** — the
+  operator queues nothing when a cluster's controller ID changes to its own;
+  the cluster waits for the next `resync_period`. Matters for the per-cluster
+  DCS migration path.
 - **#3157 (open)** — the UI cannot select a namespace for new clusters and
   does not display clusters from other namespaces.
 - **#3168 (open)** — proposal to protect operator CRDs with a finalizer.
