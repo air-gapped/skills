@@ -96,7 +96,10 @@ endpoints:
 ```
 
 - All endpoints that can match one host:port — wildcards and hostless rules included — must
-  carry the **same** `allowed_ips` list, or the policy update is refused (#4662).
+  carry the **same** `allowed_ips` list, or the policy update is refused (through 0.1.12).
+  A release after 0.1.12 lets a host-naming endpoint (a provider profile) override a hostless
+  `allowed_ips` rule on the same port and use its own `allowed_ips` (#5088, merged to main
+  2026-12-09); it may not relax TLS, inspection or enforcement. Check `gh release list` first.
 - To rescue an approved proposal, add `allowed_ips`, or turn it into a hand-written rule:
   `openshell policy update <sb> --rule-name <key> --binary <every binary of that rule>
   --add-endpoint host:443:read-write:rest:enforce:allowed-ip=10.20.30.40/32 --wait`.

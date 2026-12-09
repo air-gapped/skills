@@ -1,8 +1,8 @@
 # Sources — openshell-best-practices
 
-Freshened: 2026-12-08 (exceptions: 1 row, noted inline)
+Freshened: 2026-12-09 (exceptions: 1 row, noted inline)
 
-Authoritative external references the skill points at. The `Freshened:` stamp means every row below was verified on that date; a row that could not be verified says so inline. History: authored 2026-10-28 against OpenShell 0.1.6 and Agent Sandbox v1.0.8; freshened 2026-11-03 against 0.1.7 (tag diff v0.1.6..v0.1.7, release notes, issue states, live checks on a 0.1.7 Kubernetes gateway); freshened 2026-12-08 against 0.1.12 (release notes v0.1.8–v0.1.12, advisories, issue states and a sweep of issues touched since 2026-11-03; doc rows stay pinned at v0.1.7 — every cited path still exists at v0.1.12, contents not re-read). The repo moved from `NVIDIA/OpenShell` to `ai-openshell/openshell` (old URLs redirect).
+Authoritative external references the skill points at. The `Freshened:` stamp means every row below was verified on that date; a row that could not be verified says so inline. History: authored 2026-10-28 against OpenShell 0.1.6 and Agent Sandbox v1.0.8; freshened 2026-11-03 against 0.1.7 (tag diff v0.1.6..v0.1.7, release notes, issue states, live checks on a 0.1.7 Kubernetes gateway); re-probed 2026-12-09 (latest release still v0.1.12, no new advisories, issue and PR states re-read, NemoClaw v0.1.0 pins 0.1.10, Agent Sandbox v1.0.13 latest); freshened 2026-12-08 against 0.1.12 (release notes v0.1.8–v0.1.12, advisories, issue states and a sweep of issues touched since 2026-11-03; doc rows stay pinned at v0.1.7 — every cited path still exists at v0.1.12, contents not re-read). The repo moved from `NVIDIA/OpenShell` to `ai-openshell/openshell` (old URLs redirect).
 
 ## Upstream (ai-openshell/openshell, formerly NVIDIA/OpenShell)
 
@@ -48,7 +48,7 @@ Authoritative external references the skill points at. The `Freshened:` stamp me
 | https://github.com/NVIDIA/OpenShell-Community | Archived 2026-10-07 (community images) | — |
 | https://raw.githubusercontent.com/NVIDIA/product-security/main/2026/5872/5872.md | Aug 2026 CVE bulletin (0.0.x); still the only bulletin naming OpenShell (CVE index checked 2026-11-03) | — |
 
-## Issues the gotchas cite (state at 2026-12-08)
+## Issues the gotchas cite (state at 2026-12-09)
 
 | URL | Topic | Pinned |
 |-----|---------|--------|
@@ -58,12 +58,12 @@ Authoritative external references the skill points at. The `Freshened:` stamp me
 | https://github.com/ai-openshell/openshell/issues/4287 | CLI client-credentials expiry: fixed by PR #4389 (merged 2026-11-10), released in 0.1.8 | — |
 | https://github.com/ai-openshell/openshell/issues/4910 | Gateway restart → sandboxes Error (open) | — |
 | https://github.com/ai-openshell/openshell/issues/4290 | readOnlyRootFilesystem admission: stale-bot closed NOT_PLANNED 2026-11-06, no fix | — |
-| https://github.com/ai-openshell/openshell/issues/3415 | Supervisor BestEffort QoS: stale-bot closed NOT_PLANNED 2026-10-30, no fix or PR; v0.1.12 manifests not re-read (exception: BestEffort claim carried from 0.1.7) | — |
+| https://github.com/ai-openshell/openshell/issues/3415 | Supervisor BestEffort QoS: stale-bot closed NOT_PLANNED 2026-10-30, no fix or PR; 2026-12-09: v0.1.12 driver code, driver README and chart values show no per-sandbox supervisor resource setting, but no pod was rendered (exception: BestEffort claim not confirmed on a live pod) | — |
 | https://github.com/ai-openshell/openshell/issues/4102 | Make setresuid denial (open) | — |
 | https://github.com/ai-openshell/openshell/issues/4098 | Chromium sandbox (open) | — |
 | https://github.com/ai-openshell/openshell/issues/4949 | Access after main program exits (open) | — |
 | https://github.com/ai-openshell/openshell/issues/4515 | Go SDK caches edge token (TUI analogue) | — |
-| https://github.com/ai-openshell/openshell/issues/4662 | `allowed_ips` must agree across overlapping endpoints: stale-closed 2026-11-29 and reopened, open; PR #5088 unmerged | — |
+| https://github.com/ai-openshell/openshell/issues/4662 | `allowed_ips` must agree across overlapping endpoints: closed COMPLETED 2026-12-09 by PR #5088 (host-naming endpoints take precedence over hostless `allowed_ips` rules; merged to main after v0.1.12, no tag contains it yet, v0.1.13-pre.* tags exist) | — |
 | https://github.com/ai-openshell/openshell/issues/3672 | OIDC CA scoped to the OIDC client: fixed by PR #3673 (merged 2026-11-14), released in 0.1.9 | — |
 | https://github.com/ai-openshell/openshell/issues/4364 | 5-minute provisioning deadlines; 0.1.9 adds the timeout settings (#5321) and `sandbox create --timeout` (#5545) | — |
 | https://github.com/ai-openshell/openshell/issues/4475 | L7 parser-differential harness: stale-bot closed NOT_PLANNED 2026-11-25, no fix | — |
