@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "1e09a720d05e6d7a",
+  "date": "2026-12-09",
+  "content_hash": "8b0ebd0fe73d5eca",
   "cases": [
-    "00-gb300-deepseek-multiturn-garbage"
+    "06-h200-kv-bound-weights-vs-kvcache"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,10 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-gb300-deepseek-multiturn-garbage": "haiku"
+    "06-h200-kv-bound-weights-vs-kvcache": "haiku"
   },
   "with_skill": 0.8333,
-  "without_skill": 0.6111,
+  "without_skill": 0.7778,
   "without_from": "this run",
   "baselines": {
     "00-gb300-deepseek-multiturn-garbage": {
@@ -25,6 +25,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
+    },
+    "06-h200-kv-bound-weights-vs-kvcache": {
+      "score": 0.7778,
+      "id": "cb099e163870",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
     }
   }
 }
