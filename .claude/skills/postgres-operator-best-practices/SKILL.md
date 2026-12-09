@@ -201,6 +201,27 @@ and lands on a release soaked since 2025-12-18, versus a v2 line first
 released 2026-07-27; its third hop needs no DCS pin, because reality already
 matches the v2 default.
 
+### Each hop is done when every line holds
+
+Before `helm upgrade`:
+
+- [ ] The target chart's CRDs are applied server-side (§1 above).
+- [ ] Every key the values file sets exists in the target chart's default
+      values; none is about to be pruned.
+- [ ] The rendered operator Deployment has `strategy.type: Recreate`.
+- [ ] `workers` >= `kubectl get postgresql -A --no-headers | wc -l`.
+- [ ] Every changed default is pinned or adopted on purpose; on a v2 hop,
+      every client and pooler speaks scram, or each cluster sets
+      `password_encryption: md5`.
+
+After it, once one full `resync_period` (30m) has passed with the operator
+Ready:
+
+- [ ] `kubectl get postgresql -A` shows `Running` in STATUS for every
+      cluster — none `SyncFailed`, `UpdateFailed` or empty.
+- [ ] No Spilo pod rolled more than once for the operator upgrade (the DCS
+      switch is its own procedure: `references/dcs-endpoints.md`).
+
 Full release history, the upgrade method, the layered diff, the
 issue-tracker-only traps and two wrong expectations worth not repeating:
 `references/upgrade-v1-v2.md`.
