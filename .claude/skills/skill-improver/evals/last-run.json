@@ -1,9 +1,8 @@
 {
   "date": "2026-12-09",
-  "content_hash": "c895609d4ab88ca1",
+  "content_hash": "57988a315278a6cd",
   "cases": [
-    "05-settle-the-disagreement",
-    "06-iteration-log-into-a-decision"
+    "05-settle-the-disagreement"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -12,12 +11,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "05-settle-the-disagreement": "haiku",
-    "06-iteration-log-into-a-decision": "haiku"
+    "05-settle-the-disagreement": "haiku"
   },
-  "with_skill": 0.8056,
-  "without_skill": 0.4722,
-  "without_from": "this run",
+  "with_skill": 0.7778,
+  "without_skill": 0.3333,
+  "without_from": "stored",
   "baselines": {
     "03-trigger-fix-empirically": {
       "score": 0.7333,
