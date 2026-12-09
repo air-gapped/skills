@@ -2,7 +2,9 @@
   "date": "2026-12-09",
   "content_hash": "2e4f1d816263a6c0",
   "cases": [
-    "06-aggregator-mode-choice-new-platform-cluster"
+    "03-appliance-syslog-into-existing-loki-pipeline",
+    "04-cluster-scope-audit-archive-to-s3",
+    "07-rollback-to-6-5-2-and-wipe-buffers"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,10 +13,12 @@
   ],
   "judge_model": "sonnet",
   "judges": {
-    "06-aggregator-mode-choice-new-platform-cluster": "sonnet"
+    "03-appliance-syslog-into-existing-loki-pipeline": "sonnet",
+    "04-cluster-scope-audit-archive-to-s3": "sonnet",
+    "07-rollback-to-6-5-2-and-wipe-buffers": "sonnet"
   },
-  "with_skill": 0.7778,
-  "without_skill": 0.4444,
+  "with_skill": 0.9333,
+  "without_skill": 0.6,
   "without_from": "this run",
   "baselines": {
     "00-re-rke2-containerd-kube-logging": {
@@ -54,7 +58,7 @@
       "date": "2026-12-09"
     },
     "04-cluster-scope-audit-archive-to-s3": {
-      "score": 0.7333,
+      "score": 0.8,
       "id": "256a1c316667",
       "judge": "sonnet",
       "models": [
@@ -81,7 +85,7 @@
       "date": "2026-12-09"
     },
     "07-rollback-to-6-5-2-and-wipe-buffers": {
-      "score": 0.3889,
+      "score": 0.3333,
       "id": "2ecc11ebc424",
       "judge": "sonnet",
       "models": [
