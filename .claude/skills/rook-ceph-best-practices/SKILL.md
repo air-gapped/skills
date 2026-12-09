@@ -115,8 +115,10 @@ Before the Ceph bump:
    `kubectl get nodes -o custom-columns=NODE:.metadata.name,KERNEL:.status.nodeInfo.kernelVersion`.
 2. Pin CSI key type if any node is < 7.0 (FIPS: < 7.2) without a
    vendor-documented libceph AES256K backport (CentOS Stream 9/10 have one):
-   `spec.security.cephx.csi.keyType: aes`. With `keyRotationPolicy` unset
-   this triggers no rotation; Rook only creates CSI keys that are missing.
+   `spec.security.cephx.csi.keyType: aes`. Each CSI role has one key for the
+   whole cluster, so a single pre-7.0 node keeps every node on `aes`. With
+   `keyRotationPolicy` unset this triggers no rotation; Rook only creates CSI
+   keys that are missing.
 3. Remove auth entities for OSDs that no longer exist — Rook only rotates
    live daemons, so a stale `osd.N` stays `aes` and is the one HEALTH_ERR
    left afterwards. Compare `ceph auth ls | grep ^osd.` with `ceph osd ls`;
