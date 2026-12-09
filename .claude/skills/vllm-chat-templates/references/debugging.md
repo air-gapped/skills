@@ -7,6 +7,7 @@ Load when nothing in the triage table fits, or when verifying before changing fl
 - [Golden rule](#golden-rule)
 - [Stepwise workflow](#stepwise-workflow) — log prompt, bypass vLLM, capture raw output, pin versions, check known bugs
 - [Error-message catalog](#error-message-catalog)
+- [Rendering limits and request-supplied templates](#rendering-limits-and-request-supplied-templates) — CVE upgrade floor, render timeout, Rust fuel cap
 - [Silent-misbehavior triage](#when-the-model-silently-misbehaves-no-exception) — `reasoning_content` null, empty `tool_calls`, wrong prompt, stateful breakage
 - [Passing `chat_template_kwargs` correctly](#how-to-pass-chat_template_kwargs-correctly)
 - [Verifying kwargs reach template](#verifying-the-kwarg-actually-reached-the-template)
@@ -127,6 +128,11 @@ Exact strings operators see, with meaning:
 | `HarmonyError: ...` (on gpt-oss) | `openai_harmony` vocab load failed. | v0.31.0+: `oss-harmony` embeds the vocab — check `pip show openai-harmony`; if present it overwrote the module, uninstall it and reinstall `oss-harmony`. v0.30.0 and older: pre-download tiktoken, set `TIKTOKEN_ENCODINGS_BASE`. |
 | Template renders `<tools>\n</tools>` instead of tool result | `--chat-template-content-format auto` misrouting. | Set content-format to `openai` or `string` explicitly; see GLM #39614. |
 | Jinja `_try_extract_ast()` exception | `\n` escape double-converted. | Pass template file path, don't shell-interpolate string. |
+
+## Rendering limits and request-supplied templates
+
+- **Below v0.32.0 one request can wedge every chat endpoint — upgrade** (CVE-2026-115911, CVE-2026-115918). v0.16.0–v0.31.0: `/v1/responses` accepts `chat_template_kwargs.chat_template` from any authenticated caller without `--trust-request-chat-template`. v0.19.0–v0.31.0: rendering has no time or size bound, so one hostile template — from that request path, or shipped in a model repo's `tokenizer_config.json` — blocks `/v1/chat/completions`, `/v1/responses` and `/tokenize` until the API-server process restarts, or OOM-kills it. `/v1/systemone` on v0.32.0–v0.33.x accepts a request-supplied template without `--trust-request-chat-template` (fixed in v0.34.0). Not upgraded yet: pass a vetted `--chat-template` — it overrides both the request-supplied and the repo template.
+- **v0.32.0+ bounds template rendering** (#50300; no static template validation shipped despite the release note). Python online renderer: `TimeoutError: Chat template rendering timed out after 30.0s` — raise `VLLM_CHAT_TEMPLATE_RENDER_TIMEOUT` (seconds, default 30; `<= 0` disables) for a legitimately huge prompt. Rust frontend **on v0.32.0**: every render, the server's own template included, is capped at 500,000 MiniJinja instructions with no knob — a long conversation (reported from ~1,700 messages; template-dependent) returns HTTP 500 `engine ran out of fuel` and every later request in that session fails; that build also renders any request-supplied `chat_template`. Fix: v0.33.0 (#62374, #62673) — the cap applies only to request-supplied templates, which now need `--trust-request-chat-template`; `VLLM_CHAT_TEMPLATE_FUEL` raises it (`0` disables). Staying on v0.32.0: serve chat through the Python frontend. `/v1/responses` now refuses `chat_template` inside `chat_template_kwargs` unless `--trust-request-chat-template` is set, as chat-completions already did.
 
 ## When the model silently misbehaves (no exception)
 
