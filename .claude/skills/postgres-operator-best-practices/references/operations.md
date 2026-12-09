@@ -212,16 +212,3 @@ Four defaults that commonly sit wrong in long-lived deployments:
 The most-discussed open issues are all long-standing feature requests
 (monitoring #264 from 2018, Vault integration #847, custom collation #375);
 none bear on upgrades or day-2 operations.
-
-## Working method
-
-- **Verify against the cluster, not the release notes.** Release notes say
-  what changed; only the live CRD and a rendered template say what will happen
-  to a given deployment. Several release-note-derived fears turn out not to
-  apply — see the wrong expectations in `upgrade-v1-v2.md`.
-- **Render and diff before upgrading.** `helm template ... --validate` both
-  versions and diff. A five-line rendered diff is a safe upgrade; a fifty-line
-  one needs reading.
-- **Verify on settled state.** The operator syncs on `resync_period` (default
-  30m) and repairs on `repair_period` (5m). A snapshot taken mid-reconcile
-  proves nothing.

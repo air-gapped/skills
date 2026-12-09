@@ -5,7 +5,6 @@ Holds at upstream `zalando/postgres-operator` tag `v2.0.3`
 `sources.md`. Re-verify version-gated claims before relying on them.
 
 - [Release history — and which releases are deployable](#release-history)
-- [Choosing a path](#choosing-a-path)
 - [The upgrade method that works](#the-upgrade-method-that-works)
 - [The three pins](#the-three-pins)
 - [What the layered diff finds](#what-the-layered-diff-finds)
@@ -85,26 +84,6 @@ artifact.
 Before pinning a target, read the issues filed since its release. A release
 with no reports yet is "untested in public", not "clean".
 
-## Choosing a path
-
-| Path | Crosses | When to prefer |
-|---|---|---|
-| **A. straight to v2.0.3**, pin `kubernetes_use_configmaps: false`, migrate DCS later | scram + PG13 drop + spilo default + regenerated CRDs, all at once | small fleets, tolerant of a pod roll, want one upgrade |
-| **B. v1.14 -> v1.15.1, migrate DCS there, then v2.0.3** | nothing on the first hop; DCS alone on the second; scram alone on the third | production fleets; splits the two biggest risks apart |
-
-**v1.15.1 is the designed staging point for anyone on v1.14.x.** It is the
-last release with `kubernetes_use_configmaps` disabled by default, and it is
-where the code the ConfigMap switch *needs* landed — service-selector
-comparison in `compareServices` (#2955, explicitly "required when switching to
-`kubernetes_use_configmaps`") and the extended RBAC for configmap-based
-cluster management (#2961). v1.15.0 also added the second
-(critical-operations) PDB.
-
-Path B's first hop crosses **no changed default at all** and lands on a
-release soaked since 2025-12-18, versus a v2 line first released
-2026-07-27. Its third hop
-needs no DCS pin, because reality already matches the v2 default.
-
 ## The upgrade method that works
 
 Rebuild the values file **from the upstream defaults of the target version**,
@@ -132,21 +111,8 @@ code upgrade does not double as a behaviour change:
 `minimal_major_version` can usually be allowed to move `13` -> `14`, provided
 nothing runs PG13.
 
-The scram change has the widest blast radius and is the easiest to miss:
-unless a cluster sets `password_encryption: md5` under
-`spec.postgresql.parameters`, v2 re-encrypts existing passwords and alters
-them. Every client driver must speak scram before the first cluster rolls.
-Spilo's `pg_hba.conf` still permits md5 for now, but the next tagged Spilo
-drops md5 entirely.
-
-Also dropped in v2: Postgres 13 support; config options
-`enable_ebs_gp3_migration(_max_size)`, `enable_spilo_wal_path_compat`,
-`enable_crd_validation`; manifest fields `init_containers`,
-`pod_priority_class_name`, `replicaLoadBalancer`, `useLoadBalancer` (use
-`initContainers`, `podPriorityClassName`, `enableReplicaLoadBalancer`,
-`enableMasterLoadBalancer`); the `kubectl-pg` plugin; and every reference to
-`registry.opensource.zalan.do` — including the old `connection_pooler_image`
-default, now `ghcr.io/zalando/postgres-operator/pgbouncer:<ver>`.
+The scram change and the rest of what v2 drops (options, manifest-field
+renames, `registry.opensource.zalan.do`): SKILL.md §"Upgrading v1.x -> v2.x".
 
 ## What the layered diff finds
 
