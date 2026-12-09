@@ -29,7 +29,7 @@ argument-hint: "[upgrade|cephx|csi|monitoring] (optional focus area)"
 
 # rook-ceph-best-practices
 
-Facts cover Rook through v1.21.3 and Ceph through 19.2.7 / 20.2.5 / 21.2.0.
+Facts cover Rook through v1.21.4 and Ceph through 19.2.7 / 20.2.5 / 21.2.0.
 Everything here is version-gated: re-check `references/sources.md` before
 relying on it for a newer release.
 
@@ -90,13 +90,13 @@ toolbox (the toolbox loses auth mid-rotation).
 requested* and refuses to start from HEALTH_ERR. HEALTH_ERR raised *during*
 a started rolling upgrade by the new AUTH_INSECURE_* codes did not stop it
 (observed on v1.19.11). A reconcile restart in that window (operator restart,
-CephCluster edit, reconcile error) re-runs the check: below Rook v1.21.3 it
+CephCluster edit, reconcile error) re-runs the check: below Rook v1.20.11 / v1.21.3 it
 refuses with `ceph status … is not healthy, refusing to upgrade` and the
 upgrade deadlocks, because only finishing the upgrade clears
-`AUTH_INSECURE_SERVICE_KEY_TYPE` / `AUTH_INSECURE_SERVICE_TICKETS`. v1.21.3
-ignores those errors in that check; v1.20.10 and older do not. On older Rook,
+`AUTH_INSECURE_SERVICE_KEY_TYPE` / `AUTH_INSECURE_SERVICE_TICKETS`. v1.20.11 and
+v1.21.3 and newer ignore those errors in that check; v1.20.10 and older do not. On older Rook,
 leave the operator and CR alone mid-upgrade; a cluster already stuck resumes
-after the operator image moves to v1.21.3 (v1.21 clusters only). Do not pre-emptively set `skipUpgradeChecks: true`;
+after the operator image moves to v1.20.11 / v1.21.3 or newer. Do not pre-emptively set `skipUpgradeChecks: true`;
 in rook#18240 forcing past HEALTH_ERR mid-rotation preceded a full OSD
 outage.
 
@@ -234,7 +234,7 @@ and never enables the mgr prometheus module. After the RBAC lands, restart
 the operator — it did not create the ServiceMonitors until restarted.
 `metricsDisabled: false` turns on both the mgr prometheus module and the
 per-node `ceph-exporter`; the `rook-ceph-cluster` chart passes the
-`monitoring.metricsDisabled` value through only from v1.21.3. The operator never creates PrometheusRules; ship
+`monitoring.metricsDisabled` value through only from v1.20.11 / v1.21.3. The operator never creates PrometheusRules; ship
 them separately.
 
 ## Other hazards worth checking before a hop
