@@ -24,8 +24,8 @@ So the durable controls are the ones that apply **per identity, regardless of cl
 
 ## Patch first, tune second
 
-**Patch floor: v3.7.20, v3.8.0 on the 3.8 line, or v2.11.64 on the legacy
-line**; current patches are v3.8.1, v3.7.21 and v2.11.65. Prefer v3.8: v3.7
+**Patch floor: v3.7.21, v3.8.1 on the 3.8 line, or v2.11.65 on the legacy
+line** (the current patches). Prefer v3.8: v3.7
 is out of active support (security fixes continue), v2.11 is past its
 documented security-support end, and v3.6 gets no more releases while later
 advisories still cover it — move v3.6 to v3.7 or v3.8. Several
@@ -41,16 +41,21 @@ two criticals:
 Recurring advisory classes to check a plan against: path normalization
 defeating route-scoped auth (`StripPrefix` GHSA-xf64-8mw2-4gr2,
 `ReplacePathRegex` GHSA-cxjq-mrr5-89rv), TLS-option confusion bypassing mTLS
-(GHSA-g55h-rg46-x9c5, GHSA-5r4w-85f3-pw66, GHSA-9cr8-q42q-g8m7), Kubernetes
+(GHSA-g55h-rg46-x9c5, GHSA-5r4w-85f3-pw66, GHSA-9cr8-q42q-g8m7; a same-named
+option from another provider replacing an mTLS option, GHSA-h422-c34x-hh7w,
+v3.7.21 / v3.8.1 / v2.11.65), Kubernetes
 cross-namespace reference checks failing open (GHSA-m6wx-622r-48r9,
-GHSA-62fc-8686-hfmq, GHSA-42cj-m3vj-89wv), and NTLM/Negotiate-authenticated
+GHSA-62fc-8686-hfmq, GHSA-42cj-m3vj-89wv; `crossProviderNamespaces: []` read as
+unset, GHSA-wggr-xpvg-397w, v3.7.21 / v3.8.1 / v2.11.65), and NTLM/Negotiate-authenticated
 connections reused across clients — in `ForwardAuth` an unauthenticated client
 inherits another user's identity below v3.7.18 / v2.11.62 (GHSA-hrpp-p4fc-wwf8,
 then its `Proxy-Authorization` bypass GHSA-p956-6gvv-mxqp). The same release
 trains fixed path-parameter dot-segments (`/..;x/`) defeating route-scoped auth
 (GHSA-cp28-5662-543f, v3.7.18 / v2.11.62), unauthenticated memory exhaustion in
 `Compress` (zstd GHSA-x5pf-cqh3-2gv8 v3.7.18; Brotli GHSA-3rh5-223h-cpwr
-v3.7.20), and BasicAuth CPU amplification (GHSA-rr42-h8r2-f28g).
+v3.7.20), and BasicAuth CPU amplification (GHSA-rr42-h8r2-f28g). WASM plugin
+`settings.mounts` followed symlinks out to the host filesystem below v3.7.21 /
+v3.8.1 (GHSA-mr26-95m4-7g93).
 
 ### Header aliasing is now a first-class control — configure it explicitly
 
