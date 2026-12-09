@@ -285,8 +285,8 @@ When a dashboard is provisioned, `POST /api/dashboards/db` returns an error for 
 }
 ```
 - `dashboard.id: null` + `dashboard.uid` unset → create new.
-- `dashboard.version` mismatch → HTTP 412 (another writer changed it).
-- `overwrite: true` bypasses the version check — use sparingly; it's how provisioned dashboards get clobbered by mistake.
+- `dashboard.version` mismatch → HTTP 412 `version-mismatch` (another writer saved after your fetch). Handle it by re-fetching, re-applying only your change to the fresh copy, and saving with the new `version` and `overwrite: false`; repeat on a further 412. When retries run out, fail and report — never fall back to `overwrite: true`.
+- `overwrite: true` skips the version check and saves your stale copy over the other writer's change. Never use it in automation or as a retry fallback on a shared dashboard.
 - `folderUid` puts it in a folder (not `folderId` — deprecated, still accepted).
 - `message` feeds dashboard version history.
 
