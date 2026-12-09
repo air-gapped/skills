@@ -1,26 +1,22 @@
 {
   "date": "2026-12-09",
-  "content_hash": "54f8535e6025cdaf",
+  "content_hash": "bd8fa414be87bfe6",
   "cases": [
     "01-health-err-after-bump",
-    "02-csi-keytype-mixed-kernels",
-    "04-tentacle-prep",
-    "07-monitoring-forbidden-helm"
+    "04-tentacle-prep"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
     "01-health-err-after-bump": "sonnet",
-    "02-csi-keytype-mixed-kernels": "sonnet",
-    "04-tentacle-prep": "sonnet",
-    "07-monitoring-forbidden-helm": "sonnet"
+    "04-tentacle-prep": "haiku"
   },
-  "with_skill": 0.9222,
-  "without_skill": 0.4958,
+  "with_skill": 0.8583,
+  "without_skill": 0.2667,
   "without_from": "this run",
   "baselines": {
     "00-cve-fix-plan-from-old-rook": {
@@ -60,9 +56,9 @@
       "date": "2026-12-09"
     },
     "04-tentacle-prep": {
-      "score": 0.25,
-      "id": "072d3d872a3c",
-      "judge": "sonnet",
+      "score": 0.3333,
+      "id": "643049590e28",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],

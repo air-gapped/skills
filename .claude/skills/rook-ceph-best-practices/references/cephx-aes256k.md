@@ -1,7 +1,7 @@
 # CephX key types, AES256K and Rook key rotation
 
 Source of truth: Rook `Documentation/Storage-Configuration/Advanced/cephx-key-rotation.md`
-(v1.19.11 through v1.21.1), Ceph `doc/rados/configuration/auth-config-ref.rst`,
+(v1.19.11 through v1.21.3), Ceph `doc/rados/configuration/auth-config-ref.rst`,
 Linux `include/linux/ceph/ceph_fs.h` / `net/ceph/crypto.c`.
 
 ## Key types
@@ -99,7 +99,8 @@ Revert (kernel or CSI trouble): `keyType: aes`, a higher `keyGeneration`,
 
 After CSI is on AES256K, gate every node join and every kernel fallback
 (GRUB default entry, rollback image) on 7.0+: a pre-7.0 node cannot mount
-new PVCs.
+new PVCs; the mount fails with the kernel message
+`libceph: secret too big 32`.
 
 ## allowedCiphers
 
@@ -159,5 +160,5 @@ import the new keys, then remount PVCs by node drain as above.
 ## Known gaps
 
 - NFS-Ganesha per-export keys cannot be rotated; Ceph has no mechanism.
-- Ceph Umbrella (v21) has no stable release: tags go v21.1.2 → v21.3.0
-  with no v21.2.0. Rook docs name 21.2.0 as the planned AES256K floor.
+- Umbrella: Ceph 21.2.0 is the AES256K floor; `v21.1.z` release candidates
+  are below it and Rook v1.20 and older refuse them without `allowUnsupported`.

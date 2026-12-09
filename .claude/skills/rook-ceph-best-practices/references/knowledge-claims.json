@@ -16,7 +16,7 @@
     {
       "id": 1,
       "question": "What Kubernetes version range does Rook v1.20.x support?",
-      "skill_answer": "1.31\u20131.37 (1.36 before v1.20.8)"
+      "skill_answer": "1.31\u20131.37"
     },
     {
       "id": 2,
