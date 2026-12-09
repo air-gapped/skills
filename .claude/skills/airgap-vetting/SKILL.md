@@ -28,13 +28,11 @@ argument-hint: "<product|repo-path|image-ref> [--dynamic] [--repo PATH] [--image
 
 # airgap-vetting
 
-Rapidly vet a candidate OSS product for air-gap readiness before adoption.
-Answers eight questions and assigns one of four grades. The organizing
-insight from the research behind this skill: **"documents an offline flag" ≠
-"works offline"** — several tools fall back to downloading even with their
-own offline flag set, and the decisive distinction (*air-gap-native* vs
-*proxy-in-disguise*) is only provable by denying egress **after** activation
-and watching whether the product keeps working.
+Vet a candidate OSS product for air-gap readiness before adoption: answer
+eight questions, assign one of four grades. Treat a documented offline flag
+as a hypothesis, never as proof — tools fall back to downloading with their
+own offline flag set. Settle *air-gap-native* vs *proxy-in-disguise* only by
+denying egress **after** activation and checking the product keeps working.
 
 **Arguments** (parse from `$ARGUMENTS`):
 - target (first positional, required): a product name (`meilisearch`), a
