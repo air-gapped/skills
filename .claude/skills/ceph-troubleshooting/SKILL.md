@@ -28,9 +28,9 @@ argument-hint: "[recovery|pg|osd|mon|csi] (optional focus area)"
 
 # ceph-troubleshooting
 
-Defaults below are from `src/common/options/*.yaml.in` at v18.2.8, v19.2.7
-and v20.2.4; procedures from docs.ceph.com and Rook docs at v1.21.1. On a
-live cluster, `ceph config show osd.N <opt>` beats any default written here.
+Defaults below hold for Reef 18.2 through Tentacle 20.2; procedures for Rook
+1.20–1.21. On a live cluster, `ceph config show osd.N <opt>` beats any
+default written here.
 
 ## First moves
 
@@ -96,8 +96,8 @@ add capacity; raise a ratio (`ceph osd set-full-ratio` /
 - `BLUESTORE_SLOW_OP_ALERT`: BlueStore-internal slow ops — count in the last
   `bluestore_slow_ops_warn_lifetime` (86 400 s) ≥
   `bluestore_slow_ops_warn_threshold` (1); exists from 18.2.5 on. Points at
-  the device or its DB/WAL, not the network: check `ceph daemon osd.N dump_historic_ops`, device health, and
-  BlueFS spillover.
+  the device or its DB/WAL, not the network: check
+  `ceph daemon osd.N dump_historic_ops`, device health, and BlueFS spillover.
 - A warning that clears within 24 h of a one-off stall is this lifetime
   window, not a recurring problem.
 
