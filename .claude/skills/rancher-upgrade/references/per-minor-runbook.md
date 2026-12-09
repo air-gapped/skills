@@ -142,8 +142,9 @@ mgmt-cluster k8s window per minor is NOT restated — cite `compat/rancher.md`.
   are open — re-read that milestone before the hop. #59181 (release-blocker): a downstream cluster
   whose registry differs from the global `system-default-registry` gets a double-prefixed
   `rancher-assets` image and its cattle-cluster-agent sticks in ImagePullBackOff — **air-gap
-  relevant**. #59160 (release-blocker): Entra ID users in very many groups hit HTTP 431. #59207 /
-  #59193: Rancher embedded in Harvester. #58745: `rancher-save-images.sh` under Podman archives one
+  relevant**. #59160 (release-blocker): Entra ID users in very many groups hit HTTP 431. #59207
+  (open, v2.16.1) and #59193 (fixed on the 2.16.1 line, not in 2.16.0; allowlist setting
+  `tls-internal-cn-allowed-services`): Rancher embedded in Harvester. #58745: `rancher-save-images.sh` under Podman archives one
   image, not the list — check the tarball size.
 - **Production image is `rancher/rancher-server`** (chart default `image.repository`, #57653);
   `rancher/rancher` stays for single-node Docker. Air-gap: mirror from the 2.16 `rancher-images.txt`
