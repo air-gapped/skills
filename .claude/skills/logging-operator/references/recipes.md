@@ -136,8 +136,9 @@ Three mechanisms — pick by where the reassembly should happen:
    `partial_cri_logtag_key: logtag`.
 3. **`detectExceptions` filter** (language-aware stack traces:
    `languages: [java, python]`) — but it is mutually exclusive with
-   `tag_normaliser` (tag handling) and broken with multi-worker fluentd (#1490
-   open). Flow `parser type: multiline` has sharp edges (#1608: needs exact
+   `tag_normaliser` (tag handling) and broken with multi-worker fluentd (#1490: fluentd refuses to start,
+   so configcheck fails; a fix that rejects the filter with a Flow status problem is on
+   master after 6.9.0, unreleased — remove the filter or use `workers: 1`). Flow `parser type: multiline` has sharp edges (#1608: needs exact
    `format_firstline` regex syntax; #2071: `multiline_end_regexp` render bug).
 
 ## Selecting sources

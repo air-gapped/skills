@@ -29,7 +29,13 @@ via LoggingRoute) — that's the multi-tenant pattern, not a lighter mode.
 The separate kube-logging project (OTel-Collector-based DaemonSet) positioned as
 NodeAgent's successor and the collector-only story:
 
-- 0.6.0 (2026-09-17, dependency bumps only), **v1alpha1**, pre-1.0. CRDs: Collector (cluster),
+- 0.7.0 (2026-12-04), **v1alpha1**, pre-1.0. 0.7.0 breaks tenant isolation loopholes:
+  an Output's `authentication.secretRef` resolves only in the Output's own namespace;
+  `${env:...}`/`${file:...}` no longer expand in Output/Subscription fields; every
+  matching Subscription of a tenant now gets a record (before: one, at random); default
+  collector image is otelcol 0.166 (custom images older than 0.166 reject the config);
+  the bundled OTel-operator subchart no longer serves `OpenTelemetryCollector` v1alpha1
+  (use v1beta1) and Helm does not update `crds/` — apply them by hand. CRDs: Collector (cluster),
   Tenant (cluster), Subscription (ns), Output (ns), Bridge.
 - **Only 6 output types**: otlp, otlphttp, fluentforward, file, elasticsearch,
   awss3 — everything else needs an aggregator behind it or a custom otelcol image.

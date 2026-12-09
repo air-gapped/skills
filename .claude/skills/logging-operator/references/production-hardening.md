@@ -49,7 +49,8 @@ Collector (fluent-bit) → aggregator (fluentd) → destination. Each hop can dr
   (#674); forward keepalive skews load across replicas (#661).
 - Multi-worker fluentd: dedicate tainted compute-optimized nodes, requests=limits,
   multiply resources by workers. Known broken with workers>1: `detectExceptions`
-  (#1490), configcheck (#1023) — both still open.
+  (#1490: fluentd refuses to start; master after 6.9.0 turns it into a status problem,
+  unreleased) and configcheck (#1023, open).
 
 ## Resources (defaults are too low for prod)
 
