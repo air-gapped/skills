@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-09",
+  "content_hash": "40aeefea9fa0fe1e",
+  "cases": [
+    "01-fluentbit-to-collector-k8s-logs",
+    "02-review-collector-config-0161",
+    "03-journald-to-victorialogs-fields",
+    "04-upgrade-contrib-0140-airgapped"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "haiku",
+  "judges": {
+    "01-fluentbit-to-collector-k8s-logs": "haiku",
+    "02-review-collector-config-0161": "haiku",
+    "03-journald-to-victorialogs-fields": "haiku",
+    "04-upgrade-contrib-0140-airgapped": "haiku"
+  },
+  "with_skill": 0.9792,
+  "without_skill": 0.6572,
+  "without_from": "this run",
+  "baselines": {
+    "01-fluentbit-to-collector-k8s-logs": {
+      "score": 0.9,
+      "id": "1db978e00824",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "02-review-collector-config-0161": {
+      "score": 0.625,
+      "id": "c5fad4eda94f",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "03-journald-to-victorialogs-fields": {
+      "score": 0.7333,
+      "id": "fb966fd2c2c9",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "04-upgrade-contrib-0140-airgapped": {
+      "score": 0.3704,
+      "id": "9339989448c1",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    }
+  }
+}
