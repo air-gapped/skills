@@ -13,6 +13,7 @@ check dates in `sources.md`.
 - [Logical backups](#logical-backups)
 - [Connection pooler](#connection-pooler)
 - [Configuration hygiene worth auditing](#configuration-hygiene-worth-auditing)
+- [Triage a stuck or failing `postgresql` CR](#triage-a-stuck-or-failing-postgresql-cr)
 - [Open issues worth knowing](#open-issues-worth-knowing)
 
 ## What triggers a rolling update of Spilo pods
@@ -244,6 +245,26 @@ Four defaults that commonly sit wrong in long-lived deployments:
   — credentials are exposed as env vars rather than read-only mounts.
 - **`workers` below the cluster count.** See `upgrade-v1-v2.md` — this turns a
   routine upgrade into a repeated-rolling cascade.
+
+## Triage a stuck or failing `postgresql` CR
+
+1. `kubectl get postgresql -A` — the STATUS column is
+   `.status.PostgresClusterStatus`: `Creating`, `Updating`, `Running`,
+   `CreateFailed`, `UpdateFailed`, `SyncFailed`, `Invalid`, or empty
+   (the operator has not processed it).
+2. `kubectl describe postgresql <name>` — the operator posts the failing
+   error as a Warning event (reason `Create`, `Sync` or `Delete`), and
+   every switchover as a `Switchover` event (`... FAILED: <err>` on failure).
+3. The operator log, filtered to the cluster:
+   `kubectl logs deploy/postgres-operator | grep '<ns>/<name>'` (the
+   `cluster-name` field).
+
+`Invalid` means creation stopped: either the name failed validation — it
+must be `<spec.teamId>-<name>` (prefix compared case-insensitively), at most
+58 characters, DNS-1035, and nothing is created until it is fixed — or
+creation errored, with the text in the `Create` Warning event. A
+`SyncFailed` cluster is retried on the next `resync_period` (30m); fix the
+cause from the event text, then confirm `Running` after that sync.
 
 ## Open issues worth knowing
 

@@ -29,6 +29,7 @@ live cluster. Nothing here is inferred from release notes alone.
 | K8s Endpoints deprecation | https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/ | "will probably never completely go away"; deprecated in v1.33 |
 | KEP-4974 | https://github.com/kubernetes/enhancements/issues/4974 | deprecates the Endpoints *controller* and conformance requirement, not the API type |
 | Patroni Kubernetes DCS | https://github.com/patroni/patroni/blob/master/patroni/dcs/kubernetes.py | state written to object `metadata.annotations` (`_patch_or_create`, a `V1ConfigMap` with no `data`); `leader_path` is `<scope>-leader` under ConfigMaps, `<scope>` under Endpoints; `-failover` is written only by `set_failover_value`, `-sync` only by the sync-state write |
+| Cluster status and events | https://github.com/zalando/postgres-operator/blob/v2.0.3/pkg/controller/postgresql.go | `PostgresClusterStatus` values (`pkg/apis/acid.zalan.do/v1/const.go`); Warning events `Create`/`Sync`/`Delete` and `Switchover` events (`pkg/cluster/cluster.go`); log field `cluster-name`; `Invalid` from `ExtractClusterName` (`{TEAM}-{NAME}`, max 58 chars, DNS-1035) in `pkg/apis/acid.zalan.do/v1/util.go` |
 | Operator master Service selector | https://github.com/zalando/postgres-operator/blob/v2.0.3/pkg/cluster/k8sres.go | `generateService`: the master Service gets a selector when `kubernetes_use_configmaps` is on, so the `<cluster>` Endpoints is controller-managed after the switch |
 
 ## Issues / PRs (state-sensitive — re-check on freshen)
