@@ -40,6 +40,18 @@ frameworks or upstream harnesses change.
   exist only as `type: unreviewed` global records with no package mapping
   (`vulnerabilities: []`), so no GitHub query by repo or package finds them.
 
+## NVD CVE API 2.0 keyword search (bootstrap advisory fetcher, no-package targets)
+
+- URL: https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=<term>
+- Probe: `curl -sS "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=dr_libs"` — expect
+  `totalResults` > 0 (the human-facing nvd.nist.gov pages sit behind Cloudflare
+  and refuse curl; the API host does not).
+- 2026-12-09: `keywordSearch=dr_libs` → 6 CVEs, including CVE-2026-29022 and
+  CVE-2025-14369 that no GitHub query finds; `keywordSearch=dr_wav` → 3.
+- Rate limit: https://nvd.nist.gov/developers/start-here — "The public rate
+  limit (without an API key) is 5 requests in a rolling 30 second window"
+  (read via the Brave index, 2026-12-09; the page refuses curl).
+
 ## Worked-example CVEs (schema.md example table, bootstrap.md Stage 2)
 
 - CVE-2026-29022 — https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-29022 — dr_libs

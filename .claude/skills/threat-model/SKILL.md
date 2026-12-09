@@ -22,6 +22,7 @@ allowed-tools:
   - Grep
   - Write
   - Agent
+  - WebFetch
   - Bash(git:*)
   - Bash(gh api:*)
   - Bash(find:*)
