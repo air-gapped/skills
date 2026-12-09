@@ -184,15 +184,13 @@ Grep the symbol; line anchors per release are in `references/sources.md`.
 - `vllm/entrypoints/openai/chat_completion/serving.py` — parser instantiation (`serving_chat.py` no longer exists).
 - `examples/tool_chat_template_*.jinja` (**27** files, unchanged v0.28.0–v0.35.0) — ready-made tool templates per model family.
 
-## Per-family deep-dive
+## Reference files
 
-When the operator names a model family, load `references/model-families.md` — it has per-family flag recipes, minimum commit SHAs, known bugs with issue numbers, and recovery strategies.
+| File | Load when |
+|---|---|
+| `references/model-families.md` | the operator names a model family (Qwen3, DeepSeek, GPT-OSS, Kimi-K2, Llama-4, Mistral, Gemma, Phi-4, GLM, Hermes/Granite/Hunyuan): flag recipes, minimum commit SHAs, known bugs, recovery |
+| `references/debugging.md` | no triage row fits, an error string needs decoding, or a fix must be verified before flags change |
+| `references/flags-matrix.md` | a full launch command per model is needed beyond the cheat-sheet above |
+| `references/sources.md` | a cited issue, PR or URL needs its state or the release it was checked at |
 
-## Further reference material
-
-- `references/model-families.md` — Qwen3, DeepSeek, GPT-OSS, Kimi-K2, Llama-4, Mistral, Gemma, Phi-4, GLM, Hermes/Granite/Hunyuan — with inline issue URLs.
-- `references/debugging.md` — stepwise debugging workflow + full error-message catalog.
-- `references/flags-matrix.md` — quick CLI-flag lookup per model.
-- `references/sources.md` — verification log for external URLs/issues/PRs cited in this skill, with `Last verified` dates.
-
-Last verified: 2026-12-08 against vLLM **v0.35.0** (see `references/sources.md` for per-ref status).
+Facts in this skill are stated at vLLM **v0.35.0**; a newer server may differ.

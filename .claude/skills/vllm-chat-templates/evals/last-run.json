@@ -1,8 +1,8 @@
 {
   "date": "2026-12-09",
-  "content_hash": "2cab510c2a98f4cc",
+  "content_hash": "f870bfe4978cc944",
   "cases": [
-    "07-merged-qwen3-vl-checkpoint-no-template"
+    "06-gemma4-pad-tokens-under-load"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -11,10 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "07-merged-qwen3-vl-checkpoint-no-template": "haiku"
+    "06-gemma4-pad-tokens-under-load": "haiku"
   },
-  "with_skill": 0.8333,
-  "without_skill": 0.6111,
+  "with_skill": 0.7222,
+  "without_skill": 0.2222,
   "without_from": "this run",
   "baselines": {
     "02-running-mistral-small-3-1": {
@@ -27,13 +27,13 @@
       "date": "2026-11-24"
     },
     "06-gemma4-pad-tokens-under-load": {
-      "score": 0.3333,
+      "score": 0.2222,
       "id": "0258a7190126",
       "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-09"
     },
     "07-merged-qwen3-vl-checkpoint-no-template": {
       "score": 0.6111,
