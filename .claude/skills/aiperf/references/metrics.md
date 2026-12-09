@@ -175,7 +175,7 @@ Examples:
 --goodput "output_token_throughput_per_user:600"                    # per-user TPS ≥ 600
 ```
 
-A request must meet **all** SLO criteria to count toward `good_request_count`. Reference: [DistServe paper](https://arxiv.org/pdf/2401.09670), [Hao-AI blog](https://hao-ai-lab.github.io/blogs/distserve).
+A request must meet **all** SLO criteria to count toward `good_request_count`. Reference: [DistServe paper](https://arxiv.org/pdf/2401.09670), [Hao-AI blog](https://haoailab.com/blogs/distserve).
 
 ### Mapping percentile SLOs to per-request goodput
 

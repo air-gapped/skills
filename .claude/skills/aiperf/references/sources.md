@@ -38,7 +38,7 @@ Per-row `Last verified:` dates for the external claims in this skill. `freshen` 
 | Architecture | https://github.com/ai-dynamo/aiperf/blob/main/docs/architecture.md | 2026-12-07 | |
 | Migrating from GenAI-Perf | https://github.com/ai-dynamo/aiperf/blob/main/docs/migrating.md | 2026-12-07 | |
 | Plugin system doc | https://github.com/ai-dynamo/aiperf/blob/main/docs/plugins/plugin-system.md | 2026-12-07 | |
-| Environment variables | https://github.com/ai-dynamo/aiperf/blob/main/docs/environment-variables.md | 2026-12-07 | |
+| Environment variables | https://github.com/ai-dynamo/aiperf/blob/main/docs/environment-variables.md | 2026-12-09 | main changed 2026-12-09 (#1772): `AIPERF_HTTP_KEEPALIVE_TIMEOUT` description only (keep below server idle timeout, 5 s for uvicorn); no skill claim affected; v0.14.0 still latest, unreleased |
 | Comprehensive LLM benchmarking | https://github.com/ai-dynamo/aiperf/blob/main/docs/comprehensive-llm-benchmarking.md | 2026-12-07 | |
 | Timing modes reference | https://github.com/ai-dynamo/aiperf/blob/main/docs/benchmark-modes/timing-modes-reference.md | 2026-12-07 | |
 | Working with profile exports | https://github.com/ai-dynamo/aiperf/blob/main/docs/tutorials/working-with-profile-exports.md | 2026-12-07 | |
@@ -46,7 +46,7 @@ Per-row `Last verified:` dates for the external claims in this skill. `freshen` 
 | Mooncake arxiv trace JSONL | https://raw.githubusercontent.com/kvcache-ai/Mooncake/refs/heads/main/FAST25-release/arxiv-trace/mooncake_trace.jsonl | 2026-12-07 | |
 | BurstGPT trace paper | https://arxiv.org/abs/2401.17644 | 2026-12-07 | "BurstGPT: A Real-world Workload Dataset to Optimize LLM Serving Systems" (title confirmed on the abs page). The ID previously cited here, 2401.17286, is an unrelated astrophysics paper. |
 | DistServe / goodput paper | https://arxiv.org/pdf/2401.09670 | 2026-12-07 | |
-| Hao-AI DistServe blog | https://hao-ai-lab.github.io/blogs/distserve | 2026-12-07 | |
+| Hao-AI DistServe blog | https://haoailab.com/blogs/distserve | 2026-12-09 | old hao-ai-lab.github.io URL 301-redirects here |
 | GenAI-Perf (predecessor) | https://github.com/triton-inference-server/perf_analyzer/tree/main/genai-perf | 2026-12-07 | |
 | AIPerf DeepWiki | https://deepwiki.com/ai-dynamo/aiperf | 2026-10-20 (exception: 429 to curl and WebFetch on 2026-12-07) | 429 Vercel checkpoint to curl; read via browser (indexed 2026-09-20, e34f7e) |
 | AIPerf Discord | https://discord.gg/D92uqZRjCZ | 2026-12-07 | invite still resolves and is still linked from the aiperf README, but the server is now named "NVIDIA Dynamo (closed)" — not a support channel |
