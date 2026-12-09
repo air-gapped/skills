@@ -28,8 +28,8 @@ Messages; no server-side session state to break load-balanced fleets
   Sol, GPT-6.1 Terra and GPT-6.2 Astra/Sol accept CC but tool calling
   requires Responses; GPT-6 Sol/Luna call functions on CC only with
   `reasoning_effort:"none"`. Route an agent client on these models to
-  Responses (responses-api skill). GPT-6.2 also rejects
-  `reasoning_effort:"none"`.
+  Responses (responses-api skill). Per-model parameter limits:
+  `references/spec.md` §Responses-only delta.
 - **The reasoning-field schism**: `reasoning_content` (SGLang, llama.cpp,
   mistral.rs, DeepSeek, xAI) vs `reasoning` (vLLM, Ollama, Together, Groq,
   OpenRouter) vs inline `<think>` — and vLLM silently RENAMES incoming
@@ -66,10 +66,9 @@ Messages; no server-side session state to break load-balanced fleets
   stream; loose parsers finalize args the moment they parse as JSON.
 - **Cached-token reporting is flag-gated**: vLLM
   `--enable-prompt-tokens-details`, SGLang `--enable-cache-report`;
-  llama.cpp reports always, as does mistral.rs from
-  v0.9.3; Ollama (v0.34.0+) only when the runner supplies a cache count. OpenAI CC now has explicit
-  caching (`prompt_cache_options` + per-block breakpoints,
-  `cache_write_tokens` billed 1.25×): `references/spec.md`.
+  llama.cpp reports always, as does mistral.rs from v0.9.3; Ollama (v0.34.0+)
+  only when the runner supplies a cache count. OpenAI's explicit CC caching:
+  `references/spec.md` §Prompt caching.
 - **`data: [DONE]` is not universal** — Llama Stack/OGX never sends it; AI
   SDK clients ignore it, official-SDK clients expect it. Send it; don't
   require it.
