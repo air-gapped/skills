@@ -160,16 +160,16 @@
      "latest": "v10.3.12"
     },
     "10.4": {
-     "date": "2026-11-26",
-     "latest": "v10.4.13"
+     "date": "2026-12-08",
+     "latest": "v10.4.14"
     },
     "10.5": {
-     "date": "2026-11-26",
-     "latest": "v10.5.11"
+     "date": "2026-12-08",
+     "latest": "v10.5.12"
     },
     "10.6": {
-     "date": "2026-11-26",
-     "latest": "v10.6.3"
+     "date": "2026-12-08",
+     "latest": "v10.6.4"
     },
     "8.11": {
      "date": "2025-08-14",
@@ -498,12 +498,12 @@
      "latest": "v1.19.12"
     },
     "1.20": {
-     "date": "2026-11-05",
-     "latest": "v1.20.10"
+     "date": "2026-12-09",
+     "latest": "v1.20.11"
     },
     "1.21": {
-     "date": "2026-11-24",
-     "latest": "v1.21.3"
+     "date": "2026-12-09",
+     "latest": "v1.21.4"
     }
    }
   },
@@ -594,8 +594,8 @@
  },
  "edges": {
   "gitlab_k8s": {
-   "chart": "v10.6.3",
-   "gitlab": "19.6.2",
+   "chart": "v10.6.4",
+   "gitlab": "19.6.3",
    "k8s": {
     "1.33": {
      "min_gitlab": "18.1",
@@ -981,14 +981,14 @@
       "1.31",
       "1.37"
      ],
-     "source": "rook/rook/Documentation/Getting-Started/Prerequisites/prerequisites.md@v1.20.10"
+     "source": "rook/rook/Documentation/Getting-Started/Prerequisites/prerequisites.md@v1.20.11"
     },
     "1.21": {
      "k8s": [
       "1.32",
       "1.37"
      ],
-     "source": "rook/rook/Documentation/Getting-Started/Prerequisites/prerequisites.md@v1.21.3"
+     "source": "rook/rook/Documentation/Getting-Started/Prerequisites/prerequisites.md@v1.21.4"
     }
    }
   },

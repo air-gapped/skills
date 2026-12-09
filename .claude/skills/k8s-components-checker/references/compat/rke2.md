@@ -70,7 +70,7 @@ invalid capacity 0 on image filesystem` (kubelet startup before cAdvisor populat
 - **Deprecations:** `ingress-controller: ingress-nginx` standalone value (see Breaking).
 - **Notable:**
   - New `rke2-security-responder` chart bundled (PR #10935, #11142) — an added component, not a replacement for anything tracked here.
-  - Packaged at the latest patch: etcd v3.7.1-k3s3, containerd v2.3.7-k3s1, runc v1.4.4, CoreDNS v1.14.7 (chart 1.50.804), Ingress-Nginx v1.14.5-hardened2 (chart 4.15.121), Traefik v3.7.20, helm-controller v0.17.11, metrics-server v0.9.1.
+  - Packaged at the latest patch: etcd v3.7.1-k3s3, containerd v2.3.7-k3s1, runc v1.4.4, CoreDNS v1.14.7 (chart 1.50.804), Ingress-Nginx v1.14.5-hardened2 (chart 4.15.121), Traefik v3.7.20 (inside the three Traefik advisories published 2026-12-09, fixed from v3.7.21; the 2026-12-09 RKE2 `-rc1` builds are pre-releases, no GA patch carries it yet), helm-controller v0.17.11, metrics-server v0.9.1.
   - CNI floor: Cilium v1.20.1 at 1.37.0, v1.20.5 at the latest patch; Calico v3.33.1, Flannel v0.28.11, Multus v4.3.2.
   - **Bundled Calico crosses a minor on a patch upgrade: 3.32.2 → 3.33.1 at `v1.37.3+rke2r1`** (rke2-calico chart 3.33.104, rke2-canal 3.33.108). On a Calico or Canal cluster, Felix (not BIRD) now programs the cluster routes for IPIP pools by default; BIRD programming of them is deprecated, removal planned for Calico 3.35. Read the Calico 3.33 release notes before the first node takes this patch.
 
@@ -89,7 +89,7 @@ invalid capacity 0 on image filesystem` (kubelet startup before cAdvisor populat
   - **`ingress-nginx` chart frozen** — no further chart updates. **Correction (2026-09-24):** the "scheduled for complete removal in v1.37 (community)" claim previously here did not happen — see § 1.37 Breaking; ingress-nginx is still shipped, only the standalone selection option was removed.
 - **Notable:**
   - New cloud provider flag: `--cloud-provider-name=ovirt` (PR #10315) bundles ovirt CSI on amd64 only (skipped on arm64 per #10341).
-  - Packaged at the latest patch: etcd v3.6.14-k3s3, containerd v2.3.7-k3s1, runc v1.4.4, CoreDNS v1.14.7 (chart 1.50.804), Ingress-Nginx v1.14.5-hardened2 (chart 4.15.121), Traefik v3.7.20, helm-controller v0.17.11, metrics-server v0.9.1. `v1.36.6+rke2r2` (2026-11-20) was a rebuild of the same k8s patch (Traefik v3.7.19, ingress-nginx chart 4.15.121, Go 1.26.11) — compare whole tags, not the k8s patch.
+  - Packaged at the latest patch: etcd v3.6.14-k3s3, containerd v2.3.7-k3s1, runc v1.4.4, CoreDNS v1.14.7 (chart 1.50.804), Ingress-Nginx v1.14.5-hardened2 (chart 4.15.121), Traefik v3.7.20 (inside the three Traefik advisories published 2026-12-09, fixed from v3.7.21; the 2026-12-09 RKE2 `-rc1` builds are pre-releases, no GA patch carries it yet), helm-controller v0.17.11, metrics-server v0.9.1. `v1.36.6+rke2r2` (2026-11-20) was a rebuild of the same k8s patch (Traefik v3.7.19, ingress-nginx chart 4.15.121, Go 1.26.11) — compare whole tags, not the k8s patch.
   - CNI floor at the latest patch: Cilium v1.20.5 (v1.19.6 through v1.36.4), Calico v3.33.1, Flannel v0.28.11, Multus v4.3.2.
   - **Bundled Calico crosses a minor on a patch upgrade: 3.32.2 → 3.33.1 at `v1.36.7+rke2r1`** (rke2-calico chart 3.33.104, rke2-canal 3.33.108). On a Calico or Canal cluster, Felix (not BIRD) now programs the cluster routes for IPIP pools by default; BIRD programming of them is deprecated, removal planned for Calico 3.35. Read the Calico 3.33 release notes before the first node takes this patch.
 

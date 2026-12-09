@@ -46,7 +46,7 @@ dates below are approximate and grounded per House Rule #8.
 | Harvester minor | Released | Latest community patch | Maintained? (verdict) |
 |---|---|---|---|
 | 1.9.0 | 2026-09-16 | 1.9.1 (2026-11-10) | current — land on 1.9.1, not 1.9.0 (see `## 1.9.1`) |
-| 1.8.0 | 2026-04-24 | 1.8.2 (2026-08-06; `v1.8.3-rc1` pre-release exists) | maintained (latest − 1); SUSE EOM 2026-12-29 |
+| 1.8.0 | 2026-04-24 | 1.8.2 (2026-08-06; `v1.8.3` is tagged as a pre-release) | maintained (latest − 1); SUSE EOM 2026-12-29 |
 | 1.7.0 | 2025-12-23 | 1.7.3 (2026-08-07) | past SUSE EOM (2026-08-09) — latest − 2; verdict flags staleness |
 | 1.6.0 | 2025-08-27 | 1.6.1 (2025-10-16) | **stale** (past SUSE EOM 2026-04-16) — superseded by 1.7/1.8/1.9; verdict warns |
 | 1.5.0 | 2025-04-25 | 1.5.2 (2025-09-18) | **EOL** — 4 minors behind (SUSE EOM 2025-12-30, EOL 2026-12-30); verdict warns hard (upgrade 1.5→1.6→1.7→1.8→1.9, no minor skip; see the `harvester-upgrade` skill) |
@@ -95,7 +95,7 @@ The `harvester-ui-extension` is shipped *inside* the Harvester release for the e
 
 ## 1.8.0
 
-- **Released:** 2026-04-24 — community patches `v1.8.1` (2026-06-29) and `v1.8.2` (2026-08-06, latest on this line; ISO published at `releases.rancher.com/harvester/v1.8.2/`, confirming the every-release-is-community rule above). `v1.8.3-rc1` (2026-11-12) is a pre-release only.
+- **Released:** 2026-04-24 — community patches `v1.8.1` (2026-06-29) and `v1.8.2` (2026-08-06, latest on this line; ISO published at `releases.rancher.com/harvester/v1.8.2/`, confirming the every-release-is-community rule above). `v1.8.3-rc1` (2026-11-12) and `v1.8.3` (2026-12-08, still flagged pre-release on GitHub) are pre-releases only; 1.8.2 stays the newest stable.
 - **Land on 1.8.2, not 1.8.1:** 1.8.2 fixes CVE-2026-7374 (KubeVirt `virt-handler` console-socket symlink replacement by a namespace editor could reach the host container-runtime socket), plus a patched etcd (GHSA-6vch-q96h-7gc3) and kernel use-after-free fixes. The SUSE 1.8 page withholds 1.8.1 from the upgrade responder for CVE-2026-7374.
 - **EOM / EOL (1.8.x line):** EOM 2026-12-29, EOL 2027-12-29 (SUSE support matrix, "Harvester v1.8.x" lifecycle table, checked 2026-11-25).
 - **k8s floor (embedded RKE2):** `v1.35.2+rke2r1`. Harvester-CSI/Cloud-Provider supports RKE2 Node Driver `v1.33 – v1.35` for guest clusters (min `≥v1.33.11+rke2r1`, `≥v1.34.7+rke2r1`, `≥v1.35.4+rke2r1`).
