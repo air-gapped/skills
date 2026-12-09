@@ -54,6 +54,7 @@ Include `offline_access` for refresh-token rotation. **Multi-cloud** (users supp
 | `MCP_ATLASSIAN_USE_SYSTEM_TRUSTSTORE` | Use OS trust store (default `true`); `false` = bundled certifi |
 | `JIRA_CLIENT_CERT` / `JIRA_CLIENT_KEY` | mTLS client cert/key |
 | `JIRA_TIMEOUT` / `CONFLUENCE_TIMEOUT` | Request timeout (default 75s) — raise for slow instances |
+| `JIRA_PERSONAL_TOKEN_COMMAND`, `JIRA_API_TOKEN_COMMAND`, `CONFLUENCE_*_COMMAND` (v0.24.0+) | Command (no shell, e.g. `gopass show -o …`, `op read …`) run on the service's first tool call to fetch the token; a plain token variable wins; `CREDENTIAL_COMMAND_TIMEOUT` (default 30s) |
 
 ### Filtering & scope (see `references/hardening.md`)
 | Var | Purpose | Example |

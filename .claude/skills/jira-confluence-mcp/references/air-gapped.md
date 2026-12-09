@@ -22,16 +22,16 @@ The published image is **self-contained**: its Dockerfile bakes the full `.venv`
 
 ```bash
 # 1. Resolve a real digest for the release you want (don't pin :latest).
-#    Image tags drop the git tag's "v": release v0.23.1 is image tag 0.23.1
-#    (also 0.23 and latest); ":v0.23.1" fails with "manifest unknown".
-skopeo inspect docker://ghcr.io/sooperset/mcp-atlassian:0.23.1 | jq -r '.Digest'
+#    Image tags drop the git tag's "v": release v0.24.9 is image tag 0.24.9
+#    (also 0.24 and latest); ":v0.24.9" fails with "manifest unknown".
+skopeo inspect docker://ghcr.io/sooperset/mcp-atlassian:0.24.9 | jq -r '.Digest'
 
 # 2. Copy into your registry. --all preserves the multi-arch manifest;
 #    drop it / use --override-arch to copy a single platform if the gap is one arch.
 skopeo copy --all \
   docker://ghcr.io/sooperset/mcp-atlassian@sha256:<digest> \
   docker://harbor.internal/mirror/mcp-atlassian@sha256:<digest>
-# (also tag it for humans: skopeo copy ...:0.23.1 ...:0.23.1)
+# (also tag it for humans: skopeo copy ...:0.24.9 ...:0.24.9)
 
 # 3. Connect to Claude Code. stdio MCP server → `docker run -i` is mandatory.
 claude mcp add mcp-atlassian \
@@ -85,7 +85,7 @@ A self-contained image still does **not** trust *your* internal CA — it ships 
     -v /etc/pki/internal-ca.crt:/certs/internal-ca.crt:ro -e SSL_CERT_FILE=/certs/internal-ca.crt \
     ... harbor.internal/mirror/mcp-atlassian@sha256:<digest>
   ```
-  `-e REQUESTS_CA_BUNDLE=/certs/internal-ca.crt` works too. **A mount into `/usr/local/share/ca-certificates/` alone fails verification:** `truststore` reads OpenSSL's defaults (`/etc/ssl/cert.pem`, `/etc/ssl/certs`), which only `update-ca-certificates` regenerates, and the image runs as non-root user `app`, so nothing runs it. To bake the CA in instead, build a derived image: `FROM <mirror>@sha256:<digest>`, `USER root`, `COPY internal-ca.crt /usr/local/share/ca-certificates/`, `RUN update-ca-certificates`, `USER app`.
+  `-e REQUESTS_CA_BUNDLE=/certs/internal-ca.crt` works too (since v0.24.0 the Jira/Confluence clients read it and then trust only that bundle). **A mount into `/usr/local/share/ca-certificates/` alone fails verification:** `truststore` reads OpenSSL's defaults (`/etc/ssl/cert.pem`, `/etc/ssl/certs`), which only `update-ca-certificates` regenerates, and the image runs as non-root user `app`, so nothing runs it. To bake the CA in instead, build a derived image: `FROM <mirror>@sha256:<digest>`, `USER root`, `COPY internal-ca.crt /usr/local/share/ca-certificates/`, `RUN update-ca-certificates`, `USER app`.
 - **Disable verification (escape hatch).** `-e JIRA_SSL_VERIFY=false` (`CONFLUENCE_SSL_VERIFY=false`). Acceptable on a trusted internal network; record it as a deliberate downgrade. `MCP_ATLASSIAN_USE_SYSTEM_TRUSTSTORE=false` falls back to the bundled certifi CA instead of the OS store.
 
 ## Runtime is genuinely offline-friendly — on Data Center

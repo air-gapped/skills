@@ -11,7 +11,7 @@ when_to_use: |-
 
 Scope: getting **[sooperset/mcp-atlassian](https://github.com/sooperset/mcp-atlassian)** — the MCP server that gives an agent Jira/Confluence tools — *connected, hardened, and debugged*, including **air-gapped**. This is the **setup/ops layer**: the knowledge that is invisible at tool-call time.
 
-**Hard boundary — what this skill does NOT do.** Once the server is connected, it **self-documents its full tool set at runtime** (98 at v0.23.1 — the live list is the count) (names, params, schemas) over the MCP protocol — so *using* the tools (`jira_search`, `jira_create_issue`, `jira_transition_issue`, …) needs no skill; just call them. For exhaustive tool/JQL/CQL docs, the project publishes an LLM-readable **`https://mcp-atlassian.soomiles.com/llms-full.txt`** — fetch it on demand instead of duplicating it here. Sibling skills: **`jira-cli`** (the `jira` CLI as an alternative execution path) and **`jira-best-practices`** (how to use Jira *well* — hierarchy, lean config). This skill is only the install/auth/hardening/air-gap/troubleshooting that those don't cover and the live MCP can't surface.
+**Hard boundary — what this skill does NOT do.** Once the server is connected, it **self-documents its full tool set at runtime** (98 at v0.24.9 — the live list is the count) (names, params, schemas) over the MCP protocol — so *using* the tools (`jira_search`, `jira_create_issue`, `jira_transition_issue`, …) needs no skill; just call them. For exhaustive tool/JQL/CQL docs, the project publishes an LLM-readable **`https://mcp-atlassian.soomiles.com/llms-full.txt`** — fetch it on demand instead of duplicating it here. Sibling skills: **`jira-cli`** (the `jira` CLI as an alternative execution path) and **`jira-best-practices`** (how to use Jira *well* — hierarchy, lean config). This skill is only the install/auth/hardening/air-gap/troubleshooting that those don't cover and the live MCP can't surface.
 
 **Self-hosted Data Center is the default here.** Where Cloud differs, it's flagged.
 
@@ -65,6 +65,7 @@ Self-hosted Jira usually presents an **internal-CA or self-signed cert**. mcp-at
 - **Preferred — trust the CA** (keeps TLS verification on):
   - *uvx / host install:* put the internal CA in the OS trust store (`update-ca-certificates` on Linux), or point at a bundle with `REQUESTS_CA_BUNDLE=/path/ca.pem` / `SSL_CERT_FILE=/path/ca.pem`.
   - *Docker:* mount the CA file **and** point `SSL_CERT_FILE` at it — `-v /etc/pki/internal-ca.crt:/certs/internal-ca.crt:ro -e SSL_CERT_FILE=/certs/internal-ca.crt` (`REQUESTS_CA_BUNDLE` also works). A mount into `/usr/local/share/ca-certificates/` alone still fails verification: the image runs as non-root `app` and nothing runs `update-ca-certificates`.
+  - Since v0.24.0 the Jira/Confluence clients honour `REQUESTS_CA_BUNDLE` / `CURL_CA_BUNDLE`: if either is already set in the environment, the client trusts **only** that bundle (a bundle without public roots rejects Atlassian Cloud; a nonexistent path fails the first tool call with "CA bundle configuration is invalid").
   - mTLS: `JIRA_CLIENT_CERT=/path/cert.pem` + `JIRA_CLIENT_KEY=/path/key.pem`.
 - **Escape hatch — skip verification** (only when trusting the CA isn't practical):
   - `JIRA_SSL_VERIFY=false` (and `CONFLUENCE_SSL_VERIFY=false`). Disables cert checking for that service. Acceptable on a trusted internal network; flag it as a deliberate downgrade.
@@ -78,10 +79,10 @@ The container-CA step is the **most common air-gap surprise** — a self-contain
 
 ```bash
 # 1. resolve + mirror the prebuilt image, pinned by digest (supply-chain hygiene).
-#    Image tags carry NO "v" (git tag v0.23.1 → image 0.23.1); ":v0.23.1" is "manifest unknown".
+#    Image tags carry NO "v" (git tag v0.24.9 → image 0.24.9); ":v0.24.9" is "manifest unknown".
 skopeo copy --all \
-  docker://ghcr.io/sooperset/mcp-atlassian:0.23.1 \
-  docker://harbor.internal/mirror/mcp-atlassian:0.23.1
+  docker://ghcr.io/sooperset/mcp-atlassian:0.24.9 \
+  docker://harbor.internal/mirror/mcp-atlassian:0.24.9
 # 2. connect (stdio needs -i); mount the internal CA so TLS verifies
 claude mcp add mcp-atlassian \
   -e JIRA_URL=https://jira.internal.company.com \
@@ -95,38 +96,32 @@ Critical nuance: **mirror the *prebuilt* image** (no PyPI). *Building* the image
 
 ## Hardening (do this by default)
 
-The server exposes 98 tools at v0.23.1, **40 of them write tools**; scope it deliberately.
+The server exposes 98 tools at v0.24.9, **40 of them write tools**; scope it deliberately.
 
 - **`READ_ONLY_MODE=true`** — disables *all* write tools regardless of other settings. Use for read/report-only agents.
-- **`TOOLSETS`** — group-level control (16 Jira + 8 Confluence toolsets). `TOOLSETS=default` ≈ 23 core tools; add extras like `default,jira_agile`. **`ENABLED_TOOLS`** allow-lists individual tools; the two **intersect**.
-- **`JIRA_PROJECTS_FILTER` / `CONFLUENCE_SPACES_FILTER`** — limit blast radius to named projects/spaces.
+- **`TOOLSETS`** — group-level control (16 Jira + 8 Confluence toolsets, plus `legacy`). `TOOLSETS=default` ≈ 23 core tools; add extras like `default,jira_agile`. **`ENABLED_TOOLS`** allow-lists individual tools; the two **intersect**.
+- **`JIRA_PROJECTS_FILTER` / `CONFLUENCE_SPACES_FILTER`** — limit blast radius to named projects/spaces. From v0.24.1 they cover every tool, writes included (earlier builds leaked through ID arguments, JQL/CQL and epic/parent references, so use ≥ v0.24.9); a tool refuses when it cannot confirm the target's project, and JQL/CQL must be one balanced expression.
 - **The advertised default-toolset flip never shipped. Do not plan around it.**
   The upstream warning says "In v0.22.0, the default will change to 6 core
-  toolsets only" — that text is still emitted at **v0.23.1**, two minors later,
-  and the code beneath it still returns everything. In
-  `src/mcp_atlassian/utils/toolsets.py` at tag v0.23.1, `get_enabled_toolsets()`
-  does `if not toolsets_str: ... return set(ALL_TOOLSETS.keys())`. An unset
-  `TOOLSETS` enables **all 24 toolsets**. Setting `TOOLSETS=all` is harmless and
-  future-proof, but it is not required to keep today's behaviour, and an agent
+  toolsets only" — that text is still emitted at **v0.24.9**, and the code
+  beneath it still returns everything: `get_enabled_toolsets()` in
+  `src/mcp_atlassian/utils/toolsets.py` does `if not toolsets_str: ... return
+  set(ALL_TOOLSETS.keys())`. An unset `TOOLSETS` enables **all 25 toolsets**
+  (16 Jira + 8 Confluence + `legacy`, the deprecated-tools bucket). Setting
+  `TOOLSETS=all` is harmless and pins intent, but is not required, and an agent
   that "lost tools on upgrade" did not lose them this way. The upstream docs
-  contradict themselves here — a stale warning box next to prose saying all
-  toolsets are enabled when unset — so read the source, not either one.
+  contradict themselves here, so trust the source, not the warning box.
 - **What IS true:** unknown toolset names are silently dropped, and if *every*
   name is unknown you get **zero tools** (fail-closed). A typo in `TOOLSETS`
   disables the server quietly.
-- **⚠ v0.22.0 also closed a critical transport hole.** Before it, an unauthenticated `streamable-http` request **fell back to the operator's global credentials**; now such requests get **401**, with the old behaviour opt-in via `ALLOW_GLOBAL_CRED_FALLBACK` (default off). stdio deployments were never exposed. Do **not** set that variable to silence a post-upgrade 401 — it restores the vulnerability. v0.22.0 also confines attachment/`content_file` paths to the server's working directory (use the new `content_base64` input instead of absolute paths). See `references/hardening.md`.
-
-- **⚠⚠ `--transport sse` was unauthenticated up to and including v0.23.0 —
-  upgrade to v0.23.1.** GHSA-5j8j-256g-vvp5, **CRITICAL**, published
-  2026-08-19, affected range `<= 0.23.0`: `UserTokenMiddleware` never matched
-  the SSE paths, so `/sse` and `/messages` executed tools **as the operator
-  with no per-request authentication**. This is a second, separate transport
-  hole from the v0.22.0 `streamable-http` one above — closing that one did not
-  close this. v0.23.1 makes the SSE endpoints enforce the same per-request auth
-  as streamable-http. If you run SSE on any build at or below v0.23.0, treat it
-  as remotely exploitable, not as a hardening nicety. v0.23.1 also pins
-  `atlassian-python-api` to `>=4.0.0,<5.0.0`, because the 5.0 line removed
-  `get_page_by_id` / `create_page` / `update_page` and broke fresh installs.
+- **⚠ HTTP transports (`sse`, `streamable-http`): run ≥ v0.24.1, preferably the latest.**
+  stdio (the `claude mcp add` default) was never exposed to the transport holes below.
+  - v0.22.0 closed an unauthenticated `streamable-http` fallback to the operator's credentials (now 401; opt-in `ALLOW_GLOBAL_CRED_FALLBACK`, default off — never set it to silence a 401).
+  - **v0.23.1 is not enough for SSE.** GHSA-5j8j-256g-vvp5 (CRITICAL, `<= 0.23.0`: `/sse` and `/messages` ran tools as the operator with no auth) was only partly closed by v0.23.1; GHSA-2w5r-h8v2-c9cx says its gate missed most of the message endpoint. v0.24.1 authenticates every method on `/mcp`, `/sse` and `/messages/` (CORS preflight `OPTIONS` included — handle it in the reverse proxy).
+  - v0.24.1 also closed unauthenticated SSRF through `X-Atlassian-*-Url` request headers and a critical Confluence `attachment_id` path injection. Later releases up to v0.24.9 keep fixing project/space-filter bypasses and conversion-time DoS; there is no "last vulnerable" build to pin to.
+  - Behaviour changes to expect on upgrade: tools read and write files only under `MCP_ATLASSIAN_FILES_DIR` (default `~/.mcp-atlassian/files` on HTTP transports, the working directory on stdio; startup fails if it is `/` or the home directory); credentials go only to the exact scheme+host+port of `JIRA_URL`/`CONFLUENCE_URL` (attachment downloads then 401 — add the host to `MCP_ALLOWED_URL_DOMAINS`, which becomes required in v0.25); with `ALLOW_GLOBAL_CRED_FALLBACK`/`IGNORE_HEADER_AUTH` a request with a non-local `Origin` gets 403 and a loopback request with a foreign `Host` gets 421 unless listed in `FASTMCP_HTTP_ALLOWED_ORIGINS`/`FASTMCP_HTTP_ALLOWED_HOSTS`; a session works only with the credential that opened it (404 otherwise).
+  - v0.22.0 also made absolute attachment paths fail; use `content_base64` (`upload_attachment`) or `attachments_base64` (`jira_update_issue`) when the server cannot read host paths.
+  - `atlassian-python-api` stays pinned `>=4.0.0,<5.0.0`: the 5.0 line removed page methods and broke installs.
 
 Toolset tables + the read-only/filter mechanics: **`references/hardening.md`**.
 
@@ -137,7 +132,7 @@ Toolset tables + the read-only/filter mechanics: **`references/hardening.md`**.
 | Auth | username + API token / OAuth 3LO | **PAT** (`JIRA_PERSONAL_TOKEN`) / Application-Links OAuth |
 | Content format | ADF | **wiki markup** (both auto-converted from Markdown by the tools) |
 | User identifiers | `accountId` | `username` / `userKey` |
-| Tools unavailable on DC | — | `jira_batch_get_changelogs`, proforma forms, `confluence_get_page_views` (Cloud-only APIs) |
+| Tools unavailable on DC | — | `jira_batch_get_changelogs` and `jira_move_issue` (hidden from the tool list on DC since v0.24.0); proforma forms, Confluence permissions and `confluence_get_page_views` stay listed and return an error |
 | Custom field IDs | per-instance | per-instance — **differ from Cloud**; discover via `jira_search_fields` |
 | Rate limit | ~100 req/min | instance-dependent |
 
