@@ -145,7 +145,7 @@ All nodes must see the same `--deploy-config` YAML (`--stage-configs-path` was r
 
 5. **Global engine flags on GPU-sharing stages**: `--gpu-memory-utilization 0.85` on the CLI applies to every stage and oversubscribes a device that two stages share (Qwen3-Omni stages 1+2 on cuda:1). Use `--stage-overrides '{"1": {...}}'` or the YAML.
 
-6. **Request hangs with no error and `async_chunk: false`** (#9358, open at v0.34.0; reproduced on v0.30.0 and v0.32.0rc1; fix PR #10778 unmerged): a failed inter-stage transfer is not propagated, so the client waits until its own timeout. Give clients a timeout and read the producing stage's connector log; transfer failures are surfaced only on the async-chunk path.
+6. **Request hangs with no error and `async_chunk: false`** (#9358, present in v0.34.0; reproduced on v0.30.0 and v0.32.0rc1; fix PR #10778 merged after the v0.34.0 tag, so it ships in the next release): a failed inter-stage transfer is not propagated, so the client waits until its own timeout. Give clients a timeout and read the producing stage's connector log; transfer failures are surfaced only on the async-chunk path.
 
 ## KV-transfer plumbing for DiT stages
 
