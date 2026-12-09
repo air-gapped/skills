@@ -1,15 +1,9 @@
 {
   "date": "2026-12-09",
-  "content_hash": "da1578d5d0eee787",
+  "content_hash": "fb2a7693424f0c9f",
   "cases": [
-    "00-re-rke2-containerd-kube-logging",
-    "01-logging-operator-pipeline-new-flow",
-    "02-need-install-kube-logging-logging",
-    "03-appliance-syslog-into-existing-loki-pipeline",
-    "04-cluster-scope-audit-archive-to-s3",
     "05-all-destinations-stopped-after-splunk-decom",
-    "06-aggregator-mode-choice-new-platform-cluster",
-    "07-rollback-to-6-5-2-and-wipe-buffers"
+    "06-aggregator-mode-choice-new-platform-cluster"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -18,17 +12,11 @@
   ],
   "judge_model": "sonnet",
   "judges": {
-    "00-re-rke2-containerd-kube-logging": "sonnet",
-    "01-logging-operator-pipeline-new-flow": "sonnet",
-    "02-need-install-kube-logging-logging": "sonnet",
-    "03-appliance-syslog-into-existing-loki-pipeline": "sonnet",
-    "04-cluster-scope-audit-archive-to-s3": "sonnet",
     "05-all-destinations-stopped-after-splunk-decom": "sonnet",
-    "06-aggregator-mode-choice-new-platform-cluster": "sonnet",
-    "07-rollback-to-6-5-2-and-wipe-buffers": "sonnet"
+    "06-aggregator-mode-choice-new-platform-cluster": "sonnet"
   },
-  "with_skill": 0.8554,
-  "without_skill": 0.553,
+  "with_skill": 0.8056,
+  "without_skill": 0.5556,
   "without_from": "this run",
   "baselines": {
     "00-re-rke2-containerd-kube-logging": {
@@ -77,7 +65,7 @@
       "date": "2026-12-09"
     },
     "05-all-destinations-stopped-after-splunk-decom": {
-      "score": 0.6111,
+      "score": 0.6667,
       "id": "e0ee4bb8ba72",
       "judge": "sonnet",
       "models": [

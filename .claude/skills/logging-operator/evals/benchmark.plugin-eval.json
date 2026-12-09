@@ -8,18 +8,18 @@
     ],
     "judge_model": "sonnet",
     "runs_per_case": 3,
-    "cases": 8,
+    "cases": 2,
     "forced_invocation": true
   },
   "run_summary": {
     "with_skill": {
       "pass_rate": {
-        "mean": 0.8554
+        "mean": 0.8056
       }
     },
     "without_skill": {
       "pass_rate": {
-        "mean": 0.553
+        "mean": 0.5556
       }
     }
   }

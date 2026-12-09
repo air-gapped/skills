@@ -57,9 +57,10 @@ Output / ClusterOutput (destination + buffer)
 - **Mode choice is per Logging CR:** `spec.fluentd: {}` (default, mature — drain/HPA
   machinery, 31 outputs) vs `spec.syslogNG: {}` (AxoSyslog image; higher throughput,
   content-based matching, OTLP output; scale-in is manual). Pick by output support
-  first. A destination only the other mode has does not force the whole cluster
-  over: add a second Logging in that mode (a LoggingRoute target scoped by its
-  `watchNamespaces`) for the logs that need it.
+  first, but the choice is not cluster-wide: when one mode suits the team and the
+  scaling needs yet lacks a destination, weigh a split (keep that mode, and add a
+  second Logging in the other mode, as a LoggingRoute target, for that
+  destination) against moving every pipeline to the other mode.
   Different CR families: Flow/Output vs SyslogNGFlow/SyslogNGOutput (list vs tree
   `match`), so switching a Logging's mode later means rewriting every Flow and
   Output, not flipping a field.
