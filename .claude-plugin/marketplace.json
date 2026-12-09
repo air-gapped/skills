@@ -163,7 +163,7 @@
       "name": "dev",
       "source": "./",
       "description": "Developer tooling suite — BAML (typed LLM functions), Jinja2 templates (HuggingFace chat templates, Ansible), GNU Make best practices.",
-      "version": "0.20261209.66",
+      "version": "0.20261209.67",
       "author": {
         "name": "Jörgen"
       },

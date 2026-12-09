@@ -1,13 +1,13 @@
 # Sources
 
-Freshened: 2026-11-17 — every row probed. v0 SDK is 0.226.3 (security and build fixes only); the v1 toolchain reached baml-language-0.25.2 (2026-11-06) and gained `baml codequality`. Not re-checked this pass: the VS Code marketplace version string and the npmjs.com listing title.
+Freshened: 2026-12-09 — every row probed. v0 SDK is still 0.226.3 (PyPI and npm registry; no v0 release since 2026-10-28); the v1 toolchain reached baml-language-0.28.0 (2026-12-08; 0.26.0 2026-11-21, 0.27.0 2026-12-06; release notes are one line each) alongside `baml-wrapper-0.4.2`, which `gh release list` now marks Latest. DSPy still 3.5.0. VS Code marketplace listing is 0.226.3. Not re-checked this pass: the npmjs.com listing title (403 to curl; registry API probed instead).
 
 Authoritative references this skill is derived from. A freshen pass verifies
 every row and updates the stamp above; rows that cannot be machine-verified
 carry an inline note. Latest BAML v0 SDK release: **0.226.3** (PyPI + npm,
 uploaded 2026-10-28; changelog date 2026-10-27; TLS trust-store and Node/Go/Rust build updates plus a license-bundling fix, no breaking/removed/renamed lines; same for 0.226.1 and 0.226.2). v0 changes since 0.223.0 are fixes (0.224.0), connection-pooling config and `openai-transcriptions` (0.226.0), and a token-detail fix (0.226.1); 0.225.0's "Intersection bounds" entry is a v1 (`baml_language/`) feature.
 
-**Two version lines — do not confuse them.** `baml-py` / `@boundaryml/baml` are **BAML v0**, currently **0.226.3**. The repo ALSO cuts `baml-language-0.NN.N` releases (0.25.2, 2026-11-06) for **BAML v1** — the `baml_language` Rust workspace, a separate language and toolchain installed by `brew install baml`. `gh release list` shows the language tags plus nightlies at the top because they are more *recent*, not because they are a newer v0. Never "downgrade" a 0.22x SDK pin to a 0.NN language-toolchain number, and never read a v1 tag as a v0 release.
+**Two version lines — do not confuse them.** `baml-py` / `@boundaryml/baml` are **BAML v0**, currently **0.226.3**. The repo ALSO cuts `baml-language-0.NN.N` releases (0.28.0, 2026-12-08) for **BAML v1** — the `baml_language` Rust workspace, a separate language and toolchain installed by `brew install baml`. `gh release list` shows the language tags, `baml-wrapper-*` tags plus nightlies at the top because they are more *recent*, not because they are a newer v0. Never "downgrade" a 0.22x SDK pin to a 0.NN language-toolchain number, and never read a v1 tag as a v0 release.
 
 | Ref | Scope | Pinned |
 |---|---|---|
@@ -26,7 +26,7 @@ uploaded 2026-10-28; changelog date 2026-10-27; TLS trust-store and Node/Go/Rust
 | https://github.com/stanfordnlp/dspy | DSPy 3.5.0 (2026-11-10). `dspy/adapters/baml_adapter.py`: `class BAMLAdapter(JSONAdapter)`, added by PR #8614, first in 3.0.0; imports pydantic and dspy only; not exported from `dspy/__init__.py` or `dspy/adapters/__init__.py` although `docs/docs/diving-deeper/adapters.md` writes `dspy.BAMLAdapter`. `JSONAdapter.parse` uses `json_repair.loads`. `dspy/teleprompt/gepa/gepa.py`: `GEPA(metric, *, auto, max_full_evals, max_metric_calls, reflection_lm, …)`. Streaming needs a `str` field (`docs/docs/tutorials/streaming/index.md`). Optimizer list: `docs/docs/learn/optimization/optimizers.md`. `requires-python >=3.10` — no other language | 3.5.0 |
 | https://boundaryml.com/blog/schema-aligned-parsing | SAP motivation and behavior | — |
 | https://boundaryml.com/blog/type-definition-prompting-baml | why ctx.output_format uses type-def syntax over JSON Schema | — |
-| https://github.com/boundaryml/baml | source of truth — compiler, clients, changelog | v0 SDK 0.226.3 (2026-10-28); v1 toolchain baml-language-0.25.2 (2026-11-06) |
+| https://github.com/boundaryml/baml | source of truth — compiler, clients, changelog | v0 SDK 0.226.3 (2026-10-28); v1 toolchain baml-language-0.28.0 (2026-12-08) |
 | https://github.com/boundaryml/baml/pull/4297 | "brand legacy releases as BAML v0" — PyPI, npm, VS Code, CLI and GitHub Release surfaces of the `baml-py` line are labelled BAML v0; the root README describes the new language (old one kept as `README.v0.md`). `baml-cli` 0.226.2's own `--help` reads "A CLI tool for working with BAML v0" | merged 2026-07-31 |
 | https://boundaryml.com/quickstart | BAML v1 install (`brew install baml`, install script), `baml init` (creates `baml.toml` + `baml_src/`), `baml agent install`, `baml describe`/`run`/`test` | — |
 | https://github.com/boundaryml/baml/blob/canary/skills/baml-core/SKILL.md | upstream's v1 agent skill (compiled into the v1 CLI, installed by `baml agent install`): `client<llm>` blocks and `#"..."#` strings are removed in v1, fields are `name: type,`, Python bridge imports `baml_sdk` after `baml generate` from `baml.toml`. Same text at tags baml-language-0.19.0 through 0.23.0; rewritten around 27 always-follow guidelines with bad/good pairs by 0.25.x (see the blog row below) | — |
@@ -36,7 +36,7 @@ uploaded 2026-10-28; changelog date 2026-10-27; TLS trust-store and Node/Go/Rust
 | https://pypi.org/project/baml-py/ | Python SDK package (pip install baml-py) | latest 0.226.3 |
 | https://www.npmjs.com/package/@boundaryml/baml | npm package + `baml-cli`/`baml` binaries (TS/JS); listing titled "BAML v0 — Node.js runtime for baml_client". www.npmjs.com 403s to curl and loads in a browser; the registry API (`registry.npmjs.org/@boundaryml/baml`) is the machine probe | latest 0.226.3 |
 | https://studio.boundaryml.com | Boundary Studio v2 (redirects to the auth login). v1 at app.boundaryml.com was deprecated for 2026-03-31 and now redirects to `/dashboard`, which 404s | v1 gone |
-| https://marketplace.visualstudio.com/items?itemName=Boundary.baml-extension | VSCode/Cursor playground extension, listing titled "BAML v0" | 0.226.2 |
+| https://marketplace.visualstudio.com/items?itemName=Boundary.baml-extension | VSCode/Cursor playground extension, listing titled "BAML v0" | 0.226.3 |
 | https://promptfiddle.com | web playground, embeddable | — |
 | https://github.com/BoundaryML/baml-examples | starter repos (Python FastAPI, Next.js, Rails) | — |
 
