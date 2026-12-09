@@ -52,7 +52,7 @@ A skill is a **folder**, not a markdown file. The file system is context enginee
 | `agent` | Subagent type when `context: fork`. Built-in: `Explore`, `Plan`, `general-purpose`, or custom from `.claude/agents/`. Default `general-purpose`. |
 | `background` | Only with `context: fork`. Default `true`: the fork runs in the background, result arrives later, under the **narrower background-subagent tool set**. `false` blocks the invoking turn and keeps the full tool set. |
 | `arguments` | Named positional arguments for `$name` substitution. Space-separated string or YAML list, mapped to positions in order. |
-| `model` | `opus`, `sonnet`, `haiku`, `fable`, or full model ID. An alias resolves to the current release of that family (`fable` → Fable 5.2 since v2.1.321; Fable 5 in Claude-apps gateway sessions); record the full id where a measurement must be reproducible. |
+| `model` | `opus`, `sonnet`, `haiku`, `fable`, or full model ID. An alias resolves to the current release of that family (`fable` → Fable 5.2 since v2.1.321; Fable 5 in Claude-apps gateway sessions); record the full id where a measurement must be reproducible. The value applies to the turn only when the user runs the skill with `/name`; when Claude invokes it the session keeps its model (also in plan mode, auto mode and under model restrictions), and a non-fork skill's `model` never moves subagents, forks or compaction off the session model. With `context: fork` it is the forked subagent's model. |
 | `hooks` | Hooks scoped to skill lifecycle. |
 | `shell` | `bash` (default) or `powershell` for `` !`command` `` and ```!``` blocks. `powershell` requires `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`. |
 | `argument-hint` | Autocomplete hint, e.g. `[issue-number]`. |
@@ -264,6 +264,9 @@ Current Claude Code facts that affect skill authoring and runs:
 | v2.1.293 | Haiku 5.5 (`claude-haiku-5-5`) is the default Haiku: $0.10/$0.50 per Mtok for prompts up to 100K tokens, 5x above; default effort `medium`. |
 | v2.1.317 | A subagent or teammate on a different model from the main conversation runs at the effort level saved for that model, else the model's default — not the session's. Set `effort` in the agent definition to pin it; `CLAUDE_CODE_SUBAGENT_EFFORT` (v2.1.316) sets the level for subagents that name none. |
 | v2.1.321 | Fable 5.2 (`claude-fable-5-2`) is the default Fable: 1M context, $8/$40 per Mtok, **$0.20/Mtok cache reads**, all five effort levels, default `medium` in Claude Code (`high` on the API). The `fable` alias and a saved `claude-fable-5-1` pick move to it; the id needs v2.1.321+. |
+| v2.1.325 | Scheduled tasks and `/loop` ask before running a skill that declares `allowed-tools` or hooks; add `Skill(name)` to `permissions.allow` to run it unattended. |
+| v2.1.332 | `computer-use` is a reserved skill name on Macs with computer use on: a user skill or command of that name stops loading. |
+| v2.1.340 | A skill, command or agent whose frontmatter exceeds 64 KB does not load; `/status` names the file. |
 
 ### Key Settings
 
