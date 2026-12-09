@@ -152,12 +152,15 @@ subset) when:
 - Reproducibility-critical evals (logprob stability not guaranteed with
   spec-dec)
 
-## Known issues on v0.35.0 (as of 2026-12-09)
+## Known issues on v0.35.0 (as of 2026-12-10)
 
 Recheck with `gh issue view <N> -R vllm-project/vllm --json state` before quoting.
 
 - **[#72748](https://github.com/vllm-project/vllm/issues/72748) — `IndexError: list index out of range` in `find_longest_cache_hit`.** Trigger: prefix caching with a speculator whose hash lookahead L is 2 or more (multi-module MTP sets L to `num_speculative_tokens`) and a prompt whose length n has 1 ≤ n mod block_size ≤ L−1, even on an empty cache. Raised from `Scheduler.schedule()` when the only KV group is sliding-window or Mamba, or for full attention + Mamba behind a connector with divergent hybrid hits (NixlConnector). Workaround: L = 1 (`num_speculative_tokens: 1`) does not fail, or turn prefix caching off. State: open; fix PRs [PR #72749](https://github.com/vllm-project/vllm/pull/72749), [PR #72929](https://github.com/vllm-project/vllm/pull/72929) open. Confirmed by reading the code at the v0.35.0 tag: hashes cover n−L tokens, the lookup reaches block (n−1)//block_size.
 - **[#72390](https://github.com/vllm-project/vllm/issues/72390) — startup never finishes** with TP > 1 + PP > 1 + `--attention-backend FLASHINFER` + any speculative config, hung in the FlashInfer attention warmup. Dropping any one of the four starts normally. State: open; fix [PR #72545](https://github.com/vllm-project/vllm/pull/72545) (load every XQA decode variant during JIT warmup) open, the reporter's retest started 3/3 with it; the PR applies cleanly to the v0.35.0 tag.
+- **[#72719](https://github.com/vllm-project/vllm/issues/72719) — NaN logits, `grammar rejected tokens [0]` (HTTP 500) with decode context parallel (`--decode-context-parallel-size` 2) + MTP**, on a build just before v0.35.0. Occurs only when the DCP attention is captured in a full decode graph (`FULL_DECODE_ONLY`, the default graph mode); `cudagraph_mode: NONE` and `PIECEWISE` are clean, and `num_speculative_tokens: 1` still fails. Workaround: `cudagraph_mode: PIECEWISE`, or `--attention-config '{"flash_attn_max_num_splits_for_cuda_graph": 1}'`, which removed the NaN in the reporter's runs at about 13% lower DCP decode throughput. State: open, no merged fix.
+- **[#72991](https://github.com/vllm-project/vllm/issues/72991) — stray, duplicated or dropped tokens with `enable_adaptive_verification: true`** on MTP and DFlash (reported on v0.34.0, GB200, sparse-MLA target; ~2 points of accuracy lost). Turning off only that option removes it. On sparse-MLA targets also try `--attention-config '{"sparse_mla_shard_q": false}'` (ShardQ, default since v0.34.0) as a possible cause. Until fixed, compare outputs with the option off before enabling it on an MTP or DFlash deployment. State: open.
+- **[#73166](https://github.com/vllm-project/vllm/issues/73166) — acceptance collapses on ROCm with `VLLM_ROCM_QUICK_REDUCE_QUANTIZATION` set** (DSpark mean acceptance length 6.7 to 1.4, throughput down 71%, accuracy unchanged because rejection sampling keeps target outputs). The BF16-to-FP16 cast QuickReduce enables saturates the draft's all-reduce inputs. Workaround: `VLLM_ROCM_QUICK_REDUCE_CAST_BF16_TO_FP16=0`. State: open.
 
 ## When the bug is not yours
 
