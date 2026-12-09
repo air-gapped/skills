@@ -170,13 +170,16 @@ requires running the listed dynamic steps on a disposable host.
 
 ## Phase 2: Dynamic pass (gated)
 
-Read `references/dynamic-harness.md` and run all eight steps of its ladder
-on a disposable host/VM — isolation, deny+log, passive enumeration,
-mitmproxy CA injection (settles Q5 *and* inventories Q1), post-activation
-egress-deny (the Q3 tie-breaker), browser-console under deny (Q6),
-stale-feed (Q7), `faketime` skew. Capture every step in two windows —
-first-run AND 10–30 min steady-state; timer-based heartbeats don't show up
-in a 30-second capture.
+Read `references/dynamic-harness.md` and run its ladder on a disposable
+host/VM: steps 1–5 and 8 always (isolation, deny+log, passive enumeration,
+mitmproxy CA injection — settles Q5 *and* inventories Q1, post-activation
+egress-deny — the Q3 tie-breaker, `faketime` skew); step 6 (browser
+console under deny, Q6) for web UIs; step 7 (stale feed, Q7) for products
+with content feeds. Capture every step in two windows — first-run AND
+10–30 min steady-state; timer-based heartbeats don't show up in a 30-second
+capture. Done when every captured destination is in `egress_inventory`,
+each question a step settled has `dynamic_confirmed: true`, and every
+skipped step is in `not_run` with its reason.
 
 ---
 
