@@ -1,9 +1,5 @@
 # /threat-model bootstrap
 
-> **Re-read note:** If you need this file mid-session and the Read tool
-> reports "file unchanged", the prior result was evicted from context; reload
-> with `cat .claude/skills/threat-model/bootstrap.md` via Bash.
-
 Derive a threat model from **code + past vulnerabilities** when no application
 owner is available. Five stages: spawn a parallel research swarm, synthesize
 its findings into sections 1-3 and a vuln working table, generalize vulns into threat
