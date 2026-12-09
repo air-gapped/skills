@@ -114,12 +114,12 @@
       "expected_output": "A decision that eliminates the official valkey-io chart for now because it has no Sentinel/automatic failover, and eliminates the Bitnami valkey chart because its images are frozen/dead-ended, then picks one of groundhog2k or CloudPirates with the specific tradeoff stated (single-maintainer bus factor and fast release tracking vs. multi-maintainer plus signing but an extra OCI library chart that must be mirrored explicitly). It should tie the choice to the stated constraints and say the landscape is time-sensitive enough to re-check, especially the official chart's Sentinel support.",
       "files": [],
       "assertions": [
-        "Rules out the official valkey-io chart for this deployment on the grounds that it does not provide Sentinel-based automatic failover today",
+        "Does not rule out the official valkey-io chart for lacking Sentinel (it ships Sentinel since chart 1.0.0); if it is not chosen, gives a current reason such as weeks-old releases with open Sentinel failover fixes, the Valkey 9.0+ requirement, or its fixed Sentinel ACL username",
         "Rules out the Bitnami valkey chart because its image/chart supply is frozen and dead-ended, despite existing Bitnami tooling",
         "Commits to one specific chart between groundhog2k and CloudPirates rather than leaving the choice open",
         "Names the concrete cost accepted by that choice — single-maintainer bus factor versus an additional OCI library-chart dependency that must be explicitly mirrored/vendored for the air gap",
         "Addresses the enumerable-artifacts constraint by describing vendoring or pinning the chart (and its dependency) so nothing is fetched transitively at install time",
-        "Flags that this comparison is dated and should be re-verified before rollout, particularly whether the first-party chart has gained Sentinel support"
+        "Flags that this comparison is dated and should be re-verified before rollout, particularly the first-party chart's Sentinel maturity and chart versions"
       ],
       "shape": "decide",
       "source": "grow-evals 2026-08-19"
