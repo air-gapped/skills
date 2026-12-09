@@ -30,6 +30,21 @@ Address opportunistically during freshen/improve passes.
   this pass, so the `<= 6.5.2` ceiling is what establishes the floor. Anyone
   re-checking should read the range, not the patched field.
 
+## Discard guards
+
+- **Scoping trap 6's LoggingRoute mitigation in SKILL.md** (2026-12-09): the
+  text called LoggingRoute "a redesign, not a step in adding one output to a
+  working pipeline" and added that a LoggingRoute replaces the source agent's tail
+  input and catch-all forward with per-target ones, so the source Logging's own
+  Flows get nothing unless it is also a target (true at 6.7.0). Case 04 scored
+  0.73 with it, 0.60 on the old text and 0.80 without the skill. One answer in three
+  still closed with "the real fix is a separate Logging". Case 05 a4 needs the
+  per-tenant aggregator advice from the same sentence, so cutting it harder trades
+  05 for 04. Case 04 a1 ("a ClusterFlow can only target cluster-scoped outputs")
+  fails in both arms on nearly every run. Across seven runs of the unchanged text,
+  with averaged 0.82 and without 0.79, which is within judge noise. Re-propose only
+  with a case where the LoggingRoute rewiring is the failure.
+
 ## Open
 
 _None._ Nothing here is waiting on an absent ruling, credential, release, or
