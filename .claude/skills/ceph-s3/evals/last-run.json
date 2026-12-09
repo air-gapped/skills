@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-09",
+  "content_hash": "101951a8ba861e07",
+  "cases": [
+    "01-multisite-403-after-upgrade",
+    "02-aws-sdk-checksum-squid",
+    "07-tentacle-lastmodified"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "sonnet",
+  "judges": {
+    "01-multisite-403-after-upgrade": "sonnet",
+    "02-aws-sdk-checksum-squid": "sonnet",
+    "07-tentacle-lastmodified": "sonnet"
+  },
+  "with_skill": 1.0,
+  "without_skill": 0.3889,
+  "without_from": "this run",
+  "baselines": {
+    "00-restic-presigned-broke": {
+      "score": 0.0,
+      "id": "450856e8bdd1",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "01-multisite-403-after-upgrade": {
+      "score": 0.0,
+      "id": "c72f1993c1b8",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "02-aws-sdk-checksum-squid": {
+      "score": 0.6667,
+      "id": "a1dffbe277ce",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "03-large-omap-index": {
+      "score": 1.0,
+      "id": "27c24c6111b0",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "04-lifecycle-not-running": {
+      "score": 1.0,
+      "id": "545c2c253fbd",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "05-rgw-accounts-rook": {
+      "score": 0.2222,
+      "id": "c2c6bfcc9db7",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "06-reshard-stale-multisite": {
+      "score": 0.5,
+      "id": "25f937ea57bd",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "07-tentacle-lastmodified": {
+      "score": 0.5,
+      "id": "2cce8767746f",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "08-bypass-gc-copyobject": {
+      "score": 0.3333,
+      "id": "aa8670a2e561",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    }
+  }
+}

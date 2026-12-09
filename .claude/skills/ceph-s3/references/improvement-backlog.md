@@ -9,6 +9,17 @@
   current AWS SDK. Re-checked 2026-10-27: Squid backports 70736 and 71682
   still New; the 19.2.7 notes carry no checksum entry.
 
+## Resolved — fix pass 2026-12-09
+
+Benchmark (9 cases × 3, sonnet judge): with 0.907, without 0.469. Weak:
+03 and 08, both stale assertions, corrected with source evidence (03: the
+judge read "identifies a shard" as naming one; 08: tracker 73348's fix
+makes bypass-gc refcount-safe from 19.2.4). Re-run vs the pre-pass text:
+03 0.67 → 0.78, 08 0.50 → 1.00. Held-out 01, 02, 07: 1.00 on both texts.
+- Discard: SKILL.md large-omap bullet naming the 200 000-key mechanism —
+  case 03 reached 1.00, but the pre-edit text and the without arm also
+  scored 1.00 in the same run, so the rise is not attributable.
+
 ## Resolved this pass (2026-10-03)
 
 Blind 81 → 82; comparators 3/3 IMPROVED (slight); outcome (9 cases × 3,
