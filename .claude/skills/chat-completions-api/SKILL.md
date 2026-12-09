@@ -14,15 +14,12 @@ second-choice ("we recommend trying Responses") — and since 2026-07-29
 OpenAI's own publications call it "our **legacy** Chat Completions API"
 (ARC-AGI-3 post; still no deprecation or sunset date); xAI labels it
 deprecated, and Groq and Azure steer OpenAI-model traffic to Responses.
-Legacy `/v1/completions` is now a local/third-party
-surface only: OpenAI shut down its last completions models
-(`gpt-3.5-turbo-instruct`, `babbage-002`, `davinci-002` → `gpt-5.6-terra`) on
-**2026-09-28**, and on **2026-10-23** the `gpt-3.5-turbo`, `gpt-4` and
-`gpt-4-turbo` families, `o1`, `o3-mini`, `o4-mini` and every
-`-completions` alias. Next shutdowns: `gpt-5`, `gpt-5-mini`, `gpt-5-nano`,
-`o3` on **2026-12-11**; GPT-4o and GPT-4.1 on **2027-01-14**. A client
-still sending those model names must move to a current model on
-`/v1/chat/completions` or Responses.
+Legacy `/v1/completions` is a local/third-party surface only: OpenAI has
+shut down every first-party completions model. OpenAI chat models keep
+shutting down (next: the `gpt-5` family and `o3` on **2026-12-11**); move a
+client that sends a shut-down model name to a current model. Model lists and
+dates: `references/spec.md` §Legacy /v1/completions and §Deprecation
+archaeology.
 
 **Fleet property: stateless.** Full history resent every turn, like
 Messages; no server-side session state to break load-balanced fleets
