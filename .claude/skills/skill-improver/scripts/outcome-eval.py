@@ -16,7 +16,7 @@ measures that). `--natural` drops the line.
 
     outcome-eval.py <skill-dir> [--against REF|DIR] [--runs 3] [--case GLOB]
         [--model sonnet] [--judge-model M] [--with-only] [--max-cost-usd 20]
-        [--write-benchmark] [--natural]
+        [--write-benchmark] [--natural] [--reasons]
     outcome-eval.py --selfcheck
 
 Runs keep their logs (`--keep-temp`, ~140 KB each under /tmp), and the script
@@ -36,6 +36,12 @@ mid-run stops the run without writing `evals/last-run.json`. Each phase's
 `--write-benchmark` writes `evals/benchmark.plugin-eval.json` with
 `with_skill` / `without_skill` pass rates, which `eval-evidence.py` reads for the
 Dim 10 gate.
+
+`claude plugin eval` stores each grader's PASS/FAIL votes but no reason: the
+judge is told to answer one word. `--reasons` asks the judge model once more for
+every scored with-skill assertion (verdict plus one or two sentences) and writes
+`<results dir>/reasons.json` in full; the weak-case report prints each failing
+run's reason cut to 300 characters. `evals/last-run.json` is unchanged.
 """
 
 import argparse
@@ -51,6 +57,7 @@ import statistics as st
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
@@ -374,7 +381,11 @@ def weak_names(
 
 
 def weak_cases(
-    result: dict, evals: list, floor: float = 0.7, stored: dict | None = None
+    result: dict,
+    evals: list,
+    floor: float = 0.7,
+    stored: dict | None = None,
+    reasons: list | None = None,
 ) -> list[str]:
     """Cases where the skill loses to the without arm or scores under `floor`,
     with each failing assertion and how many runs failed it. `stored` supplies
@@ -397,6 +408,10 @@ def weak_cases(
         if w is None or not (w < floor or (wo is not None and w < wo)):
             continue
         fails: dict = {}
+        why: dict = {}
+        for e in reasons or []:
+            if e["case"] == c["name"] and not e["passed"]:
+                why.setdefault(int(e["assertion"][1:]), []).append(e)
         for r in c["arms"].get("with", []):
             for g in r["graders"]:
                 if (
@@ -412,6 +427,79 @@ def weak_cases(
             a = texts.get(c["name"], [""] * (i + 1))[i]
             a = a if isinstance(a, str) else json.dumps(a)
             out.append(f"  failed {n}x: {a[:160]}")
+            for e in why.get(i, []):
+                out.append(f"    run {e['run'] + 1}: {e['reason'][:300]}")
+    return out
+
+
+REASON_PROMPT = """You are grading the final answer of an agent against a criterion.
+
+Criterion:
+{criterion}
+
+Agent output:
+{answer}
+
+Reply in this form and nothing else:
+VERDICT: PASS or FAIL
+REASON: one or two sentences naming the part of the answer that decides it."""
+
+
+def ask_judge(model: str, prompt: str) -> str:
+    with tempfile.TemporaryDirectory(prefix="outcome-eval-reason.") as tmp:
+        p = subprocess.run(
+            ["claude", "-p", "--model", model, "--max-turns", "1"],
+            input=prompt,
+            capture_output=True,
+            text=True,
+            cwd=tmp,
+            timeout=300,
+        )
+    if p.returncode:
+        return f"VERDICT: ERROR\nREASON: judge call failed: {p.stderr.strip()[:200]}"
+    return p.stdout
+
+
+def parse_reason(text: str) -> tuple[str, str]:
+    v = re.search(r"VERDICT:\s*(PASS|FAIL|ERROR)", text, re.I)
+    r = re.search(r"REASON:\s*(.+)", text, re.I | re.S)
+    return (v.group(1).upper() if v else "UNKNOWN"), (r.group(1) if r else text).strip()
+
+
+def collect_reasons(result: dict, model: str, ask=ask_judge, workers: int = 4) -> list:
+    """One entry per scored with-skill assertion: case, run, assertion, the stored
+    votes and verdict, and the judge's reason. `ask(model, prompt)` returns text."""
+    jobs = []
+    for c in result["cases"]:
+        crit = {
+            g["name"]: g.get("graderMarkdown")
+            or (g.get("config") or {}).get("criteria")
+            for g in c.get("graders", [])
+        }
+        for n, r in enumerate(c["arms"].get("with", [])):
+            for g in r["graders"]:
+                if g.get("scored") is False or not g.get("evidence"):
+                    continue
+                jobs.append(
+                    {
+                        "case": c["name"],
+                        "run": n,
+                        "assertion": g["name"],
+                        "passed": g["passed"],
+                        "votes": g.get("judgeVotes"),
+                        "prompt": REASON_PROMPT.format(
+                            criterion=crit.get(g["name"]) or g["name"],
+                            answer=g["evidence"],
+                        ),
+                    }
+                )
+    with ThreadPoolExecutor(workers) as ex:
+        texts = list(ex.map(lambda j: ask(model, j["prompt"]), jobs))
+    out = []
+    for j, t in zip(jobs, texts):
+        j.pop("prompt")
+        j["verdict"], j["reason"] = parse_reason(t)
+        out.append(j)
     return out
 
 
@@ -691,6 +779,64 @@ def selfcheck() -> int:
         finally:
             shutil.rmtree(root)
 
+    # Reasons: one per scored with-skill assertion, from output shaped like the
+    # plugin eval JSON (case graders, run graders with votes and the answer).
+    shaped = {
+        "cases": [
+            {
+                "name": "00-x",
+                "graders": [
+                    {"name": "a0", "graderMarkdown": "PASS only if: names RAM"},
+                    {"name": "a1", "config": {"criteria": "PASS only if: asks"}},
+                ],
+                "arms": {
+                    "with": [
+                        {
+                            "error": None,
+                            "costUsd": 0.1,
+                            "graders": [
+                                {
+                                    "name": "a0",
+                                    "passed": True,
+                                    "scored": True,
+                                    "judgeVotes": [True, True, True],
+                                    "evidence": "answer one",
+                                },
+                                {
+                                    "name": "a1",
+                                    "passed": False,
+                                    "scored": True,
+                                    "judgeVotes": [False, True, False],
+                                    "evidence": "answer one",
+                                },
+                                {"name": "skill", "passed": True, "scored": False},
+                            ],
+                        }
+                    ],
+                    "without": [],
+                },
+            }
+        ]
+    }
+    seen = []
+
+    def fake_ask(model, prompt):
+        seen.append((model, prompt))
+        return "VERDICT: FAIL\nREASON: no question list in the answer."
+
+    got = collect_reasons(shaped, "sonnet", fake_ask)
+    assert [(e["assertion"], e["votes"]) for e in got] == [
+        ("a0", [True, True, True]),
+        ("a1", [False, True, False]),
+    ], got
+    assert all(e["verdict"] == "FAIL" and e["reason"] for e in got), got
+    assert "names RAM" in seen[0][1] and "PASS only if: asks" in seen[1][1], seen
+    assert parse_reason("junk") == ("UNKNOWN", "junk")
+    lines = weak_cases(
+        shaped, [{"id": 0, "name": "x", "assertions": ["A", "B"]}], 0.9, None, got
+    )
+    assert any(x.startswith("    run 1: no question list") for x in lines), lines
+
     print("selfcheck: all assertions passed")
     return 0
 
@@ -724,6 +870,12 @@ def main() -> int:
     ap.add_argument("-j", "--jobs", type=int, default=4)
     ap.add_argument("--natural", action="store_true")
     ap.add_argument("--write-benchmark", action="store_true")
+    ap.add_argument(
+        "--reasons",
+        action="store_true",
+        help="Ask the judge model for a reason for every scored with-skill "
+        "assertion; written to <results dir>/reasons.json, failing ones printed.",
+    )
     ap.add_argument("--selfcheck", action="store_true")
     ap.add_argument(
         "--stop",
@@ -870,7 +1022,12 @@ def measure(a, ap, skill: Path, name: str, evals: list, start_hash: str) -> int:
     text, means = summarize(cols)
     means["without"] = means.pop("stored") if a.with_only else means["without"]
     print(text)
-    weak = weak_cases(main_res, evals, a.weak_floor, stored)
+    reasons = None
+    if a.reasons:
+        reasons = collect_reasons(main_res, a.judge_model)
+        (work / "reasons.json").write_text(json.dumps(reasons, indent=2) + "\n")
+        print(f"judge reasons for {len(reasons)} assertions: {work}/reasons.json")
+    weak = weak_cases(main_res, evals, a.weak_floor, stored, reasons)
     if weak:
         print(f"\nweak cases (answers and grader evidence: {work}/current.json):")
         print("\n".join(weak))
