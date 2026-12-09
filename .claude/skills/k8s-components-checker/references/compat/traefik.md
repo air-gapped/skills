@@ -5,7 +5,7 @@
 - **Truth source type:** `release_notes`
 - **Axis type:** `single`
 - **min_tracked_version:** 2.11
-- **Last sifted:** 2026-12-07 (second pass) — v3.8.1 / v3.7.21 / v2.11.65 release bodies and `migrate/v3.md` at v3.8.1 read; `gh api repos/traefik/traefik/security-advisories` newest published 2026-11-24, none for these patches. Earlier 2026-12-07 — `deprecation/releases.md` at master now carries the 3.8 row (3.7 active support ended 2026-11-23). Previous: 2026-11-25 — read: v3.8.0 release body, `docs/content/migrate/v3.md` at v3.8.0 and v3.7.20, `docs/content/deprecation/releases.md` at master and v3.8.0, release notes v3.7.17–v3.7.20 and v2.11.61–v2.11.64, `gh api repos/traefik/traefik/security-advisories`, `go.mod` at v3.8.0 / v3.7.20 / v2.11.64.
+- **Last sifted:** 2026-12-09 — chart v43.0.0 / v43.0.1 / v43.1.0 release bodies read (§ Chart 43.x); issues created since v3.8.0 swept, open 3.8 regressions listed in §3.8.0. Earlier 2026-12-07 (second pass) — v3.8.1 / v3.7.21 / v2.11.65 release bodies and `migrate/v3.md` at v3.8.1 read; `gh api repos/traefik/traefik/security-advisories` newest published 2026-11-24, none for these patches. Earlier 2026-12-07 — `deprecation/releases.md` at master now carries the 3.8 row (3.7 active support ended 2026-11-23). Previous: 2026-11-25 — read: v3.8.0 release body, `docs/content/migrate/v3.md` at v3.8.0 and v3.7.20, `docs/content/deprecation/releases.md` at master and v3.8.0, release notes v3.7.17–v3.7.20 and v2.11.61–v2.11.64, `gh api repos/traefik/traefik/security-advisories`, `go.mod` at v3.8.0 / v3.7.20 / v2.11.64.
 - **Last release-verified:** 2026-12-07 (`gh release list --repo traefik/traefik`: v3.8.1 `isLatest`, v3.7.21, v2.11.65 — all 2026-12-07; previous patches v3.8.0 / v3.7.20 / v2.11.64 2026-11-23)
 
 > ## Verdict shortcut — land on `v3.7.20` or `v3.8.0`; everything older is inside open advisories
@@ -84,6 +84,20 @@ consolidated the dedicated `service.type` / `loadBalancerSourceRanges` / `extern
 `type: LoadBalancer`). Re-diff `helm show values` against your overrides on every
 chart-major bump.
 
+**Chart 43.x (the chart line that ships Proxy 3.8)** — release notes read 2026-12-09
+(`gh release view --repo traefik/traefik-helm-chart`):
+
+| Chart | Published | What it changes for an upgrader |
+|---|---|---|
+| **v43.0.0** | 2026-11-24 | **Breaking:** supports **only Proxy v3.7.0+** (and Hub v3.21.0+); default image v3.8.0. CRD update. Install Gateway API **v1.7.0** CRDs and move `TCPRoute` to `gateway.networking.k8s.io/v1` *before* running Proxy 3.8. Adds ListenerSet support and PDB `unhealthyPodEvictionPolicy`. A release still on Proxy ≤ 3.6 must first reach 3.7 on chart 42.x. |
+| v43.0.1 | 2026-12-04 | Setting **both** `podDisruptionBudget.minAvailable` and `maxUnavailable` now **fails the render** — keep one. RBAC reads pods only in the release namespace. ServiceMonitor `jobLabel` only when set. CRD update (Hub CRDs). |
+| v43.1.0 | 2026-12-04 | VMware VKS add-on only. Default image is still **v3.8.0**, not v3.8.1 — pin `image.tag` to get the patch. |
+
+Last 42.x: v42.4.3 (2026-11-24), default Proxy 3.7.x. Sources:
+https://github.com/traefik/traefik-helm-chart/releases/tag/v43.0.0,
+https://github.com/traefik/traefik-helm-chart/releases/tag/v43.0.1,
+https://github.com/traefik/traefik-helm-chart/releases/tag/v43.1.0.
+
 Community support window per `deprecation/releases.md` (master, read 2026-12-07):
 
 | Minor | Released   | Active support       | Security support |
@@ -119,6 +133,12 @@ upgrade is mostly install-config + CRD-group flip.
 - **Deprecations:** Gateway provider `labelSelector` → `gatewayClass` (error when both set; removal next major). `ServersTransport`/`ServersTransportTCP` `peerCertURI` → `peerCertSANs` (removal next major).
 - **Notable:** `urn:k8s:configmap:<name>:<key>` strings in plugin configs are now replaced with the ConfigMap value (a missing ConfigMap/key drops the Middleware). `Host`/`HostSNI` accept a double-wildcard `**.example.com` (nested subdomains; ACME refuses it, so no certificate is issued for such a router). Gateway API ListenerSet (GEP-1713), HTTPRoute retry/CORS/RequestMirror/timeouts, Yaegi v2 experimental plugin runtime, ACME `reusePrivateKey`.
 - **Patch-level behaviour changes (`migrate/v3.md` at v3.8.1):** **v3.8.1** — WASM plugin mounts no longer follow symlinks with an outside or absolute target and plugins cannot create symlinks; the file provider fails (instead of ignoring) an unreadable `clientAuth.caFiles` / `rootCAs` entry; `curvePreferences` accepts the post-quantum hybrids `X25519MLKEM768` / `SecP256r1MLKEM768`. Bug fixes in v3.8.1 / v3.7.21 / v2.11.65: Kubernetes providers reject cross-provider references when `crossProviderNamespaces` is empty; TLS options are no longer shared between routers on one entry point; a mirroring service without `maxBodySize` logs a warning. v3.8.1 only: endpoints with a nil `ready` condition count as ready (CRD and Gateway API providers), Ingress falls back to the ClusterIP when the published service has no ExternalIPs. No advisory is attached to these patches.
+- **Known regressions in 3.8.0 / 3.8.1 (open issues, checked 2026-12-09 with `gh issue view`; re-check state before quoting).** Almost all sit in the Gateway API and Ingress-NGINX providers; a setup with only `kubernetesCRD` + `kubernetesIngress` is affected by #14408 at most.
+  - **traefik#14394** (confirmed, Ingress-NGINX provider): the per-host TLS options give each host its own TLS option name, which breaks **HTTP/2 connection coalescing** — hosts that share one certificate and IP get **421 Misdirected Request** (browsers, iOS URLSession). ingress-nginx served the same Ingress fine.
+  - **traefik#14386** (confirmed, Gateway provider): a Gateway or ListenerSet listener **with a hostname** raises the priority of the catch-all listener's parent router, which then **takes Ingress/IngressRoute traffic** on the same entry point → **421**. Keep Gateway listeners off entry points that Ingress/IngressRoute use, or test before 3.8.
+  - **traefik#14408** (confirmed, CRD + Gateway providers): ConfigMap watches have no `owner!=helm` selector, so Helm release records (`HELM_DRIVER=configmap`) fill the informer cache → more memory.
+  - Reported, not yet confirmed: #14457 (Ingress-NGINX, HTTP/1.1 without SNI → 421 after 3.7.16 → 3.8.0), #14437 (Gateway + cert-manager http01 broken since 3.8.0), #14432 (HTTPRoute not served when an Ingress shares its host on one HTTPS entry point), #14418 (HTTPRoute without `sectionName` lands under the least specific listener → 421/404), #14484 (TLSRoute passthrough shadowed by a wildcard HTTPS listener), #14469 (early backend 408 for a stalled body not forwarded, since v3.7.17).
+  - Source: https://github.com/traefik/traefik/issues?q=is%3Aissue+created%3A%3E%3D2026-11-23 (issues created since v3.8.0; confirmed = label `kind/bug/confirmed`).
 
 ## 3.7.0  (2026-05-05, latest patch **v3.7.21** 2026-12-07 — supported alongside 3.8; 3.7.1 carried the CVE-2026-44774 fix)
 
