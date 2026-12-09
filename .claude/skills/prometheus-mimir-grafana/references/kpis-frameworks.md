@@ -155,7 +155,7 @@ For 99.9%, `1−SLO=0.001`, threshold `0.0144` (1.44% errors).
 
 ### 2.5 Tooling
 - **sloth** (`github.com/slok/sloth`) — generates Prometheus rules from a small SLO YAML.
-- **pyrra** (`github.com/pyrra-dev/pyrra`) — Kubernetes-native SLO controller.
+- **pyrra** (`github.com/prometheus-community/pyrra`) — Kubernetes-native SLO controller.
 - **OpenSLO** — vendor-neutral SLO spec.
 
 ## 3. The "what to look at" hierarchy

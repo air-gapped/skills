@@ -1,30 +1,26 @@
 {
   "date": "2026-12-09",
-  "content_hash": "e596d80afa7d0ae6",
+  "content_hash": "3bf5588215d7d44e",
   "cases": [
-    "00-mcp-v2-dashboard-panel-query",
-    "01-slo-burn-rate-alert-rules",
-    "04-p99-pinned-at-top-bucket"
+    "00-mcp-v2-dashboard-panel-query"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
   "models_resolved": [
     "claude-sonnet-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
-    "00-mcp-v2-dashboard-panel-query": "sonnet",
-    "01-slo-burn-rate-alert-rules": "sonnet",
-    "04-p99-pinned-at-top-bucket": "sonnet"
+    "00-mcp-v2-dashboard-panel-query": "haiku"
   },
-  "with_skill": 0.9593,
-  "without_skill": 0.9778,
+  "with_skill": 0.9333,
+  "without_skill": 0.8667,
   "without_from": "this run",
   "baselines": {
     "00-mcp-v2-dashboard-panel-query": {
-      "score": 0.9333,
-      "id": "d8aa85e7a717",
-      "judge": "sonnet",
+      "score": 0.8667,
+      "id": "06631b3f02ee",
+      "judge": "haiku",
       "models": [
         "claude-sonnet-5-5"
       ],
