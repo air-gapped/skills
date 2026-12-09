@@ -42,10 +42,9 @@ Behaviour changes that make results non-comparable across versions:
 
 ## Versions
 
-- **Stable on PyPI:** v0.14.0 (2026-11-20), `requires-python >=3.11,<3.14`. `pip install aiperf`. A nightly wheel is published alongside as `aiperf-nightly` (v0.10.0+).
-- **Repo `main`** at https://github.com/ai-dynamo/aiperf: post-v0.14.0.
-- **Python:** **≥3.11**, <3.14 — the floor moved at v0.12.0 (PR #1107); v0.11.0 and earlier accept 3.10. Pin to v0.11.0 if the runner is stuck on 3.10. Uses `uvloop` on Linux/macOS, falls back to default asyncio on Windows — Windows is a first-class port with blocking CI since v0.11.0 (PR #1007), and Windows-on-ARM install/run was added at v0.12.0 (PR #1068).
-- **Source of truth for flags:** `aiperf profile --help`. CLI options doc is auto-generated via `make generate-cli-docs`. If the doc disagrees with `--help` on a flag spelling, trust `--help`.
+- **Stable on PyPI:** v0.14.0 (2026-11-20): `pip install aiperf`. Nightly wheel: `aiperf-nightly`. Repo `main` (https://github.com/ai-dynamo/aiperf) is post-v0.14.0.
+- **Python:** ≥3.11, <3.14. v0.11.0 and earlier accept 3.10: pin `aiperf==0.11.0` on a runner stuck on 3.10. Linux, macOS and Windows (x86 and ARM) are supported; `uvloop` is used on Linux/macOS.
+- **Flags:** `aiperf profile --help` is the source of truth. When this skill or `docs/cli-options.md` disagrees with `--help` on a flag spelling, trust `--help`.
 
 ## Decision tree — which subcommand
 
