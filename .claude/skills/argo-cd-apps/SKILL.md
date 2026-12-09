@@ -156,21 +156,14 @@ key (`commitserver.signing.key.path`, Alpha, v3.6.0), so a project that verifies
 the hydrated branch needs both. Argo CD still ships no first-class cosign
 integration.
 
-### 5. The default `AppProject` is a footgun in any multi-tenant cluster
-
-`default` permits **every** repo, **every** destination, **every** cluster-scoped
-resource. Production app authors should never set `spec.project: default`. Make
-a project-per-team or project-per-environment, set `sourceRepos`, `destinations`,
-`clusterResourceWhitelist`, `signatureKeys`. See `references/projects-rbac.md`.
-
-### 6. Templated `project:` in ApplicationSet bypasses tenancy
+### 5. Templated `project:` in ApplicationSet bypasses tenancy
 
 `spec.template.spec.project: "{{path.basename}}"` lets an attacker who controls
 the source git path elevate to any project they can name. Hard-code the project
 in the ApplicationSet template. Argo CD warns about this in
 `docs/operator-manual/applicationset/Generators-Git.md` lines 5-11.
 
-### 7. ApplicationSets are recommended over app-of-apps
+### 6. ApplicationSets are recommended over app-of-apps
 
 The official guidance — `docs/operator-manual/cluster-bootstrapping.md` line 7
 — is now ApplicationSet first. App-of-apps still works for the bootstrap
@@ -272,11 +265,6 @@ spec:
       value: https://wiki.example.com/payments-api
 ```
 
-The single most important field for production hygiene: `targetRevision` —
-**pin to a SHA or tag**, not `HEAD` / `main`. Floating revisions cause
-non-deterministic syncs and break audit. Argo's own `best_practices.md` makes
-this explicit (`docs/user-guide/best_practices.md` lines 57-79).
-
 ## Canonical ApplicationSet
 
 One Application per directory under `apps/<env>/` in the config repo:
@@ -327,19 +315,10 @@ spec:
 
 Hard rules:
 
-1. **`goTemplate: true` always.** The default is `false` (legacy fasttemplate),
-   which silently mishandles nested objects, ranges, and `if`. The new pattern
-   uses Go templates with `.path.basename`, `.path.path`, `.cluster.name`, etc.
-2. **`goTemplateOptions: ["missingkey=error"]` always.** Without it, typos in
-   template paths render as the empty string and the bug ships.
-3. **`project:` is hard-coded, never templated.** Templated project lets a git
+1. **`project:` is hard-coded, never templated.** Templated project lets a git
    PR author change `spec.template.spec.project` to a privileged project.
-4. **`finalizers:` go in the template, not the AppSet itself.** Adding the
-   finalizer to the AppSet metadata won't propagate to children.
-5. **`applicationsSync: sync`** is what most teams want. `create-only` /
+2. **`applicationsSync: sync`** is what most teams want. `create-only` /
    `create-update` / `create-delete` are escape hatches for migrations.
-6. **For Git directory generators, `path: <dir>/*`** matches one level.
-   `<dir>/**` doesn't recurse — use `<dir>/*/*` for two-deep, etc.
 
 ApplicationSet generator picker, all generator schemas, Progressive Sync (Beta
 in v3.3), and the `preservedFields` / `templatePatch` knobs live in
@@ -369,36 +348,6 @@ turns Server-Side Diff on** for that app; opt out with
 `compare-options: ServerSideDiff=false` — `references/version-changes.md` § v3.6.
 
 ## CLI quick reference for app authors
-
-The 12 most-used commands:
-
-```bash
-# Inspect what's in git vs the live cluster
-argocd app diff <name>                    # Argo's view of git vs live
-argocd app diff <name> --server-side-generate  # render via repo-server, like a sync would
-
-# Force the controller to re-fetch the source
-argocd app get <name> --refresh           # re-evaluate sync status (uses cache)
-argocd app get <name> --hard-refresh      # bust the manifest cache; rare, slow
-
-# See what Argo CD WOULD apply
-argocd app manifests <name>               # rendered manifests from git
-argocd app manifests <name> --source live # what's actually live
-
-# Sync controls
-argocd app sync <name>                    # full sync
-argocd app sync <name> --resource <gk>:<name>          # selective sync (skips hooks, no history)
-argocd app sync <name> --prune --dry-run  # preview a prune
-
-# Termination & deletion
-argocd app terminate-op <name>            # cancel an in-progress sync
-argocd app delete <name> --cascade        # delete app + its managed resources
-argocd app delete <name> --no-cascade     # delete app, leave resources
-
-# ApplicationSets
-argocd appset get <name>                  # show generated children
-argocd appset create -f appset.yaml --dry-run  # preview before applying
-```
 
 The `--core` mode (no API server, talk straight to k8s) is useful for CI:
 `argocd --core app diff <name>` skips the gRPC server entirely. Set
