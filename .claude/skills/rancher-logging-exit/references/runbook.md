@@ -96,6 +96,46 @@ swap. (Rename later, as a separate planned change, if cattle-* naming offends.)
 Collection gap: only the aggregator pod restarts on the image bump — fluent-bit
 buffers during it. Typically <1 min.
 
+## Recovery — the Logging was renamed and the old buffers are orphaned
+
+Symptom: a new `<name>-fluentd` StatefulSet on fresh PVCs, the old
+`fluentd-buffer-rancher-logging-root-fluentd-N` PVCs Bound but mounted by nothing,
+and a gap at the destination starting at the cutover. Cause: the StatefulSet and
+its PVC names come from the Logging name, so a new name gets new empty buffers and
+the old PVCs keep the chunks fluentd had not flushed. Not a storage, binding or
+reattach fault. Recover the chunks by bringing the old name back; do not delete the
+old PVCs and do not hand-copy chunk files first.
+
+```bash
+# 1. Protect every buffer volume, old and new: with reclaimPolicy Delete, deleting
+#    a PVC destroys its chunks for good.
+for pvc in $(kubectl get pvc -n $NS -o name | grep fluentd-buffer); do
+  pv=$(kubectl get -n $NS $pvc -o jsonpath='{.spec.volumeName}')
+  kubectl patch pv $pv -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
+done
+# 2. Remove the renamed Logging. Created by the chart (logging.enabled=true)?
+#    Turn that off, or helm recreates it. Its StatefulSet goes; its PVCs stay.
+helm upgrade logging-operator <chart> -n $NS --reuse-values --set logging.enabled=false
+#    (else: kubectl delete logging <new-name>)
+# 3. Re-apply rancher-logging-root from the step-0 backup: same controlNamespace,
+#    same loggingRef, same fluentd bufferStorageVolume, Rancher image pins stripped
+#    (Strategy A step 6). Its StatefulSet rancher-logging-root-fluentd mounts the
+#    old PVCs by name; fluentd resumes the chunks on start and flushes them.
+kubectl apply --server-side -f logging-rancher-logging-root.yaml
+# 4. Prove the drain before any cleanup: buffer dirs empty, and the destination
+#    holds records for the gap window.
+kubectl exec -n $NS rancher-logging-root-fluentd-0 -c fluentd -- du -sh /buffers
+# 5. The renamed Logging's PVCs can hold chunks too. Check them (throwaway pod
+#    mounting each one) before deleting them; reset the PVs' reclaim policy after.
+```
+
+Never run both Loggings side by side with the same `loggingRef`: each one renders
+the same Flows and reconciles the same FluentbitAgent toward its own fluentd. The
+operator only reports `Other logging resources exist with the same loggingRef` in
+`status.problems`; it stops neither. The fluentd buffer path is keyed by output, not
+by Logging name, so the re-adopting StatefulSet finds the old chunks under the paths
+its rendered outputs use.
+
 ## Strategy B — clean reinstall (corrected from the common draft)
 
 For when a config redesign is wanted anyway. Corrections vs the typical guide:

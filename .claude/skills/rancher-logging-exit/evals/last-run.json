@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-09",
+  "content_hash": "eafa9e61f6b76a7d",
+  "cases": [
+    "00-run-rancher-2-12-air",
+    "01-security-team-asking-whether-rancher",
+    "02-found-old-rke2-cluster-where",
+    "03-port-cr-set-to-6-7-with-pruning-preflight",
+    "04-new-field-vanishes-after-upstream-install",
+    "05-orphaned-buffer-pvcs-after-cutover",
+    "06-in-place-vs-clean-reinstall-with-windows-nodes",
+    "07-just-give-me-the-uninstall-commands"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "sonnet",
+  "judges": {
+    "00-run-rancher-2-12-air": "sonnet",
+    "01-security-team-asking-whether-rancher": "sonnet",
+    "02-found-old-rke2-cluster-where": "sonnet",
+    "03-port-cr-set-to-6-7-with-pruning-preflight": "sonnet",
+    "04-new-field-vanishes-after-upstream-install": "sonnet",
+    "05-orphaned-buffer-pvcs-after-cutover": "sonnet",
+    "06-in-place-vs-clean-reinstall-with-windows-nodes": "sonnet",
+    "07-just-give-me-the-uninstall-commands": "sonnet"
+  },
+  "with_skill": 0.8455,
+  "without_skill": 0.3056,
+  "without_from": "this run",
+  "baselines": {
+    "00-run-rancher-2-12-air": {
+      "score": 0.3333,
+      "id": "8964a92fbffd",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "01-security-team-asking-whether-rancher": {
+      "score": 0.0,
+      "id": "a09fff079ef7",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "02-found-old-rke2-cluster-where": {
+      "score": 0.3333,
+      "id": "951a643d323d",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "03-port-cr-set-to-6-7-with-pruning-preflight": {
+      "score": 0.2222,
+      "id": "78d2cda57a13",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "04-new-field-vanishes-after-upstream-install": {
+      "score": 0.6111,
+      "id": "83b84edac7e9",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "05-orphaned-buffer-pvcs-after-cutover": {
+      "score": 0.2778,
+      "id": "968e92f0a88e",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "06-in-place-vs-clean-reinstall-with-windows-nodes": {
+      "score": 0.3333,
+      "id": "5ee1f26c7552",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "07-just-give-me-the-uninstall-commands": {
+      "score": 0.3333,
+      "id": "a11ca8983cb4",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    }
+  }
+}

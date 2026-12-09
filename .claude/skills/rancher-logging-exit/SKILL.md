@@ -104,7 +104,8 @@ them. Full collection outage, possible config loss.
    naive install runs 6.7 against stale 4.10 schemas with no error.
 4. **Buffer PVCs survive** iff Logging name + controlNamespace are preserved
    (StatefulSet `<logging>-fluentd`, volume `fluentd-buffer` — stable across
-   4.10→6.7). Deleting cattle-logging-system destroys them.
+   4.10→6.7). Deleting cattle-logging-system destroys them. Already renamed, old
+   PVCs orphaned: `references/runbook.md` §Recovery.
 5. **Escaping cutover check**: 4.10 renders values unescaped, 6.7 escapes —
    capture the rendered `*-fluentd-app` secret before, diff after, for any value
    containing quotes/backslashes/newlines.
