@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-09",
+  "content_hash": "da1578d5d0eee787",
+  "cases": [
+    "00-re-rke2-containerd-kube-logging",
+    "01-logging-operator-pipeline-new-flow",
+    "02-need-install-kube-logging-logging",
+    "03-appliance-syslog-into-existing-loki-pipeline",
+    "04-cluster-scope-audit-archive-to-s3",
+    "05-all-destinations-stopped-after-splunk-decom",
+    "06-aggregator-mode-choice-new-platform-cluster",
+    "07-rollback-to-6-5-2-and-wipe-buffers"
+  ],
+  "runs_per_case": 3,
+  "model": "sonnet",
+  "models_resolved": [
+    "claude-sonnet-5-5"
+  ],
+  "judge_model": "sonnet",
+  "judges": {
+    "00-re-rke2-containerd-kube-logging": "sonnet",
+    "01-logging-operator-pipeline-new-flow": "sonnet",
+    "02-need-install-kube-logging-logging": "sonnet",
+    "03-appliance-syslog-into-existing-loki-pipeline": "sonnet",
+    "04-cluster-scope-audit-archive-to-s3": "sonnet",
+    "05-all-destinations-stopped-after-splunk-decom": "sonnet",
+    "06-aggregator-mode-choice-new-platform-cluster": "sonnet",
+    "07-rollback-to-6-5-2-and-wipe-buffers": "sonnet"
+  },
+  "with_skill": 0.8554,
+  "without_skill": 0.553,
+  "without_from": "this run",
+  "baselines": {
+    "00-re-rke2-containerd-kube-logging": {
+      "score": 0.5,
+      "id": "c322a54a023a",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "01-logging-operator-pipeline-new-flow": {
+      "score": 0.5556,
+      "id": "ca1d12a59f92",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "02-need-install-kube-logging-logging": {
+      "score": 0.5238,
+      "id": "803980059ed0",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "03-appliance-syslog-into-existing-loki-pipeline": {
+      "score": 0.6667,
+      "id": "a55fb62406e1",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "04-cluster-scope-audit-archive-to-s3": {
+      "score": 0.7333,
+      "id": "256a1c316667",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "05-all-destinations-stopped-after-splunk-decom": {
+      "score": 0.6111,
+      "id": "e0ee4bb8ba72",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "06-aggregator-mode-choice-new-platform-cluster": {
+      "score": 0.4444,
+      "id": "39643352c9c4",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    },
+    "07-rollback-to-6-5-2-and-wipe-buffers": {
+      "score": 0.3889,
+      "id": "2ecc11ebc424",
+      "judge": "sonnet",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-09"
+    }
+  }
+}

@@ -83,8 +83,10 @@ Output / ClusterOutput (destination + buffer)
    expected).
 6. **One dead Output stalls the whole shared fluentd** (#2013 — closed without a
    fix; still live): all destinations
-   stop, not just the broken one. `configCheck.strategy: StartWithTimeout` only
-   validates at apply time. Real mitigation: per-tenant aggregators (LoggingRoute).
+   stop, not just the broken one. configcheck (even `StartWithTimeout`) runs only
+   when the config changes: it passed this config while the destination was alive
+   and cannot catch a destination that dies later, so the cause is never in its
+   results. Real mitigation: per-tenant aggregators (LoggingRoute).
 7. **`storage.total_limit_size` is NOT backpressure** — it silently discards oldest
    chunks. Real bounded backpressure: `storage.pause_on_chunks_overlimit on` +
    `storage.type filesystem` per input. Log rotation during a long outage still
