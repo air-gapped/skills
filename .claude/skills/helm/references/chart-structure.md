@@ -683,7 +683,7 @@ image:
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/norwoodj/helm-docs
-    rev: v1.14.2
+    rev: v1.15.1
     hooks:
       - id: helm-docs
         args: [--chart-search-root=charts]

@@ -36,7 +36,7 @@ Five layers from fastest (no cluster) to slowest (real cluster):
 
 ## helm-unittest
 
-BDD-style unit testing. No cluster needed. v1.2.1; full Helm 4 support from v1.2.0.
+BDD-style unit testing. No cluster needed. v1.3.0; full Helm 4 support from v1.2.0.
 
 ### Installation
 
@@ -602,7 +602,7 @@ based on conventional commits scoped to the chart path.
 
 ## Helmfile
 
-Declarative multi-release management. v1.8.2. Supports Helm 3+4.
+Declarative multi-release management. v1.8.7. Supports Helm 3+4.
 
 ### helmfile.yaml
 
@@ -710,7 +710,7 @@ repos:
         exclude: templates/
 
   - repo: https://github.com/norwoodj/helm-docs
-    rev: v1.14.2
+    rev: v1.15.1
     hooks:
       - id: helm-docs
         args: [--chart-search-root=charts]
