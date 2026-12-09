@@ -100,15 +100,14 @@ OpAMP supervisor and extension are alpha.
 
 1. List releases unfiltered (core and contrib, plus the chart if used) and
    read the breaking-changes and deprecations sections of **every** release
-   between installed and target — two-week cadence means many hops.
+   between installed and target.
 2. Search the target's open issues (regressions, data loss, memory).
 3. Render/validate the config with the new binary: `otelcol validate`, and on
    Helm `helm template` + diff. Watch for deprecated-alias warnings.
 4. Check attribute and metric renames (see `processing.md` semconv table)
    against dashboards, alerts and saved queries.
-5. Pin image tags (or digests); keep the previous artifact for rollback. An
-   invalid config makes the collector fail at start, so a bad upgrade fails
-   fast — make sure the rollout strategy stops on it.
+5. Pin image tags (or digests). An invalid config makes the collector fail
+   at start: make sure the rollout strategy stops on it.
 6. After rollout, compare ingest rates and the self-monitoring drop metrics
    with the pre-upgrade baseline.
 

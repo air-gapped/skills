@@ -213,4 +213,4 @@ avoid loops), so its "Dropping data…" lines are visible only in
 
 - Extensions: `health_check` (required by the Helm chart's probes; default
   `localhost:13133`), `pprof` (`localhost:1777`), `zpages`
-  (`localhost:55679`). Treat pprof and zpages as debug-only.
+  (`localhost:55679`).

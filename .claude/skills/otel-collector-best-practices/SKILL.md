@@ -75,9 +75,7 @@ Work through these in order. Each step names the trap it prevents.
    `block_on_overflow: true`, so it cannot be the only alert.
 8. **Validate in the real binary.** `otelcol validate --config=…` with the
    same image tag you will deploy, and with the env vars the config expands
-   (`MY_POD_IP`, `K8S_NODE_NAME`…) set. Unknown keys, wrong names and
-   missing components fail here, not in production.
-9. **Verify the data after deploy**, not just pod health: compare per-minute
+   (`MY_POD_IP`, `K8S_NODE_NAME`…) set.9. **Verify the data after deploy**, not just pod health: compare per-minute
    row counts against the pipeline it replaces, send one oversized line
    (> 16 KiB, > 32 KiB) and check it arrives whole, read the receiver's
    startup log for the command or settings it actually used.
