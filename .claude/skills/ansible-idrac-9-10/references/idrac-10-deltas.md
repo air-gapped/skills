@@ -282,12 +282,13 @@ These persist through 10.0.2:
 
 ## 8. PowerEdge 17G platform map (iDRAC 10 hardware)
 
-Listed as 17G / iDRAC 10 in KB 000137343:
+Listed as 17G in KB 000137343 (iDRAC 10 unless noted):
 - Rack: R470, R570, R670, R770, R770AP, R6715, R6725, R7715, R7725, R7725xd
-- Modular: M7701, M7725
+- Multiple nodes: M7725; M7701 is the enclosure (no iDRAC, remote management N/A)
 - Accelerator XE (separate firmware branches that lead the mainline):
   XE9780 (branch 1.20.55.x), XE9785 (branch 1.20.95.x), XE7740, XE7745,
-  XE9785L; "Dell Server 8712" (XE8712), "Dell Server 9712a", "Dell Server 9712b"; XR8720t
+  XE9785L, "Dell Server 8712" (XE8712); XR8720t. "Dell Server 9712a" and
+  "Dell Server 9712b" are 17G but list remote management N/A: no iDRAC target
 
 R670 and R770 can ship with Open Server Manager instead of iDRAC 10
 (Redfish manager ID `bmc`); the iDRAC modules need iDRAC 10.
