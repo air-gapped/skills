@@ -107,7 +107,10 @@ eval cases.
    A total given without reading the rubric is an estimate: never decide on one.
    The score needs only the rubric and the text — a skill pasted inline is
    scored the same way.
-2. Apply ONE change.
+2. Pick and apply ONE change. Name the candidates the score points to,
+   including a subtractive one (merge a duplicate, cut a section) when it
+   exists, and say why the chosen one beats the others on expected impact. A
+   skill given inline: apply the change to that text and show it as a diff.
 3. Re-score cold; print both score tables and the decision.
 4. Decide. With eval cases: a `--case` re-run against the old text decides
    (`outcome-eval.py --case <glob> --against HEAD`) and the rubric total only

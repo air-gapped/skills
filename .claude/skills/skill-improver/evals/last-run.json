@@ -1,66 +1,151 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "57988a315278a6cd",
+  "date": "2026-12-11",
+  "content_hash": "a040d66dff794f3b",
   "cases": [
-    "05-settle-the-disagreement"
+    "02-one-change-iteration"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
-  "judge_model": "haiku",
+  "judge_model": "sonnet",
   "judges": {
-    "05-settle-the-disagreement": "haiku"
+    "02-one-change-iteration": "sonnet"
   },
-  "with_skill": 0.7778,
-  "without_skill": 0.3333,
+  "with_skill": 1.0,
+  "without_skill": 0.68,
   "without_from": "stored",
   "baselines": {
     "03-trigger-fix-empirically": {
-      "score": 0.7333,
-      "id": "a97f1a58c11b",
+      "score": 0.72,
+      "id": "916d0eb436df",
       "judge": "haiku",
       "models": [
+        "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-23"
+      "date": "2026-12-10"
     },
     "08-freshen-pass-plan": {
-      "score": 0.7333,
-      "id": "b52be9af3c56",
+      "score": 0.56,
+      "id": "a6d5d0d2abcc",
       "judge": "sonnet",
       "models": [
+        "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-10"
     },
     "11-which-skills-are-stale": {
-      "score": 0.5556,
-      "id": "899fe69b1ef9",
-      "judge": "sonnet",
+      "score": 0.6,
+      "id": "a1d8c406534b",
+      "judge": "haiku",
       "models": [
+        "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-10"
     },
     "06-iteration-log-into-a-decision": {
-      "score": 0.6111,
-      "id": "7e243ffcd890",
-      "judge": "haiku",
+      "score": 0.6,
+      "id": "27014fec95f8",
+      "judge": "sonnet",
       "models": [
+        "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-10"
     },
     "05-settle-the-disagreement": {
-      "score": 0.3333,
-      "id": "ac5c2fa22ae0",
+      "score": 0.3,
+      "id": "c06f6d35243e",
       "judge": "haiku",
       "models": [
+        "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-10"
+    },
+    "00-score-with-planted-traps": {
+      "score": 0.4,
+      "id": "3962358c6a26",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-10"
+    },
+    "01-refuse-the-downgrade": {
+      "score": 0.5,
+      "id": "486d7d5f0508",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-10"
+    },
+    "02-one-change-iteration": {
+      "score": 0.68,
+      "id": "ebfbd6fdcf51",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-10"
+    },
+    "04-backlog-writeup-after-ceiling": {
+      "score": 0.4667,
+      "id": "1a88e09147cb",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-10"
+    },
+    "07-downgrade-with-plausible-evidence": {
+      "score": 0.6333,
+      "id": "55d394ef4d23",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-10"
+    },
+    "09-blind-ab-setup": {
+      "score": 0.32,
+      "id": "c1996f1712a5",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-10"
+    },
+    "10-failed-runs-are-not-zero": {
+      "score": 0.9333,
+      "id": "ec45725249bd",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-10"
+    },
+    "12-history-out-of-instructions": {
+      "score": 0.5,
+      "id": "560a92e7a422",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-10"
     }
   }
 }

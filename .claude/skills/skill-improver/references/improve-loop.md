@@ -33,7 +33,7 @@ Score 10 dimensions (each 0–10, summed to 0–100) using the criteria and temp
 
 ## Phase 2: Hypothesize (Pick One Improvement)
 
-Identify the **single lowest-scoring dimension** (highest-impact if tied). If the baseline blind agent flagged dimensions (2+ gap), use its justification text, not just the number. Formulate one change:
+Identify the **single lowest-scoring dimension** (highest-impact if tied). If the baseline blind agent flagged dimensions (2+ gap), use its justification text, not just the number. List the candidate changes, a subtractive one (merge a duplicate, cut) included when it exists, and pick by expected impact. Formulate one change:
 
 - What to change and why
 - Expected score impact
