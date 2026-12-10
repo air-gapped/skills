@@ -287,8 +287,14 @@ Listed as 17G in KB 000137343 (iDRAC 10 unless noted):
 - Multiple nodes: M7725; M7701 is the enclosure (no iDRAC, remote management N/A)
 - Accelerator XE (separate firmware branches that lead the mainline):
   XE9780 (branch 1.20.55.x), XE9785 (branch 1.20.95.x), XE7740, XE7745,
-  XE9785L, "Dell Server 8712" (XE8712); XR8720t. "Dell Server 9712a" and
-  "Dell Server 9712b" are 17G but list remote management N/A: no iDRAC target
+  XE9785L, "Dell Server 8712" (XE8712); XR8720t
+- "Dell Server 9712a/9712b": the KB lists remote management N/A. These are the
+  1U GB300 NVL72 compute sleds (XE9712, IR9000 rack). Each sled has its own BMC,
+  in one of two variants: OpenBMC on an Aspeed AST2600 (the default), or iDRAC 10
+  ("XE9712 with iDRAC"). Rack-level management is the Dell Integrated Rack
+  Controller (web GUI, OpenManage Rack Scale, Redfish) with OpenManage
+  Enterprise. The `dellemc.openmanage` iDRAC modules work only on the iDRAC 10
+  variant: read `GET /redfish/v1/Managers` before targeting a sled.
 
 R670 and R770 can ship with Open Server Manager instead of iDRAC 10
 (Redfish manager ID `bmc`); the iDRAC modules need iDRAC 10.
