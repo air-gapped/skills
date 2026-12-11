@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "dac77dc2cfa7493c",
+  "date": "2026-12-11",
+  "content_hash": "37680e51b0447f25",
   "cases": [
-    "05-build-lean-create-screen-for-it-requests"
+    "08-mcp-atlassian-old-sse-jira-dc-103-support"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "05-build-lean-create-screen-for-it-requests": "haiku"
+    "08-mcp-atlassian-old-sse-jira-dc-103-support": "sonnet"
   },
-  "with_skill": 0.8,
-  "without_skill": 0.8,
-  "without_from": "stored",
+  "with_skill": 0.8333,
+  "without_skill": 0.1,
+  "without_from": "this run",
   "baselines": {
     "00-build-dc-migration-issue-set": {
       "score": 0.4444,
@@ -87,6 +87,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-11-20"
+    },
+    "08-mcp-atlassian-old-sse-jira-dc-103-support": {
+      "score": 0.1,
+      "id": "45832b6ddbd4",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
     }
   }
 }

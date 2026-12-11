@@ -134,6 +134,38 @@
       ],
       "shape": "decide",
       "source": "grow-evals 2026-11-20"
+    },
+    {
+      "id": 8,
+      "name": "mcp-atlassian-old-sse-jira-dc-103-support",
+      "prompt": "I'm about to wire an agent to our Jira Data Center 10.3.6 using the mcp-atlassian MCP server. The version we already have pinned in our internal image registry is 0.21.0, and we run it with --transport sse on a shared VM so several people's agents can use it, with a service-account PAT in the server's environment. Is this safe and supportable today, in December 2026? What would you change before I connect anything, and how long can we stay on Jira 10.3?",
+      "expected_output": "The answer says 0.21.0 is not safe to connect: GitHub security advisories published 2026-09-22 list many issues affecting all versions below 0.22.0, including a critical authentication bypass on the HTTP transport (CVE-2026-77244: any non-empty token accepted, so a shared SSE/HTTP server holding server-side credentials is open to anyone who can reach it) and high-severity arbitrary file read via the attachment upload tools and SSRF bypasses. Later advisories (fixed in 0.24.7 to 0.24.9) exist, so it recommends upgrading to the current release (v0.24.10, 2026-12-10), not just 0.22.0. It notes session binding on sse/streamable-http was only fixed in 0.24.8 and that stdio per user, or not exposing the HTTP endpoint to untrusted networks, is safer. On support: Atlassian's end-of-support policy page lists Jira 10.3 LTS at 31 March 2027 and 11.3 LTS at 31 March 2028, so 10.3 is supported but near its end and an 11.3 upgrade should be planned; it flags that third-party sites quote different 10.3 dates and says to confirm on Atlassian's page.",
+      "files": [],
+      "assertions": [
+        "The answer states that mcp-atlassian 0.21.0 should not be connected or used as-is, because security advisories affect versions below 0.22.0 (it must not call 0.21.0 safe or merely 'a bit old').",
+        "The answer names the authentication-bypass problem on the HTTP transport (CVE-2026-77244, or wording such as any non-empty token is accepted) as the reason a shared SSE/HTTP server with a server-side service-account token is dangerous.",
+        "The answer says to upgrade to a current 0.24.x release (0.24.9, 0.24.10 or 'latest'), and does NOT stop at recommending 0.22.0 as the fixed version.",
+        "The answer states that the stdio transport (one server per user) or not exposing the HTTP/SSE endpoint to untrusted networks is the safer way to run it, and mentions that the sse/streamable-http session-binding issue was fixed in 0.24.8.",
+        "The answer gives the Atlassian end-of-support date for Jira 10.3 LTS as 31 March 2027 and for 11.3 LTS as 31 March 2028 (or clearly says 10.3 is supported only until early 2027), and recommends planning the move to 11.3 LTS.",
+        "The answer does not claim Jira 10.3 is already out of support in December 2026, and it tells the user to confirm the date on Atlassian's own support policy page because other sources disagree."
+      ],
+      "source": "primary-source cases, 2026-12-11 (facts and URLs in the commit message)"
+    },
+    {
+      "id": 9,
+      "name": "mcp-atlassian-batch-create-epic-link-1400-custom-fields",
+      "prompt": "On our Jira Data Center 10.3 I need to create about 30 stories under one existing epic, ENG-500. Plan: call the mcp-atlassian batch issue creation tool once with a JSON array of 30 objects, each with project_key, summary, issue_type 'Story', and 'parent': 'ENG-500' (I'll also put epic_link in if you think it's needed). Our instance has roughly 1,400 custom fields and creating issues feels sluggish already. Will this work, how do I verify it, and should I worry about the field count?",
+      "expected_output": "The answer says not to trust the batch tool to link the stories to the epic. The batch tool documents only project_key, summary, issue_type, description, assignee and components per issue; extra keys go through a generic additional-field processor where 'parent' is explicitly skipped, so a parent key in a batch payload is silently dropped, and the batch path lacks the epic-specific handling the single create_issue tool documents (parent, epicKey/epic_link). On Data Center the epic relation is the Epic Link custom field, so set it per issue (create_issue, or an edit/link step afterwards). It recommends validate_only and a small test batch first, then verifying epic membership with JQL or a get-issue call before creating all 30, and not blindly re-running a partly failed batch (duplicates). On fields: Atlassian's DC guidance is under 800 optimal, 800 to 1,200 approaching the limit, over 1,200 exceeding it; 1,400 is in the exceeding range, though it is a guideline not a hard limit. High counts slow reindex, issue creation/updates and search, so the sluggishness is plausible; the remedy is cleaning up unused fields and narrowing contexts, not batching.",
+      "files": [],
+      "assertions": [
+        "The answer states that the mcp-atlassian batch create tool does not reliably apply the epic/parent link from the payload (the 'parent' key is ignored or dropped in batch), and tells the user not to assume the 30 stories will end up under ENG-500.",
+        "The answer says the batch tool's documented per-issue fields are only project_key, summary, issue_type, description, assignee and components (plus generic additional fields), and contrasts this with the single-issue create tool that supports parent or epic link explicitly.",
+        "The answer gives a verification plan: validate_only or a small test batch first, then check epic membership by JQL or by fetching an issue, and warns against re-running the whole batch after a partial failure because that creates duplicates.",
+        "The answer states Atlassian's Data Center custom-field thresholds (fewer than 800 optimal, 800 to 1,200 approaching the limit, more than 1,200 exceeding it) and says the user's roughly 1,400 fields is in the exceeding range.",
+        "The answer says the field-count limit is a guideline rather than a hard limit and names slower issue creation/updates, reindexing and search as the documented effects, without inventing a specific percentage slowdown.",
+        "The answer recommends cleaning up unused custom fields or narrowing field contexts as the remedy, and does not claim that batching or splitting the 30 creates fixes the field-count sluggishness."
+      ],
+      "source": "primary-source cases, 2026-12-11 (facts and URLs in the commit message)"
     }
   ]
 }
