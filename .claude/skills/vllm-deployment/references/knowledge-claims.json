@@ -1,69 +1,112 @@
 {
   "skill": "vllm-deployment",
-  "extracted": "2026-08-19",
+  "extracted": "2026-12-11",
   "extractor_model": "session-default",
-  "skill_md_sha": "ed9a1b59c7f5",
-  "extraction_cost_usd": 0.1327,
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "b41bfd5df6cd",
+  "extraction_cost_usd": 0.1325,
   "claims": [
     {
       "id": 0,
-      "question": "What vLLM version added a pre-flight /dev/shm free-space check that raises a startup RuntimeError?",
-      "skill_answer": "v0.27.0 (PR #48879)"
+      "question": "What volume type and medium should be mounted at /dev/shm for a TP>1 vLLM pod on Kubernetes?",
+      "skill_answer": "emptyDir with medium: Memory, sizeLimit 10Gi"
     },
     {
       "id": 1,
-      "question": "What /dev/shm emptyDir size does the vLLM k8s guide recommend for TP>1 pods?",
-      "skill_answer": "10Gi, emptyDir with medium: Memory"
+      "question": "From which vLLM version is multiprocessing (not Ray) the upstream multi-node LWS recipe?",
+      "skill_answer": "v0.24.0"
     },
     {
       "id": 2,
-      "question": "What is the default value of VLLM_ENGINE_READY_TIMEOUT_S?",
-      "skill_answer": "600 seconds"
+      "question": "Which flag do worker pods add in vLLM multi-node multiprocessing mode?",
+      "skill_answer": "--headless"
     },
     {
       "id": 3,
-      "question": "Which Ray pattern replaced the old head/worker split for multi-node vLLM as of November 2025?",
-      "skill_answer": "ray symmetric-run"
+      "question": "Which LWS environment variables feed vLLM's --nnodes, --node-rank and --master-addr?",
+      "skill_answer": "LWS_GROUP_SIZE, LWS_WORKER_INDEX, LWS_LEADER_ADDRESS"
     },
     {
       "id": 4,
-      "question": "Which Kubernetes CRD is the endorsed gang-scheduling primitive for multi-node vLLM?",
-      "skill_answer": "LeaderWorkerSet (kubernetes-sigs/lws)"
+      "question": "What UID does the built-in vllm user have in the upstream vllm/vllm-openai image?",
+      "skill_answer": "2000 (with runAsGroup 0)"
     },
     {
       "id": 5,
-      "question": "What UID does the upstream vllm/vllm-openai image run as?",
-      "skill_answer": "root (UID 0) by default; from v0.22.0 the image also carries a built-in non-root user vllm (UID 2000, GID 0) to run as instead"
+      "question": "What is the current Red Hat AI Inference Server CUDA image path and tag?",
+      "skill_answer": "registry.redhat.io/rhaii/vllm-cuda-rhel9:3.5.1"
     },
     {
       "id": 6,
-      "question": "What is the Red Hat (RHAIIS, renamed Red Hat AI Inference at 3.4) vLLM CUDA image reference for OpenShift?",
-      "skill_answer": "registry.redhat.io/rhaii/vllm-cuda-rhel9:3.5.1 (rhaiis/vllm-cuda-rhel9:3.3.x before the 3.4 rename)"
+      "question": "Before which RHAIIS version was the image path rhaiis/vllm-cuda-rhel9 used?",
+      "skill_answer": "3.4 (renamed to rhaii)"
     },
     {
       "id": 7,
-      "question": "What KEDA threshold on vllm:num_requests_waiting avoids scaling thrash, and what cooldownPeriod?",
-      "skill_answer": "5\u201310 per replica; cooldownPeriod: 360"
+      "question": "Which Dockerfile target builds a non-root upstream vLLM image?",
+      "skill_answer": "vllm-openai-nonroot"
     },
     {
       "id": 8,
-      "question": "What is the default idle timeout on an OpenShift Route, and which annotation extends it?",
-      "skill_answer": "60s; haproxy.router.openshift.io/timeout: 10m"
+      "question": "What is the default value of vLLM's --shutdown-timeout and its effect?",
+      "skill_answer": "0; aborts all in-flight requests on SIGTERM"
     },
     {
       "id": 9,
-      "question": "On which OpenShift version is Gateway API GA versus dev-preview?",
-      "skill_answer": "GA on 4.19+; dev-preview on 4.17"
+      "question": "What is the default of VLLM_ENGINE_READY_TIMEOUT_S?",
+      "skill_answer": "600 seconds"
     },
     {
       "id": 10,
-      "question": "Which two env vars disable vLLM usage telemetry to stats.vllm.ai?",
-      "skill_answer": "VLLM_NO_USAGE_STATS=1 and VLLM_DO_NOT_TRACK=1"
+      "question": "What value must VLLM_NO_USAGE_STATS and VLLM_DO_NOT_TRACK have to disable vLLM telemetry?",
+      "skill_answer": "Exactly \"1\"; \"true\" is silently ignored"
     },
     {
       "id": 11,
-      "question": "What version is vLLM's in-tree chart-helm and what is its stability status?",
-      "skill_answer": "chart-vllm 0.0.2 (examples/deployment/chart-helm, v0.35.0) \u2014 an example chart, not a supported release artifact; not for production"
+      "question": "To which host does vLLM send usage telemetry?",
+      "skill_answer": "stats.vllm.ai"
+    },
+    {
+      "id": 12,
+      "question": "From which vLLM version is --gpu-memory-utilization best left unset unless the GPU is shared?",
+      "skill_answer": "v0.34.0"
+    },
+    {
+      "id": 13,
+      "question": "From which vLLM version does --watchdog-config exist for stack dumps of stuck engines?",
+      "skill_answer": "v0.33.0"
+    },
+    {
+      "id": 14,
+      "question": "After how long stuck does vLLM's watchdog dump stacks?",
+      "skill_answer": "300 seconds; off by default"
+    },
+    {
+      "id": 15,
+      "question": "How long after engine death does the vLLM API server exit, and which env var prevents it?",
+      "skill_answer": "~5 s; VLLM_KEEP_ALIVE_ON_ENGINE_DEATH=1"
+    },
+    {
+      "id": 16,
+      "question": "What is the default idle timeout of an OpenShift Route, and which annotation raises it?",
+      "skill_answer": "60 s; haproxy.router.openshift.io/timeout"
+    },
+    {
+      "id": 17,
+      "question": "From which OpenShift version is Gateway API GA?",
+      "skill_answer": "OCP 4.19 (dev-preview on 4.17)"
+    },
+    {
+      "id": 18,
+      "question": "What is the latest vLLM release and its date as of December 2026?",
+      "skill_answer": "v0.35.0, released 2026-12-08"
+    },
+    {
+      "id": 19,
+      "question": "What chart name and version is vLLM's in-tree example Helm chart?",
+      "skill_answer": "chart-vllm 0.0.2"
     }
   ]
 }

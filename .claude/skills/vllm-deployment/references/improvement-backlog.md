@@ -10,6 +10,10 @@ None.
 
 ## Decided
 
+- **No floor cut (2026-12-11).** Haiku states 4 of 20 extracted claims bare and
+  does not know 14; 1 CONFLICTS. The known facts are one-liners inside steps;
+  nothing standalone to cut.
+
 - **No boundary clause for benchmarking or KV-cache queries.** A `vllm bench
   serve` SLO sweep and an LMCache KV-offload question fire here only when this
   is the sole skill installed (4/7 and 3/7; 5/7 and 1/7 after the trim). With
