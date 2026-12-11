@@ -4,8 +4,8 @@ For convincing stakeholders with facts, not FUD. Claims below are checked agains
 
 ## The vulnerability
 
-**CVE-2026-54680 / GHSA-mjqf-28ph-426h** (GHSA published 2026-06-08; NVD
-published 2026-07-29). CVSS **9.9 Critical**. Operator ≤6.5.2 writes
+**CVE-2026-54680 / GHSA-mjqf-28ph-426h** (GHSA and NVD published 2026-07-29;
+the fix shipped in 6.6.0 on 2026-06-08). CVSS **9.9 Critical**. Operator ≤6.5.2 writes
 CRD- and Secret-provided string values into the rendered `fluent.conf`
 **unescaped**; a value containing a newline terminates its directive and injects
 arbitrary fluentd configuration — e.g. a `<match **>` block with `@type exec` —

@@ -1,22 +1,20 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "58a4e99cf16d50ac",
+  "date": "2026-12-11",
+  "content_hash": "261c03742197e679",
   "cases": [
-    "00-run-rancher-2-12-air",
     "01-security-team-asking-whether-rancher"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-run-rancher-2-12-air": "haiku",
     "01-security-team-asking-whether-rancher": "haiku"
   },
-  "with_skill": 0.8899,
-  "without_skill": 0.1756,
+  "with_skill": 0.8286,
+  "without_skill": 0.0857,
   "without_from": "this run",
   "baselines": {
     "00-run-rancher-2-12-air": {
@@ -29,13 +27,13 @@
       "date": "2026-12-09"
     },
     "01-security-team-asking-whether-rancher": {
-      "score": 0.1429,
-      "id": "206bf6fcb9c5",
+      "score": 0.0857,
+      "id": "36d1f400af97",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-11"
     },
     "02-found-old-rke2-cluster-where": {
       "score": 0.2857,
