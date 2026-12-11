@@ -29,12 +29,12 @@
       "id": 1,
       "name": "qwen3-coder-streaming-args-missing",
       "prompt": "My Qwen3-Coder-30B deployment on vllm 0.10.2 is returning tool calls non-streaming correctly, but when I stream, the `arguments` field stays empty until the very last delta when it arrives all at once. Using `--tool-call-parser qwen3_coder --enable-auto-tool-choice` with tool_chat_template_qwen3coder.jinja. Clients (LangChain) hang waiting for incremental JSON. Is this a bug?",
-      "expected_output": "Yes — this is GitHub issue vllm-project/vllm#30439. Qwen3-Coder historically did not stream arguments and returned them all at once. The issue was closed NOT_PLANNED by the stale bot, not fixed by a merged PR; the remedy is upgrading to a release where qwen3_coder runs on the unified Qwen3 parser (v0.25.1+), which replaced the old state machine. Explain the underlying reason (state machine only emitted after seeing complete `</function>`). As a workaround before upgrading, suggest non-streaming mode. Mention that qwen3_xml (expat-based) streams cleanly if the model variant supports it.",
+      "expected_output": "Yes — this is GitHub issue vllm-project/vllm#30439. Qwen3-Coder historically did not stream arguments and returned them all at once. The issue was closed NOT_PLANNED by the stale bot, not fixed by a merged PR; the remedy is upgrading to a release where qwen3_coder runs on the unified Qwen3 parser (v0.24.0+), which replaced the old state machine. Explain the underlying reason (state machine only emitted after seeing complete `</function>`). As a workaround before upgrading, suggest non-streaming mode. Mention that qwen3_xml (expat-based) streams cleanly if the model variant supports it.",
       "files": [],
       "assertions": [
         "Confirms this is a known upstream vLLM defect rather than a misconfiguration of the user's flags or chat template",
         "Attributes the behavior to the parser only being able to emit argument deltas once a complete closing function/tool marker has been seen, so all arguments arrive in one final delta",
-        "Recommends upgrading vLLM as the primary remedy, to a release where qwen3_coder runs on the unified Qwen3 parser (v0.25.1+), without claiming a merged PR fixed issue #30439",
+        "Recommends upgrading vLLM as the primary remedy, to a release where qwen3_coder runs on the unified Qwen3 parser (v0.24.0+), without claiming a merged PR fixed issue #30439",
         "Offers non-streaming mode as an interim workaround given that non-streaming already returns correct tool calls",
         "Does NOT tell the user to fix it by switching the chat template away from the Qwen3-Coder reference template or by removing --enable-auto-tool-choice"
       ]
