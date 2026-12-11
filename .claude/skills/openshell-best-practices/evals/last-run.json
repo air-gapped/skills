@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "8c353ad0971d0f22",
+  "date": "2026-12-11",
+  "content_hash": "e711e439b940e7e9",
   "cases": [
-    "04-airgap-internal-litellm-allowed-then-blocked"
+    "02-claude-code-subscription-mcp"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "04-airgap-internal-litellm-allowed-then-blocked": "haiku"
+    "02-claude-code-subscription-mcp": "haiku"
   },
-  "with_skill": 0.8889,
-  "without_skill": 0.3889,
-  "without_from": "stored",
+  "with_skill": 0.8222,
+  "without_skill": 0.1111,
+  "without_from": "this run",
   "baselines": {
     "01-k8s-airgap-keycloak-traefik": {
       "score": 0.1111,
@@ -43,6 +43,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
+    },
+    "02-claude-code-subscription-mcp": {
+      "score": 0.1111,
+      "id": "6a6fc8daf36e",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
     }
   }
 }

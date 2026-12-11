@@ -1,5 +1,5 @@
 ---
-name: sglang-model-gateway
+name: shepherd-model-gateway
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob, WebFetch
 description: |-
   Shepherd Model Gateway (SMG, `smg-project/smg`) — the Rust router fronting vLLM and SGLang workers on Kubernetes. It began as SGLang's `sgl-router`, then `sgl-model-gateway`, which SGLang v1.0 removed. Covers which artifact to run (`lightseekorg/smg`, `pip install smg`, the Helm chart; SGLang's separate slim `sgl-router` 0.1.0), vLLM over `vllm serve --grpc` or plain HTTP, the ten routing policies (`cache_aware` default), tokenizer-format dispatch, the air-gapped recipe, K8s discovery and RBAC, HA via mesh, `smg_*` metrics, and migration from `lmsysorg/sgl-model-gateway:v0.3.x`.

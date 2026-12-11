@@ -16,7 +16,7 @@ when_to_use: >-
   a low prefix-cache hit rate behind llm-d, 429 rejected-saturated, an EPP that
   fails at startup after an upgrade ("failed to create KV-events pool",
   zmqEndpoint, allowUntrustedPublishers, KV events over ZeroMQ). Not for a bare vLLM manifest
-  (vllm-deployment) or the SGLang Model Gateway (sglang-model-gateway).
+  (vllm-deployment) or the SGLang Model Gateway (shepherd-model-gateway).
 ---
 
 # llm-d
@@ -150,4 +150,4 @@ Ordered checklist, rollback and the full table: `references/upgrade.md`.
 - `keda` — ScaledObject mechanics behind the autoscaling guides.
 - `vllm-observability` — the `vllm:*` metrics the EPP scrapes.
 - `vllm-configuration` — offline model weights and HF mirrors for air-gapped installs.
-- `sglang-model-gateway` — the alternative router; not llm-d.
+- `shepherd-model-gateway` — the alternative router; not llm-d.

@@ -11,7 +11,7 @@
       "name": "agent",
       "source": "./",
       "description": "Agent workflow suite — Karpathy-pattern autoresearch (hill-climbing, multi-agent research) and skill-improver (Claude Code skill optimization loop).",
-      "version": "0.20261211.329",
+      "version": "0.20261211.330",
       "author": {
         "name": "Jörgen"
       },
@@ -524,14 +524,14 @@
       "name": "sglang",
       "source": "./",
       "description": "SGLang operator reference suite — HiCache (three-tier hierarchical prefix cache: GPU HBM → host DRAM → distributed L3 via Mooncake/3FS/NIXL/AIBrix/EIC/SiMM/file/LMCache) and the SGLang Model Gateway (`sgl-model-gateway`, formerly `sgl-router`) — Rust router fronting vLLM/SGLang inference workers on Kubernetes with cache-aware/prefix-hash/consistent-hash routing, K8s label-selector service discovery, PD-disaggregation, and `--enable-mesh` CRDT sync between gateway replicas. Pairs with the `vllm` suite for vLLM-side reference and `inference-cache` for engine-agnostic KV-cache transport.",
-      "version": "0.20261209.69",
+      "version": "0.20261211.37",
       "author": {
         "name": "Jörgen"
       },
       "license": "MIT",
       "skills": [
         "./.claude/skills/sglang-hicache",
-        "./.claude/skills/sglang-model-gateway"
+        "./.claude/skills/shepherd-model-gateway"
       ],
       "strict": false,
       "category": "inference",
@@ -751,7 +751,7 @@
       "name": "llm-d-best-practices",
       "source": "./",
       "description": "llm-d operations — deploy, configure, operate and upgrade the Kubernetes inference stack whose router (EPP) fronts vLLM and SGLang pods: scheduling profiles, approximate and precise prefix-cache routing with KV events, flow control (priority bands, fairness, per-flow bounds, Retry-After, admitters), P/D disaggregation, active-active EPP, hot reload, KEDA autoscaling, observability, air-gapped install, 1.0→1.1 upgrade, and routing tests on llm-d-inference-sim.",
-      "version": "0.20261208.3",
+      "version": "0.20261211.4",
       "author": {
         "name": "Jörgen"
       },
@@ -807,7 +807,7 @@
       "name": "openshell-best-practices",
       "source": "./",
       "description": "Run NVIDIA OpenShell, the sandboxed runtime for AI agents: gateway and supervisor, network policy, providers and credentials, Helm deployment with Agent Sandbox, OIDC, and air-gapped operation",
-      "version": "0.20261211.20",
+      "version": "0.20261211.21",
       "author": {
         "name": "Jörgen"
       },

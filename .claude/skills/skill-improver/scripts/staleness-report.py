@@ -172,7 +172,7 @@ def count_open(path):
     Two layouts are in use and a single rule miscounts one of them: most files
     list one item per top-level `- ` bullet, but some give each item a `### `
     heading with `- **Files:**` / `- **What:**` sub-bullets underneath. Counting
-    bullets everywhere inflates the latter ~4x (sglang-model-gateway read as 24
+    bullets everywhere inflates the latter ~4x (shepherd-model-gateway read as 24
     open when it held 6). So: headings win where a section uses them, bullets
     otherwise. Sub-bullets under a heading are never items.
 

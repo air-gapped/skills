@@ -82,4 +82,4 @@ gh issue view <N> -R sgl-project/sglang \
 
 ## How to refresh
 
-Run `skill-improver freshen sglang-model-gateway` to re-probe these references and stamp fresh `Last verified` dates. Release notes of `smg-project/smg` since the pinned tag are the first thing to read.
+Run `skill-improver freshen shepherd-model-gateway` to re-probe these references and stamp fresh `Last verified` dates. Release notes of `smg-project/smg` since the pinned tag are the first thing to read.

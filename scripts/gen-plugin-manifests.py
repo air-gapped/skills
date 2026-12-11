@@ -222,7 +222,7 @@ GROUPS: dict[str, dict] = {
         # (hierarchical KV cache) and the Model Gateway (Rust router
         # fronting vLLM/SGLang workers on K8s). Mirrors the `vllm`
         # suite pattern.
-        "members": ["sglang-hicache", "sglang-model-gateway"],
+        "members": ["sglang-hicache", "shepherd-model-gateway"],
         "description": (
             "SGLang operator reference suite — HiCache (three-tier "
             "hierarchical prefix cache: GPU HBM → host DRAM → "

@@ -1,5 +1,5 @@
 {
-  "skill": "sglang-model-gateway",
+  "skill": "shepherd-model-gateway",
   "extracted": "2026-08-19",
   "extractor_model": "session-default",
   "skill_md_sha": "0797ee9ec57e",
