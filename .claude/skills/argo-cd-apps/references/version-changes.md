@@ -2,9 +2,9 @@
 
 ## Currency note
 
-- **Latest stable:** **v3.6.4** (2026-12-02); v3.6.0 GA'd 2026-11-03.
-- **Supported lines:** v3.5.x (latest **v3.5.10**, 2026-12-01), v3.4.x (latest
-  **v3.4.16**, 2026-12-01; first release v3.4.1, 2026-05-06). Only the three newest
+- **Latest stable:** **v3.6.6** (2026-12-10); v3.6.0 GA'd 2026-11-03. v3.6.5, v3.5.11 and v3.4.17 were tagged but never published.
+- **Supported lines:** v3.5.x (latest **v3.5.12**, 2026-12-09), v3.4.x (latest
+  **v3.4.18**, 2026-12-09; first release v3.4.1, 2026-05-06). Only the three newest
   minors get patches. **v3.3.x and older are out of support** — last v3.3.19
   (2026-11-02), v3.2.12 (2026-05-13), v3.1.16 (2026-05-05); they received no fix
   for the 2026-11-24 advisories, and 3.2 and older none for the 2026-10-07 ones.
@@ -354,7 +354,7 @@ migration is non-trivial.
 
 ---
 
-## v3.4 (GA — first release v3.4.1 2026-05-06, latest v3.4.16 2026-12-01) — defaults sharpening
+## v3.4 (GA — first release v3.4.1 2026-05-06, latest v3.4.18 2026-12-09) — defaults sharpening
 
 Read `docs/operator-manual/upgrading/3.3-3.4.md` and `3.4-3.5.md`.
 
@@ -428,7 +428,7 @@ Read `docs/operator-manual/upgrading/3.3-3.4.md` and `3.4-3.5.md`.
 
 ---
 
-## v3.5 (GA — v3.5.0 2026-08-04, latest v3.5.10 2026-12-01) — Helm v4, React 19
+## v3.5 (GA — v3.5.0 2026-08-04, latest v3.5.12 2026-12-09) — Helm v4, React 19
 
 Sourced from `docs/operator-manual/upgrading/3.4-3.5.md`.
 
@@ -551,10 +551,10 @@ credentials configured.
 
 ---
 
-## v3.6 (GA — v3.6.0 2026-11-03, latest v3.6.4 2026-12-02) — SSA implies Server-Side Diff
+## v3.6 (GA — v3.6.0 2026-11-03, latest v3.6.6 2026-12-10) — SSA implies Server-Side Diff
 
-From `docs/operator-manual/upgrading/3.5-3.6.md` at tag v3.6.4. Bundles Helm
-4.3.2, Kustomize 5.8.3.
+From `docs/operator-manual/upgrading/3.5-3.6.md` at tag v3.6.4. v3.6.6 bundles Helm
+4.3.3 (4.3.2 through v3.6.4), Kustomize 5.8.3.
 
 - **`ServerSideApply=true` now switches the app to Server-Side Diff**; Structured-Merge Diff is removed. Validating webhooks join the diff (a rejection shows as a diff error) and apiserver dry-run load rises. Keep the old diff per app with `argocd.argoproj.io/compare-options: ServerSideDiff=false`.
 - **Resources filtered out by `resource.selectors` are no longer applied** (v3.6.4, marked breaking). Before, they were applied but never watched, so they stayed OutOfSync and self-heal re-applied them forever. They now drop out of the target state with an `ExcludedResourceWarning`; ones already in the cluster stay and are not pruned.

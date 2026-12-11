@@ -190,14 +190,14 @@ advisory. What breaks existing manifests or clients:
 | 3.5 → 3.6 | `ServerSideApply=true` turns on Server-Side Diff; resources filtered out by `resource.selectors` are no longer applied (v3.6.4); any `--local-include` replaces the default include set |
 
 **Before upgrading to 3.5 or later, read these three.** All still apply on
-v3.5.10 and v3.6.4:
+v3.5.12 and v3.6.6:
 
 - **A Secret data-loss regression is open.** `RespectIgnoreDifferences=true`
   plus a key-level `ignoreDifferences` rule on a Secret that renders
   `stringData` now drops the **entire `data` map** on sync
   ([#29644](https://github.com/argoproj/argo-cd/issues/29644), OPEN). It is a
   regression from #27136, present on the 3.3, 3.4, 3.5 and 3.6 lines; the fix PR
-  is unmerged, so no release through v3.6.4 carries it. Self-heal then
+  is unmerged, so no release through v3.6.6 carries it. Self-heal then
   re-applies the key-less manifest forever. Check every key-level Secret
   ignore before syncing.
 - **Helm 4 can change rendered manifests with no chart or values edit.**
