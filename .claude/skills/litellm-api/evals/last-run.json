@@ -1,29 +1,21 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "3b969405c6fb9bda",
+  "date": "2026-12-11",
+  "content_hash": "881b1bf619442e01",
   "cases": [
-    "01-diagnose-team-key-full-access-via-access-group",
-    "02-diagnose-budget-duration-instant-429",
-    "03-decide-personal-budgets-team-keys-v1105",
-    "05-guard-team-delete-offboarding",
-    "07-decide-upgrade-target-before-auth-audit"
+    "01-diagnose-team-key-full-access-via-access-group"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-diagnose-team-key-full-access-via-access-group": "haiku",
-    "02-diagnose-budget-duration-instant-429": "haiku",
-    "03-decide-personal-budgets-team-keys-v1105": "haiku",
-    "05-guard-team-delete-offboarding": "sonnet",
-    "07-decide-upgrade-target-before-auth-audit": "haiku"
+    "01-diagnose-team-key-full-access-via-access-group": "haiku"
   },
-  "with_skill": 0.9467,
-  "without_skill": 0.6762,
-  "without_from": "stored",
+  "with_skill": 0.88,
+  "without_skill": 0.56,
+  "without_from": "this run",
   "baselines": {
     "00-build-least-privilege-ci-key": {
       "score": 0.8,
@@ -34,12 +26,13 @@
       "date": "2026-11-20"
     },
     "01-diagnose-team-key-full-access-via-access-group": {
-      "score": 0.5333,
-      "id": "b4bb19fe2171",
+      "score": 0.56,
+      "id": "15767a365252",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-11"
     },
     "02-diagnose-budget-duration-instant-429": {
       "score": 0.9167,

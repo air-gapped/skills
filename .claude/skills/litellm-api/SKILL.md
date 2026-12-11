@@ -14,13 +14,13 @@ description: >-
 
 # LiteLLM proxy management API — operator reference
 
-Target: operators scripting a LiteLLM proxy's control plane — key/team/user/org lifecycle, model management, budgets, spend — instead of clicking the Admin UI. Grounded in source @ `4d543245` (v1.95.0-dev, 2026-07-29) + docs corpus + issue-tracker sweep of 2026-07-30. **Latest stable is v1.113.0 (2026-12-08; LTS line 1.108.28)** — eighteen minors past the grounding tag, so re-verify file:line claims against the deployed tag; LiteLLM ships weekly.
+Target: operators scripting a LiteLLM proxy's control plane — key/team/user/org lifecycle, model management, budgets, spend — instead of clicking the Admin UI. Grounded in source @ `4d543245` (v1.95.0-dev, 2026-07-29) + docs corpus + issue-tracker sweep of 2026-07-30. **Latest stable is v1.113.2 (2026-12-11; LTS line 1.108.30)** — eighteen minors past the grounding tag, so re-verify file:line claims against the deployed tag; LiteLLM ships weekly.
 
 Siblings: multi-pod Redis/Valkey coordination is **`litellm-valkey`**; the inference protocols are `chat-completions-api` / `messages-api` / `responses-api`. BerriAI's official `litellm-skills` repo (add-key, add-team, …) is a set of thin curl templates — several of which emit exactly the dangerous values documented here (`"models": []`); treat them as UI sugar, not as a semantics reference.
 
 **Neither the docs nor `/openapi.json` is ground truth.** Measured at v1.113.0: ~717 route decorators, ~606 unique paths, **~110 endpoints set `include_in_schema=False`**; **most management paths appear nowhere in the docs** (all of `/config/*`, `/global/spend/*`, `/invitation/*`, `/sso/*`, most `/customer/*` …); the OpenAPI schema for `budget_limits` documents field names the API rejects (#32695). The only complete live inventory is **`GET /routes`** — which is unauthenticated (it's in `public_routes`, so its auth dependency short-circuits).
 
-## Security floor — run **≥ v1.112.2** (current v1.113.0; on the 1.108 LTS line ≥ 1.108.25, which has no listed fix for the JWT/SSO email row), and know why before auditing auth
+## Security floor — run **≥ v1.112.2** (current v1.113.2; on the 1.108 LTS line ≥ 1.108.25, which has no listed fix for the JWT/SSO email row), and know why before auditing auth
 
 This skill's subject *is* the auth model, so the version matters before any of it
 is worth reasoning about: **below the floor the proxy is inside at least one
