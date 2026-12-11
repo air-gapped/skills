@@ -1,20 +1,22 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-11",
   "content_hash": "3309d4ce2eb5997a",
   "cases": [
-    "03-moe-cold-boot-cache-manifest"
+    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops",
+    "09-rhaiis-openshift-airgap-mirror-and-upstream-nonroot-image"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "03-moe-cold-boot-cache-manifest": "sonnet"
+    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops": "haiku",
+    "09-rhaiis-openshift-airgap-mirror-and-upstream-nonroot-image": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 1.0,
+  "with_skill": 0.73,
+  "without_skill": 0.2767,
   "without_from": "this run",
   "baselines": {
     "01-openshift-root-and-route": {
@@ -70,6 +72,24 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
+    },
+    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops": {
+      "score": 0.32,
+      "id": "4ba938503058",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
+    },
+    "09-rhaiis-openshift-airgap-mirror-and-upstream-nonroot-image": {
+      "score": 0.2333,
+      "id": "9228ad686092",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
     }
   }
 }

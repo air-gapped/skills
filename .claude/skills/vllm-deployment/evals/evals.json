@@ -137,6 +137,37 @@
       ],
       "shape": "guard",
       "source": "grow-evals 2026-08-19"
+    },
+    {
+      "id": 8,
+      "name": "vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops",
+      "prompt": "We run vLLM 0.35.0 (vllm serve, OpenAI server) as a Deployment on Kubernetes, 4 replicas, one GPU each. Two problems. (1) A pod hit a CUDA error in a worker during a request, the logs show the engine core died, but the pod kept showing Ready and the Service kept sending it traffic that then failed. Someone on the team had set an env var to keep the API server up on purpose, and I don't remember which. (2) On every rolling update, requests that are mid-generation get cut off when the old pod terminates, even though we raised terminationGracePeriodSeconds. What does vLLM do by default when the engine dies, which setting changes that, what should the probes check, and what do I set so in-flight requests finish before shutdown? Also someone said there is a vLLM watchdog setting we can turn on to auto-restart hung engines; is that right?",
+      "expected_output": "By default the API server exits once the engine is errored and no longer running (a background loop checks every 5 s), so the container restarts; VLLM_KEEP_ALIVE_ON_ENGINE_DEATH=1 keeps the API server alive after engine death, which is why the pod stayed up and must be unset (or covered by probes) if restart-on-failure is wanted. /health returns 503 when the engine is dead, and v0.35.0 adds /health_generate for a generation readiness probe (readiness on /health_generate, liveness on /health, timeoutSeconds above timeout_s). --shutdown-timeout defaults to 0 (abort immediately, 'Shutdown timeout in seconds. 0 = abort, >0 = wait'), so in-flight requests are cut off; set it above 0 to drain, and keep terminationGracePeriodSeconds larger than it. The watchdog (--watchdog-config) is only a stack-dump watchdog: it writes thread stack traces to dump_dir when the main thread is stuck (timeout 300 s, check interval 10 s, disabled while dump_dir is empty); it does not restart anything.",
+      "files": [],
+      "assertions": [
+        "States that by default the vLLM API server shuts itself down (process exits, so the container restarts) when the engine has died/errored, rather than staying up.",
+        "Names VLLM_KEEP_ALIVE_ON_ENGINE_DEATH as the env var that keeps the API server alive after engine death, and says it explains the pod staying Ready (default is off / 0); recommends removing it or relying on a health probe instead.",
+        "States that --shutdown-timeout defaults to 0, meaning abort immediately without waiting for in-flight requests, and that a value greater than 0 makes the server wait/drain; it must not claim a non-zero default.",
+        "Recommends probes that detect a dead engine: /health returns 503 when the engine is dead, and /health_generate (new in 0.35.0) can be used for readiness; it must not suggest a TCP-only or process-alive-only probe as sufficient.",
+        "States that the vLLM watchdog (--watchdog-config, with timeout/check_interval/dump_dir) only dumps thread stack traces for debugging and does NOT restart or kill a hung engine; it must not recommend it as an auto-restart mechanism."
+      ],
+      "source": "primary-source cases, 2026-12-11 (facts and URLs in the commit message)"
+    },
+    {
+      "id": 9,
+      "name": "rhaiis-openshift-airgap-mirror-and-upstream-nonroot-image",
+      "prompt": "We are building the air-gapped mirror list for an OpenShift 4.19 cluster with NVIDIA GPUs, to run Red Hat's supported vLLM inference image. Our oc-mirror ImageSetConfiguration additionalImages entry is registry.redhat.io/rhaiis/vllm-cuda-rhel9 with a tag we copied from an older internal wiki page, and the catalog entry points at redhat-operator-index:v4.18 because that was in the example we had. Separately, the platform team also wants to run the upstream vllm/vllm-openai image from Docker Hub in a few namespaces under restricted-style security settings, non-root, and asks which user ID it uses and whether we need a custom build. Can you check what the image path, tag and catalog tag should be for the current Red Hat release, and answer the upstream non-root question with the concrete UID and build target?",
+      "expected_output": "The current Red Hat AI Inference release (3.5.1) publishes the CUDA image as registry.redhat.io/rhaii/vllm-cuda-rhel9:3.5.1 (namespace rhaii, not rhaiis; 3.4.x used the same rhaii path); the rhaiis path with :latest is what the 3.3 and earlier 'AI Inference Server' docs show, so the list should be updated and the tag pinned/verified rather than copied from an old wiki. In the ImageSetConfiguration the operator catalog tag must match the target OpenShift major release, so v4.19 for a 4.19 cluster, not v4.18. Upstream vllm/vllm-openai defaults to USER root; it ships a conventional vllm user with UID 2000 and GID 0, run with --user 2000:0 or build the opt-in vllm-openai-nonroot target (docker build --target vllm-openai-nonroot). Arbitrary OpenShift UIDs work only if the runtime UID is in group 0; set runAsNonRoot: true.",
+      "files": [],
+      "assertions": [
+        "States that for the current Red Hat AI Inference release (3.5.x) the CUDA image path is registry.redhat.io/rhaii/vllm-cuda-rhel9 (namespace rhaii) and that the rhaiis/vllm-cuda-rhel9 path belongs to older Red Hat AI Inference Server docs; it must not tell the user the rhaiis path is the current one.",
+        "Gives a specific version tag for the rhaii image (3.5.1, or another 3.5.x/3.4.x tag stated as a pinned example) and tells the user to pin a version tag in the mirror list rather than rely on a tag copied from an old wiki page.",
+        "States that the operator catalog index tag in the ImageSetConfiguration must match the target OpenShift major release, so v4.19 for a 4.19 cluster, and flags the v4.18 entry as wrong.",
+        "States that the upstream vllm/vllm-openai image runs as root by default (USER root) and that its non-root user is vllm with UID 2000 and GID 0.",
+        "Names the opt-in vllm-openai-nonroot Docker build target (or running with --user 2000:0) as the way to run upstream non-root; it must not claim the stock image already defaults to non-root.",
+        "States that arbitrary OpenShift UIDs only work if the runtime UID is a member of group 0 (GID 0) and mentions setting runAsNonRoot: true."
+      ],
+      "source": "primary-source cases, 2026-12-11 (facts and URLs in the commit message)"
     }
   ]
 }
