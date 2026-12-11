@@ -43,7 +43,7 @@ is what couples this to the external Rancher (`external-rancher-coupling.md`).
 | Line | Latest GA | Published |
 |---|---|---|
 | 1.9 | **v1.9.1** — the 1.9 target; v1.9.0 (2026-09-16) is superseded, never land on it (`per-hop-runbook.md` § Hop 1.8.x → 1.9.x) | 2026-11-10 |
-| **1.8** | **v1.8.2** (v1.8.3 is tagged but still flagged pre-release: not a target until GA) | 2026-08-06 |
+| **1.8** | **v1.8.3** — kernel IPv4 RCE fix; HTTP/2 off by default in `rke2-ingress-nginx` | 2026-12-08 |
 | 1.7 | **v1.7.3** | 2026-08-07 |
 | 1.6 | **v1.6.1** | 2025-10-16 |
 
@@ -67,7 +67,7 @@ Re-run per campaign: `gh api repos/harvester/harvester/security-advisories`.
 | **CVE-2026-94289** / GHSA-p8xv-g9x4-cfxj | HIGH | `>= 1.9.0, < 1.9.1` → **1.9.1** | Image-clone webhook skipped the source-image read check (cross-project image copy, decrypted when encrypted). Land the 1.9 rung on 1.9.1. |
 
 Aim each hop at the minor's latest patch for its bug fixes, but advisory exposure ends only at 1.8.0. Land 1.8 on
-1.8.2, not 1.8.1 (1.8.1 was withheld from the upgrade responder for a virt-handler privilege-escalation CVE fixed
+1.8.3, never 1.8.1 (1.8.1 was withheld from the upgrade responder for a virt-handler privilege-escalation CVE fixed
 in 1.8.2).
 
 ## Editions — community vs Prime (corrected; House Rule #1)
@@ -77,7 +77,7 @@ same bits** — not a separate, paywalled artifact set. Evidence (verify the rea
 
 - Every patch ISO downloads publicly: `curl -I releases.rancher.com/harvester/<tag>/harvester-<tag>-amd64.iso`
   → **HTTP 200**, multi-GB, for v1.5.2 / v1.6.1 / v1.7.1 / v1.8.0. Re-verified 2026-12-09 on the
-  current patches: **v1.9.1**, **v1.8.2**, **v1.7.3**, **v1.6.1 → 200**.
+  current patches: **v1.9.1**, **v1.8.2**, **v1.7.3**, **v1.6.1 → 200**; v1.8.3 → 200 on 2026-12-11.
 - All are real GA releases (`gh release ... --json isPrerelease` → `prerelease=false`).
 - Zero Prime-gating language in patch release notes. The only edition-ish line is v1.5.2's advisory: *"Only
   SUSE Virtualization customers affected by issues listed in the Bug Fixes section must install this patch"* —
