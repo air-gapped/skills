@@ -44,9 +44,9 @@ def git(*args):
     )
 
 
-def verdict(old_hash, new_hash, has_evals, stamp_hash):
+def verdict(old_hash, new_hash, has_evals, stamp_hash, is_frozen=False):
     """None when the push is fine for this skill, else the reason it is not."""
-    if not has_evals or old_hash == new_hash:
+    if is_frozen or not has_evals or old_hash == new_hash:
         return None
     if stamp_hash is None:
         return "its eval cases have not been run since"
@@ -111,6 +111,10 @@ def selfcheck():
     assert verdict("a", "b", True, "a")  # measured before the change
     assert verdict("a", "b", True, "b") is None  # measured on this content
     assert verdict("", "b", True, "b") is None  # new skill, measured
+    assert verdict("a", "b", True, None, is_frozen=True) is None  # frozen: no evals
+    fz = load_content_module().FROZEN_RE
+    assert fz.search("Freshened: x\nFrozen: 2026-12-09, facts as of this date\n")
+    assert not fz.search("Notes: Frozen: 2026-12-09")
     hasher_selfcheck()
     print("selfcheck: all assertions passed")
     return 0
@@ -146,8 +150,16 @@ def main(argv):
                 stamp_hash = json.loads(stamp.stdout).get("content_hash")
             except ValueError:
                 stamp_hash = None
+        src = git("show", f"{head}:{rel}/references/sources.md")
+        is_frozen = src.returncode == 0 and bool(
+            load_content_module().FROZEN_RE.search(src.stdout)
+        )
         why = verdict(
-            hash_at(REPO, base, rel), hash_at(REPO, head, rel), has_evals, stamp_hash
+            hash_at(REPO, base, rel),
+            hash_at(REPO, head, rel),
+            has_evals,
+            stamp_hash,
+            is_frozen,
         )
         if why:
             rc = 1

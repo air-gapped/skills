@@ -41,18 +41,17 @@ unasked.
 | Unmaintained port | a port of another tool's workflow with a handful of uses and no recent change |
 | Name collision | `NAME~` flag: another skill's name contains this one's, and the wrong one gets invoked |
 
-**Park instead of retiring** when the subject still exists but no known user
-needs it kept current: the skill stays published and automatic, and is not
-freshened on schedule. Write, above the stamps in `references/sources.md`:
+**Freeze instead of retiring** when the subject still exists but no known user
+needs it kept current: the skill stays published and automatic, and gets no
+freshen, fact sweep, outcome eval or backlog work. Write, beside `Freshened:`
+in `references/sources.md`, with the date its facts are current to:
 
-    Parked: <date> — <why>. Freshen only when <trigger>. Review: <date> — <retire or unpark condition>.
+    Frozen: <date>, facts as of this date, not maintained
 
-Put a one-paragraph *Not actively maintained* notice at the top of the
-SKILL.md body (content date, what to re-check upstream before acting, the
-maintained alternative) and the same short clause at the start of the
-description. `staleness-report.py` lists the skill as parked, ranks it last
-and warns once the review date has passed. Unpark: delete the line and the
-notice, then freshen.
+Open the SKILL.md body with one line giving that date and what to re-check
+upstream before acting. `staleness-report.py` ranks the skill last and warns
+after about six months frozen: then file a deletion suggestion in the
+knowledge-factory queue. Unfreeze: delete both lines, then freshen.
 
 ### Step 1: how is it invoked?
 

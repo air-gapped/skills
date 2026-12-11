@@ -9,6 +9,8 @@ when_to_use: |-
 
 # Gemma 4 31B on vLLM — operating-point reference
 
+> **Frozen 2026-12-09:** facts as of that date (vLLM v0.35.0), not maintained. Re-check flags and versions against the current vLLM release before reusing this operating point.
+
 **One model, measured.** This is a worked operating point, not the general
 method. The reusable machinery lives in the `vllm` plugin: flag and env
 semantics in **`vllm-configuration`**, the K8s/container manifest in

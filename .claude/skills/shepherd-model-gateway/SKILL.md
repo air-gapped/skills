@@ -9,6 +9,8 @@ when_to_use: |-
 
 # Shepherd Model Gateway (SMG) — formerly sgl-model-gateway
 
+> **Frozen 2026-12-09:** facts as of that date, not maintained. Check the newest `smg-project/smg` release before acting on a version, flag or metric name.
+
 Target audience: operators running **vLLM and/or SGLang inference on Kubernetes**, fronting workers with a router that does cache-aware load-balancing, optional prefill-decode disaggregation, and dynamic worker registration. Especially: hosting **multiple replicas of the same model** behind one address, in **air-gapped clusters with local model mirrors** (no live `huggingface.co`).
 
 ## Why this matters

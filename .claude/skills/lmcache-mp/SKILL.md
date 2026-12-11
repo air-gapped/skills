@@ -14,7 +14,7 @@ description: >-
 
 # LMCache multiprocess (MP) mode
 
-> **Not actively maintained.** Content is current to 2026-12-09 (LMCache 0.5.9, vLLM v0.35.0) and is no longer freshened on a schedule; the skill may be retired. Before acting on a version, flag or security floor here, check the newest LMCache release and its security advisories (`gh release list --repo LMCache/LMCache`, `gh api repos/LMCache/LMCache/security-advisories`). For single-node CPU KV offload, prefer vLLM's native offloading (`vllm-caching`).
+> **Frozen 2026-12-09:** facts as of that date (LMCache 0.5.9, vLLM v0.35.0), not maintained; the skill may be retired. Before acting on a version, flag or security floor here, check the newest LMCache release and its security advisories (`gh release list --repo LMCache/LMCache`, `gh api repos/LMCache/LMCache/security-advisories`). For single-node CPU KV offload, prefer vLLM's native offloading (`vllm-caching`).
 
 Target audience: operators running vLLM on H100/H200/B200-class GPUs in production who need KV-cache extension beyond HBM and have outgrown the in-process LMCache path. Assumes Kubernetes or bare container deployment.
 

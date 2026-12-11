@@ -1,6 +1,6 @@
 # Sources and verification log
 
-Parked: 2026-11-24 — kept and published, not freshened on schedule: no known user, and vLLM's native KV offload covers the single-node case. Freshen only when someone reports using it, or a new LMCache advisory moves the security floor the skill states. Review: 2027-02-24 — retire (`git mv` to `removed/`, pointer left in `vllm-caching`) unless a user has appeared.
+Frozen: 2026-12-09, facts as of this date, not maintained
 
 Freshened: 2026-12-09 — every row re-probed one day after the 2026-12-08 pass: vLLM latest still v0.35.0, LMCache latest still v0.5.9 (v0.6.0rc1 still prerelease; nightlies only), no new `operator-v*` release (newest operator-v0.5.5). `docs.lmcache.ai/mp/hybrid_models.html` Last-Modified 2026-12-09 is a site rebuild: `docs/source/mp/hybrid_models.rst` last changed 2026-11-26 (#6770) and the page still shows `--mamba-cache-mode`. New: GHSA-4c7h-gxgm-3xqj (critical, `< 0.5.8`, in-process `InternalAPIServer` `POST /conf`), floor unchanged; LMCache#7067 closed (fix #7071 merged 2026-12-01 to dev, not in v0.5.9).
 

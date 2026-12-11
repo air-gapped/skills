@@ -1,6 +1,7 @@
 # Sources — vllm-gemma-4-31b
 
 Freshened: 2026-12-09 — every row probed against vLLM v0.35.0 (2026-12-08, still the latest release on 2026-12-09, tag `4cc0dd4c`; `main` 687 commits ahead, `gemma4.py` and `gemma4_engine_tool_parser.py` last changed 2026-11-08 on `main`, so before the tag); engine source rows read at the v0.35.0 tag of vllm-project/vllm, HF rows by `curl`, issue and PR rows by `gh`.
+Frozen: 2026-12-09, facts as of this date, not maintained
 
 ## Contents
 

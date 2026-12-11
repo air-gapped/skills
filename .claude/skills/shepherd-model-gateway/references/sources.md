@@ -1,6 +1,7 @@
 # Source citations — SMG (Shepherd Model Gateway), formerly sgl-model-gateway
 
-Freshened: 2026-12-09 — every row probed online. The subject moved: SGLang v1.0.0 (2026-12-04) removed `sgl-model-gateway/` from its repository; the gateway lives on as `smg-project/smg` (SMG, v1.15.0), and `sgl-router` 0.1.0 is a different, SGLang-only router. Skill directory and `name:` are unchanged. The `lmsysorg/sgl-model-gateway:v0.3.2` image is frozen.
+Freshened: 2026-12-09 — every row probed online. The subject moved: SGLang v1.0.0 (2026-12-04) removed `sgl-model-gateway/` from its repository; the gateway lives on as `smg-project/smg` (SMG, v1.15.0), and `sgl-router` 0.1.0 is a different, SGLang-only router. The skill directory and `name:` became `shepherd-model-gateway` on 2026-12-11. The `lmsysorg/sgl-model-gateway:v0.3.2` image is frozen upstream.
+Frozen: 2026-12-09, facts as of this date, not maintained
 
 Dated index of every external claim in this skill. `Last verified` is when the source was last cross-checked against upstream. `freshen` mode re-probes the rows and re-stamps them.
 

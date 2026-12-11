@@ -66,10 +66,6 @@ from skill_content import frozen  # noqa: E402
 
 DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 INLINE_LV_RE = re.compile(r"Last verified:?\s*\**(\d{4}-\d{2}-\d{2})", re.I)
-# `Parked: YYYY-MM-DD ... Review: YYYY-MM-DD` in sources.md: the skill is
-# kept but no longer freshened on schedule, so it is never the next target.
-PARKED_RE = re.compile(r"^Parked:\s*(\d{4}-\d{2}-\d{2})", re.M)
-REVIEW_RE = re.compile(r"\bReview:\s*(\d{4}-\d{2}-\d{2})")
 STAMP_RE = re.compile(r"^\*{0,2}Freshened:?\*{0,2}\s*(\d{4}-\d{2}-\d{2})", re.I | re.M)
 
 
@@ -229,16 +225,6 @@ def scan_skill(skill_md, today):
             row["cap"], row["age"] = dim9_cap(oldest, dated, counted, today)
     else:
         row.update(oldest=None, rows="-", cap="6", age=None)
-    row["parked"] = row["review"] = None
-    if src.is_file():
-        text = src.read_text(errors="replace")
-        m = PARKED_RE.search(text)
-        if m:
-            row["parked"] = m.group(1)
-            line = text[m.start() : text.find("\n", m.start())]
-            r = REVIEW_RE.search(line)
-            row["review"] = r.group(1) if r else None
-            row["cap"] = "-"  # parked: age no longer caps or ranks it
     row["frozen"] = frozen(d)
     if row["frozen"]:
         row["cap"] = "-"  # frozen: not maintained, never a freshen target
@@ -316,7 +302,6 @@ def main():
     rows.sort(
         key=lambda r: (
             bool(r["frozen"]),
-            bool(r["parked"]),
             cap_rank[r["cap"]],
             r["oldest"] or "9999",
             r["skill"],
@@ -346,7 +331,6 @@ def main():
             f"{r['pass'] or '-':<10}  {r['evals']:<5}  "
             f"{fmt_cases(r['cases']):>5}  "
             f"{'-' if r['open'] is None else r['open']:>4}  {r['skill']}"
-            + (f"  (parked {r['parked']})" if r["parked"] else "")
             + (f"  (frozen {r['frozen']})" if r["frozen"] else "")
         )
     six_months_ago = date.fromordinal(today.toordinal() - 182).isoformat()
@@ -356,12 +340,6 @@ def main():
                 f"! {r['skill']}: frozen since {r['frozen']}, about six months: "
                 "file a deletion suggestion in the knowledge-factory queue"
             )
-    due = [r for r in rows if r["review"] and r["review"] <= today.isoformat()]
-    for r in due:
-        print(
-            f"! {r['skill']}: parked since {r['parked']}, review date "
-            f"{r['review']} reached: decide retire or unpark"
-        )
     thin = [r for r in rows if r.get("cases") and r["cases"] < RESOLVABLE_CASES]
     if thin:
         # The `!` rows. Existence of an eval set is not the same as being able
@@ -374,7 +352,7 @@ def main():
             "one flaky case). Fix with scripts/grow-evals.py, then re-run the "
             "benchmark."
         )
-    with_backlog = [r for r in rows if r["open"] is not None]
+    with_backlog = [r for r in rows if r["open"] is not None and not r["frozen"]]
     if with_backlog:
         total = sum(r["open"] for r in with_backlog)
         nonzero = sum(1 for r in with_backlog if r["open"])
