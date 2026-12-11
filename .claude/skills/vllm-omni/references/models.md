@@ -184,7 +184,7 @@ Load when operator asks "what's supported" / "is model X supported" / "which pla
 ## Platform legend
 
 - **CUDA** — NVIDIA H100/A100/H200/Blackwell.
-- **ROCm** — AMD MI300 family. Wheel index is version-specific and moves: v0.30.0 uses `vllm==0.30.0+rocm723` from `https://wheels.vllm.ai/rocm/0.30.0/rocm723` (cp312 only). Images live in the separate `vllm/vllm-omni-rocm` repo, which tops out at v0.30.0. No `rocm723` wheel exists for vLLM 0.33.0 or 0.34.0 and the 0.32.0 one lacks the 0.34 APIs: on v0.34.0 build vLLM 0.34.0 from its source tag (ROCm runtime validation pending upstream); otherwise deploy the v0.30.0 pair.
+- **ROCm** — AMD MI300 family. Wheel index is version-specific and moves: v0.30.0 uses `vllm==0.30.0+rocm723` from `https://wheels.vllm.ai/rocm/0.30.0/rocm723` (cp312 only). Images live in the separate `vllm/vllm-omni-rocm` repo, whose newest stable tag is v0.30.0 (a v0.31.0rc1 pre-release also exists; do not deploy it). No `rocm723` wheel exists for vLLM 0.33.0 or 0.34.0 and the 0.32.0 one lacks the 0.34 APIs: on v0.34.0 build vLLM 0.34.0 from its source tag (ROCm runtime validation pending upstream); otherwise deploy the v0.30.0 pair.
 - **NPU** — Huawei Ascend 910B. Set `--dtype`, `--max-model-len`, `--served-model-name` in the stage YAML, not on the CLI: multi-stage deploys do not pass them through (#2898).
 - **XPU** — Intel Arc / Ponte Vecchio. Backend: XCCL / oneccl_bindings_for_pytorch.
 - **MUSA** — detected by `torchada.is_musa_platform()` (`vllm_omni/platforms/__init__.py`); upstream's list has no MUSA column, so no row claims it.
