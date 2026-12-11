@@ -1,9 +1,12 @@
 {
   "skill": "keda",
-  "extracted": "2026-08-19",
-  "extractor_model": "opus",
-  "skill_md_sha": "99b5f6a06219",
-  "extraction_cost_usd": 0.2447,
+  "extracted": "2026-12-11",
+  "extractor_model": "session-default",
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "87d21b32fa74",
+  "extraction_cost_usd": 0.1467,
   "claims": [
     {
       "id": 0,
@@ -17,53 +20,93 @@
     },
     {
       "id": 2,
+      "question": "Which replica transition does KEDA's cooldownPeriod govern?",
+      "skill_answer": "Only N\u21920 (1\u21920 deactivation), not N\u21921"
+    },
+    {
+      "id": 3,
+      "question": "What is the default HPA scaleDown stabilizationWindowSeconds?",
+      "skill_answer": "300 seconds"
+    },
+    {
+      "id": 4,
       "question": "What name does KEDA give the HPA it creates for a ScaledObject?",
       "skill_answer": "keda-hpa-<scaledobject-name>"
     },
     {
-      "id": 3,
-      "question": "Which annotation lets a KEDA ScaledObject adopt a pre-existing HPA instead of conflicting?",
+      "id": 5,
+      "question": "Which annotation lets a KEDA ScaledObject adopt an existing HPA on the same target?",
       "skill_answer": "scaledobject.keda.sh/transfer-hpa-ownership: \"true\""
     },
     {
-      "id": 4,
-      "question": "From which KEDA version is advanced.scalingModifiers.formula available?",
-      "skill_answer": "KEDA 2.13+"
-    },
-    {
-      "id": 5,
-      "question": "How do multiple triggers on one ScaledObject combine?",
+      "id": 6,
+      "question": "How do multiple triggers on one KEDA ScaledObject combine?",
       "skill_answer": "Max of desired replicas, not sum"
     },
     {
-      "id": 6,
-      "question": "Which value is the only supported one for idleReplicaCount?",
-      "skill_answer": "0"
-    },
-    {
       "id": 7,
-      "question": "Which metricType does KEDA's fallback require, excluding cpu/memory triggers?",
-      "skill_answer": "AverageValue"
+      "question": "From which KEDA version is advanced.scalingModifiers.formula available?",
+      "skill_answer": "KEDA 2.13"
     },
     {
       "id": 8,
-      "question": "What API group and CRD does the KEDA HTTP Add-on use?",
-      "skill_answer": "http.keda.sh/v1alpha1, HTTPScaledObject"
+      "question": "Which KEDA releases are exposed to GHSA-637c-6jxx-4rwm (operator ServiceAccount token disclosure)?",
+      "skill_answer": "Every release up to and including 2.20.2"
     },
     {
       "id": 9,
-      "question": "What is the release status of KEDA HTTP Add-on v0.15.0?",
-      "skill_answer": "Still beta, pre-1.0 breaking changes possible"
+      "question": "In which KEDA version was GHSA-637c-6jxx-4rwm first fixed?",
+      "skill_answer": "2.21.0, with no 2.20 backport"
     },
     {
       "id": 10,
-      "question": "Which environment variable restricts the KEDA operator to secrets in the keda namespace?",
-      "skill_answer": "KEDA_RESTRICT_SECRET_ACCESS=true"
+      "question": "What is the minimum KEDA version that fixes both GHSA-637c-6jxx-4rwm and GHSA-gr7g-84gh-82fg?",
+      "skill_answer": "2.21.1"
     },
     {
       "id": 11,
-      "question": "Which scalers do not support useCachedMetrics?",
+      "question": "What does KEDA GHSA-gr7g-84gh-82fg allow?",
+      "skill_answer": "A principal with create on ScaledObjects deletes another HPA via horizontalPodAutoscalerConfig.name"
+    },
+    {
+      "id": 12,
+      "question": "Which authentication methods does the KEDA 2.21 upgrade break until tokens get an approved audience?",
+      "skill_answer": "Vault Kubernetes auth and boundServiceAccountToken auth"
+    },
+    {
+      "id": 13,
+      "question": "What extra RBAC does KEDA 2.20 require?",
+      "skill_answer": "events.k8s.io RBAC"
+    },
+    {
+      "id": 14,
+      "question": "From KEDA 2.21, under what conditions does the operator stop polling a ScaledObject's scalers?",
+      "skill_answer": "minReplicaCount > 0, no idleReplicaCount, and no useCachedMetrics"
+    },
+    {
+      "id": 15,
+      "question": "Which value is the only one that works reliably for KEDA idleReplicaCount?",
+      "skill_answer": "0"
+    },
+    {
+      "id": 16,
+      "question": "Which KEDA scalers do not support useCachedMetrics?",
       "skill_answer": "cpu, memory, and cron"
+    },
+    {
+      "id": 17,
+      "question": "Why does KEDA fallback not work for cpu/memory triggers?",
+      "skill_answer": "Fallback requires metricType AverageValue, which resource metrics lack"
+    },
+    {
+      "id": 18,
+      "question": "What is the API group of the KEDA HTTP Add-on's HTTPScaledObject CRD?",
+      "skill_answer": "http.keda.sh/v1alpha1"
+    },
+    {
+      "id": 19,
+      "question": "What is the maturity status of the KEDA HTTP Add-on as of v0.16.0?",
+      "skill_answer": "Still beta, pre-1.0; breaking changes possible"
     }
   ]
 }

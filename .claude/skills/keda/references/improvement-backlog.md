@@ -23,6 +23,13 @@ measurement nobody can run.
 
 ## Discard guards
 
+- **Do not cut gotchas #1 (`cooldownPeriod` only governs N→0) and #6 (manual
+  HPA blocks the ScaledObject) as floor knowledge** (2026-12-11). Haiku states
+  both bare, and the mental-model table and HPA paragraph repeat them, but the
+  cut lowered the with/without gap on all 8 cases, Haiku answers and judge, 5
+  runs: 0.06 → 0.03 (spread 0.06; case 03 0.87 → 0.73 with the skill).
+  Re-propose only with a measured gain larger than the spread.
+
 - **Do not fold the closing "HTTP Add-on is separate and still beta" section
   into the ScaledObject/ScaledJob/HTTP decision table's note** (2026-12-08). A
   six-line note under the table, same facts, scored case 06
