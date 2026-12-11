@@ -8,6 +8,7 @@ Citation anchors backing every claim in this skill. Use to verify — or to feed
 
 | Ref | URL |
 |---|---|
+| vllm-omni 0.35.0rc1 | https://pypi.org/pypi/vllm-omni/json · Docker Hub `vllm/vllm-omni` tags · `gh release list --repo vllm-project/vllm-omni` | 2026-12-11: PyPI 0.35.0rc1 uploaded 2026-12-11T09:45; Docker `v0.35.0rc1` and `latest` share digest sha256:96edb2085619; no GitHub release for it yet (Latest is v0.34.0, 2026-11-22) |
 | Repo | <https://github.com/vllm-project/vllm-omni> |
 | Docs root (canonical; `vllm-omni.readthedocs.io` redirects here) | <https://docs.vllm.ai/projects/vllm-omni/en/latest/> |
 | Supported models | <https://github.com/vllm-project/vllm-omni/blob/main/docs/models/supported_models.md> |

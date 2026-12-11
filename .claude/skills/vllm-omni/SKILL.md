@@ -21,11 +21,11 @@ vllm-omni layers on upstream vLLM: upstream's own CLI hands `vllm serve <model> 
 | Rule | Action |
 |---|---|
 | omni major.minor must equal vLLM major.minor (`vllm_omni/version.py` warns on mismatch) | Install omni **v0.34.0** (current stable) with vLLM **0.34.0** |
-| vLLM **0.35.0** is the newest vLLM release but omni has no 0.35 release yet; omni v0.34.0 pairs with vLLM **0.34.0** (PyTorch 2.14.0). omni v0.33.0rc1 targets vLLM 0.33.0 and is a pre-release | Always write `vllm==0.34.0` beside `vllm-omni==0.34.0`; an unpinned `pip install vllm` now resolves to 0.35.0. Do not use `vllm/vllm-openai:v0.35.0` as a base (Python 3.14 default; omni needs `<3.14`). Do not deploy v0.33.0rc1 |
+| vLLM **0.35.0** is the newest vLLM release but omni 0.35 exists only as the pre-release v0.35.0rc1; omni v0.34.0 pairs with vLLM **0.34.0** (PyTorch 2.14.0). omni v0.33.0rc1 targets vLLM 0.33.0 and is a pre-release | Always write `vllm==0.34.0` beside `vllm-omni==0.34.0`; an unpinned `pip install vllm` now resolves to 0.35.0. Do not use `vllm/vllm-openai:v0.35.0` as a base (Python 3.14 default; omni needs `<3.14`). Do not deploy v0.33.0rc1 or v0.35.0rc1 |
 | transformers ranges differ across omni minors: v0.30.0 pins `>= 5.13.0, < 5.15` (disjoint from the others), v0.32.0 `>= 5.16.1, < 5.20.0`, v0.34.0 `>= 5.16.1, < 5.23.0` (same as vLLM 0.34.0) | Upgrade omni and vLLM together, in a fresh venv/image. Never mix an omni minor with another vLLM minor |
 | v0.32.0 and v0.34.0 require Python `>=3.11,<3.14` (v0.30.0 accepted 3.10) | Use 3.12; rebuild 3.10 envs before upgrading |
 | Odd omni minors (v0.21 … v0.33) exist only as `rc1`; v0.34.0 is stable | Check `prerelease` before pinning a minor; a missing stable is not a withdrawn one |
-| Docker `vllm/vllm-omni:latest` follows the newest image, and has pointed at rc builds (v0.29.0rc1, v0.31.0rc1; today v0.34.0) | Pin `vllm/vllm-omni:v0.34.0` (`-x86_64` / `-aarch64` variants) in every manifest |
+| Docker `vllm/vllm-omni:latest` follows the newest image, and has pointed at rc builds (v0.29.0rc1, v0.31.0rc1; today v0.35.0rc1) | Pin `vllm/vllm-omni:v0.34.0` (`-x86_64` / `-aarch64` variants) in every manifest |
 | ROCm images live in `vllm/vllm-omni-rocm`, newest stable **v0.30.0** (no tag after v0.31.0rc1, no `latest`) | On ROCm deploy the v0.30.0 pair, or build from the v0.34.0 source tag against vLLM 0.34.0 (ROCm runtime unvalidated; no 0.33/0.34 `rocm723` wheels) (Install below) |
 | A tag is not a wheel and not an image | Check GitHub releases, PyPI and both Docker repos before quoting a version |
 
