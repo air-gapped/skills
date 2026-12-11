@@ -62,3 +62,41 @@ Result: 40 skills — 28 clearly help, 10 show no measured help, 2 show no help.
 
 ¹ Measured on the text at 40ad39ce (2026-12-09), before that night's freshen and
 trim commits. All other skills were measured on the text at 3faca89d.
+
+## Primary-source cases (added 2026-12-11)
+
+Five skills showed a gap under the 0.2 bar while Haiku, asked bare, knew only
+1–4 of 20 of their claims. The existing cases mostly tested judgement, not the
+dated facts the skills carry. Two cases per skill were added (08 and 09), written by a separate
+agent from primary sources only (release notes, advisories, vendor docs; each
+fact cited with URL and date read in the commit message), never from the
+skill's text. Old cases 00–07 are unchanged and reported apart; the verdict
+table above still uses only the old cases.
+
+| skill | old gap (spread), cases 00–07 | new cases, with / without | new gap (spread), cases 08–09 |
+|---|---|---|---|
+| jira-best-practices | 0.19 (0.14) | 08: 0.83 / 0.10; 09: 0.37 / 0.17 | 0.47 (0.53) |
+| argo-cd-apps | 0.18 (0.15) | 08: 0.57 / 0.13; 09: 0.67 / 0.27 | 0.42 (0.03) |
+| keycloak-iam | 0.15 (0.09) | 08: 0.93 / 0.17; 09: 0.60 / 0.47 | 0.45 (0.63) |
+| vllm-deployment | 0.15 (0.07) | 08: 0.76 / 0.32; 09: 0.70 / 0.23 | 0.45 (0.03) |
+| traefik-hardening | 0.19 (0.08) | 08: 0.17 / 0.17; 09: 0.53 / 0.23 | 0.15 (0.30) |
+
+Same method as above (Haiku answers and judge, Sonnet second opinion on weak
+cases, 5 runs, both arms). With two cases the spread is wide where they
+disagree.
+
+- **jira-best-practices: the skill was wrong, not the case.** It said Jira DC
+  10.3 left support on 2026-12-05 and 11.3 LTS ends 2027-12-03. Atlassian's
+  end-of-life policy page gives 2027-03-31 and 2028-03-31. Case 08 was written
+  from that page with the right dates. The skill was corrected before its eval
+  (4510e5b1), with the mcp-atlassian floor raised to v0.24.9.
+- **argo-cd-apps:** out of date, not wrong: newer patch releases and a Helm 4.3.3 schema `$ref`
+  change, freshened in 4407e3b9.
+- **vllm-deployment:** the case-writing agent read only the Red Hat AI 3.4 docs and
+  called 3.4 current; the skill's 3.5.1 was right (3.5 release notes). The case
+  was corrected from those notes before its run.
+- **traefik-hardening case 08** scores 0.17 both ways. The with-skill answers
+  name the advisories and give the stricter overall floor (v3.7.21 / v3.8.1 /
+  v2.11.65), but the assertions ask for each advisory's own minimum (3.7.18),
+  so the case measures that wording. It was left as written, not tuned after
+  the run.
