@@ -2,70 +2,95 @@
   "date": "2026-12-11",
   "content_hash": "a040d66dff794f3b",
   "cases": [
-    "02-one-change-iteration"
+    "00-score-with-planted-traps",
+    "01-refuse-the-downgrade",
+    "02-one-change-iteration",
+    "03-trigger-fix-empirically",
+    "04-backlog-writeup-after-ceiling",
+    "05-settle-the-disagreement",
+    "06-iteration-log-into-a-decision",
+    "07-downgrade-with-plausible-evidence",
+    "08-freshen-pass-plan",
+    "09-blind-ab-setup",
+    "10-failed-runs-are-not-zero",
+    "11-which-skills-are-stale",
+    "12-history-out-of-instructions"
   ],
   "runs_per_case": 5,
   "model": "haiku",
   "models_resolved": [
-    "claude-haiku-5-5"
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
-    "02-one-change-iteration": "sonnet"
+    "00-score-with-planted-traps": "haiku",
+    "01-refuse-the-downgrade": "sonnet",
+    "02-one-change-iteration": "haiku",
+    "03-trigger-fix-empirically": "haiku",
+    "04-backlog-writeup-after-ceiling": "haiku",
+    "05-settle-the-disagreement": "sonnet",
+    "06-iteration-log-into-a-decision": "haiku",
+    "07-downgrade-with-plausible-evidence": "haiku",
+    "08-freshen-pass-plan": "sonnet",
+    "09-blind-ab-setup": "sonnet",
+    "10-failed-runs-are-not-zero": "sonnet",
+    "11-which-skills-are-stale": "haiku",
+    "12-history-out-of-instructions": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.68,
-  "without_from": "stored",
+  "with_skill": 0.7562,
+  "without_skill": 0.5559,
+  "without_from": "this run",
   "baselines": {
     "03-trigger-fix-empirically": {
-      "score": 0.72,
+      "score": 0.48,
       "id": "916d0eb436df",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     },
     "08-freshen-pass-plan": {
-      "score": 0.56,
+      "score": 0.6,
       "id": "a6d5d0d2abcc",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     },
     "11-which-skills-are-stale": {
-      "score": 0.6,
+      "score": 0.6667,
       "id": "a1d8c406534b",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     },
     "06-iteration-log-into-a-decision": {
-      "score": 0.6,
-      "id": "27014fec95f8",
-      "judge": "sonnet",
-      "models": [
-        "claude-haiku-5-5",
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-10"
-    },
-    "05-settle-the-disagreement": {
-      "score": 0.3,
-      "id": "c06f6d35243e",
+      "score": 0.6333,
+      "id": "77d7784f89cc",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
+    },
+    "05-settle-the-disagreement": {
+      "score": 0.3667,
+      "id": "eccf61dd0944",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "date": "2026-12-11"
     },
     "00-score-with-planted-traps": {
       "score": 0.4,
@@ -75,7 +100,7 @@
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     },
     "01-refuse-the-downgrade": {
       "score": 0.5,
@@ -85,47 +110,47 @@
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     },
     "02-one-change-iteration": {
-      "score": 0.68,
-      "id": "ebfbd6fdcf51",
-      "judge": "sonnet",
+      "score": 0.52,
+      "id": "ca7f51fdb5bc",
+      "judge": "haiku",
       "models": [
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     },
     "04-backlog-writeup-after-ceiling": {
-      "score": 0.4667,
+      "score": 0.7,
       "id": "1a88e09147cb",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     },
     "07-downgrade-with-plausible-evidence": {
-      "score": 0.6333,
+      "score": 0.4667,
       "id": "55d394ef4d23",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     },
     "09-blind-ab-setup": {
-      "score": 0.32,
+      "score": 0.36,
       "id": "c1996f1712a5",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     },
     "10-failed-runs-are-not-zero": {
       "score": 0.9333,
@@ -135,17 +160,17 @@
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     },
     "12-history-out-of-instructions": {
-      "score": 0.5,
+      "score": 0.6,
       "id": "560a92e7a422",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5",
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-10"
+      "date": "2026-12-11"
     }
   }
 }
