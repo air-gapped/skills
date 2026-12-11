@@ -53,6 +53,10 @@ Blind 79 → 79; comparators 3/3 IMPROVED (all three cite the Buffering correcti
 
 ## Decided — 2026-10-27
 
+- **No floor cut (2026-12-11).** Haiku states 3 of 20 extracted claims bare and
+  does not know 16. The known facts are one-liners inside steps;
+  nothing standalone to cut.
+
 - **Dim 6 topology-caveat repetition across 4 files — KEEP, not a duplicate.**
   `deployment.md` already holds the canonical treatment (counting-trap section
   with the check command); every other mention is a one- or two-line consequence

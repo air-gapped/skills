@@ -1,59 +1,112 @@
 {
   "skill": "traefik-hardening",
-  "extracted": "2026-08-19",
+  "extracted": "2026-12-11",
   "extractor_model": "session-default",
-  "skill_md_sha": "cebc2c3086d3",
-  "extraction_cost_usd": 0.1025,
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "8c244b210920",
+  "extraction_cost_usd": 0.1245,
   "claims": [
     {
       "id": 0,
-      "question": "What is the default `period` for Traefik's RateLimit middleware if omitted?",
-      "skill_answer": "1 second \u2014 so `average: 30` means 30 requests per second."
+      "question": "What is the minimum patched Traefik version on the 3.7 line per current advisories?",
+      "skill_answer": "v3.7.21"
     },
     {
       "id": 1,
-      "question": "What was the Traefik v2 IPAllowList middleware called before v3?",
-      "skill_answer": "IPWhiteList."
+      "question": "What is the minimum patched Traefik version on the 3.8 line?",
+      "skill_answer": "v3.8.1"
     },
     {
       "id": 2,
-      "question": "From which Traefik version does RateLimit support a Redis backend for distributed counting?",
-      "skill_answer": "v3.4+."
+      "question": "What is the minimum patched Traefik version on the legacy 2.11 line?",
+      "skill_answer": "v2.11.65"
     },
     {
       "id": 3,
-      "question": "Does Traefik's InFlightReq middleware support a Redis/distributed backend?",
-      "skill_answer": "No \u2014 counters are in-memory and per-Traefik-pod."
+      "question": "Which Traefik middleware has a critical complete authentication bypass under GHSA-5w68-77r2-r64c?",
+      "skill_answer": "digestAuth"
     },
     {
       "id": 4,
-      "question": "Can Traefik plugins access the TLS ClientHello to compute JA3/JA4 fingerprints?",
-      "skill_answer": "No \u2014 declined upstream (traefik/traefik #8627, #12421)."
+      "question": "What is the default period of Traefik's RateLimit middleware?",
+      "skill_answer": "1 second"
     },
     {
       "id": 5,
-      "question": "Which Traefik product tier provides native Coraza WAF support?",
-      "skill_answer": "Traefik Hub (commercial); OSS only has the community coraza-http-wasm plugin."
+      "question": "From which Traefik version does the open-source RateLimit middleware support a Redis backend?",
+      "skill_answer": "v3.4"
     },
     {
       "id": 6,
-      "question": "What fields can Traefik's RateLimit/InFlightReq `sourceCriterion` key on?",
-      "skill_answer": "Source IP, a request header, or host \u2014 not a cookie directly."
+      "question": "Does Traefik's InFlightReq middleware have a Redis/distributed backend?",
+      "skill_answer": "No; counters are per-pod only."
     },
     {
       "id": 7,
-      "question": "How does a streaming (SSE) response count against InFlightReq's `amount`?",
-      "skill_answer": "As one in-flight request for the response's whole duration."
+      "question": "What was Traefik v2's IPWhiteList middleware renamed to in v3?",
+      "skill_answer": "IPAllowList"
     },
     {
       "id": 8,
-      "question": "What is the default `maxBodySize` for ForwardAuth in Traefik v3?",
-      "skill_answer": "Unbounded by default."
+      "question": "Which Traefik entry-point option, added in v3.7.12 / v2.11.56, deprecates underscoreHeadersStrategy?",
+      "skill_answer": "aliasHeadersStrategy"
     },
     {
       "id": 9,
-      "question": "Does the plain Kubernetes Ingress annotation path respect Traefik's `allowCrossNamespace` flag?",
-      "skill_answer": "No \u2014 only the CRD path enforces it; annotations bypass it."
+      "question": "What are the allowed values of Traefik's aliasHeadersStrategy, and which is the default?",
+      "skill_answer": "keep (default), delete, reject"
+    },
+    {
+      "id": 10,
+      "question": "From which Traefik version can global.aliasHeadersStrategy set the default for all entry points?",
+      "skill_answer": "v3.7.17"
+    },
+    {
+      "id": 11,
+      "question": "From which Traefik Helm chart version can ports.<ep>.http.aliasHeadersStrategy be set?",
+      "skill_answer": "v41.6.0"
+    },
+    {
+      "id": 12,
+      "question": "What status do Traefik v3.7.15 / v2.11.59 return for every CONNECT request?",
+      "skill_answer": "501"
+    },
+    {
+      "id": 13,
+      "question": "Above how many header values do Traefik v3.7.17 / v2.11.61 answer 431, and which option raises it?",
+      "skill_answer": "500; maxHeaderValueCount entry-point option"
+    },
+    {
+      "id": 14,
+      "question": "What BasicAuth password length makes Traefik v3.7.18 / v2.11.62 answer 401?",
+      "skill_answer": "Over 1024 bytes"
+    },
+    {
+      "id": 15,
+      "question": "Which request headers does Traefik v3.7.13 stop forwarding?",
+      "skill_answer": "Upgrade: h2c and HTTP2-Settings"
+    },
+    {
+      "id": 16,
+      "question": "From which Traefik version can the Buffering middleware disable response buffering via disableResponseBuffer?",
+      "skill_answer": "v3.8"
+    },
+    {
+      "id": 17,
+      "question": "Below which versions does Traefik ForwardAuth reuse NTLM/Negotiate connections across clients (GHSA-hrpp-p4fc-wwf8)?",
+      "skill_answer": "Below v3.7.18 / v2.11.62"
+    },
+    {
+      "id": 18,
+      "question": "How does Traefik v3.7.21 / v3.8.1 / v2.11.65 treat providers.kubernetesIngress.crossProviderNamespaces set to an explicit empty list?",
+      "skill_answer": "Rejects all cross-namespace references (previously read as unset)."
+    },
+    {
+      "id": 19,
+      "question": "Can Traefik plugins access the TLS ClientHello to compute JA3/JA4 fingerprints?",
+      "skill_answer": "No; declined upstream (traefik/traefik #8627, #12421)."
     }
   ]
 }
