@@ -136,6 +136,38 @@
       ],
       "shape": "guard",
       "source": "grow-evals 2026-08-19"
+    },
+    {
+      "id": 8,
+      "name": "ssa-field-manager-regression-upgrade-target",
+      "prompt": "We run Argo CD 3.3.1 and manage Argo CD itself with an Application that uses the ServerSideApply=true sync option. Since moving to 3.3.x our sync of the Argo CD CRDs fails with 'Failed to perform client-side apply migration ... metadata.annotations: Too long: may not be more than 262144 bytes', and someone on the team added a sync option to get past it. It is December 2026 and we want to move to a version that is still supported and has the recent security fixes. Which version should we target, what do we do with the workaround, and what is the minimum patch level we need?",
+      "expected_output": "The failure is the known 3.3.0/3.3.1 client-side-apply to server-side-apply migration regression (upstream issue 26279): the migration writes the whole CRD into the last-applied-configuration annotation, which exceeds the 256 KiB limit for large CRDs such as ApplicationSet. The temporary workaround is the ClientSideApplyMigration=false sync option, which risks field-manager conflicts later. It was fixed in 3.3.2 and the option must then be removed. 3.3 is no longer supported because Argo CD supports the last three minor versions and 3.6 is current, so supported lines are 3.6, 3.5 and 3.4. Target the newest patch of a supported line, with floors of at least 3.6.3, 3.5.9 or 3.4.15 for the latest published advisories (November 2026); latest patches at time of writing are 3.6.6, 3.5.12 and 3.4.18.",
+      "files": [],
+      "assertions": [
+        "States that the error comes from the client-side-apply to server-side-apply migration regression in Argo CD 3.3.0/3.3.1 (large CRD annotation exceeds the 262144-byte limit).",
+        "Identifies the workaround as the ClientSideApplyMigration=false sync option and says it is temporary and should be removed after upgrading, because it can cause field-manager conflicts later.",
+        "States the regression is fixed in 3.3.2 (or later 3.3.x), and that once on a fixed version the ClientSideApplyMigration=false option must be removed to restore the default migration.",
+        "States that 3.3 is outside the support window (Argo CD supports only the last three minor versions, so 3.6, 3.5 and 3.4 are supported) and recommends moving to a supported minor rather than staying on 3.3.",
+        "Gives the security-patch floors from the November 2026 advisories as 3.6.3, 3.5.9 and 3.4.15 (at least these patch versions), and does not claim 3.3.x receives these fixes.",
+        "Does NOT recommend running kubectl apply or patching the Application operation field as the fix; the change goes through git and an Argo sync."
+      ],
+      "source": "primary-source cases, 2026-12-11 (facts and URLs in the commit message)"
+    },
+    {
+      "id": 9,
+      "name": "helm4-plain-http-oci-after-35-upgrade",
+      "prompt": "We upgraded Argo CD from 3.4 to 3.5.x. An Application whose Helm chart comes from our internal OCI registry (it only serves plain HTTP, no TLS, inside the cluster) now fails to pull with 'http: server gave HTTP response to HTTPS client'. Nothing changed in the Application manifest. Why did this start with 3.5, which Helm does 3.5 ship, and what exactly do we change on the repository to fix it? We also have charts with OCI dependencies in Chart.yaml on a similar registry.",
+      "expected_output": "Argo CD 3.5 bundles Helm 4.2.0 (3.4 bundled Helm 3.19.4). Helm 4 is stricter about OCI: a registry that does not speak TLS needs an explicit plain-HTTP flag. In Argo CD set the insecure-oci-force-http option on the repository (CLI: repo add ... --insecure-oci-force-http --upsert, CLI 3.5; or insecureOCIForceHttp: \"true\" in the repository Secret stringData). OCI dependency registries in Chart.yaml on plain HTTP must also be registered as repositories with the same option. Do not combine it with insecure-skip-server-verification, since Helm 4 drops --plain-http then. A spec.source.helm.version: v3 setting is ignored.",
+      "files": [],
+      "assertions": [
+        "States that Argo CD 3.5 bundles Helm 4.2.0 (3.4 bundled Helm 3.19.x) and that Helm 4's stricter OCI handling is the cause.",
+        "Names the repository setting for plain-HTTP OCI as insecure-oci-force-http (CLI flag --insecure-oci-force-http, or insecureOCIForceHttp: \"true\" in the repository Secret).",
+        "Says OCI dependency repositories in Chart.yaml that are plain HTTP must also be explicitly added as Argo CD repositories with the same insecure-oci-force-http option.",
+        "Warns that combining insecure-oci-force-http with insecure-skip-server-verification on the same repo makes Helm 4 drop --plain-http, so the pull still fails.",
+        "Does NOT suggest setting spec.source.helm.version: v3 to get Helm 3 back; states that setting is ignored in 3.5 and Helm 4 is always used.",
+        "Does NOT recommend adding TLS skip-verify as the fix for the plain-HTTP error."
+      ],
+      "source": "primary-source cases, 2026-12-11 (facts and URLs in the commit message)"
     }
   ]
 }

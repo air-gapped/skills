@@ -1,13 +1,8 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "7e12ba81e25737c9",
+  "date": "2026-12-11",
+  "content_hash": "4061a76e7a1d8e2b",
   "cases": [
-    "00-applicationset-helm-oci-per-dir",
-    "01-outofsync-hpa-replicas",
-    "03-appproject-multitenant-with-impersonation",
-    "05-multisource-oci-chart-git-values",
-    "06-prune-ignores-preupgrade-resources",
-    "07-mutation-webhook-compare-option-cve"
+    "09-helm4-plain-http-oci-after-35-upgrade"
   ],
   "runs_per_case": 5,
   "model": "haiku",
@@ -16,16 +11,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-applicationset-helm-oci-per-dir": "haiku",
-    "01-outofsync-hpa-replicas": "haiku",
-    "03-appproject-multitenant-with-impersonation": "haiku",
-    "05-multisource-oci-chart-git-values": "haiku",
-    "06-prune-ignores-preupgrade-resources": "sonnet",
-    "07-mutation-webhook-compare-option-cve": "haiku"
+    "09-helm4-plain-http-oci-after-35-upgrade": "sonnet"
   },
-  "with_skill": 0.8743,
-  "without_skill": 0.6119,
-  "without_from": "stored",
+  "with_skill": 0.6667,
+  "without_skill": 0.2667,
+  "without_from": "this run",
   "baselines": {
     "03-appproject-multitenant-with-impersonation": {
       "score": 0.7143,
@@ -98,6 +88,15 @@
         "claude-haiku-5-5"
       ],
       "date": "2026-12-09"
+    },
+    "09-helm4-plain-http-oci-after-35-upgrade": {
+      "score": 0.2667,
+      "id": "6798d6935447",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
     }
   }
 }
