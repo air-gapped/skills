@@ -63,6 +63,9 @@ proves containment, and a release-notes read would have gotten both wrong.
 | Open WebUI v0.12.1 notes | https://github.com/open-webui/open-webui/releases/tag/v0.12.1 | Sentinel password now passed to sentinels (#32240, PR #32241) and mixed-case master names no longer lowercased (#31918, PR #32234); v0.11.0 notes fix per-command master lookup + failover-on-timeout (#27210, PR #27213); v0.14.0 (2026-12-07) notes: "Redis Sentinel failover" presence/health-check stall fix (PR #35659) | v0.12.1 (2026-10-14); latest v0.14.0 |
 | Sidekiq Valkey support | https://github.com/sidekiq/sidekiq/issues/6630 | Valkey supported. **8.0.1 relaxed the floor to Redis 7.0**, not 7.2 as recorded on 2026-07-18 | closed |
 | Sentry version-parse crash | https://github.com/getsentry/sentry/issues/107394 | two-part "7.2" redis_version breaking parsers — **fixed, closed COMPLETED 2026-02-09** | closed |
+| groundhog2k valkey 2.4.4 | https://github.com/groundhog2k/helm-charts/releases/tag/valkey-2.4.4 | Chart 2.4.4 / appVersion 9.2.2, released 2026-12-10 (master Chart.yaml read 2026-12-11) | 2.4.4 |
+| harbor-helm v1.20.0 | https://github.com/goharbor/harbor-helm/releases/tag/v1.20.0 | Published 2026-12-09, "Harbor OSS version: v2.16.0", appVersion 2.16.0 (#2449); internal image switched to valkey-photon (#2367). v1.19.5 2026-12-09, v1.18.6 2026-12-10 (read 2026-12-11) | v1.20.0 |
+| Valkey 9.1.5 security release | https://github.com/valkey-io/valkey/releases/tag/9.1.5 | 2026-12-09, upgrade urgency SECURITY: CVE-2026-125939/40/41/43/44/45/46/47 (GHSAs high, published 2026-12-08); same day 9.2.2, 9.0.9, 8.1.13, 8.0.14, 7.2.17. Practical 9.1 floor 9.1.5 (read 2026-12-11) | 9.1.5 |
 
 ## Open questions for the next freshen
 

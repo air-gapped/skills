@@ -1,28 +1,20 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "d1b524d75ac1962f",
+  "date": "2026-12-11",
+  "content_hash": "71e2b7c08cb739f5",
   "cases": [
-    "00-app-uses-bitnami-redis-helm",
-    "03-airgap-redis74-queues-to-valkey81",
-    "05-sentinel-phantom-replicas-flapping",
-    "06-pick-valkey-sentinel-chart-regulated-airgap",
-    "07-replicaof-from-74-then-delete-redis"
+    "06-pick-valkey-sentinel-chart-regulated-airgap"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-app-uses-bitnami-redis-helm": "haiku",
-    "03-airgap-redis74-queues-to-valkey81": "haiku",
-    "05-sentinel-phantom-replicas-flapping": "haiku",
-    "06-pick-valkey-sentinel-chart-regulated-airgap": "sonnet",
-    "07-replicaof-from-74-then-delete-redis": "haiku"
+    "06-pick-valkey-sentinel-chart-regulated-airgap": "haiku"
   },
-  "with_skill": 0.7667,
-  "without_skill": 0.3667,
+  "with_skill": 0.7,
+  "without_skill": 0.5,
   "without_from": "this run",
   "baselines": {
     "00-app-uses-bitnami-redis-helm": {
@@ -80,13 +72,13 @@
       "date": "2026-12-09"
     },
     "06-pick-valkey-sentinel-chart-regulated-airgap": {
-      "score": 0.3333,
-      "id": "41fd6a22d079",
-      "judge": "sonnet",
+      "score": 0.5,
+      "id": "d0ab6e09656b",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-11"
     },
     "07-replicaof-from-74-then-delete-redis": {
       "score": 0.2222,

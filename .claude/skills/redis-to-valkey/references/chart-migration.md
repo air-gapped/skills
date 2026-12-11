@@ -7,7 +7,7 @@ release recency and Sentinel support before committing a new deployment.
 
 | Chart | Sentinel | Images | Health signals (2026-12-09) | Air-gap surface |
 |---|---|---|---|---|
-| **groundhog2k/valkey** | ✅ `haMode` | `docker.io/valkey/valkey` (upstream) | chart 2.4.3 / appVersion 9.2.1; tracks Valkey point releases within days; 5 parallel appVersion lines maintained; issue turnaround in hours; **bus factor 1**; no values.schema.json | 1 image (+ optional exporter); per-image registry override |
+| **groundhog2k/valkey** | ✅ `haMode` | `docker.io/valkey/valkey` (upstream) | chart 2.4.4 / appVersion 9.2.2; tracks Valkey point releases within days; 5 parallel appVersion lines maintained; issue turnaround in hours; **bus factor 1**; no values.schema.json | 1 image (+ optional exporter); per-image registry override |
 | **CloudPirates valkey** | ✅ `architecture: replication` + `sentinel.enabled`; plus `externalReplica` mode (replicate from an external Redis/Valkey — cutover helper, source ≤ 7.2 rule still applies) and `sentinel.masterProxy` (HAProxy sidecar publishing a stable master endpoint — the escape hatch for the 26379-only trap below) | `docker.io/valkey/valkey` | chart 0.26.2 / appVersion 9.1.0; multi-maintainer + Renovate; cosign-signed; values.schema + tests + CHANGELOG | extra `common` library chart pulled via OCI — must also be mirrored for offline `helm dependency build` |
 | **valkey-io/valkey-helm** (official) | ✅ since chart 1.0.0: `replica.enabled` + `sentinel.enabled` (own StatefulSet, `sentinel.masterSet` default `mymaster`, 3+ Sentinels, preStop failover) and optional HAProxy master front-end; **Valkey ≥ 9.0 required** (coordinated failover; one-way door applies). Sentinel's only ACL user is `sentinel` with `sentinel.password` (required even with auth off) — clients must send a Sentinel username; with auth on, `sentinel.monitorUser` must be defined in `auth.aclUsers` with the permissions its values.yaml lists, or failovers abort. 0.x → 1.0 renames keys (`valkeyConfig`→`extraConfig`, one `persistence` block, `env`→`extraEnv`) and refuses old ones: upgrade with the full migrated values file, never `--reuse-values` | `docker.io/valkey/valkey` (default tag = appVersion), `global.imageRegistry`; HAProxy image `docker.io/haproxy` | LF umbrella, 3 named maintainers, very active; values.schema; chart 1.1.1 / appVersion 9.2.2 (2026-12-09), 1.0.0 on 2026-11-13; Sentinel startup/failover fix PRs still open | HAProxy image extra when enabled; otherwise clean |
 | valkey-io/valkey-operator (official) | ❌ "Cluster mode only (no standalone or sentinel)", self-declared not production-ready | — | early development at v0.10.0, still v1alpha1 | — |
@@ -19,7 +19,7 @@ Selection heuristic: need Sentinel HA today → groundhog2k or CloudPirates
 governance, one extra artifact; official chart = first-party, 1.x only weeks
 old). Never adopt the Bitnami valkey chart for new work. Chart defaults lag
 Valkey patch releases (CloudPirates ships 9.1.0) — pin `image.tag` to the
-current patch of your line (≥ 9.1.3 on 9.1; pitfall 5b), never below 9.1.3
+current patch of your line (≥ 9.1.5 on 9.1; pitfall 5b), never below 9.1.3
 (SKILL.md wall, consequence 3).
 
 ## Values translation: Bitnami `redis` chart → groundhog2k `valkey`

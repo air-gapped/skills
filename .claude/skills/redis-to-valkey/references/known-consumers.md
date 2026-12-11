@@ -7,8 +7,8 @@ version-gated at use time.
 ## 2026-12-09 — freshen delta (supersedes the dated entries below where noted)
 
 - **Harbor 2.16.0 is GA** (2026-11-10) and carries the Valkey cache backend;
-  the "no 2.16.0 exists" note below is obsolete. harbor-helm is still
-  v1.19.4 (internal default `goharbor/valkey-photon`); no chart for 2.16 yet.
+  the "no 2.16.0 exists" note below is obsolete. harbor-helm v1.20.0 is
+  the 2.16.0 chart (internal default `goharbor/valkey-photon`).
 - **GitLab — `global.redis.sentinelAuth.username` arrived in 19.6.** A
   Sentinel that authenticates an ACL user (the official valkey chart's fixed
   user `sentinel`) needs it set; below 19.6 only the password key exists.
