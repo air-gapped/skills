@@ -155,9 +155,8 @@ Single-change patch on v0.27.0:
 
 - [PR #50424](https://github.com/vllm-project/vllm/pull/50424) (merged 2026-08-03) — **quantized DSpark Markov heads.** `DSparkMarkovHead` forwards `quant_config` to its `ParallelLMHead`-based `markov_w2` projection, and `Qwen3DSparkModel` passes the model quantization config when constructing the head (`vllm/model_executor/models/qwen3_dspark.py`). W4A16 `markov_w2` weights, including `weight_scale_2`, now load through normal quantization dispatch; unquantized behaviour unchanged.
 
-**Availability:** The **container images** shipped first: `vllm/vllm-openai:v0.27.1` (plus `-x86_64`/`-aarch64`/`-cu129`/`-ubuntu2404` variants) were pushed 2026-08-11 10:24-10:42Z, *before* the GitHub release at 10:47Z — so "no release yet" never implies "no image yet". (PyPI still served 0.27.0, which does not gate this stack —
-the image is the delivery vehicle.) Stage the image
-artifact or stay on 0.27.0 until the wheel publishes.
+**Availability:** The **container images** shipped first: `vllm/vllm-openai:v0.27.1` (plus `-x86_64`/`-aarch64`/`-cu129`/`-ubuntu2404` variants) were pushed 2026-08-11 10:24-10:42Z, *before* the GitHub release at 10:47Z — so "no release yet" never implies "no image yet". (The PyPI wheel followed at 11:00Z; check PyPI before
+staging a wheel-based install of a fresh release.)
 
 ## v0.27.0 — 2026-08-10
 

@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-10",
-  "content_hash": "53058731bd31a5e7",
+  "date": "2026-12-11",
+  "content_hash": "b326b71f8a6e3304",
   "cases": [
-    "00-gb300-deepseek-multiturn-garbage"
+    "03-qwen3-32b-w4a16-kv-scales-recipe"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-gb300-deepseek-multiturn-garbage": "haiku"
+    "03-qwen3-32b-w4a16-kv-scales-recipe": "haiku"
   },
-  "with_skill": 0.7222,
-  "without_skill": 0.6111,
-  "without_from": "stored",
+  "with_skill": 0.7667,
+  "without_skill": 0.6667,
+  "without_from": "this run",
   "baselines": {
     "00-gb300-deepseek-multiturn-garbage": {
       "score": 0.6111,
@@ -34,6 +34,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-09"
+    },
+    "03-qwen3-32b-w4a16-kv-scales-recipe": {
+      "score": 0.6667,
+      "id": "ef017dac85ba",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
     }
   }
 }

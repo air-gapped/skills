@@ -6,8 +6,8 @@ Docs: [llm-compressor docs](https://docs.vllm.ai/projects/llm-compressor/en/late
 
 **Read `isLatest`, never the newest date — this project runs parallel
 maintenance lines.** The newest release by date is routinely a backport
-(0.10.0.5 on 2026-11-09, after 0.15.0). Lines still receiving releases: 0.7.1.x,
-0.10.0.x, 0.12.0.x, 0.14.0.x, 0.15.0.
+(0.9.0.6 on 2026-11-10, after 0.15.0). Lines still receiving releases: 0.7.1.x,
+0.9.0.x, 0.10.0.x, 0.12.0.x, 0.14.0.x, 0.15.0.
 
 | Version | Date | What landed |
 |---|---|---|
