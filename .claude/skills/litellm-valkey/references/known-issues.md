@@ -39,7 +39,7 @@ LiteLLM's tracker moves fast (a stale bot closes real bugs — "closed" ≠ "fix
 
 | Issue | State | Impact |
 |---|---|---|
-| #34614 | FIXED v1.112.0 (PR #52344); absent from LTS v1.108.26 | `ssl: false` with an `ssl_*` kwarg: `ssl_check_hostname` TypeError on the async pool kills cache and budget counters; reproduces on Valkey |
+| #34614 | FIXED v1.112.0 (PR #52344); absent from LTS v1.108.30 | `ssl: false` with an `ssl_*` kwarg: `ssl_check_hostname` TypeError on the async pool kills cache and budget counters; reproduces on Valkey |
 | #48376 | OPEN | Redis circuit breaker stays OPEN on an idle instance; OPEN→HALF_OPEN only happens when a guarded call arrives |
 | #49884 | FIXED v1.110.0 (PR #50473) | Breaker stuck HALF_OPEN when the probe fails with a non-connectivity error (READONLY after a primary failover) |
 | #16587 | FIXED (closed 2026-08-09, PR #30770) | Presence-based check makes `ssl: False` force `SSLConnection` — breaks non-TLS Redis |

@@ -14,7 +14,7 @@ Python line numbers in this file are from the July snapshot and have moved: find
 | Helm chart renders sentinel coordination block (`redis.sentinel.enabled` + `masterSet`) | v1.93.0 window | PR #32662, 2026-07-11 |
 | `router_settings` sentinel | **never** | #22796 closed by stale bot 2026-06-11, unimplemented; superseded by `coordination_redis` |
 
-Fix-version catalog for older images (all closed): #20734 sentinel password passed with wrong kwarg (closed 2026-06-17), #21197 SSL/connection kwargs not forwarded to the resolved master (closed 2026-05-24), #22796 n/a (stale), #10276 DB index with sentinel (older). An image predating mid-2026 likely hits several of these; upgrade rather than patch around.
+Fix-version catalog for older images (all closed): #20734 sentinel password passed with wrong kwarg (closed not-planned 2026-05-18), #21197 SSL/connection kwargs not forwarded to the resolved master (closed not-planned 2026-05-24), #22796 n/a (stale), #10276 DB index with sentinel (older). An image predating mid-2026 likely hits several of these; upgrade rather than patch around.
 
 ### Current mechanics
 

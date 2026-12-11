@@ -1,23 +1,21 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "bc4e633e967b82da",
+  "date": "2026-12-11",
+  "content_hash": "5421224f69f7f66a",
   "cases": [
-    "00-build-sentinel-coordination-config-two-proxies",
-    "07-guard-shrink-socket-timeout-env"
+    "01-diagnose-env-only-redis-old-version"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-build-sentinel-coordination-config-two-proxies": "haiku",
-    "07-guard-shrink-socket-timeout-env": "haiku"
+    "01-diagnose-env-only-redis-old-version": "haiku"
   },
-  "with_skill": 0.9667,
-  "without_skill": 0.3667,
-  "without_from": "stored",
+  "with_skill": 1.0,
+  "without_skill": 0.88,
+  "without_from": "this run",
   "baselines": {
     "00-build-sentinel-coordination-config-two-proxies": {
       "score": 0.4667,
@@ -28,12 +26,13 @@
       "date": "2026-11-20"
     },
     "01-diagnose-env-only-redis-old-version": {
-      "score": 1.0,
-      "id": "1200634bdfeb",
+      "score": 0.88,
+      "id": "b0ec3f681805",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-11"
     },
     "02-diagnose-ui-db-block-overrides-gitops": {
       "score": 0.6667,

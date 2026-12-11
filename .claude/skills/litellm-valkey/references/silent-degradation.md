@@ -29,7 +29,7 @@ Two structural amplifiers:
 
 - **SCRIPT-blocking Redis proxies** (Codis, Twemproxy, some managed proxies): the v3 limiter is Lua/EVALSHA-based; blocked scripts → every check takes the fallback → fleet limit becomes `limit × pods`. #32232 was stale-closed unfixed; fix PR #32230 never merged.
 - **Redis Cluster slot errors**: the warning `TTL preservation failed, falling back to regular pipeline: EVALSHA - all keys must map to the same key slot` (#25049, stale-closed, no fix). On Redis Enterprise / Azure Managed Redis the v3 limiter hits CROSSSLOT and falls back per pod: set `litellm_settings.force_redis_hash_tag_grouping: true` (v1.106.0+).
-- **`ssl: false` with an `ssl_*` kwarg** (#34614, fixed v1.112.0, absent from LTS v1.108.26): `TypeError: ... unexpected keyword argument 'ssl_check_hostname'` on every async call kills cache *and* budget counters; reproduces against Valkey.
+- **`ssl: false` with an `ssl_*` kwarg** (#34614, fixed v1.112.0, absent from LTS v1.108.30): `TypeError: ... unexpected keyword argument 'ssl_check_hostname'` on every async call kills cache *and* budget counters; reproduces against Valkey.
 - **Clean-miss fallback**: a Redis read that returns nothing falls back to stale per-pod spend → end-user budget bypass (open #34238).
 
 ## What to alert on
