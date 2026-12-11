@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "content_hash": "2358fb3ab1acd97f",
+  "content_hash": "a804bdb89e03cb64",
   "cases": [
     "08-digestauth-forwardauth-ntlm-patched-versions"
   ],
@@ -13,7 +13,7 @@
   "judges": {
     "08-digestauth-forwardauth-ntlm-patched-versions": "sonnet"
   },
-  "with_skill": 0.1667,
+  "with_skill": 0.3333,
   "without_skill": 0.1667,
   "without_from": "this run",
   "baselines": {
@@ -55,7 +55,7 @@
     },
     "08-digestauth-forwardauth-ntlm-patched-versions": {
       "score": 0.1667,
-      "id": "83bfce564fb3",
+      "id": "676c723461ea",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
