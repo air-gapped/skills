@@ -2,7 +2,7 @@
   "date": "2026-12-11",
   "content_hash": "4061a76e7a1d8e2b",
   "cases": [
-    "09-helm4-plain-http-oci-after-35-upgrade"
+    "08-ssa-field-manager-regression-upgrade-target"
   ],
   "runs_per_case": 5,
   "model": "haiku",
@@ -11,10 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "09-helm4-plain-http-oci-after-35-upgrade": "sonnet"
+    "08-ssa-field-manager-regression-upgrade-target": "sonnet"
   },
-  "with_skill": 0.6667,
-  "without_skill": 0.2667,
+  "with_skill": 0.5667,
+  "without_skill": 0.1333,
   "without_from": "this run",
   "baselines": {
     "03-appproject-multitenant-with-impersonation": {
@@ -92,6 +92,15 @@
     "09-helm4-plain-http-oci-after-35-upgrade": {
       "score": 0.2667,
       "id": "6798d6935447",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
+    },
+    "08-ssa-field-manager-regression-upgrade-target": {
+      "score": 0.1333,
+      "id": "932eb180801d",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
