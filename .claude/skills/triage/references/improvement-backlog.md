@@ -213,6 +213,12 @@ repo-level `pushed_at` check: two sibling skills on the same upstream had
 
 ## Decided — do not re-propose
 
+- **No floor cut (2026-12-11).** Haiku states 12 of 19 extracted claims bare
+  (CODEOWNERS last-match and locations, OWASP likelihood × impact, Agent-tool
+  defaults, frontmatter fields, range overlap, `%an`, ASAN top frame). Each is
+  a few words inside a procedure step or a guard; cutting it leaves the step
+  unrunnable or drops the reason behind a guard. The 7 it does not know stay.
+
 - **SKILL.md still 823+ lines (>500 guideline) — Dim 2 ceiling.** (carried 2026-07-05) This pass
   extracted the two ~1,200-word subagent prompts to `references/prompts.md`
   (1021 → 823). Reaching <500 would require also extracting the per-phase JSON

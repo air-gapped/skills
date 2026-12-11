@@ -1,59 +1,107 @@
 {
   "skill": "triage",
-  "extracted": "2026-08-19",
+  "extracted": "2026-12-11",
   "extractor_model": "session-default",
-  "skill_md_sha": "2b9c15a3f95e",
-  "extraction_cost_usd": 0.2362,
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "66bf4fb365cf",
+  "extraction_cost_usd": 0.2057,
   "claims": [
     {
       "id": 0,
-      "question": "How many verifier votes per finding does the triage step use by default?",
-      "skill_answer": "3 (via --votes N; 1 for quick, 5 for high-stakes)"
+      "question": "In a CODEOWNERS file, when several patterns match the same file, which pattern decides the owner?",
+      "skill_answer": "The last matching pattern wins."
     },
     {
       "id": 1,
-      "question": "In deterministic dedup, how close must line numbers be for two same-file, same-category findings to cluster?",
-      "skill_answer": "Within 10 lines of each other"
+      "question": "Which repository locations does GitHub check for a CODEOWNERS file?",
+      "skill_answer": "CODEOWNERS at the root, .github/CODEOWNERS, or docs/CODEOWNERS."
     },
     {
       "id": 2,
-      "question": "How many exclusion rules does the adversarial verifier apply when deciding FALSE_POSITIVE?",
-      "skill_answer": "16 numbered rules, plus any org rules from --fp-rules"
+      "question": "What is the newest major CVSS version that has vector strings and base scores?",
+      "skill_answer": "CVSS v4.0 (the version before it was v3.1)."
     },
     {
       "id": 3,
-      "question": "At what number of parallel verifier Tasks should spawns be sharded into sequential batches?",
-      "skill_answer": "About 40 (candidates \u00d7 votes > ~40)"
+      "question": "What two factors does the OWASP Risk Rating Methodology multiply to get risk?",
+      "skill_answer": "Likelihood times impact."
     },
     {
       "id": 4,
-      "question": "What are the three permitted VERDICT values a triage verifier can return?",
-      "skill_answer": "TRUE_POSITIVE, FALSE_POSITIVE, CANNOT_VERIFY"
+      "question": "In the Claude Code Agent tool, what subagent_type value makes a subagent that inherits the full parent conversation context?",
+      "skill_answer": "\"fork\""
     },
     {
       "id": 5,
-      "question": "What verifier-error rate across a batch forces a stop before ranking?",
-      "skill_answer": "More than one third of all votes cast"
+      "question": "Which subagent_type does the Claude Code Agent tool use when none is given?",
+      "skill_answer": "general-purpose"
     },
     {
       "id": 6,
-      "question": "How does a split or no-majority vote resolve under precision versus recall noise tolerance?",
-      "skill_answer": "Precision drops it as false_positive; recall keeps it as needs_manual_test"
+      "question": "What status does a Claude Code Agent tool call return when the runtime runs the subagent in the background?",
+      "skill_answer": "status: \"async_launched\""
     },
     {
       "id": 7,
-      "question": "How many verifier votes does a finding with a file but no line number receive?",
-      "skill_answer": "Exactly one, regardless of --votes"
+      "question": "Which Agent tool parameter in Claude Code runs a subagent in the background?",
+      "skill_answer": "run_in_background: true"
     },
     {
       "id": 8,
-      "question": "What is the maximum severity boost a threat-model match can apply?",
-      "skill_answer": "One step, and only if the asset actually exists"
+      "question": "In Claude Code, how are subagents spawned from an interactive main conversation run by default when fork mode is on?",
+      "skill_answer": "In the background (async), with completion notifications arriving in later turns."
     },
     {
       "id": 9,
-      "question": "What file is the single source of truth for triage resume position?",
-      "skill_answer": "./.triage-state/progress.json"
+      "question": "How must a plugin-installed agent's subagent_type be named in Claude Code?",
+      "skill_answer": "Plugin name, colon, agent name, e.g. defending-code:triage-verifier."
+    },
+    {
+      "id": 10,
+      "question": "Are positional $1/$2 argument expansions in Claude Code skills stable across runtimes?",
+      "skill_answer": "No; parse from $ARGUMENTS instead."
+    },
+    {
+      "id": 11,
+      "question": "Which SKILL.md frontmatter field stops Claude from invoking a skill automatically?",
+      "skill_answer": "disable-model-invocation: true"
+    },
+    {
+      "id": 12,
+      "question": "Which SKILL.md frontmatter field gives the usage hint for a skill's arguments?",
+      "skill_answer": "argument-hint"
+    },
+    {
+      "id": 13,
+      "question": "What is the condition for two closed line ranges [a.start,a.end] and [b.start,b.end] to overlap?",
+      "skill_answer": "a.start <= b.end AND b.start <= a.end"
+    },
+    {
+      "id": 14,
+      "question": "Which git log format placeholder prints the commit author name?",
+      "skill_answer": "%an"
+    },
+    {
+      "id": 15,
+      "question": "Which CLI command queries a CodeGraph index for a repository at a given path?",
+      "skill_answer": "codegraph explore --path <repo> \"<query>\""
+    },
+    {
+      "id": 16,
+      "question": "Which directory at a repository's root shows that CodeGraph has indexed it?",
+      "skill_answer": ".codegraph/"
+    },
+    {
+      "id": 17,
+      "question": "In ASAN-based crash reports, which stack frame is normally taken as the crash location?",
+      "skill_answer": "The top frame of the ASAN stack trace."
+    },
+    {
+      "id": 18,
+      "question": "Under what license is the upstream defending-code triage skill published?",
+      "skill_answer": "Apache-2.0"
     }
   ]
 }
