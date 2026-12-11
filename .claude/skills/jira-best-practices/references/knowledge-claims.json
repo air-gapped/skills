@@ -1,59 +1,112 @@
 {
   "skill": "jira-best-practices",
-  "extracted": "2026-08-19",
+  "extracted": "2026-12-11",
   "extractor_model": "session-default",
-  "skill_md_sha": "28b0142914f2",
-  "extraction_cost_usd": 0.1686,
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "c1685a247ac3",
+  "extraction_cost_usd": 0.1574,
   "claims": [
     {
       "id": 0,
-      "question": "Which minimum Jira Server/Data Center version does the mcp-atlassian MCP server support with PAT auth?",
-      "skill_answer": "Jira v8.14+"
+      "question": "What is the minimum mcp-atlassian version that fixes unauthenticated SSE tools, JIRA_PROJECTS_FILTER binding, and header-URL SSRF?",
+      "skill_answer": "v0.24.1"
     },
     {
       "id": 1,
-      "question": "What are the two separate epic/parent link fields in Jira Data Center 10.3/11.x?",
-      "skill_answer": "Epic Link and Parent Link, acting independently"
+      "question": "What is the latest mcp-atlassian release as of December 2026?",
+      "skill_answer": "v0.24.9"
     },
     {
       "id": 2,
-      "question": "What is the fixed enum of Jira REST statusCategory keys?",
-      "skill_answer": "new, indeterminate, done, undefined"
+      "question": "Up to which mcp-atlassian version do tools run unauthenticated as the operator under --transport sse?",
+      "skill_answer": "v0.23.0 and earlier"
     },
     {
       "id": 3,
-      "question": "At what custom-field counts does Jira Data Center performance go from optimal to degraded?",
-      "skill_answer": "Optimal under 800; degraded above 1,200"
+      "question": "What minimum Jira Server/Data Center version does mcp-atlassian support?",
+      "skill_answer": "v8.14+ with PAT auth"
     },
     {
       "id": 4,
-      "question": "Which HTTP header for forcing response language is unavailable on Jira Data Center?",
-      "skill_answer": "X-Force-Accept-Language \u2014 Cloud-only"
+      "question": "What is the latest Jira Data Center release as of December 2026, and its release date?",
+      "skill_answer": "11.3.15, released 2026-12-02"
     },
     {
       "id": 5,
-      "question": "What is the latest Jira Data Center release and its supported LTS lines as of August 2026?",
-      "skill_answer": "11.3.10 (2026-08-07); LTS 11.3 (to Dec 2027) and 10.3 (to Dec 2026)"
+      "question": "Until when is the Jira Data Center 11.3 LTS line supported?",
+      "skill_answer": "2027-12-03"
     },
     {
       "id": 6,
-      "question": "When did Jira Data Center sales to new customers end, and when is read-only EOL?",
-      "skill_answer": "Sales ended 2026-03-30; read-only EOL 2029-03-28"
+      "question": "On what date did Jira Data Center 10.3 go out of support?",
+      "skill_answer": "2026-12-05"
     },
     {
       "id": 7,
-      "question": "Which mcp-atlassian tools were added in v0.23.0 (2026-07)?",
-      "skill_answer": "jira_get_project_epic_hierarchy and jira_get_cross_project_dependencies"
+      "question": "What was the last Jira Data Center 10.3.x release?",
+      "skill_answer": "10.3.29"
     },
     {
       "id": 8,
-      "question": "Does jira_batch_create_issues set epic/parent links inline?",
-      "skill_answer": "No \u2014 link fields are silently dropped; link in a later pass"
+      "question": "When did Atlassian end sales of Data Center to new customers?",
+      "skill_answer": "2026-03-30"
     },
     {
       "id": 9,
-      "question": "Can a Jira sub-task be assigned to a different sprint or project than its parent?",
-      "skill_answer": "No \u2014 locked to the parent's project and sprint"
+      "question": "What is the read-only end-of-life date for Atlassian Data Center?",
+      "skill_answer": "2029-03-28"
+    },
+    {
+      "id": 10,
+      "question": "Which Jira issue implements a unified Parent field replacing Epic Link and Parent Link, and is it in Data Center?",
+      "skill_answer": "JPOSERVER-4430; not implemented in Data Center"
+    },
+    {
+      "id": 11,
+      "question": "Which header overrides the response language per request in Jira REST, and is it available on Data Center?",
+      "skill_answer": "X-Force-Accept-Language; Cloud-only, no Data Center equivalent"
+    },
+    {
+      "id": 12,
+      "question": "What are the fixed statusCategory.key values in Jira REST?",
+      "skill_answer": "new, indeterminate, done, undefined"
+    },
+    {
+      "id": 13,
+      "question": "What custom field counts does Atlassian give as optimal and degraded for Jira Data Center?",
+      "skill_answer": "Under 800 optimal; over 1,200 degraded"
+    },
+    {
+      "id": 14,
+      "question": "Which jira field-list property gives a field's language-independent name?",
+      "skill_answer": "untranslatedName (plus clauseNames such as cf[NNNNN])"
+    },
+    {
+      "id": 15,
+      "question": "Does mcp-atlassian's jira_batch_create_issues set epic/parent links inline?",
+      "skill_answer": "No; links are silently dropped, so link afterward with jira_link_to_epic"
+    },
+    {
+      "id": 16,
+      "question": "Can a Jira sub-task be in a different sprint than its parent?",
+      "skill_answer": "No"
+    },
+    {
+      "id": 17,
+      "question": "In Jira Data Center, which feature provides hierarchy levels above Epic?",
+      "skill_answer": "Advanced Roadmaps, bundled in Jira Software DC"
+    },
+    {
+      "id": 18,
+      "question": "What is the default of the Automation for Jira 'Allow rule trigger' setting?",
+      "skill_answer": "Off, which prevents rule-to-rule triggering loops"
+    },
+    {
+      "id": 19,
+      "question": "Can the jira-cli `jira issue move` command transition an issue by transition id?",
+      "skill_answer": "No; it takes only the localized transition name"
     }
   ]
 }

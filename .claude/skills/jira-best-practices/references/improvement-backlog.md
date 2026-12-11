@@ -8,6 +8,10 @@ _None._
 
 ## Decided — do not re-propose
 
+- **No floor cut (2026-12-11).** Haiku states 2 of 20 extracted claims bare
+  (the four statusCategory keys; Advanced Roadmaps for levels above Epic) and
+  does not know 16. Both known facts are one-liners inside a step.
+
 - **Frontmatter headroom ~3 chars (1,533/1,536 combined; both scorers' nit).** Any trim/rewrite invalidates the trigger pass's validated 14/14 frontmatter, so the mutation requires a trigger-mode probe run (`probe-trigger.py`), not an improve iteration. If a trigger pass runs anyway, bank ~50–80 chars of headroom while it's measured.
 
 Anti-re-proposal guards (tried 2026-08-18, judged net-negative — do not re-propose the same shape):
