@@ -1,79 +1,112 @@
 {
   "skill": "jinja-expert",
-  "extracted": "2026-08-19",
+  "extracted": "2026-12-11",
   "extractor_model": "session-default",
-  "skill_md_sha": "c84bedc9d313",
-  "extraction_cost_usd": 0.1171,
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "85fb6fca46fd",
+  "extraction_cost_usd": 0.1137,
   "claims": [
     {
       "id": 0,
-      "question": "What Jinja environment class does transformers use to render chat templates?",
+      "question": "Which Jinja environment class does HuggingFace apply_chat_template use to render chat templates?",
       "skill_answer": "ImmutableSandboxedEnvironment"
     },
     {
       "id": 1,
-      "question": "What are trim_blocks and lstrip_blocks set to in the transformers chat-template environment?",
-      "skill_answer": "Both True"
+      "question": "What trim_blocks and lstrip_blocks settings does transformers use when rendering chat templates?",
+      "skill_answer": "trim_blocks=True and lstrip_blocks=True"
     },
     {
       "id": 2,
-      "question": "Which Jinja extension is loaded in the transformers chat-template environment?",
-      "skill_answer": "loopcontrols (ext.do, ext.i18n, ext.debug are not loaded)"
+      "question": "Which Jinja extension does transformers load into the chat-template environment?",
+      "skill_answer": "loopcontrols"
     },
     {
       "id": 3,
-      "question": "What ensure_ascii value does transformers force on the tojson filter in chat templates?",
-      "skill_answer": "ensure_ascii=False"
+      "question": "How is the tojson filter configured in the transformers chat-template environment?",
+      "skill_answer": "Forced to ensure_ascii=False"
     },
     {
       "id": 4,
-      "question": "Which globals does the transformers chat-template environment inject?",
+      "question": "Which extra globals does transformers add to the chat-template environment?",
       "skill_answer": "raise_exception and strftime_now"
     },
     {
       "id": 5,
-      "question": "What exception do .append/.pop/.update raise inside a HuggingFace chat template?",
+      "question": "What exception do .append, .pop or .update calls raise inside a HuggingFace chat template?",
       "skill_answer": "SecurityError"
     },
     {
       "id": 6,
-      "question": "How do you make a {% set %} value persist outside a {% for %} loop in Jinja2?",
-      "skill_answer": "Use namespace(): {% set ns = namespace(x=false) %} then {% set ns.x = true %}"
+      "question": "Is the jinja2 ext.do extension available in HuggingFace chat templates?",
+      "skill_answer": "No; ext.do, ext.i18n and ext.debug are not loaded"
     },
     {
       "id": 7,
-      "question": "What templating language do Helm charts use?",
-      "skill_answer": "Go text/template plus Sprig, not Jinja"
+      "question": "Does transformers apply_chat_template inject a date_string variable into chat templates?",
+      "skill_answer": "No; templates must default it, e.g. with strftime_now"
     },
     {
       "id": 8,
-      "question": "Should Ansible when: conditions be wrapped in {{ }} delimiters?",
-      "skill_answer": "No — when: takes a bare expression; same for failed_when/changed_when/until"
+      "question": "Which model families do vLLM and sglang serve through a Python encoder instead of a Jinja chat template?",
+      "skill_answer": "DeepSeek-V3.2/V4 and Mistral tokenizer mode"
     },
     {
       "id": 9,
-      "question": "What does Ansible's !unsafe tag do to lookups within the value?",
-      "skill_answer": "Disables templating for the whole value, including lookups; use {% raw %} for mixed content"
+      "question": "Which Jinja construct lets a variable set inside a for loop persist after the loop?",
+      "skill_answer": "namespace(), e.g. {% set ns.flag = true %}"
     },
     {
       "id": 10,
-      "question": "What does | default(omit) do to an Ansible task parameter?",
-      "skill_answer": "Removes the parameter entirely from the task"
+      "question": "Why should a chat template not read add_generation_prompt through **kwargs when served by vLLM?",
+      "skill_answer": "vLLM's AST detection cannot see the flag"
     },
     {
       "id": 11,
-      "question": "How many levels are in Ansible's variable precedence system?",
-      "skill_answer": "22"
+      "question": "What causes a double BOS token with a chat template that emits {{ bos_token }}?",
+      "skill_answer": "Tokenizer also adds BOS when add_bos_token=True"
     },
     {
       "id": 12,
-      "question": "Which 2026 Kubernetes GitOps tool is natively Jinja-based rather than Go-templated?",
-      "skill_answer": "kluctl"
+      "question": "From which ansible-core version must when: conditionals evaluate to a real boolean rather than a string?",
+      "skill_answer": "ansible-core 2.19"
     },
     {
       "id": 13,
-      "question": "Which variables are in scope inside a HuggingFace chat template?",
-      "skill_answer": "messages, tools, documents, add_generation_prompt, special_tokens_map entries, chat_template_kwargs (date_string is not injected)"
+      "question": "Since ansible-core 2.19, does {{ }} inside a registered module result get templated?",
+      "skill_answer": "No; only trusted strings render, it stays literal silently"
+    },
+    {
+      "id": 14,
+      "question": "Does the Ansible !unsafe tag still allow lookups in the tagged value?",
+      "skill_answer": "No; it disables all templating, including lookups"
+    },
+    {
+      "id": 15,
+      "question": "What Ansible filter idiom removes a task parameter entirely when the variable is undefined?",
+      "skill_answer": "| default(omit)"
+    },
+    {
+      "id": 16,
+      "question": "How many levels does Ansible's variable precedence system have?",
+      "skill_answer": "22"
+    },
+    {
+      "id": 17,
+      "question": "What template engine do Helm charts use?",
+      "skill_answer": "Go text/template plus Sprig, not Jinja"
+    },
+    {
+      "id": 18,
+      "question": "Which Ansible module installs a Helm chart in the current collection namespace, replacing community.kubernetes.helm?",
+      "skill_answer": "kubernetes.core.helm"
+    },
+    {
+      "id": 19,
+      "question": "Which Kubernetes GitOps tool is Jinja-native rather than Go-template based?",
+      "skill_answer": "kluctl"
     }
   ]
 }

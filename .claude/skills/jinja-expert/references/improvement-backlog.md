@@ -15,6 +15,14 @@ Blind 75 → 80; comparators 3/3 IMPROVED (slight, medium confidence). Stop: 6-i
 
 ## Discard guards
 
+- **Do not cut the chat-template sandbox facts Haiku states bare** (2026-12-11):
+  `ImmutableSandboxedEnvironment`, `trim_blocks`/`lstrip_blocks`, `tojson`
+  `ensure_ascii=False`, the two globals, `SecurityError`, no `ext.do`, no
+  `date_string`. Haiku knows 15 of 20 claims, but cutting that paragraph to
+  the `loopcontrols` fact and the variable scope moved the gap on all 8 cases
+  (Haiku answers and judge, 5 runs, both arms) 0.14 → 0.12, spread 0.08.
+  Re-propose only with a measured gain larger than the spread.
+
 - **A "Done when" table per dialect in SKILL.md** (render every fixture in
   `apply_chat_template`; `ansible-lint` + `--check --diff`; `--strict` +
   `yaml.safe_load_all` + `helm template`). Discarded 2026-12-07: cases 02 and 07
