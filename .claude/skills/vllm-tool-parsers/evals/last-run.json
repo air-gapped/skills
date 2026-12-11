@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-10",
-  "content_hash": "223d2de30912f3e0",
+  "date": "2026-12-12",
+  "content_hash": "1ce7c99fc2bd2f75",
   "cases": [
-    "03-tool-parser-fleet-preflight-gate"
+    "01-qwen3-coder-streaming-args-missing"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "03-tool-parser-fleet-preflight-gate": "haiku"
+    "01-qwen3-coder-streaming-args-missing": "haiku"
   },
-  "with_skill": 0.9333,
-  "without_skill": 0.3333,
-  "without_from": "stored",
+  "with_skill": 0.76,
+  "without_skill": 0.32,
+  "without_from": "this run",
   "baselines": {
     "06-llama4-pythonic-vs-json-for-code-args": {
       "score": 0.6,
@@ -43,6 +43,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-09"
+    },
+    "01-qwen3-coder-streaming-args-missing": {
+      "score": 0.32,
+      "id": "828aa65f7601",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-12"
     }
   }
 }
