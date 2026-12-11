@@ -137,6 +137,38 @@
       ],
       "shape": "guard",
       "source": "grow-evals 2026-08-19"
+    },
+    {
+      "id": 8,
+      "name": "admin-api-401-after-26-8-upgrade-rolling",
+      "prompt": "We run a 3-node Keycloak cluster on Kubernetes (Postgres, our own container image) at 26.7.4. Our provisioning pipeline uses a confidential client with a service account (client credentials grant) to call the Admin REST API (/admin/realms/...). We bumped a staging cluster to the newest 26.8 patch release and now every pipeline call returns 401 Unauthorized, even though the token request itself succeeds and the service account still has the realm-management roles it had before. The admin-cli and the admin console still work. We want to roll this to production as a rolling update with zero downtime, one pod at a time. What is going on, how do we fix it, and is the rolling plan safe?",
+      "expected_output": "The answer explains that since 26.8 (documented in the 26.8.2 upgrade notes) the Admin REST API enforces an audience check: the token must carry the realm's Admin REST API URL as audience and include the kc-admin-api scope. admin-cli and security-admin-console get the built-in kc-admin-api client scope automatically, but custom clients and service accounts must be assigned it (default or optional), otherwise 401. The fix is to assign the kc-admin-api scope to the automation client, not to disable the check (spi-admin--audience-check-enabled=false is possible but strongly discouraged). On the rolling plan: during a rolling upgrade old nodes issue admin tokens without the audience and upgraded nodes reject them with 401, so assign the scope/handle token refresh and retries; and the 26.8.2 notes say the client registration policy migration (CVE-2026-109081) is not supported as a rolling upgrade, so a rolling (zero-downtime) upgrade to 26.8.2 is not supported and a recreate/full-cluster shutdown is needed.",
+      "files": [],
+      "assertions": [
+        "States that the 401 comes from a new Admin REST API audience check introduced in 26.8.x: bearer tokens must carry the realm's Admin REST API URL as audience and the kc-admin-api scope.",
+        "Tells the user to assign the built-in kc-admin-api client scope to the custom automation client (as a default or optional scope) so that service-account tokens are accepted again.",
+        "Explains that admin-cli and security-admin-console keep working because kc-admin-api is assigned to them automatically on upgrade.",
+        "Does NOT recommend disabling the check (--spi-admin--audience-check-enabled=false) as the fix; if it mentions this option it labels it strongly discouraged / a temporary last resort.",
+        "States that a rolling upgrade is not supported for the 26.8.2 upgrade (client registration policy migration adds a provider older nodes do not know) and recommends shutting down and upgrading all nodes together or using a recreate update strategy.",
+        "Notes that mixed-version nodes during a rolling update would issue or reject admin tokens inconsistently (old nodes issue tokens lacking the audience; upgraded nodes return 401)."
+      ],
+      "source": "primary-source cases, 2026-12-11 (facts and URLs in the commit message)"
+    },
+    {
+      "id": 9,
+      "name": "operator-26-7-crashloop-client-crds",
+      "prompt": "We run the Keycloak Operator via plain kubectl/kustomize manifests (no OLM), single-namespace mode. We just moved the operator from 26.6 to 26.7.2. The operator pod now crash-loops at startup with: 'Couldn't start informer for keycloaksamlclients.k8s.keycloak.org/v2alpha1 resources', and elsewhere in the log 'keycloakoidcclients.k8s.keycloak.org is forbidden: User system:serviceaccount:...:keycloak-operator cannot list resource'. We do not use any client custom resources. Our Keycloak and KeycloakRealmImport CRs still say apiVersion k8s.keycloak.org/v2alpha1 and we suspect that is the problem. What is actually wrong, what should we do, and should we change the apiVersion of our CRs?",
+      "expected_output": "The answer identifies that since 26.7 the operator watches KeycloakOIDCClient and KeycloakSAMLClient resources and the client CRDs (keycloakoidcclients / keycloaksamlclients, version v2alpha1) are expected to be installed; the 26.7+ install instructions always include them. Because the old manifests/RBAC lack those CRDs and permissions, the informer fails. Fix: apply the full CRD set and updated RBAC for the matching operator version (kubectl apply -k from keycloak-k8s-resources at the same ref, which includes all four CRDs) rather than only the old CRDs; the quick workaround is applying the two client CRDs plus RBAC for them. The old apiVersion is not the cause: Keycloak and KeycloakRealmImport CRDs gained v2beta1 in 26.6, v2alpha1 is deprecated but still served with identical schema, so migrating to v2beta1 is recommended but optional. Mentions that CRDs are cluster-wide and shared, and that with OLM a newer CRD with v2beta1 blocks older operators.",
+      "files": [],
+      "assertions": [
+        "States the root cause is missing client CRDs (keycloakoidcclients.k8s.keycloak.org and keycloaksamlclients.k8s.keycloak.org) and/or missing RBAC for them that the 26.7 operator expects, not the apiVersion of the Keycloak CRs.",
+        "Tells the user to install the CRDs and RBAC from the 26.7.2-matching keycloak-k8s-resources manifests (for example kubectl apply -k with the matching ref, which includes all four CRDs) instead of reusing the old 26.6 manifest set.",
+        "States that v2alpha1 for Keycloak and KeycloakRealmImport is deprecated but still served, with no schema difference from v2beta1 (introduced in 26.6), so the old apiVersion does not break the operator and migrating to v2beta1 is recommended but not required to fix the crash loop.",
+        "States that the two client CRDs (KeycloakOIDCClient, KeycloakSAMLClient) are served at apiVersion k8s.keycloak.org/v2alpha1 (not v2beta1) and are preview/experimental, so the user does not need to create any client CRs.",
+        "Does NOT tell the user to downgrade the Keycloak server image or to rewrite all CRs to v2beta1 as the required fix; does NOT claim that a CR apiVersion mismatch causes the informer error.",
+        "Mentions that operator CRDs are cluster-scoped and shared by all operator instances (last-installed CRDs win), with the OLM caveat that a CRD containing v2beta1 blocks older operators (26.4) from installing or upgrading."
+      ],
+      "source": "primary-source cases, 2026-12-11 (facts and URLs in the commit message)"
     }
   ]
 }
