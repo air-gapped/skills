@@ -27,7 +27,7 @@ XE9785L carries B300 on AMD EPYC 9005 — different BIOS, similar approach.
 
 | Subsystem | XE9780 (air, 10U) | XE9780L / XE9780LAP (liquid, 3 OU) |
 |---|---|---|
-| Chassis | 439.5 × 482.3 × 1044.7 mm; **163.2 kg** | 3 OU sled in IR7000 ORv3 rack |
+| Chassis | 439.5 × 482.3 × 1044.7 mm; **up to 156 kg** | 3 OU sled in IR7000 ORv3 rack; 92.6 kg (XE9780L) |
 | CPUs | 2× Intel Xeon 6 (Granite Rapids), up to **86c**, 350W TDP | L: 2× Xeon 6, up to 86c. **LAP: up to 128c** |
 | Supported SKUs | 6747P (48c/2.7G), 6767P (64c/2.4G), 6776P (64c/2.3G), 6787P (86c/2.0G) — all 350W, all DDR5-6400 | Same SPR/EMR-class supported list |
 | DIMMs | 32 RDIMM, 4 TB (8 TB post-RTS with 256 GB DIMMs) | L: 4 TB; **LAP: 6 TB** |
