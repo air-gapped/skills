@@ -28,7 +28,7 @@
     {
       "id": 4,
       "question": "How much free space must a Harvester node have on /usr/local to pass the upgrade pre-check?",
-      "skill_answer": "At least 30 GiB"
+      "skill_answer": "The docs say 30 GiB on /usr/local, but the enforced check (webhook) is (used + 13 GiB) <= 85% of the node filesystem: free >= 15% of capacity + 13 GiB"
     },
     {
       "id": 5,
