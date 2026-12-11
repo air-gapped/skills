@@ -160,3 +160,9 @@ Boris Alignment Check: NO caps trigger. Pro-pattern flagged: routing cheatsheet 
 
 - Re-run `freshen` quarterly or after Keycloak minor releases (current 26.6.1 → next is 26.7.x sometime in summer 2026). The Dim 9 staleness cap kicks in after 90 days from `Last verified:` (2026-05-06).
 - The trigger-mode loop (`/skill-improver trigger keycloak-iam`) was attempted via the `skill-creator`'s description optimizer in a prior session and blocked by (a) no `ANTHROPIC_API_KEY` and (b) the eval mechanism not detecting triggers when the skill is already installed under its real name. Manual `claude -p` testing confirmed the skill triggers correctly on representative queries. If trigger drift is suspected after this run, run `philosophy` mode first to spot scaffolding decay before reaching for the full trigger probe.
+
+## Decided — do not re-propose
+
+- **No floor cut (2026-12-11).** Haiku states 1 of 20 extracted claims bare and
+  does not know 19. The known facts are one-liners inside steps;
+  nothing standalone to cut.

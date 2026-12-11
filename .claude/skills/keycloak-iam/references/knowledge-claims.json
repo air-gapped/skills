@@ -1,59 +1,112 @@
 {
   "skill": "keycloak-iam",
-  "extracted": "2026-08-19",
+  "extracted": "2026-12-11",
   "extractor_model": "session-default",
-  "skill_md_sha": "ba9ada8dbc1e",
-  "extraction_cost_usd": 0.1491,
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "ce3d80d7b7dd",
+  "extraction_cost_usd": 0.1532,
   "claims": [
     {
       "id": 0,
-      "question": "Which Keycloak version replaced `--proxy edge|reencrypt|passthrough` with `--proxy-headers xforwarded|forwarded`?",
-      "skill_answer": "26.4.x"
+      "question": "What is the latest stable Keycloak release as of late 2026?",
+      "skill_answer": "Keycloak 26.8.2, released 2026-11-05."
     },
     {
       "id": 1,
-      "question": "What env var prefix replaced `KEYCLOAK_ADMIN` for the initial admin account in Keycloak 26.0.0?",
-      "skill_answer": "`KC_BOOTSTRAP_ADMIN_*` (USERNAME/PASSWORD)"
+      "question": "What is the last community patch release of the Keycloak 26.6 line?",
+      "skill_answer": "26.6.4 (2026-06-26)."
     },
     {
       "id": 2,
-      "question": "After how long does the Keycloak bootstrap admin account auto-expire?",
-      "skill_answer": "120 minutes"
+      "question": "Does a Keycloak 26.7.6 release exist?",
+      "skill_answer": "No; 26.7 ended at 26.7.5."
     },
     {
       "id": 3,
-      "question": "What is the default management port that Keycloak health probes (`/health/started`, `/health/live`, `/health/ready`) listen on?",
-      "skill_answer": "9000"
+      "question": "In which Keycloak major version will all uses of SHA1 be removed?",
+      "skill_answer": "Version 27."
     },
     {
       "id": 4,
-      "question": "Which env var prefix should be used instead of `KC_*` for values containing `$`, and in which version was it added?",
-      "skill_answer": "`KCRAW_*`, added in 26.6"
+      "question": "Which client scope must tokens carry for the Keycloak Admin REST API starting in 26.8.2?",
+      "skill_answer": "kc-admin-api; without it custom automation clients get 401."
     },
     {
       "id": 5,
-      "question": "What is the latest stable Keycloak release as of July 2026 and its release date?",
-      "skill_answer": "26.7.0, released 2026-07-09"
+      "question": "Which Keycloak 26.8.2 change forbids a rolling upgrade?",
+      "skill_answer": "DCR (client registration) policy migration."
     },
     {
       "id": 6,
-      "question": "In which Keycloak version did hostname-v2 become GA with `hostname-v1` removed?",
-      "skill_answer": "26.4.x"
+      "question": "Which CVE in Keycloak 26.7.4 let the impersonation role escalate to realm admin?",
+      "skill_answer": "CVE-2026-17526."
     },
     {
       "id": 7,
-      "question": "Which Keycloak version made Token Exchange Standard (RFC 8693) generally available?",
-      "skill_answer": "26.5.x"
+      "question": "What is the storage apiVersion for Keycloak CRs since 26.6?",
+      "skill_answer": "k8s.keycloak.org/v2beta1 (v2alpha1 deprecated, same schema)."
     },
     {
       "id": 8,
-      "question": "What apiVersion do the Keycloak Operator's `Keycloak` and `KeycloakRealmImport` custom resources use?",
-      "skill_answer": "k8s.keycloak.org/v2beta1 (v2alpha1 deprecated since 26.6, same schema, still served)"
+      "question": "What error does the Keycloak Operator 26.7+ crash-loop with if the client CRDs are not applied?",
+      "skill_answer": "Couldn't start informer for keycloaksamlclients..."
     },
     {
       "id": 9,
-      "question": "Which admin REST endpoint exposes the server version to non-master realm admins with `manage-realm`, and from which version?",
-      "skill_answer": "`GET /admin/serverinfo`, from 26.5.4"
+      "question": "Which Keycloak version introduced the KCRAW_ environment variable prefix for values containing '$'?",
+      "skill_answer": "26.6."
+    },
+    {
+      "id": 10,
+      "question": "In which Keycloak version was hostname-v1 removed and --proxy-headers made the replacement for --proxy edge|reencrypt?",
+      "skill_answer": "26.4."
+    },
+    {
+      "id": 11,
+      "question": "In which Keycloak version was KEYCLOAK_ADMIN replaced by KC_BOOTSTRAP_ADMIN_* variables?",
+      "skill_answer": "26.0.0."
+    },
+    {
+      "id": 12,
+      "question": "After how many minutes does the Keycloak temporary bootstrap admin expire?",
+      "skill_answer": "120 minutes."
+    },
+    {
+      "id": 13,
+      "question": "What is the default port for Keycloak's management interface serving health probes?",
+      "skill_answer": "9000."
+    },
+    {
+      "id": 14,
+      "question": "From which Keycloak version can non-master admins with manage-realm read the server version via GET /admin/serverinfo?",
+      "skill_answer": "26.5.4."
+    },
+    {
+      "id": 15,
+      "question": "In which Keycloak version was the view-system role workaround for reading server info removed?",
+      "skill_answer": "26.7."
+    },
+    {
+      "id": 16,
+      "question": "Which Keycloak 26.6.0 issue flooded Operator pod logs with warnings, and where was it fixed?",
+      "skill_answer": "keycloak/keycloak#47872, fixed in 26.6.1."
+    },
+    {
+      "id": 17,
+      "question": "Which Keycloak multi-cluster HA mode is supported in 26.8, and which is deprecated?",
+      "skill_answer": "stateless (v2) supported; multi-site (v1) deprecated; clusterless to be removed."
+    },
+    {
+      "id": 18,
+      "question": "What Quarkus version does Keycloak 26.8 ship with?",
+      "skill_answer": "Quarkus 3.40."
+    },
+    {
+      "id": 19,
+      "question": "Which Keycloak issue tracks the benign JGroups 'closing inbound before receiving peer's close_notify' error during shutdown?",
+      "skill_answer": "keycloak/keycloak#53482; suppressed by #54025, not in 26.8.2."
     }
   ]
 }
