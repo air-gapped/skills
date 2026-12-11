@@ -82,8 +82,11 @@ table above still uses only the old cases.
 | traefik-hardening | 0.19 (0.08) | 08: 0.17 / 0.17; 09: 0.53 / 0.23 | 0.15 (0.30) |
 
 Same method as above (Haiku answers and judge, Sonnet second opinion on weak
-cases, 5 runs, both arms). With two cases the spread is wide where they
-disagree.
+cases, 5 runs, both arms). By the same bar (gap > spread), 2 of 5 are clear on
+the new cases: argo-cd-apps and vllm-deployment. jira-best-practices and
+keycloak-iam swing too much between their two cases to call, and
+traefik-hardening is not shown (partly the case-08 wording below). Two cases
+per skill is a small sample.
 
 - **jira-best-practices: the skill was wrong, not the case.** It said Jira DC
   10.3 left support on 2026-12-05 and 11.3 LTS ends 2027-12-03. Atlassian's
