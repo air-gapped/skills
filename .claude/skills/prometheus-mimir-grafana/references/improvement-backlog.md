@@ -25,6 +25,13 @@ measurement nobody can run.
 
 ## Decided — do not re-propose
 
+- **No floor cut (2026-12-11).** Haiku states 9 of 20 extracted claims bare (anchored
+  `=~`, Mimir `/config`, `limit=` before 3.2, `X-Scope-OrgID` and `a|b|c`, the
+  missing-org-id error, Grafana Cloud `/api/prom` and its Basic credential, the
+  datasource proxy path). The 58-line SKILL.md holds them as single rows in the
+  trap and connection tables; removing rows breaks the lookup tables for no
+  measurable token saving.
+
 - **Trim kpis-frameworks.md §7 dashboard recipes** — Dim 2 / Dim 6 —
   `references/kpis-frameworks.md:322-410`. The recon hypothesis assumed §7
   contained per-recipe PromQL enumerations to collapse into one-line panel
