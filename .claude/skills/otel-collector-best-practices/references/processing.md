@@ -125,8 +125,11 @@ Checked against contrib v0.162.0 component READMEs and pkg/ottl docs,
 - Exporters `prometheus` / `prometheus_remote_write`: `translation_strategy`
   (`UnderscoreEscapingWithSuffixes` default for remote write,
   `UnderscoreEscapingWithoutSuffixes`, `NoUTF8EscapingWithSuffixes`,
-  `NoTranslation`) replaces the deprecated `add_metric_suffixes`; the
-  `prometheus` exporter ignores `add_metric_suffixes` since v0.154.
+  `NoTranslation`) replaces `add_metric_suffixes`, which contrib v0.167.0 removed together
+  with the `exporter.prometheusexporter.DisableAddMetricSuffixes` gate: delete
+  both from configs and `--feature-gates` before upgrading
+  (`translation_strategy: UnderscoreEscapingWithoutSuffixes` replaces
+  `add_metric_suffixes: false`).
   `resource_to_telemetry_conversion` is deprecated (v0.160) for
   `resource_constant_labels` and, from v0.166, off by default (gate
   `exporter.prometheus.DisableResourceToTelemetryConversion` beta): resource

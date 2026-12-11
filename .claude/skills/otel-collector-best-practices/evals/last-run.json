@@ -1,8 +1,7 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "5d34d88e3b600c22",
+  "date": "2026-12-11",
+  "content_hash": "cfbb63faacc22cf4",
   "cases": [
-    "01-fluentbit-to-collector-k8s-logs",
     "04-upgrade-contrib-0140-airgapped"
   ],
   "runs_per_case": 5,
@@ -12,12 +11,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-fluentbit-to-collector-k8s-logs": "haiku",
     "04-upgrade-contrib-0140-airgapped": "haiku"
   },
-  "with_skill": 0.8833,
-  "without_skill": 0.5366,
-  "without_from": "stored",
+  "with_skill": 0.8444,
+  "without_skill": 0.3111,
+  "without_from": "this run",
   "baselines": {
     "01-fluentbit-to-collector-k8s-logs": {
       "score": 0.74,
@@ -47,13 +45,13 @@
       "date": "2026-12-09"
     },
     "04-upgrade-contrib-0140-airgapped": {
-      "score": 0.3333,
+      "score": 0.3111,
       "id": "bbf96eb118b7",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-11"
     }
   }
 }

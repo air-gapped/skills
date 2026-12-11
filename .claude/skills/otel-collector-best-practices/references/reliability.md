@@ -114,7 +114,9 @@ extensions:
   `send_batch_size` 8192, `timeout` 200ms. Replace it in new and existing
   configs.
 - Replacement: exporter-side `sending_queue.batch: {enabled: true}` (off by
-  default today; `flush_timeout` 200ms, `min_size` 8192, `sizer`
+  default in the core `otlp_grpc` / `otlp_http` exporters; contrib v0.167.0
+  turned it on by default in most contrib exporters, e.g. `clickhouse`,
+  `datadog`, `opensearch`, `syslog`, `awskinesis`; `flush_timeout` 200ms, `min_size` 8192, `sizer`
   items/bytes, `partition.metadata_keys`). Several contrib exporters dropped
   their own `batcher` field for it. Batching then happens *after* the queue,
   so the 1000-request default queue holds small unbatched requests: raise
