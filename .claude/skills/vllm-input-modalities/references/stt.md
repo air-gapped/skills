@@ -223,8 +223,9 @@ lied, which is exactly the failure a caption pipeline notices late.
 Red Hat's blog series is the closest thing to a canonical production
 deployment guide for vLLM STT. Key artefacts:
 
-- Container: `registry.redhat.io/rhaiis/vllm-cuda-rhel9:3.0.0` — hardened
-  vLLM distribution.
+- Container: the Red Hat AI Inference Server image (hardened vLLM
+  distribution; the posts name the old `rhaiis/vllm-cuda-rhel9:3.0.0`). Current
+  path and tag: `vllm-deployment` skill, `references/openshift.md`.
 - Pre-validated quants under `RedHatAI/` namespace on HF.
 
 Source URL: <https://developers.redhat.com/articles/2026/03/06/private-transcription-whisper-red-hat-ai>
