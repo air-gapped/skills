@@ -1,9 +1,8 @@
 {
   "date": "2026-12-11",
-  "content_hash": "82444f6bd294b465",
+  "content_hash": "2358fb3ab1acd97f",
   "cases": [
-    "08-digestauth-forwardauth-ntlm-patched-versions",
-    "09-patch-bump-431-501-and-vanishing-underscore-headers"
+    "08-digestauth-forwardauth-ntlm-patched-versions"
   ],
   "runs_per_case": 5,
   "model": "haiku",
@@ -12,11 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "08-digestauth-forwardauth-ntlm-patched-versions": "sonnet",
-    "09-patch-bump-431-501-and-vanishing-underscore-headers": "sonnet"
+    "08-digestauth-forwardauth-ntlm-patched-versions": "sonnet"
   },
-  "with_skill": 0.35,
-  "without_skill": 0.2,
+  "with_skill": 0.1667,
+  "without_skill": 0.1667,
   "without_from": "this run",
   "baselines": {
     "05-sse-chat-stops-streaming-after-hardening": {
@@ -57,7 +55,7 @@
     },
     "08-digestauth-forwardauth-ntlm-patched-versions": {
       "score": 0.1667,
-      "id": "052f372725fd",
+      "id": "83bfce564fb3",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"

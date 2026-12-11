@@ -25,7 +25,7 @@ So the durable controls are the ones that apply **per identity, regardless of cl
 ## Patch first, tune second
 
 **Patch floor: v3.7.21, v3.8.1 on the 3.8 line, or v2.11.65 on the legacy
-line** (the current patches). Prefer v3.8: v3.7
+line**; install the newest patch of the chosen line. Prefer v3.8: v3.7
 is out of active support (security fixes continue), v2.11 is past its
 documented security-support end, and v3.6 gets no more releases while later
 advisories still cover it — move v3.6 to v3.7 or v3.8. Several
