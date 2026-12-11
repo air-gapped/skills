@@ -1,23 +1,21 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "0da03e1302181531",
+  "date": "2026-12-11",
+  "content_hash": "375f77946e587587",
   "cases": [
-    "09-ansible-collection-version-matrix",
-    "10-oidc-group-mapping-pipeline"
+    "07-upgrade-4-2-to-4-7-breaking"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
-    "09-ansible-collection-version-matrix": "sonnet",
-    "10-oidc-group-mapping-pipeline": "sonnet"
+    "07-upgrade-4-2-to-4-7-breaking": "haiku"
   },
-  "with_skill": 0.6389,
-  "without_skill": 0.1111,
-  "without_from": "stored",
+  "with_skill": 0.8,
+  "without_skill": 0.0,
+  "without_from": "this run",
   "baselines": {
     "00-sot-ownership-rule": {
       "score": 0.2222,
@@ -83,13 +81,13 @@
       "date": "2026-12-08"
     },
     "07-upgrade-4-2-to-4-7-breaking": {
-      "score": 0.1667,
-      "id": "37df7ce361c2",
+      "score": 0.0,
+      "id": "a9ce9ed0945b",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-11"
     },
     "08-branching-install-docker-image": {
       "score": 0.7222,
