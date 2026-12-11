@@ -61,6 +61,9 @@ from datetime import date
 from fnmatch import fnmatch
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from skill_content import frozen  # noqa: E402
+
 DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 INLINE_LV_RE = re.compile(r"Last verified:?\s*\**(\d{4}-\d{2}-\d{2})", re.I)
 # `Parked: YYYY-MM-DD ... Review: YYYY-MM-DD` in sources.md: the skill is
@@ -236,6 +239,9 @@ def scan_skill(skill_md, today):
             r = REVIEW_RE.search(line)
             row["review"] = r.group(1) if r else None
             row["cap"] = "-"  # parked: age no longer caps or ranks it
+    row["frozen"] = frozen(d)
+    if row["frozen"]:
+        row["cap"] = "-"  # frozen: not maintained, never a freshen target
     backlog = d / "references" / "improvement-backlog.md"
     dates = (
         DATE_RE.findall(backlog.read_text(errors="replace"))
@@ -309,6 +315,7 @@ def main():
     cap_rank = {"5": 0, "6": 1, "7": 2, "-": 3}
     rows.sort(
         key=lambda r: (
+            bool(r["frozen"]),
             bool(r["parked"]),
             cap_rank[r["cap"]],
             r["oldest"] or "9999",
@@ -340,7 +347,15 @@ def main():
             f"{fmt_cases(r['cases']):>5}  "
             f"{'-' if r['open'] is None else r['open']:>4}  {r['skill']}"
             + (f"  (parked {r['parked']})" if r["parked"] else "")
+            + (f"  (frozen {r['frozen']})" if r["frozen"] else "")
         )
+    six_months_ago = date.fromordinal(today.toordinal() - 182).isoformat()
+    for r in rows:
+        if r["frozen"] and r["frozen"] <= six_months_ago:
+            print(
+                f"! {r['skill']}: frozen since {r['frozen']}, about six months: "
+                "file a deletion suggestion in the knowledge-factory queue"
+            )
     due = [r for r in rows if r["review"] and r["review"] <= today.isoformat()]
     for r in due:
         print(

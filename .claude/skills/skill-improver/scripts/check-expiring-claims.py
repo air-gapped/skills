@@ -38,6 +38,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from skill_content import frozen  # noqa: E402
+
 ISO = re.compile(r"\b(20\d\d)-(\d{2})-(\d{2})\b")
 MONTH_NAMES = (
     "January February March April May June July August September October November December"
@@ -60,6 +63,8 @@ def scan(root: Path, today: dt.date, horizon_days: int):
     horizon = today + dt.timedelta(days=horizon_days)
     rows = []
     for skill in sorted(p for p in root.iterdir() if p.is_dir()):
+        if frozen(skill):
+            continue
         for md in sorted(skill.rglob("*.md")):
             if md.name in SKIP_FILES or "/results/" in str(md):
                 continue
@@ -120,7 +125,14 @@ def selfcheck() -> int:
         (root / "s" / "references" / "improvement-backlog.md").write_text(
             "planned for 2099-06-06\n", encoding="utf-8"
         )
+        (root / "f" / "references").mkdir(parents=True)
+        (root / "f" / "SKILL.md").write_text("EOL is 2099-01-01.\n", encoding="utf-8")
+        (root / "f" / "references" / "sources.md").write_text(
+            "Frozen: 2098-01-01, facts as of this date, not maintained\n",
+            encoding="utf-8",
+        )
         rows = scan(root, dt.date(2098, 12, 1), 400)
+        assert not any(r[1] == "f" for r in rows), "frozen skills must be skipped"
 
     dates = sorted({r[0] for r in rows})
     assert dates == [dt.date(2099, 1, 1), dt.date(2099, 1, 2)], f"got {dates}"

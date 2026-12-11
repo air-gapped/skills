@@ -25,6 +25,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from skill_content import frozen  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 FLOOR = HERE / "knowledge-floor.py"
 
@@ -39,7 +42,7 @@ def tier_rank(label: str) -> int:
 
 
 def find_skills(root: Path) -> list[Path]:
-    return sorted(p.parent for p in root.rglob("SKILL.md"))
+    return sorted(p.parent for p in root.rglob("SKILL.md") if not frozen(p.parent))
 
 
 def run_one(skill: Path, models: str, max_claims: int, timeout: int, workers: int):

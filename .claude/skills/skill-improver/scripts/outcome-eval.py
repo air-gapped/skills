@@ -62,7 +62,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from skill_content import content_hash  # noqa: E402
+from skill_content import content_hash, frozen  # noqa: E402
 
 HEAD = "---\nmax_turns: 20\ntimeout_seconds: 600\nallowed_tools: [Read, Glob, Grep, Skill]\n---\n\n"
 
@@ -528,6 +528,15 @@ def summarize(cols: dict) -> tuple[str, dict]:
 
 
 def selfcheck() -> int:
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "references").mkdir()
+        assert frozen(Path(d)) is None
+        (Path(d) / "references" / "sources.md").write_text(
+            "Freshened: 2026-01-01\nFrozen: 2026-02-03, facts as of this date\n"
+        )
+        assert frozen(Path(d)) == "2026-02-03"
     cols = {
         "with": {"x": [(1.0, 0.1, True), (None, 0.1, False)]},
         "without": {"x": [(0.0, 0.05, False), (0.5, 0.05, False)]},
@@ -878,6 +887,11 @@ def main() -> int:
     )
     ap.add_argument("--selfcheck", action="store_true")
     ap.add_argument(
+        "--frozen-ok",
+        action="store_true",
+        help="run even though the skill is frozen (sources.md Frozen: line)",
+    )
+    ap.add_argument(
         "--stop",
         action="store_true",
         help="Stop the run in progress for this skill, with its eval workers.",
@@ -892,6 +906,13 @@ def main() -> int:
     if not a.judge_model:
         a.judge_model = "sonnet" if a.write_benchmark else "haiku"
     skill = a.skill.resolve()
+    if frozen(skill) and not a.frozen_ok:
+        print(
+            f"outcome-eval: {skill.name} is frozen since {frozen(skill)}; frozen "
+            "skills get no evals (--frozen-ok overrides)",
+            file=sys.stderr,
+        )
+        return 2
     name = skill.name
     evals = json.loads((skill / "evals" / "evals.json").read_text())["evals"]
     if a.case:

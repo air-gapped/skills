@@ -60,6 +60,9 @@ from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from skill_content import in_frozen_skill  # noqa: E402
+
 ADVISORY = re.compile(
     r"\b(?:CVE-\d{4}-\d{4,7}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})\b"
 )
@@ -154,7 +157,7 @@ def claims(root: Path) -> list[tuple[str, str, str, list[str]]]:
     out = []
     for md in sorted(root.rglob("*.md")):
         skill = md.relative_to(root).parts[0]
-        if skill.endswith("-workspace"):
+        if skill.endswith("-workspace") or in_frozen_skill(md.parent):
             continue
         # improvement-backlog.md records what a skill USED to get wrong. Those
         # sentences quote the defective floor verbatim, so scanning them

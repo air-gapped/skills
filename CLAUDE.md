@@ -51,3 +51,11 @@ money. State the number of cases before running.
 ## Rules for scoring, freshening, evals and backlogs
 
 `.claude/skills/skill-improver/SKILL.md` and its `references/`.
+
+**Frozen skills.** A skill is frozen when `references/sources.md` has, beside
+`Freshened:`, the line `Frozen: YYYY-MM-DD, facts as of this date, not maintained`,
+and its SKILL.md body opens with one line giving that date. Freshen, fact sweeps,
+outcome evals and backlogs skip it, and so do `staleness-report.py`,
+`scan-skills.sh`, `outcome-eval.py` and the fleet checkers. Unfreeze by deleting
+both lines. After about six months frozen with no known use, file a deletion
+suggestion in the knowledge-factory queue; Jörgen decides.

@@ -40,6 +40,8 @@ find "${search_roots[@]}" -name "SKILL.md" -type f -printf '%T@ %p\n' 2>/dev/nul
     | while read -r path; do
         words=$(wc -w < "$path" 2>/dev/null || echo 0)
         dir=$(dirname "$path")
+        # Frozen skills are kept published but get no batch maintenance.
+        grep -q '^Frozen:' "$dir/references/sources.md" 2>/dev/null && continue
         refs="no"
         [[ -d "$dir/references" ]] && refs="yes"
         echo -e "${words}\t${refs}\t${path}"

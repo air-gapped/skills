@@ -64,7 +64,11 @@ import collections
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from skill_content import frozen  # noqa: E402
 
 DATE = re.compile(r"(20\d\d-\d\d-\d\d)")
 REPO = re.compile(r"github\.com/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)")
@@ -106,6 +110,8 @@ def advisories(org, repo):
 def collect(root: Path):
     rows = []
     for d in sorted(p for p in root.iterdir() if p.is_dir()):
+        if frozen(d):
+            continue
         src = d / "references" / "sources.md"
         if not src.exists():
             continue

@@ -45,6 +45,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from skill_content import in_frozen_skill  # noqa: E402
+
 RE_URL = re.compile(r"github\.com/([\w.-]+)/([\w.-]+)/(issues|pull)/(\d+)")
 # owner/repo#N — the short form; not preceded by a path or URL character.
 RE_SHORT = re.compile(r"(?<![\w/.#-])([A-Za-z0-9][\w.-]*)/([\w.-]+?)#(\d+)\b")
@@ -153,6 +156,8 @@ def scan(roots):
             return 2
     for root in roots:
         for f in sorted(Path(root).rglob("*.md")):
+            if in_frozen_skill(f.parent):
+                continue
             for ln, text in enumerate(
                 f.read_text(encoding="utf-8", errors="replace").splitlines(), 1
             ):

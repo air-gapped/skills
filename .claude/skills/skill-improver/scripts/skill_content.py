@@ -94,3 +94,26 @@ def content_hash_at(repo: Path, ref: str, skill_rel: str) -> str:
             blob = body_id(raw)
         rows.append((rel, blob))
     return _digest(rows) if rows else ""
+
+
+# `Frozen: YYYY-MM-DD, facts as of this date, not maintained` in a skill's
+# references/sources.md: the skill stays published, but freshen, fact sweeps,
+# outcome evals and backlogs skip it. Unfreeze by deleting the line.
+FROZEN_RE = re.compile(r"^Frozen:\s*(\d{4}-\d{2}-\d{2})", re.M)
+
+
+def frozen(skill_dir: Path) -> str | None:
+    """The freeze date of a skill directory, or None when it is maintained."""
+    src = Path(skill_dir) / "references" / "sources.md"
+    if not src.is_file():
+        return None
+    m = FROZEN_RE.search(src.read_text(encoding="utf-8", errors="replace"))
+    return m.group(1) if m else None
+
+
+def in_frozen_skill(path: Path) -> bool:
+    """True when path lies inside a frozen skill (the nearest dir with SKILL.md)."""
+    for d in [Path(path), *Path(path).parents]:
+        if (d / "SKILL.md").is_file():
+            return frozen(d) is not None
+    return False
