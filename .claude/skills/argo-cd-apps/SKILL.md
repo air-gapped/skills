@@ -25,8 +25,14 @@ when_to_use: >-
 
 For developers and platform teams who **publish** Argo CD `Application` and
 `ApplicationSet` manifests in git. **v3.6 is current** (v3.6.0 on 2026-11-03;
-latest **v3.6.4**, 2026-12-02); v3.5 (latest **v3.5.10**) and v3.4 (latest
-**v3.4.16**), both 2026-12-01, are the other supported lines. **v3.3 is out of
+latest **v3.6.6**, 2026-12-10); v3.5 (latest **v3.5.12**) and v3.4 (latest
+**v3.4.18**), both 2026-12-09, are the other supported lines. v3.6.5, v3.5.11
+and v3.4.17 were tagged but never published (no images). v3.6.6 bundles Helm
+4.3.3, which refuses external `http://`, `https://` and `file://` `$ref`s in
+a chart's `values.schema.json` (subcharts included): manifest generation fails
+with `external schema $ref resolution is not supported`. Fix the chart's schema;
+`spec.source.helm.skipSchemaValidation: true` is the fallback and turns off all
+values validation. **v3.3 is out of
 support** (last release v3.3.19, 2026-11-02): upstream patches only the three
 newest minors. A `v3.4.0` tag exists but no release was published from it — that
 line's first release is **v3.4.1**, as its own notes say.
