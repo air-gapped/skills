@@ -5,7 +5,7 @@ is required there; **v0.34.0 and later need no package**, see `methods.md` §9) 
 considering Arctic-only features (LSTM-Speculator, SwiftKV, Shift Parallelism)
 behind the plugin. ArcticInference 0.3.0 is the latest release and targets vLLM
 v0.26.0; do not install it on v0.34.0 or later (it patches vLLM internals, and v0.34.0
-removed the V1 spec-dec modules and the MLP-speculator path).
+removed the V1 spec-dec modules; v0.33.0 removed the MLP-speculator path).
 
 ## What it is
 
@@ -28,7 +28,7 @@ Repo: <https://github.com/snowflakedb/ArcticInference>
 
 ### Suffix Decoding — upstream
 
-Suffix decoding was upstreamed via PR #25784 (v0.12, 2025-11-03) as
+Suffix decoding was upstreamed via PR #25784 (v0.11.1, 2025-11-03) as
 `method: "suffix"`. On ≤ v0.33.x vLLM's proposer wraps Arctic's
 `SuffixDecodingCache`, so the plugin is required at runtime (lazy imported;
 engine throws if missing). From v0.34.0 (#60339) vLLM has its own GPU

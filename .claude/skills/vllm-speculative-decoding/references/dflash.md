@@ -11,8 +11,8 @@ Diffusion for Flash Speculative Decoding." NOT a FlashAttention variant; the
 overlapping "Flash" name is coincidental.
 
 - Reference impl: <https://github.com/z-lab/dflash> (authors: z-lab)
-- vLLM integration: PR #36847 (2026-03-30, v0.19), +
-  speculators-format path in #38300 (2026-04-15, v0.19)
+- vLLM integration: PR #36847 (2026-03-30, v0.20), +
+  speculators-format path in #38300 (2026-04-15, v0.20)
 
 ## What it does
 

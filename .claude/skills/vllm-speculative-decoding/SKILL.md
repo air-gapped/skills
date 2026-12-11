@@ -48,7 +48,7 @@ drafters use, by target family.**
 | Situation | Pick | Why |
 |---|---|---|
 | Target ships MTP heads (DeepSeek V3/R1/V3.2, GLM-4.5/4.6 MoE, Qwen3-Next, Qwen3.5, Nemotron-H, MiMo, ERNIE 4.5, EXAONE-MoE, LongCat-Flash, Pangu-Ultra-MoE, Step-3.5, Step-5, **Kimi K3**, **Inkling**, MiniMax-M3, Bailing-hybrid, Gemma 4, Nemotron Shortcut, HY4) | `mtp` | Heads trained during pretraining, no second checkpoint, best AL. Authoritative list: `MTPModelTypes` in `vllm/config/speculative.py` — 30 entries (incl. `mtp`) at v0.35.0. **DeepSeek V4.1 uses `dspark`, not `mtp`** (`mtp` raises a ValueError) |
-| Qwen3 / Llama / DeepSeek / gpt-oss / Kimi K2 / Minimax M2 / Gemma 4 / Nemotron-H target on B200 class | `dflash` | Block-diffusion parallel drafter, 2.5–4.6× at BS=1, v0.19+ |
+| Qwen3 / Llama / DeepSeek / gpt-oss / Kimi K2 / Minimax M2 / Gemma 4 / Nemotron-H target on B200 class | `dflash` | Block-diffusion parallel drafter, 2.5–4.6× at BS=1, v0.20+ |
 | Tencent HY4 / HY4 Flash checkpoint that ships DFly weights | `dfly` | Checkpoint-native drafter (hidden states + sparse-attention indices + shared KV); v0.35.0+, NVIDIA or AMD gfx950, no LoRA. `references/methods.md` §7b |
 | Qwen target with a DSpine checkpoint | `dflash` | DSpine serves on the DFlash path; checkpoint metadata selects it; `draft_tensor_parallel_size` must equal the target's; v0.35.0+ |
 | Same list above, want mature / pre-trained head | `eagle3` | Current SOTA model-based method for listed families (v0.11.1+) |
@@ -183,6 +183,7 @@ Floors that change what to deploy today:
 | < v0.31.0 | P/D (KV connector) deployment with MTP stalls under KV pressure (#57104) | Upgrade to ≥ v0.31.0 |
 | < v0.32.0 | `ngram` / `ngram_gpu` on a hybrid recurrent-state target (GDN, Mamba2 or KDA layers) silently corrupts output — wrong tokens at temperature 0, no error (#56531) | Upgrade to ≥ v0.32.0; until then use no n-gram drafting on those targets |
 | < v0.33.0 | Drafter published for a shorter context than the target is served with (`dflash`, `dspark`, `mtp`, `draft_model` on MRV2): engine dies with `CUDA error: an illegal memory access` on the first request past the drafter's limit | Upgrade to v0.33.0, or cap `--max-model-len` at the drafter's `max_position_embeddings` |
+| < v0.34.0 | Remote DoS via speculative-token padding to -1 (GHSA-55m4-88pw-2875, high) | Upgrade any internet-reachable spec-dec endpoint to ≥ v0.34.0 |
 | v0.32.x | `method: "ngram"` silently runs with async scheduling off (log: *"Async scheduling not supported with ngram-based speculative decoding and will be disabled"*) | Use `ngram_gpu`, or upgrade to v0.33.0 |
 | v0.32.0–v0.33.x | DFlash-family draft (`dflash`, DFlash2, LiLiCorr) on a hybrid attention + recurrent target: acceptance ≈ 0 under the default `FULL_AND_PIECEWISE` CUDA graphs, output still correct, throughput below no-spec (#64059) | Upgrade to ≥ v0.34.0, or `--compilation-config '{"cudagraph_mode":"PIECEWISE"}'` |
 | ≥ v0.33.0 | Serving a Speculators checkpoint directly fails when its metadata names a local verifier (#61587) | Serve the verifier as the model and pass the checkpoint in `--speculative-config` (§Air-gapped operation) |
@@ -272,8 +273,8 @@ adapters) live on Hugging Face. Treat them like any other HF model per the
 - EAGLE-3 auto-detection fires on `"eagle3"` substring in `model` field —
   renaming a locally-cached dir can break detection; keep the upstream name.
 - Arctic Inference LSTM-speculator checkpoints (Llama-3.1-8B/70B, Llama-3.3-70B,
-  Qwen2.5-32B) are for the plugin on old vLLM builds only; v0.34.0 removed the
-  MLP-speculator path and the V1 spec-dec modules, so do not plan on them.
+  Qwen2.5-32B) are for the plugin on old vLLM builds only; v0.33.0 removed the
+  MLP-speculator path and v0.34.0 the V1 spec-dec modules, so do not plan on them.
 - MTP heads ship *inside* the target model checkpoint — no separate artefact.
   Air-gap story is the same as the base model.
 - v0.33.0+: `vllm serve <speculators-checkpoint>` fails startup when the

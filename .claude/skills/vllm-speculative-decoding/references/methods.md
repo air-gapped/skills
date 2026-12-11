@@ -140,7 +140,7 @@ auxiliary hidden states from designated intermediate layers.
 
 ## 7. `dflash`
 
-Block-diffusion parallel drafter, Qwen3-family originated (PR #36847 v0.19+).
+Block-diffusion parallel drafter, Qwen3-family originated (PR #36847 v0.20+).
 Cross-attends non-causally over target hidden states with a mask + next-token
 embedding query.
 
@@ -204,7 +204,7 @@ route here via PR #25232. Target model itself is the drafter.
 
 ## 9. `suffix`
 
-Suffix Decoding, upstreamed in PR #25784 (v0.12). No drafter model.
+Suffix Decoding, upstreamed in PR #25784 (v0.11.1). No drafter model.
 
 - **v0.34.0+ (#60339):** GPU speculator on Model Runner V2
   (`v1/worker/gpu/spec_decode/suffix/`), builds on `ngram_gpu`; no
