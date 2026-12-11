@@ -134,7 +134,7 @@ from the SCP module, or a hard failure on export, against an iDRAC 10.
 **Fix.** Upgrade `dellemc.openmanage` to ≥ 10.0.0 (≥ 10.0.2 recommended).
 SCP then works on iDRAC 10 and accepts `x_auth_token`.
 
-**Known issue (listed through 10.0.3).** Importing an SCP exported
+**Known issue (listed for 10.0.0–10.0.2; no fix noted since).** Importing an SCP exported
 *before* a user was created completes with errors and does not remove
 that user. Do not use an SCP re-import as a rollback for user changes;
 delete such users with `idrac_user state: absent`.

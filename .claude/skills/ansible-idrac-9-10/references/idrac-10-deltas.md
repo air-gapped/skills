@@ -278,7 +278,7 @@ These persist through 10.0.2:
 | `idrac_redfish_storage_controller` | `PatrolReadRatePercent` cannot be set |
 | `redfish_storage_volume` | `encryption_type` and `block_io_size_bytes` are read-only (both 9 and 10 — module ignores them) |
 | `idrac_license` | Different error wording across generations for invalid share name |
-| `idrac_server_config_profile` | Re-importing an SCP exported before a user was created completes with errors and leaves the user in place (known issue through 10.0.3) |
+| `idrac_server_config_profile` | Re-importing an SCP exported before a user was created completes with errors and leaves the user in place (known issue listed for 10.0.0–10.0.2; no fix noted since) |
 
 ## 8. PowerEdge 17G platform map (iDRAC 10 hardware)
 
