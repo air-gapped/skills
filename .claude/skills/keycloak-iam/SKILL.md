@@ -100,11 +100,11 @@ Notable changes through the 26.x line:
 | 26.8.x   | Breaking in 26.8.2 (a patch): Admin REST API requires the `kc-admin-api` client scope on tokens (custom automation clients get `401`), and DCR policy migration forbids a rolling upgrade. `stateless` (multi-cluster v2) **supported**; `multi-site` (v1) deprecated, `clusterless` to be removed; login failures stored in the DB; Client Secret Rotation and SCIM API on by default; Realm Operator EOL; Quarkus 3.40. Breaking changes: `upgrade-and-backup.md` §8 |
 | 26.7.x   | SCIM user provisioning (**preview**), multi-cluster HA **without external caches** (preview — supersedes the external-Infinispan topology this skill documents), OpenID Shared Signals Framework (experimental), Identity Brokering API **V2** (V1 deprecated, still default-on), step-up auth for SAML clients, HAProxy + Traefik reverse-proxy blueprints. *Not yet researched at reference depth — read the release notes* |
 | 26.6.x   | Workflows, JWT Authorization Grant, Federated client auth, **Zero-downtime patch updates**, KCRAW_ env prefix, automatic K8s truststore, graceful HTTP shutdown, configurable Service name/port in Operator, organization groups, sensitive-info redaction in HTTP access logs. **26.6.2, 26.6.3 and 26.6.4 are all security batches**; 26.6.4 (2026-06-26) is the last 26.6 patch seen — see the advisory feed for the CVE sets they close |
-| 26.5.x   | Token Exchange Standard (RFC 8693) GA, declarative-user-profile GA, FIPS via Bouncy Castle, ECC keys default for new realms, Java 25 added (server image still on JDK 21 for FIPS) |
-| 26.4.x   | hostname-v2 GA + `hostname-v1` removed, Quarkus 3.20 LTS, `--proxy-headers` (replaces `--proxy edge|reencrypt`) |
-| 26.3.x   | Organizations GA, Account Console v3 GA, Admin UI on PatternFly React, FGAP v2 preview |
-| 26.2.x   | OIDC client policies v2, persistent user sessions GA |
-| 26.0.0   | `KEYCLOAK_ADMIN` removed → `KC_BOOTSTRAP_ADMIN_*`, persistent user sessions on by default, hostname-v2 by default |
+| 26.5.x   | declarative-user-profile GA, FIPS via Bouncy Castle, ECC keys default for new realms, Java 25 added (server image still on JDK 21 for FIPS) |
+| 26.4.x   | Quarkus 3.20 LTS |
+| 26.3.x   | Organizations GA, Account Console v3 GA, Admin UI on PatternFly React |
+| 26.2.x   | OIDC client policies v2, persistent user sessions GA; standard token exchange (`token-exchange-standard:v2`) and FGAP v2 (`admin-fine-grained-authz:v2`) supported and on by default |
+| 26.0.0   | `KEYCLOAK_ADMIN` deprecated → `KC_BOOTSTRAP_ADMIN_*`; `--proxy` removed (use `--proxy-headers`) and hostname v1 removed (hostname v2 only); persistent user sessions on by default |
 
 Always cross-check with the release-notes body via `gh release view <tag> --repo keycloak/keycloak --json body --jq '.body'`. Do not rely solely on this table — bump the date and verify.
 
@@ -144,7 +144,7 @@ When the user asks about something specific, prefer these sources over generic r
   - Search: `gh search issues --repo keycloak/keycloak "<query>"`
   - Security advisories: `gh api repos/keycloak/keycloak/security-advisories`
 
-When the user references a specific behavior, *check the source clone or CRD YAML before answering* — option names, defaults, and JSON field names get renamed across releases (e.g. `--proxy edge|reencrypt|passthrough` → `--proxy-headers xforwarded|forwarded` in 26.4; `KEYCLOAK_ADMIN` → `KC_BOOTSTRAP_ADMIN_*` in 26.0; the `hostname-v2` rewrite). Stale answers are worse than "let me check."
+When the user references a specific behavior, *check the source clone or CRD YAML before answering* — option names, defaults, and JSON field names get renamed across releases (e.g. `--proxy edge|reencrypt|passthrough` → `--proxy-headers xforwarded|forwarded` in 26.0; `KEYCLOAK_ADMIN` → `KC_BOOTSTRAP_ADMIN_*` in 26.0; the `hostname-v2` rewrite). Stale answers are worse than "let me check."
 
 ## Production guardrails (the checklist that matters)
 

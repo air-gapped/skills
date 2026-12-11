@@ -76,7 +76,7 @@ Subcommands:
 
 ## <a id="hostname"></a>3. Hostname (the v2 provider)
 
-This is the #1 source of "my login redirects forever" tickets. The legacy v1 hostname provider is **removed** as of 26.4. The current options live under `--hostname-*`:
+This is the #1 source of "my login redirects forever" tickets. The legacy v1 hostname provider was **removed** in 26.0. The current options live under `--hostname-*`:
 
 | Option                         | Env var                           | What it does                                                                                                                                     |
 |--------------------------------|-----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -222,7 +222,7 @@ Notable features in 26.6 worth knowing:
 | Feature                          | Status (26.6.x)        | What it does                                                           |
 |----------------------------------|------------------------|------------------------------------------------------------------------|
 | `organizations`                  | supported (default on) | Multi-tenancy within a realm                                           |
-| `admin-fine-grained-authz:v2`    | supported (off)        | FGAP v2 — granular admin permissions. Enable explicitly.              |
+| `admin-fine-grained-authz:v2`    | supported (default on) | FGAP v2 — granular admin permissions. Turn on per realm: Realm Settings → Admin Permissions. |
 | `recovery-codes`                 | supported (default on) | Backup OTP codes                                                       |
 | `dpop`                           | supported              | DPoP-bound tokens (RFC 9449)                                           |
 | `client-policies:v2`             | supported              | Client policy executors v2                                             |
@@ -231,7 +231,8 @@ Notable features in 26.6 worth knowing:
 | `cimd`                           | experimental           | OAuth Client ID Metadata Document (for MCP authorization servers)      |
 | `step-up-authentication-saml`    | preview                | Step-up auth for SAML clients (OIDC was already there)                 |
 | `workflows`                      | supported              | Realm workflow engine                                                  |
-| `token-exchange`                 | supported              | RFC 8693 standard token exchange                                       |
+| `token-exchange-standard:v2`     | supported (default on) | RFC 8693 standard token exchange; enable per client                    |
+| `token-exchange`                 | preview                | Legacy token exchange (v1)                                             |
 
 `kc.sh show-config` lists active features. The full list lives in `quarkus/config-api/src/main/java/org/keycloak/common/Profile.java`.
 
@@ -285,7 +286,7 @@ In 26.6, sensitive headers (`Authorization`) and session cookies are masked by d
 
 ## <a id="bootstrap-admin"></a>10. Bootstrap admin
 
-`KEYCLOAK_ADMIN` and `KEYCLOAK_ADMIN_PASSWORD` were **removed in 26.0**. The replacement:
+`KEYCLOAK_ADMIN` and `KEYCLOAK_ADMIN_PASSWORD` are **deprecated since 26.0**; the server still reads them when the bootstrap options are unset. Use the replacement:
 
 | Env var                              | Notes                                                                                            |
 |--------------------------------------|--------------------------------------------------------------------------------------------------|

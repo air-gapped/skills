@@ -25,7 +25,7 @@ For RHBK (Red Hat build of Keycloak): minors follow the upstream even-numbered r
 | 26.y.z    | 26.y.(z+n) | Patch — Auto strategy, zero-downtime.                             |
 | 26.7.x    | 26.8.x    | Minor — read §8 (26.8.0, 26.8.1 and 26.8.2 breaking changes) first. Upgrading from earlier 26.8.x to 26.8.2 needs `Recreate` (or a full cluster stop), not `Auto`. `Auto` recreates across a minor (the version check accepts only a newer patch in the same major.minor): schedule the downtime. |
 | 26.x      | 26.8.x    | One minor at a time. Confirm each interim version comes up clean.   |
-| 25.x      | 26.x      | Cross-major — `Recreate` strategy. Brief downtime. Read the migration guide carefully — the major has retired flags (e.g. `--proxy edge`, `KEYCLOAK_ADMIN`). |
+| 25.x      | 26.x      | Cross-major — `Recreate` strategy. Brief downtime. Read the migration guide carefully — the major removed `--proxy edge` and hostname v1 and deprecated `KEYCLOAK_ADMIN`. |
 | 24.x      | 25.x → 26.x | Don't try to leap. Step through 25.x first.                       |
 | < 24.x    | 26.x       | These ran the legacy WildFly distribution. Migration is non-trivial: re-architect, don't migrate in place. |
 
@@ -64,7 +64,7 @@ Promoted to supported in 26.6 (`spec.update.strategy: Auto`). The mechanism:
    - Federated IdPs still work (sync hash signatures, etc.)
 5. **Take note of cache topology** — if you have external Infinispan, the Infinispan version must be compatible with the new Keycloak version. The HA guide documents the matrix.
 6. **Plan the rollback story** before starting (see §7). It's harder than the upgrade.
-7. **For 26.5 → 26.6 specifically**: review usage of `KEYCLOAK_ADMIN` (gone since 26.0 but re-confirmable) and any `--proxy edge|reencrypt|passthrough` (gone since 26.4). If you've been on 26.x for a while, this should already be clean.
+7. **For 26.5 → 26.6 specifically**: review usage of `KEYCLOAK_ADMIN` (deprecated since 26.0, still read as a fallback) and any `--proxy edge|reencrypt|passthrough` (removed in 26.0). If you've been on 26.x for a while, this should already be clean.
 
 ---
 

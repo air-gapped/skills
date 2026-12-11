@@ -24,7 +24,7 @@ Set under **Realm Settings → Authentication → Policies → Password Policy**
 
 | Policy                       | Recommended baseline                                                                                |
 |------------------------------|-----------------------------------------------------------------------------------------------------|
-| Hashing Algorithm            | `argon2` (default since 24.x; ~5 iterations). On FIPS, `pbkdf2-sha512` with 210k iterations.        |
+| Hashing Algorithm            | `argon2` (default since 25.0; ~5 iterations). On FIPS, `pbkdf2-sha512` with 210k iterations.        |
 | Length                       | ≥ 12 (NIST SP 800-63B current guidance).                                                            |
 | Digits / Lowercase / Uppercase / Special | Set when compliance requires it; NIST 800-63B explicitly does NOT, and discourages forced rotation. |
 | Not Username / Not Email     | On.                                                                                                  |
@@ -113,7 +113,7 @@ When customizing flows, **clone first**, edit the clone, and only switch the rea
 | mTLS for direct grants         | If you have a hardware-bound device flow, use mTLS authenticator instead of secrets.               |
 | Valid redirect URIs / web origins | Exact URLs, no `*` wildcards beyond paths. Wildcards in scheme/host are SSRF bait.              |
 
-**Token Exchange** (RFC 8693, GA in 26.5+) is powerful but a foot-gun: enable per-client only when you specifically need cross-client / cross-realm exchange. The default of "off everywhere" is correct for most realms.
+**Token Exchange** (RFC 8693; standard token exchange supported and on by default since 26.2) is powerful but a foot-gun: enable per-client only when you specifically need cross-client / cross-realm exchange. The default of "off everywhere" is correct for most realms.
 
 ---
 
@@ -160,7 +160,7 @@ The full list of executors lives in the source under `services/src/main/java/org
 
 ## <a id="fgap"></a>8. Fine-Grained Admin Permissions v2
 
-Enable `admin-fine-grained-authz:v2` (build-time). Then under **Realm Settings → Admin Permissions** (only visible when feature is on).
+The `admin-fine-grained-authz:v2` feature is on by default since 26.2. Turn on **Admin Permissions** under **Realm Settings** for each realm that uses it.
 
 FGAP v2 lets you grant a delegated admin scoped permissions on Users, Groups, Clients, Roles, Organizations. It's the right answer for "I want this team to manage *their* clients only" — scope a permission to a subset of resources via a policy.
 
@@ -282,10 +282,11 @@ using LDAP/AD federation over TLS.
 are configured correctly and enforced incorrectly, which is the failure mode an
 audit is least likely to catch: the setting reads right in the admin console.
 
-**The advisory feed will not tell you the fix version.** Every advisory probed
-on 2026-07-21 had an empty `first_patched_version`, and eight advisories share a
-`published_at` of 2026-06-26 while only one of them (CVE-2026-9099) appears in
-that day's 26.6.4 notes. Disclosure date is not fix version — read the release
-bodies of each candidate version to map a CVE to the release that closes it.
+**The advisory feed's fix version may not exist as a release.** Read
+`vulnerabilities[].patched_versions` from `gh api repos/keycloak/keycloak/security-advisories`,
+then confirm a community release and image carry that tag: CVE-2026-18963 lists
+26.6.6, which has no GitHub release or quay.io image (community 26.6 stops at
+26.6.4). Disclosure date is not fix version — read the release bodies of each
+candidate version to map a CVE to the release that closes it.
 
 For deployments stuck on 26.4.x/26.5.x for compatibility reasons, Red Hat backports security fixes to the RHBK minors it supports (even-numbered: 26.2, 26.4, …; about 12 months each). Upgrade, but if you can't, RHBK is the bridge: run the newest RHBK patch image.

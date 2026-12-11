@@ -40,6 +40,7 @@ Authoritative external references the skill points at. `freshen` mode probes the
 | https://www.keycloak.org/securing-apps/dpop | DPoP-bound tokens (RFC 9449) | 2026-12-09 | — |
 | https://www.keycloak.org/securing-apps/jwt-authorization-grant | RFC 7523 JWT-Authz-Grant (GA in 26.6) | 2026-12-09 | — |
 | https://www.keycloak.org/securing-apps/mcp-authz-server | MCP authorization server (CIMD experimental) | 2026-12-09 | — |
+| keycloak/keycloak `docs/documentation/upgrading/topics/changes/changes-26_0_0.adoc`, `changes-25_0_0.adoc`, `changes-26_2_0.adoc`; `common/src/main/java/org/keycloak/common/Profile.java` at tag 26.8.2; `QuarkusKeycloakApplication.createTemporaryAdmin` (main) | 26.0: `proxy` option and hostname v1 removed, `KEYCLOAK_ADMIN`/`_PASSWORD` deprecated (still read as fallback in `createTemporaryAdmin`). 25.0: Argon2 default (24 had pbkdf2-sha512 210k). 26.2: standard token exchange supported, `token-exchange-standard:v2` and `admin-fine-grained-authz:v2` `Type.DEFAULT`; legacy `token-exchange` `Type.PREVIEW`. Corrected 2026-12-11 (skill had 26.4 for the removals, "removed" for KEYCLOAK_ADMIN, 24.x for Argon2, 26.5 for token exchange, FGAP v2 off). Repo advisories now carry `patched_versions` (CVE-2026-18963: 26.4.15/26.6.6/26.7.2; 26.6.6 has no release and no quay.io tag) | 2026-12-11 | — |
 | https://www.keycloak.org/securing-apps/token-exchange | RFC 8693 standard token exchange | 2026-12-09 | — |
 
 ## Source code + releases

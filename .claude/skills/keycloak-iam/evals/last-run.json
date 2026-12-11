@@ -1,9 +1,8 @@
 {
   "date": "2026-12-11",
-  "content_hash": "8ee862d6624172bd",
+  "content_hash": "ace1edba65bd38e4",
   "cases": [
-    "08-admin-api-401-after-26-8-upgrade-rolling",
-    "09-operator-26-7-crashloop-client-crds"
+    "00-redirect-loop-debug"
   ],
   "runs_per_case": 5,
   "model": "haiku",
@@ -12,11 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "08-admin-api-401-after-26-8-upgrade-rolling": "haiku",
-    "09-operator-26-7-crashloop-client-crds": "sonnet"
+    "00-redirect-loop-debug": "haiku"
   },
-  "with_skill": 0.7667,
-  "without_skill": 0.3167,
+  "with_skill": 0.9,
+  "without_skill": 0.9,
   "without_from": "this run",
   "baselines": {
     "01-operator-cr-production": {
@@ -29,13 +27,13 @@
       "date": "2026-12-08"
     },
     "00-redirect-loop-debug": {
-      "score": 1.0,
-      "id": "4858a5eee8ce",
+      "score": 0.9,
+      "id": "b171cd57ea7e",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-11"
     },
     "06-exports-instead-of-db-backups": {
       "score": 0.8333,
