@@ -72,6 +72,8 @@ authoritative.
 | Percona PG Operator releases | https://github.com/percona/percona-postgresql-operator/releases | decision.md alternatives row: v3.0.0 2026-05-22, v3.1.0 2026-09-09, v3.1.1 2026-12-01 (isLatest at 2026-12-08) | 2026-12-08 |
 | GitHub star counts | `gh api repos/<o>/<r> --jq .stargazers_count` | decision.md CNPG-vs-Zalando stars (9,721 / 5,275 on 2026-12-08; 9,029 / 5,208 at authoring) | 2026-12-08 |
 | Crunchy glibc blog | https://www.crunchydata.com/blog/glibc-collations-and-data-corruption | collation-corruption mechanics | 2026-07-24 |
+| CNPG v1.31.0 / v1.30.3 releases | https://github.com/cloudnative-pg/cloudnative-pg/releases/tag/v1.31.0 | Both published 2026-12-10 (v1.31.0 Latest). 1.31.0: one-time rolling update of every cluster on upgrade; `CONNECT` revoked from `PUBLIC` on operator-created databases (#11976) with `initdb.allowPublicConnectToPostgres`; `automountServiceAccountToken: false` (#11115); `smartShutdownTimeout` default 0; lease fence #11357; #11148. 1.30.3: PG 19 supported, `19.0-system-trixie` default image (#11936, #12166); #12023 and #12039 backported; GHSA-725c-v6f3-3fwv fixed | 2026-12-11 | 1.30.3, 1.31.0 |
+| CNPG supported releases | https://github.com/cloudnative-pg/cloudnative-pg/blob/main/docs/src/supported_releases.md | 1.31.x: K8s 1.35–1.37, PG 15–19, EOL ~Jun 2027; 1.30.x: K8s 1.34–1.36, PG 15–19, EOL 10 Mar 2027 | 2026-12-11 | |
 
 ## Volatile facts to re-verify on every freshen
 

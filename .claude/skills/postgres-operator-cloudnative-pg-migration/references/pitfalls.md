@@ -41,9 +41,16 @@ gates verified 2026-07-24.
    and stop granting it.
 6b. **A monolith import with `roles` writes every source role's password
    verifier (SCRAM or md5) to the import Job logs** on CNPG before 1.30.3
-   and 1.31.0 (GHSA-725c-v6f3-3fwv). Target 1.30.3+ once tagged; on an
+   and 1.31.0 (GHSA-725c-v6f3-3fwv). Target 1.30.3+ or 1.31.0+; on an
    older minor, restrict access to the import pod logs, and if they were
    retained, rotate the source and imported role passwords and purge them.
+6c. **On CNPG 1.31+, a new cluster revokes `CONNECT` from `PUBLIC`** on
+   `postgres`, `template1` and the `initdb` application database (import
+   included). Imported app roles that do not own the database fail to
+   connect at cutover: grant `CONNECT` (or use a `Database`
+   `.spec.permissions`). A `Pooler` with a custom `auth_query` role needs
+   `CONNECT` on `postgres`, or set
+   `.spec.bootstrap.initdb.allowPublicConnectToPostgres: true`.
 7. **md5 password hashes** survive physical/monolith moves and then fail
    against scram-only pg_hba — looks like an outage at first app
    connect. Pre-flight finds them (`substr(rolpassword,1,6)='md5…'`);
@@ -157,7 +164,7 @@ set `.spec.smartShutdownTimeout: 0` on async clusters to cut that to a
 fast shutdown. Patroni is conversely *less* available during plain
 API-server outages (non-failsafe demotes; CNPG keeps serving).
 
-1.31 (in RC at 2026-12-08, not GA; #11357) moves the fence onto the lease: the
+1.31 (#11357) moves the fence onto the lease: the
 primary stops PostgreSQL 10–13 s after its last renewal if any peer is
 unreachable **or names a different target primary**, closing the
 replaced-primary case. 1.31 also defaults `smartShutdownTimeout` to 0
@@ -170,9 +177,9 @@ Prescription: production clusters = 3 instances +
 `synchronous: {method: any, number: 1, dataDurability: required,
 failoverQuorum: true}` → durability-equivalent to Spilo
 `synchronous_mode` + `failsafe_mode`. (The multi-instance-without-sync
-warning webhook is 1.31 material, PR #11148 — not in 1.30.) 1.31 RC2 also
-stops publishing `FailoverQuorum` until the sync standbys have
-flushed the current WAL position (#12023); 1.30.2 does not carry it.
+warning webhook is 1.31 material, PR #11148 — not in 1.30.) 1.30.3 and 1.31.0
+also stop publishing `FailoverQuorum` until the sync standbys have
+flushed the current WAL position (#12023); 1.30.2 and earlier do not.
 
 Unfixed HA-adjacent bugs to re-check at execution time (#10430,
 #10287 and #11110 show closed, but the stale bot closed them — no fix
@@ -182,14 +189,14 @@ when a sync replica is slow during API blips), #11202 (no switchover
 on drain when primary isn't lowest-index pod), #11110 (restart
 proceeds with unpromotable lagged replica), #11641 (isolation check
 fences on one unreachable peer). #10547 (`dataDurability: preferred`
-+ failoverQuorum never-ready) is fixed in 1.31 RC2 (#12039); no 1.30
-patch carries it, so keep `dataDurability: required` on 1.30.
++ failoverQuorum never-ready) is fixed in 1.30.3 and 1.31.0 (#12039); on
+1.30.2 or earlier keep `dataDurability: required`.
 
 ## Zalando-side pre-migration traps
 
-22. **PG ≤14 sources have no supported CNPG landing image** (CNPG 1.30
-    supports PG 15–18; PG13 ended 2025-11-13, PG14 on 2026-11-12;
-    1.31 adds PG 19, GA 2026-11-19) — import/logical must jump majors
+22. **PG ≤14 sources have no supported CNPG landing image** (CNPG 1.30.3+
+    and 1.31 support PG 15–19; PG13 ended 2025-11-13, PG14 on 2026-11-12;
+    PG 19 GA 2026-11-19) — import/logical must jump majors
     in one hop; pg_basebackup is impossible. Land PG14 sources on 15+.
 23. **`wal_level: logical` needs a Patroni rolling restart** — schedule
     it; don't bundle with other parameter changes.

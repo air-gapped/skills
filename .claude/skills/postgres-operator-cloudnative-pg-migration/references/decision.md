@@ -15,7 +15,7 @@ before quoting in a later year.
 | Unique authors | 29 | 81 |
 | Sustained (full-time-pace) contributors | 1 (Felix Kunde, 35% of commits) | 7 (all EDB) |
 | Releases 2025 / 2026 YTD | 2 / 4 (v2.0.0 → v2.0.3, 2026-07 to 2026-10) | patch trains every 5–12 weeks, 2–3 concurrent minors |
-| Latest release | v2.0.3 (2026-10-02) | 1.30.2 (2026-11-17); 1.31.0-rc2 preview (2026-12-04); 1.29 EOL 2026-09-29 |
+| Latest release | v2.0.3 (2026-10-02) | 1.31.0 and 1.30.3 (both 2026-12-10); 1.29 EOL 2026-09-29 |
 | New issues opened 2026 YTD | 21 | 516 |
 | Go LOC / test LOC | 40k / 15k | 205k / 97k |
 

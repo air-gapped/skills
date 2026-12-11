@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "f63449de1b983418",
+  "date": "2026-12-11",
+  "content_hash": "dbaf53126c45f3da",
   "cases": [
-    "00-run-zalando-postgres-operator-air"
+    "03-import-pg12-crm-to-cnpg17"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-run-zalando-postgres-operator-air": "haiku"
+    "03-import-pg12-crm-to-cnpg17": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.4667,
-  "without_from": "stored",
+  "with_skill": 0.8667,
+  "without_skill": 0.7333,
+  "without_from": "this run",
   "baselines": {
     "05-first-barman-plugin-backup-unrestorable": {
       "score": 0.6,
@@ -61,6 +61,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
+    },
+    "03-import-pg12-crm-to-cnpg17": {
+      "score": 0.7333,
+      "id": "623425b9d2cc",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
     }
   }
 }
