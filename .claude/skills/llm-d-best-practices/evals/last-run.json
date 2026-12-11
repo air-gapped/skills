@@ -1,32 +1,30 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "1bcea391795f9aff",
+  "date": "2026-12-11",
+  "content_hash": "9c8292f4f1e75470",
   "cases": [
-    "00-upgrade-zmq-endpoint",
-    "09-kvevents-stopgap-and-bind-trap"
+    "00-upgrade-zmq-endpoint"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-upgrade-zmq-endpoint": "haiku",
-    "09-kvevents-stopgap-and-bind-trap": "haiku"
+    "00-upgrade-zmq-endpoint": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.4,
+  "with_skill": 0.8333,
+  "without_skill": 0.2333,
   "without_from": "this run",
   "baselines": {
     "00-upgrade-zmq-endpoint": {
-      "score": 0.3333,
-      "id": "96b1b550f565",
+      "score": 0.2333,
+      "id": "97bd219d92a9",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-11"
     },
     "01-precise-routing-no-gain": {
       "score": 0.4,

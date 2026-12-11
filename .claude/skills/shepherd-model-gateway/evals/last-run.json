@@ -1,32 +1,30 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-11",
   "content_hash": "ac68a33a2b3a08b5",
   "cases": [
-    "00-vllm-multi-replica-k8s",
-    "07-kimi-grpc-and-pvc-strip"
+    "00-vllm-multi-replica-k8s"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-vllm-multi-replica-k8s": "haiku",
-    "07-kimi-grpc-and-pvc-strip": "haiku"
+    "00-vllm-multi-replica-k8s": "haiku"
   },
-  "with_skill": 0.8016,
-  "without_skill": 0.4881,
+  "with_skill": 0.7143,
+  "without_skill": 0.4,
   "without_from": "this run",
   "baselines": {
     "00-vllm-multi-replica-k8s": {
-      "score": 0.4762,
-      "id": "1165094d4100",
+      "score": 0.4,
+      "id": "b6cf5700752d",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-11"
     },
     "01-air-gapped-local-mirror": {
       "score": 0.5,
