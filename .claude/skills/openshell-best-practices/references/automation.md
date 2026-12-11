@@ -61,7 +61,7 @@ renew within 30 s of expiry.
 | Language | Install | Notes |
 |---|---|---|
 | Python ≥ 3.11 | `uv add openshell` | `SandboxClient.from_active_cluster(client_credentials=ClientCredentialsAuth(client_secret=lambda: ...))`; `create(workspace=, name=, labels=)`, `wait_ready`, `exec_stream` (`ExecChunk` … `ExecResult`), `list_all(label_selector=)`, `sandbox_templates()`, `create_from_template`, `delete` + `wait_deleted`. Published from `ai-openshell/sdk-python` since 0.1.8; the `python3-openshell` RPM is gone in 0.1.12 |
-| TypeScript | `@ai-openshell/sdk` from npmjs.org (0.1.10+). The old `@nvidia/openshell-sdk` on GitHub Packages ended at 0.1.10 | `execStream`, `execInteractive`, `forward()`, `rawSpec` escape hatch (e.g. `runtimeClassName: 'gvisor'`), `client.raw`; no upload/download |
+| TypeScript | `@ai-openshell/sdk` from npmjs.org (0.1.10+). The old `@nvidia/openshell-sdk` on GitHub Packages ended at 0.1.10 | `execStream`, `execInteractive`, `forward()`, `rawSpec` escape hatch (e.g. `runtimeClassName: 'kata-containers'`), `client.raw`; no upload/download. A sandbox does not start under gVisor (`runsc`): it needs Landlock ABI ≥ 3 and seccomp user-notify, which gVisor lacks |
 | Go ≥ 1.25 | `go get github.com/ai-openshell/sdk-go@<tag>` (0.1.9+; `github.com/NVIDIA/OpenShell/sdk/go` ended at v0.1.8) | client-go style, watches, `fake.Client`; `oidc.NewClientCredentialsAuth`. Shares `oidc_token.json` with the CLI since 0.1.8 — run `openshell gateway login` once to replace token files older Go SDKs wrote; edge token cached for client lifetime (#4515) |
 | Rust | `cargo add openshell-sdk --git https://github.com/ai-openshell/openshell --tag <tag>` | |
 

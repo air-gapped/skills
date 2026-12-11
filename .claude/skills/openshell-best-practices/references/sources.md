@@ -91,3 +91,4 @@ Authoritative external references the skill points at. The `Freshened:` stamp me
 | https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes | Anthropic self-hosted environment worker model | — |
 | https://github.com/NVIDIA/NemoClaw | Pinned OpenShell 0.0.116 (blueprint.yaml min and max) through tag v0.0.140; v0.1.0 (2026-12-04, Rust rewrite) pins 0.1.10 in `versions.json` | — |
 | https://infrazen.io/blog/ai-agent-sandboxes-compared-2026 | Comparison vs E2B/Daytona/Modal/Kata (2026-10-25) | — |
+| https://github.com/ai-openshell/openshell/issues/6051 | gVisor: #6051 (open) sandbox aborts "missing CapAmb" under runsc; #3361 (closed) measured Landlock ENOSYS and seccomp NEW_LISTENER EINVAL under gVisor; #5690 (open) gVisor support request. 0.1.12 needs Landlock ABI >= 3 and seccomp user-notify (read 2026-12-11) | 0.1.12 |
