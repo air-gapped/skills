@@ -62,8 +62,8 @@ Helm 4.0.0 shipped November 2025. Current: v4.3.3 (2026-12-06); the 4.2 series
 stops at v4.2.4, 4.1 at v4.1.4. Helm 3 gets security patches only: v3.22.0
 (2026-09-10, Kubernetes client-library updates only) was its last minor and last
 bug-fix release; 3.22.x security patches (v3.22.2, 2026-12-06) end 2027-02-10.
-Floor: v4.3.3 / v3.22.2, security releases (seven advisories; v4 up to v4.3.2
-and v3 up to v3.22.1 are affected). Among them: OCI registry credentials sent to
+Floor: v4.3.3 / v3.22.2, security releases (seven advisories against v4 up to v4.3.2;
+six also affect v3 up to v3.22.1, and the one rated high is v4-only). Among them: OCI registry credentials sent to
 every registry a chart names, and provenance checks skipped on
 `helm dependency build`. Do not pin a lower version in CI.
 Staying on Helm 3 is supported until then, not indefinitely. Helm 4 key changes:
