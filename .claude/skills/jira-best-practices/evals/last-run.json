@@ -2,7 +2,7 @@
   "date": "2026-12-11",
   "content_hash": "37680e51b0447f25",
   "cases": [
-    "08-mcp-atlassian-old-sse-jira-dc-103-support"
+    "09-mcp-atlassian-batch-create-epic-link-1400-custom-fields"
   ],
   "runs_per_case": 5,
   "model": "haiku",
@@ -11,10 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "08-mcp-atlassian-old-sse-jira-dc-103-support": "sonnet"
+    "09-mcp-atlassian-batch-create-epic-link-1400-custom-fields": "sonnet"
   },
-  "with_skill": 0.8333,
-  "without_skill": 0.1,
+  "with_skill": 0.3667,
+  "without_skill": 0.1667,
   "without_from": "this run",
   "baselines": {
     "00-build-dc-migration-issue-set": {
@@ -91,6 +91,15 @@
     "08-mcp-atlassian-old-sse-jira-dc-103-support": {
       "score": 0.1,
       "id": "45832b6ddbd4",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
+    },
+    "09-mcp-atlassian-batch-create-epic-link-1400-custom-fields": {
+      "score": 0.1667,
+      "id": "05fb1e804aba",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
