@@ -176,6 +176,10 @@ None.
 
 ## Decided
 
+- **No floor cut (2026-12-11).** Haiku states 2 of 20 extracted claims bare and
+  does not know 18. The known facts are one-liners inside steps;
+  nothing standalone to cut.
+
 ### Security-floor containment table stays at the top of SKILL.md (decided 2026-12-07)
 
 - Both blind scorers this pass flagged the opening advisory table as an

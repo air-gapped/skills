@@ -1,59 +1,112 @@
 {
   "skill": "argo-cd-apps",
-  "extracted": "2026-08-19",
+  "extracted": "2026-12-11",
   "extractor_model": "session-default",
-  "skill_md_sha": "fb44e97946cc",
-  "extraction_cost_usd": 0.142,
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "17fd382ecab2",
+  "extraction_cost_usd": 0.1529,
   "claims": [
     {
       "id": 0,
-      "question": "Which CVEs describe the Argo CD ServerSideDiff Secret leak, and what is the actual patched floor?",
-      "skill_answer": "CVE-2026-42880 (critical) was patched in v3.3.9 / v3.2.11, but that fix was incomplete: CVE-2026-45737 lists 3.3.9 and 3.4.1 as affected (fixed v3.4.2 / v3.3.10 / v3.2.12), and GHSA-jj8j-82j2-7ph7 reopened masking for unparseable annotations. The floor for the series is v3.5.1 / v3.4.7 / v3.3.14; the overall security floor is v3.6.3 / v3.5.9 / v3.4.15."
+      "question": "What is the current latest Argo CD v3.6 patch release as of December 2026?",
+      "skill_answer": "v3.6.4, released 2026-12-02."
     },
     {
       "id": 1,
-      "question": "What is the default resource tracking method in Argo CD v3.x?",
-      "skill_answer": "Annotation-based tracking (not labels)"
+      "question": "On what date was Argo CD v3.6.0 released?",
+      "skill_answer": "2026-11-03."
     },
     {
       "id": 2,
-      "question": "Which Argo CD 3.3 patch releases should be skipped due to a forced client-side-apply\u2192SSA field-manager migration regression?",
-      "skill_answer": "3.3.0 and 3.3.1; fixed in 3.3.2"
+      "question": "What is the last Argo CD v3.3 release before the line went out of support?",
+      "skill_answer": "v3.3.19, released 2026-11-02."
     },
     {
       "id": 3,
-      "question": "What is the maturity level of the Argo CD Source Hydrator (`spec.sourceHydrator`) in v3.4?",
-      "skill_answer": "Alpha"
+      "question": "What is the first published release of the Argo CD v3.4 line?",
+      "skill_answer": "v3.4.1; the v3.4.0 tag has no published release."
     },
     {
       "id": 4,
-      "question": "What is the default value of `goTemplate` in an ApplicationSet spec?",
-      "skill_answer": "false (legacy fasttemplate)"
+      "question": "Which Argo CD patch versions are the security floor after the advisories published 2026-11-24?",
+      "skill_answer": "v3.6.3 / v3.5.9 / v3.4.15."
     },
     {
       "id": 5,
-      "question": "Which syncOption is required when Argo CD manages itself, because the ApplicationSet CRD exceeds the client-side-apply annotation limit?",
-      "skill_answer": "ServerSideApply=true; the limit is 262144 bytes"
+      "question": "Which Argo CD versions set the security floor after the advisories published 2026-10-07?",
+      "skill_answer": "v3.5.4 / v3.4.10 / v3.3.15."
     },
     {
       "id": 6,
-      "question": "Which sync option values let Argo CD prompt for confirmation before destructive prune/delete operations, and since which version?",
-      "skill_answer": "`Prune=confirm` and `Delete=confirm`, since v3.3"
+      "question": "Which Kustomize version should be pinned to contain CVE-2026-113708 (remote base ref starting with '-')?",
+      "skill_answer": "Kustomize 4.5.7."
     },
     {
       "id": 7,
-      "question": "Does the Git directory generator's `**` path pattern recurse into nested subdirectories?",
-      "skill_answer": "No; `*` matches one level, use `*/*` for two-deep"
+      "question": "What is the Argo CD floor for the Server-Side Diff Secret leak advisories?",
+      "skill_answer": "v3.5.1 / v3.4.7 / v3.3.14."
     },
     {
       "id": 8,
-      "question": "What is the default value of `syncPolicy.automated.prune` in an Argo CD Application?",
-      "skill_answer": "false"
+      "question": "Which compare-option annotation triggers the critical CVE-2026-42880 Secret leak in Argo CD Server-Side Diff?",
+      "skill_answer": "IncludeMutationWebhook=true."
     },
     {
       "id": 9,
-      "question": "Is Server-Side Diff the default diff strategy in Argo CD v3.x, and what is its maturity?",
-      "skill_answer": "Stable since v3.2 but not the default"
+      "question": "Which Argo CD 3.3 patch releases have the SSA field-manager migration regression?",
+      "skill_answer": "3.3.0 and 3.3.1; fixed in 3.3.2."
+    },
+    {
+      "id": 10,
+      "question": "Which sync option temporarily works around the Argo CD 3.3.0 SSA migration regression?",
+      "skill_answer": "ClientSideApplyMigration=false."
+    },
+    {
+      "id": 11,
+      "question": "What is the default resource tracking method in Argo CD v3.0 and later?",
+      "skill_answer": "Annotation-based tracking."
+    },
+    {
+      "id": 12,
+      "question": "In which Argo CD version was Source Hydrator promoted from Alpha to Beta?",
+      "skill_answer": "v3.5.0."
+    },
+    {
+      "id": 13,
+      "question": "What subsystem replaces GnuPG signature keys on AppProject in Argo CD v3.5?",
+      "skill_answer": "Source Integrity."
+    },
+    {
+      "id": 14,
+      "question": "What is the client-side apply annotation size limit that forces ServerSideApply for a self-managed Argo CD?",
+      "skill_answer": "262144 bytes."
+    },
+    {
+      "id": 15,
+      "question": "In Argo CD v3.6, what does setting the ServerSideApply=true sync option also enable?",
+      "skill_answer": "Server-Side Diff for that app."
+    },
+    {
+      "id": 16,
+      "question": "Which Argo CD issue tracks the Secret data-map loss with RespectIgnoreDifferences and key-level ignoreDifferences?",
+      "skill_answer": "#29644, still open; no release through v3.6.4 fixes it."
+    },
+    {
+      "id": 17,
+      "question": "Which Helm major version does Argo CD v3.5.0 and later bundle?",
+      "skill_answer": "Helm 4 (4.2.x or newer)."
+    },
+    {
+      "id": 18,
+      "question": "What repo-secret field enables plain-HTTP OCI registries under Helm 4 in Argo CD?",
+      "skill_answer": "insecureOCIForceHttp: \"true\"."
+    },
+    {
+      "id": 19,
+      "question": "Which new ApplicationSet generator was added in Argo CD v3.6?",
+      "skill_answer": "OCI generator."
     }
   ]
 }
