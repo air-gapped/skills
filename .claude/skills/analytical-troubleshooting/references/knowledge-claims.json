@@ -1,59 +1,87 @@
 {
   "skill": "analytical-troubleshooting",
-  "extracted": "2026-08-19",
+  "extracted": "2026-12-11",
   "extractor_model": "session-default",
-  "skill_md_sha": "40c42e68e3ef",
-  "extraction_cost_usd": 0.119,
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "3d87610b660d",
+  "extraction_cost_usd": 0.1153,
   "claims": [
     {
       "id": 0,
-      "question": "In Kepner-Tregoe-style problem analysis, what are the four dimensions of the IS / IS-NOT problem specification?",
-      "skill_answer": "WHAT, WHERE, WHEN, EXTENT"
+      "question": "Which problem-analysis tradition compares what a problem IS against what it COULD BE but IS NOT?",
+      "skill_answer": "Kepner & Tregoe (Kepner-Tregoe problem analysis)."
     },
     {
       "id": 1,
-      "question": "How many failed hypotheses on the fast path signal escalation to a full comparative specification?",
-      "skill_answer": "About three failed hypotheses"
+      "question": "What are the four dimensions of a Kepner-Tregoe problem specification?",
+      "skill_answer": "WHAT, WHERE, WHEN, EXTENT."
     },
     {
       "id": 2,
-      "question": "What three provenance tags should every fact in a troubleshooting analysis carry?",
-      "skill_answer": "[observed], [reported], [assumed]"
+      "question": "In Kepner-Tregoe problem analysis, what two things are mined from IS/IS-NOT pairs to derive candidate causes?",
+      "skill_answer": "Distinctions of the IS side, and changes in or around those distinctions."
     },
     {
       "id": 3,
-      "question": "How many candidate causes should be generated in parallel during hypothesis generation?",
-      "skill_answer": "Three to five"
+      "question": "What is the Kepner-Tregoe term for testing candidate causes against the specification before real-world testing?",
+      "skill_answer": "Testing for most probable cause (paper test): explain every IS and IS-NOT."
     },
     {
       "id": 4,
-      "question": "What three conditions must all hold for a deviation to warrant full analytical troubleshooting?",
-      "skill_answer": "Real SHOULD-vs-ACTUAL deviation, unknown cause, knowing the cause matters"
+      "question": "What cognitive bias makes a more detailed causal story feel more likely while being strictly less probable?",
+      "skill_answer": "The conjunction fallacy."
     },
     {
       "id": 5,
-      "question": "In the paper test, how are surviving candidate causes ranked?",
-      "skill_answer": "Weakest first \u2014 least commitment beyond what the table forces"
+      "question": "What is the name for fixating on the first plausible hypothesis during diagnosis?",
+      "skill_answer": "Anchoring (the anchor trap)."
     },
     {
       "id": 6,
-      "question": "What cognitive bias explains why an over-specific hypothesis feels more explanatory while being less probable?",
-      "skill_answer": "The conjunction fallacy"
+      "question": "What troubleshooting technique tests the midpoint of a chain of components to halve the search space each step?",
+      "skill_answer": "Half-split (split-half search)."
     },
     {
       "id": 7,
-      "question": "What is the strongest form of real-world verification for a suspected cause?",
-      "skill_answer": "Reverse the suspected change, then re-apply it and watch the problem return"
+      "question": "How should fault tests be prioritized when choosing what to check first?",
+      "skill_answer": "By probability divided by cost."
     },
     {
       "id": 8,
-      "question": "What should the IS-NOT side of the specification contain?",
-      "skill_answer": "The closest logical comparison that could have failed but didn't, not everything else"
+      "question": "What is the strongest real-world evidence that a suspected change caused a fault?",
+      "skill_answer": "Reversing the change stops the problem, re-applying it brings it back."
     },
     {
       "id": 9,
-      "question": "For intermittent faults, how long should a fix-and-monitor window run?",
-      "skill_answer": "Several times the longest observed gap between occurrences"
+      "question": "How long should a fix be monitored to verify it resolved an intermittent fault?",
+      "skill_answer": "Several times the longest observed gap between occurrences."
+    },
+    {
+      "id": 10,
+      "question": "What is a Day One deviation in problem analysis?",
+      "skill_answer": "A fault present since commissioning; no change to find, compare against a working sibling."
+    },
+    {
+      "id": 11,
+      "question": "Can a change dated after the onset of a fault be its originating cause?",
+      "skill_answer": "No; it is refuted."
+    },
+    {
+      "id": 12,
+      "question": "Can a change applied everywhere alone explain a fault seen only in some places?",
+      "skill_answer": "No; it is refuted."
+    },
+    {
+      "id": 13,
+      "question": "What automated technique minimizes a failure-inducing input or change set by systematic subdivision?",
+      "skill_answer": "Delta debugging."
+    },
+    {
+      "id": 14,
+      "question": "What exit code does a Linux process get when killed by SIGKILL, e.g. by the OOM killer?",
+      "skill_answer": "137."
     }
   ]
 }

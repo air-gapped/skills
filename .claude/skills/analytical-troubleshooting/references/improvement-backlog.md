@@ -102,3 +102,14 @@ with 0.811 vs without 0.681 vs pass-start skill 0.697.
 
 Scores: self 72→83 (cold), blind 70→79 (Opus 5 pin, both passes). No dimension
 self/blind gap ≥2 at either end.
+
+## Decided — do not re-propose
+
+- **No floor cut (2026-12-11).** Haiku states 9 of 15 extracted claims bare: the
+  method's names and terms (Kepner-Tregoe, the four specification dimensions,
+  distinctions and changes, anchoring, conjunction fallacy, half-split, delta
+  debugging, reverse-and-reapply, exit 137). This is a method skill: those names
+  carry the procedure, so a high floor is expected. Haiku CONFLICTS with two of
+  the skill's refutation rules (a change dated after onset cannot be the
+  originating cause; a change applied everywhere cannot alone explain a fault
+  seen only in some places); they stay stated as hard rules.
