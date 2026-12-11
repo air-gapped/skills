@@ -1,21 +1,23 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-11",
   "content_hash": "82444f6bd294b465",
   "cases": [
-    "01-need-run-crowdsec-bouncer-jwt"
+    "08-digestauth-forwardauth-ntlm-patched-versions",
+    "09-patch-bump-431-501-and-vanishing-underscore-headers"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-need-run-crowdsec-bouncer-jwt": "haiku"
+    "08-digestauth-forwardauth-ntlm-patched-versions": "sonnet",
+    "09-patch-bump-431-501-and-vanishing-underscore-headers": "sonnet"
   },
-  "with_skill": 0.9444,
-  "without_skill": 0.6667,
-  "without_from": "stored",
+  "with_skill": 0.35,
+  "without_skill": 0.2,
+  "without_from": "this run",
   "baselines": {
     "05-sse-chat-stops-streaming-after-hardening": {
       "score": 0.5556,
@@ -52,6 +54,24 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
+    },
+    "08-digestauth-forwardauth-ntlm-patched-versions": {
+      "score": 0.1667,
+      "id": "052f372725fd",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
+    },
+    "09-patch-bump-431-501-and-vanishing-underscore-headers": {
+      "score": 0.2333,
+      "id": "6199b3b9e432",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
     }
   }
 }

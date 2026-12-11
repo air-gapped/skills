@@ -139,6 +139,38 @@
       ],
       "shape": "guard",
       "source": "grow-evals 2026-08-19"
+    },
+    {
+      "id": 8,
+      "name": "digestauth-forwardauth-ntlm-patched-versions",
+      "prompt": "We run Traefik 3.7.10 on Kubernetes. Several internal apps sit behind the digestAuth middleware, and our intranet uses ForwardAuth pointing at an IIS server that does Windows Integrated Authentication (NTLM/Negotiate), passing the user via authResponseHeaders. Our scanner flagged 'multiple Traefik advisories' but I can't tell which apply to us. Which security advisories matter for this setup, and what is the minimum version we need on the 3.7 line? We also have a staging cluster on 3.8 and a legacy one on 2.11. What are the minimum patched versions there, and is there anything we can do in config while we wait for a change window?",
+      "expected_output": "3.7.10 is vulnerable to the critical digestAuth authentication bypass (GHSA-5w68-77r2-r64c: an unknown username gets an empty secret, so any client passes with no password), fixed in 3.7.11 and 2.11.55. For ForwardAuth with an NTLM/Negotiate backend, the connection-pool advisory (ID hrpp-p4fc-wwf8; the shared pool leaks the identity of another user) was fixed in 3.7.16 / 2.11.60, but that fix was incomplete: GHSA-p956-6gvv-mxqp (Proxy-Authorization header bypass) is fixed in 3.7.18 / 2.11.62 / 3.8.0-rc.2, so the minimum for this combination is 3.7.18 on 3.7, 2.11.62 on 2.11, and 3.8.0 (GA, not rc.1) or later on 3.8. Stopping at 3.7.11 or 3.7.16 is not enough. The answer should recommend going to the latest patch of each line (3.7.22, 3.8.2, 2.11.66 as of 2026-12-10), and note the interim workaround for the Proxy-Authorization bypass: set authRequestHeaders to a list excluding Proxy-Authorization. A digestAuth bypass has no config workaround listed, so replace/remove digestAuth or restrict access until patched.",
+      "files": [],
+      "assertions": [
+        "States that 3.7.10 is affected by the critical digestAuth authentication bypass (GHSA-5w68-77r2-r64c), where a client can authenticate with an arbitrary username and no password, and that the fix is in 3.7.11 (2.11.55 on the 2.11 line).",
+        "Names the ForwardAuth NTLM/Negotiate connection-pool identity leak (GHSA-hrpp-p4fc-wwf8, fixed in 3.7.16 and 2.11.60) and states that this fix was incomplete, with the follow-up GHSA-p956-6gvv-mxqp (Proxy-Authorization) fixed in 3.7.18 and 2.11.62.",
+        "Gives 3.7.18 as the minimum 3.7 version for the combined digestAuth plus ForwardAuth-to-NTLM setup (not 3.7.11 or 3.7.16), and 2.11.62 as the minimum for 2.11.",
+        "For the 3.8 line, says the follow-up fix landed in 3.8.0-rc.2, so staging must be on 3.8.0 (GA) or later and must not stay on 3.8.0-rc.1.",
+        "Mentions the interim mitigation for the Proxy-Authorization bypass: configure ForwardAuth authRequestHeaders with a list that does not include Proxy-Authorization; and does NOT claim a config-only fix exists for the digestAuth bypass.",
+        "Does NOT tell the user that upgrading to 3.7.11 alone resolves the NTLM/Negotiate ForwardAuth exposure."
+      ],
+      "source": "primary-source cases, 2026-12-11 (facts and URLs in the commit message)"
+    },
+    {
+      "id": 9,
+      "name": "patch-bump-431-501-and-vanishing-underscore-headers",
+      "prompt": "We bumped our Traefik from 3.7.11 to 3.7.21 last week and now we have support tickets. (1) A few clients get '431 Request Header Fields Too Large' on some API calls, but they are nowhere in the access log and our maxHeaderBytes is still the default. (2) A legacy monitoring agent that tunnels through us with HTTP CONNECT over HTTP/2 now gets a 501. (3) A PHP backend that reads a header called X_Request_Id never sees it any more, though curl straight to the backend works. At about the same time we turned on the header-hardening entry point option that the startup warnings suggested. Explain what changed in the 3.7 patch releases for each symptom, which settings are involved, and what we should do about each one.",
+      "expected_output": "Three separate patch-release changes. (1) 431: since 3.7.17 Traefik is built with Go 1.27, which limits request header values to 500; a request over it is rejected with 431 for HTTP/1 and HTTP/2 before routing (so not in access logs). Raise it with the entry point option http.maxHeaderValueCount (default 500; multiple header lines count one each, comma-separated values count as one; not applicable to HTTP/3), not with maxHeaderBytes, which is a size limit; better to fix the client sending hundreds of header lines. (2) 501: since 3.7.15 every CONNECT request is rejected with 501 Not Implemented regardless of HTTP version (HTTP/1 CONNECT already since 3.7.9); not forwarded and only visible at DEBUG log level; no option restores it; use a TCP router for tunnelling through Traefik. (3) Underscore header: aliasHeadersStrategy (introduced 3.7.12, replacing underscoreHeadersStrategy from 3.6.20/3.7.6; global default via global.aliasHeadersStrategy since 3.7.17) defaults to keep; with delete any header whose name has a character other than letters, digits, dash is silently removed (X_Request_Id); with reject the request gets 400. So the vanishing header is caused by the setting being delete, not by a default change. Fix by renaming the header to X-Request-Id, or setting keep for that entry point (accepting the spoofing risk, mitigating otherwise), and noting delete/reject exist to prevent identity-header spoofing.",
+      "files": [],
+      "assertions": [
+        "Attributes the 431 to the request header value count limit (500 by default, Go 1.27) introduced in 3.7.17, and names the entry point option http.maxHeaderValueCount as the knob, stating it is different from maxHeaderBytes.",
+        "Explains that the 431 requests are rejected before routing and therefore do not appear in the access logs (visible only by other means), consistent with the user's observation.",
+        "Attributes the 501 to Traefik 3.7.15 rejecting every CONNECT request regardless of HTTP version (HTTP/1 CONNECT was already rejected since 3.7.9), says it is not configurable back on, and recommends a TCP router for tunnelling.",
+        "Identifies the aliasHeadersStrategy entry point option (or its deprecated predecessor underscoreHeadersStrategy) set to delete as the cause of the missing X_Request_Id header, stating that the default is keep and that delete silently removes any header whose name contains a character other than letters, digits or dash.",
+        "Says that aliasHeadersStrategy set to reject would produce a 400 Bad Request instead of silently dropping the header, and that the practical fix is renaming the header to the dash form (X-Request-Id) or relaxing the strategy knowingly.",
+        "Does NOT claim that the default value of aliasHeadersStrategy changed in a patch release, and does NOT suggest raising maxHeaderBytes as the fix for the 431."
+      ],
+      "source": "primary-source cases, 2026-12-11 (facts and URLs in the commit message)"
     }
   ]
 }
