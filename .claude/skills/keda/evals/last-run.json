@@ -1,20 +1,20 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "ac1a9da26004afc2",
+  "date": "2026-12-11",
+  "content_hash": "4e0ae85034ac0d39",
   "cases": [
-    "01-debug-stuck-hpa-conflict"
+    "06-http-scale-to-zero-option-choice"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-debug-stuck-hpa-conflict": "haiku"
+    "06-http-scale-to-zero-option-choice": "sonnet"
   },
-  "with_skill": 0.8,
-  "without_skill": 0.6667,
+  "with_skill": 0.9667,
+  "without_skill": 1.0,
   "without_from": "this run",
   "baselines": {
     "04-kafka-weighted-scaling-modifiers": {
@@ -43,6 +43,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-08"
+    },
+    "06-http-scale-to-zero-option-choice": {
+      "score": 1.0,
+      "id": "5f6d1823be72",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-11"
     }
   }
 }

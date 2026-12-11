@@ -141,6 +141,13 @@ namespace sets `hashiCorpVault.address` to its own URL and receives the
 operator's ServiceAccount token: cluster-wide Secret read, namespace admin →
 cluster admin. Vault use is irrelevant. Fixed only in 2.21.0; no 2.20 backport.
 
+**2.17.0–2.20.x with `boundServiceAccountToken` enabled are also exposed to
+GHSA-chq8-57p6-5q76 (high).** Once the operator holds the opt-in
+`serviceaccounts/token: create` binding, a tenant who can create
+TriggerAuthentication + ScaledObject gets a bound token for any ServiceAccount
+in its namespace and sends it to its own `metrics-api` URL. Fixed in 2.21.0.
+Without that binding the install is not exposed.
+
 **The fix breaks Vault Kubernetes auth and all `boundServiceAccountToken`
 auth.** 2.21 defaults to `serviceAccountTokens.mode: enforce-audience`; a token
 without an approved audience fails per scaler while the operator stays healthy.

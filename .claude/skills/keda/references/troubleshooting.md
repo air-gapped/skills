@@ -250,6 +250,12 @@ If the chart's RBAC has been customized, confirm these.
   ScaledObjects deletes an unrelated HPA via
   `horizontalPodAutoscalerConfig.name` on a paused ScaledObject. ≤ 2.21.0; fixed
   in 2.21.1.
+- **GHSA-chq8-57p6-5q76** (high): where the operator holds the opt-in
+  `serviceaccounts/token: create` binding that `boundServiceAccountToken`
+  needs, a tenant who can create TriggerAuthentication + ScaledObject gets a
+  bound token for any ServiceAccount in its namespace, sent to its own
+  `metrics-api` URL. 2.17.0 to 2.20.x; fixed in 2.21.0. Not exposed without
+  that binding.
 - **GHSA-f6xw-jfx5-w9hc, GHSA-frxw-5wpx-g76f, GHSA-6jmr-75q7-f832** (medium):
   Vault tokens in webhook logs, unbounded Vault token-file read, external-scaler
   gRPC cache ignoring TLS settings. All fixed in 2.20.0.
