@@ -56,9 +56,9 @@ Collector (fluent-bit) → aggregator (fluentd) → destination. Each hop can dr
 
 | Component | Default req | Default limit |
 |---|---|---|
-| fluent-bit | 100m / 50Mi | 200m / 100Mi |
-| fluentd | 500m / 100Mi | 1000m / 400Mi |
-| syslog-ng | 500m / 100Mi | 1000m / 400Mi |
+| fluent-bit | 100m / 50M | 200m / 100M |
+| fluentd | 500m / 100M | 1000m / 400M |
+| syslog-ng | 500m / 100M | 1000m / 400M |
 
 Fluentd buffer PVC default 20Gi. Scale-out trigger heuristic: buffer dir growth
 can't stay under the `timekey + timekey_wait` flush window.
