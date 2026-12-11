@@ -1,22 +1,20 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "c4be98ba7390385c",
+  "date": "2026-12-12",
+  "content_hash": "78bd2300848da202",
   "cases": [
-    "00-deepseek-r1-null-reasoning",
-    "06-choose-parser-shape-out-of-tree"
+    "00-deepseek-r1-null-reasoning"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-deepseek-r1-null-reasoning": "haiku",
-    "06-choose-parser-shape-out-of-tree": "haiku"
+    "00-deepseek-r1-null-reasoning": "haiku"
   },
-  "with_skill": 0.9722,
-  "without_skill": 0.6111,
+  "with_skill": 0.8,
+  "without_skill": 0.4333,
   "without_from": "this run",
   "baselines": {
     "01-custom-parser-plugin": {
@@ -47,13 +45,13 @@
       "date": "2026-12-09"
     },
     "00-deepseek-r1-null-reasoning": {
-      "score": 0.7778,
-      "id": "67fd0039dd29",
+      "score": 0.4333,
+      "id": "1189bb936b06",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-12"
     }
   }
 }

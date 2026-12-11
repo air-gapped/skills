@@ -175,7 +175,7 @@ All built-in parsers do this.
 
 **Symptom.** `vllm serve: error: unrecognized arguments: --enable-reasoning`.
 
-**Fix.** The `--enable-reasoning` flag was removed circa v0.8 once `--reasoning-parser` became self-enabling. If a parser is specified, reasoning is on. To turn it off, omit the flag. Some vendor docs still reference the old flag — ignore them.
+**Fix.** The `--enable-reasoning` flag was deprecated in v0.9.0 and removed in v0.10.0 once `--reasoning-parser` became self-enabling. If a parser is specified, reasoning is on. To turn it off, omit the flag. Some vendor docs still reference the old flag — ignore them.
 
 ## 15. `reasoning_content` is always null — but parser worked
 
