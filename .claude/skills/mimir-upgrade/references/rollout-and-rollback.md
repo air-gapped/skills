@@ -94,7 +94,7 @@ slower, heavier, and it reintroduces exactly the resharding the chart is configu
      host"). Wait for the operator endpoint, rerun the same command: it
      succeeds. The chart upgrade then leaves the operator pod alone. [LAB]
    Upstream: single replica by design (mimir#14919, helm-charts#4132);
-   Lease leader election needs rollout-operator ≥ v0.41.0 (`-leader-election.enabled=true`); no Mimir chart bundles it (6.2.x ship v0.38.1).
+   Lease leader election needs rollout-operator ≥ v0.41.0 (`-leader-election.enabled=true`); no stable Mimir chart bundles it (6.2.x ship v0.38.1; the 6.3.0-weekly charts pull rollout-operator v0.42.0).
    Why first: from 6.0 its webhooks default on with failurePolicy: Fail on
    statefulsets UPDATE in this namespace. If the operator is unhealthy, every
    later StatefulSet write -- including helm rollback -- is rejected.
