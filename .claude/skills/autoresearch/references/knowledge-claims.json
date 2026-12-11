@@ -1,59 +1,102 @@
 {
   "skill": "autoresearch",
-  "extracted": "2026-08-19",
+  "extracted": "2026-12-11",
   "extractor_model": "session-default",
-  "skill_md_sha": "740cf397325f",
-  "extraction_cost_usd": 0.1356,
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "42097bf1ddb4",
+  "extraction_cost_usd": 0.1465,
   "claims": [
     {
       "id": 0,
-      "question": "What is the default iteration cap for an autoresearch optimize loop, and which flag overrides it?",
-      "skill_answer": "20 iterations, overridden with --max N"
+      "question": "What is the default WebSearch call limit per Claude Code session?",
+      "skill_answer": "200 calls, shared by the main conversation and all subagents"
     },
     {
       "id": 1,
-      "question": "How many consecutive discards spanning how many hypothesis categories signal that the optimization ceiling has been mapped?",
-      "skill_answer": "8+ consecutive discards across at least 3 categories"
+      "question": "Which environment variable raises Claude Code's per-session WebSearch limit?",
+      "skill_answer": "CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION"
     },
     {
       "id": 2,
-      "question": "What is the verifier timeout budget multiplier for runs between 30 seconds and 5 minutes?",
-      "skill_answer": "2x baseline duration"
+      "question": "From which Claude Code version does an interactive session refill the WebSearch limit over time?",
+      "skill_answer": "v2.1.290"
     },
     {
       "id": 3,
-      "question": "At what run-to-run variance threshold should the verifier be run 3 times, and which statistic is used?",
-      "skill_answer": "Variance >2%; take the median, not the mean"
+      "question": "At what rate does an interactive Claude Code session refill its WebSearch allowance?",
+      "skill_answer": "About 100 calls per hour"
     },
     {
       "id": 4,
-      "question": "What delta magnitude relative to the rolling average of kept deltas triggers a reward-hacking anomaly flag?",
-      "skill_answer": "Delta greater than 3x rolling average after 3+ consecutive discards"
+      "question": "Which environment variable controls the hourly WebSearch refill rate in Claude Code?",
+      "skill_answer": "CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR"
     },
     {
       "id": 5,
-      "question": "What are the six columns of the autoresearch results.tsv ledger schema?",
-      "skill_answer": "commit, metric, delta, status, duration_s, description"
+      "question": "Does the WebSearch limit refill under claude -p or the Agent SDK by default?",
+      "skill_answer": "No; it applies per turn and refills only if the refill variable is set"
     },
     {
       "id": 6,
-      "question": "What git command does the loop use to undo a regressed experiment?",
-      "skill_answer": "git revert HEAD --no-edit"
+      "question": "What happens to WebSearch calls in Claude Code once the session limit is exceeded?",
+      "skill_answer": "Searches do nothing; agents are told to continue with what they have"
     },
     {
       "id": 7,
-      "question": "What per-session limits bound a research fan-out, and which cap no longer applies?",
-      "skill_answer": "200 WebSearch calls shared by the main conversation and all subagents (refills ~100/hour in an interactive session from v2.1.290; per turn under claude -p) and 20 subagents in flight; total subagents per session are not capped"
+      "question": "How many subagents can Claude Code run concurrently by default?",
+      "skill_answer": "20 subagents in flight"
     },
     {
       "id": 8,
-      "question": "What subagent_type does Mode 2 research spawn, and what is the plugin-install name?",
-      "skill_answer": "deep-researcher; plugin installs as agent:deep-researcher"
+      "question": "Which environment variable sets Claude Code's maximum number of concurrent subagents?",
+      "skill_answer": "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS"
     },
     {
       "id": 9,
-      "question": "Which arXiv paper supports preferring the weakest hypothesis consistent with the data for generalization?",
+      "question": "Is the total number of subagents per Claude Code session capped?",
+      "skill_answer": "No, total subagents per session are not capped"
+    },
+    {
+      "id": 10,
+      "question": "Can the Claude Code WebSearch session limit be turned off entirely?",
+      "skill_answer": "No; it can be raised but not disabled"
+    },
+    {
+      "id": 11,
+      "question": "In a Claude Code skill, does the allowed-tools frontmatter block tools not listed?",
+      "skill_answer": "No; it only lists tools that run without asking permission"
+    },
+    {
+      "id": 12,
+      "question": "How long does a skill's allowed-tools permission grant last in Claude Code?",
+      "skill_answer": "Only the invoking turn; any user message clears it"
+    },
+    {
+      "id": 13,
+      "question": "What is the status of the Stanford STORM research codebase?",
+      "skill_answer": "Dormant since 2025"
+    },
+    {
+      "id": 14,
+      "question": "Which arXiv paper argues the weakest hypothesis consistent with data generalises best, rather than the shortest?",
       "skill_answer": "Bennett, arXiv:2301.12987"
+    },
+    {
+      "id": 15,
+      "question": "What git command reverts the last experiment commit while preserving history without opening an editor?",
+      "skill_answer": "git revert HEAD --no-edit"
+    },
+    {
+      "id": 16,
+      "question": "Which tools are suggested as faster alternatives for pure numeric hyperparameter sweeps?",
+      "skill_answer": "Optuna or BOHB"
+    },
+    {
+      "id": 17,
+      "question": "Which benchmark measured that carrying summaries across optimization sessions unlocks further gains?",
+      "skill_answer": "PERFOPT-Bench"
     }
   ]
 }

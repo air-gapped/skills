@@ -570,3 +570,11 @@ digging through git.)*
 | 2026-08-20 baseline | — | 80 (Sonnet 5) | row added retroactively 2026-08-22; that pass recorded no final blind, so it has no measured end state |
 | 2026-08-22 baseline | 80 | 85 (Sonnet 5) | first pass where blind opened *above* self; only 2+ gap was Dim 8, with **self** lower — the loop found a defect the blind's file-existence and terminology checks do not look for |
 | 2026-08-22 final | 85 | 85 (Sonnet 5) | **blind flat across the pass**; self converged onto blind exactly; Dim 7 +1 (ToCs), Dim 3 −1 (noise); 6 keeps, 1 discard — stopped early, no ceiling |
+
+## Decided — do not re-propose
+
+- **No floor cut (2026-12-11).** Haiku states 2 of 18 extracted claims bare
+  (`allowed-tools` does not block unlisted tools; `git revert HEAD --no-edit`)
+  and 15 not at all; the one CONFLICTS claim is the subagent concurrency limit.
+  Nothing known stands alone to cut.
+
