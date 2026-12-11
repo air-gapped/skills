@@ -4,7 +4,7 @@ The skill's scope ends at the host being healthy. This file documents what gpu-o
 
 ## Versions in scope
 
-- **v25.10.1** (Dec 2025) — first version with HGX B300 + GB300 NVL72 support. Default driver 580.95.05.
+- **v25.10.1** (Dec 2025) — first version with HGX B300 + GB300 NVL72 support. Default driver 580.105.08.
 - **v26.3.0** (Mar 2026) — adds NRI plugin, dynamic MIG configmaps, NVIDIADriver CRD. Default driver 580.126.20.
 - **v26.3.1** (Apr 2026) — adds `hostNetwork` for ClusterPolicy/NVIDIADriver operands. Same default driver.
 - **v26.3.2** (2026-05-29) — Kubernetes 1.36 support, NRI plugin on CRI-O v1.34+, DCGM-exporter pod metadata (`enablePodLabels`, `enablePodUID`) + custom DaemonSet annotations, driver-upgrade label staleness fix. Same default driver.

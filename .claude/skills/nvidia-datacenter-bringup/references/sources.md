@@ -112,6 +112,10 @@ Dated index of authoritative URLs the skill draws on. `Last verified:` reflects 
 | https://packages.ubuntu.com/search?keywords=nvidia-driver-pinning **[packages.ubuntu.com returns 500 to curl and a browser on 2026-10-27 — claim verified against the noble/noble-updates/noble-security `Packages.xz` indexes instead]** | Confirms NO `nvidia-driver-pinning-*` in Ubuntu archive | 2026-08-18 | — |
 | https://packages.ubuntu.com/search?keywords=nvlink5 **[packages.ubuntu.com returns 500 to curl and a browser on 2026-10-27 — claim verified against the noble/noble-updates/noble-security `Packages.xz` indexes instead]** | Confirms NO `nvlink5-*` in Ubuntu archive | 2026-08-18 | — |
 | https://packages.ubuntu.com/noble-updates/linux-modules-nvidia-595-open-generic-hwe-24.04 **[packages.ubuntu.com returns 500 to curl and a browser on 2026-10-27 — claim verified against the noble/noble-updates/noble-security `Packages.xz` indexes instead]** | Canonical-signed precompiled 595-open HWE module | 2026-08-18 | kernel ABI 7.0.0-44-generic (meta `7.0.0-44.44~24.04.1+1`; `linux-generic-hwe-24.04` `7.0.0-44.44~24.04.1`, read from the noble-updates `Packages.xz` 2026-12-09 — packages.ubuntu.com returned 500 on 2026-10-27) |
+| https://github.com/NVIDIA/gpu-operator/blob/v25.10.1/deployments/gpu-operator/values.yaml | v25.10.1 default driver `version: "580.105.08"` (was recorded as 580.95.05) | 2026-12-11 | v25.10.1 |
+| https://www.dell.com/support/home/en-us/drivers/driversdetails?driverid=xrg43 | B300 air-cooled v1.4.30: bundle 20.26.03.25 A00, Release Date 14 Apr 2026, Urgent (via Brave index) | 2026-12-11 | 1.4.30 |
+| https://www.dell.com/support/kbdoc/en-us/000516349 | Advisory, Last Modified 20 Oct 2026: 1.5.10 latest for all HGX B200/B300 ("As of October 15, 2026"), 1.4.30 the minimum; B300 air-cooled 32HCT, partner-cooled TK3RF, bundle 20.26.06.16, published 2026-10-12 (via Brave index) | 2026-12-11 | 1.5.10 |
+| https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/Packages | Newest `nvlink5-580` 580.196.11-1; Depends identical to 580.196.07-1 | 2026-12-11 | 580.196.11-1 |
 
 ## Live apt-cache reality
 

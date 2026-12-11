@@ -117,7 +117,7 @@ sudo apt install --autoremove --purge nvidia-open nvidia-driver-open
 
 ```
 Package: nvlink5-580
-Version: 580.196.07-1
+Version: 580.196.11-1
 Provides: nvlink5-branch
 Depends: libnvidia-nscq (>= 580),
          libnvsdm (>= 580),

@@ -1,6 +1,6 @@
 # Dell HGX B300 baseboard firmware
 
-Step 0 of B300 bring-up on a Dell PowerEdge XE9780 / XE9785 chassis. Baseboard firmware below v1.4.30 (March 2026) burns hours chasing OS-side problems whose root cause is firmware.
+Step 0 of B300 bring-up on a Dell PowerEdge XE9780 / XE9785 chassis. Baseboard firmware below v1.4.30 burns hours chasing OS-side problems whose root cause is firmware.
 
 ## Why this matters
 
@@ -8,7 +8,9 @@ NVIDIA `nvidia-smi` reports no GPUs, fabricmanager fails to find the CX bridge, 
 
 ## Required firmware
 
-**Dell HGX B300 SXM6 air-cooled baseboard firmware v1.4.30** (March 25, 2026).
+**Minimum: Dell HGX B300 SXM6 air-cooled baseboard firmware v1.4.30** (bundle 20.26.03.25, driver ID XRG43, released 14 Apr 2026; Dell marks it urgent).
+
+**Install the latest: v1.5.10** (bundle 20.26.06.16, 2026-10-12; driver ID 32HCT for B300 air-cooled, TK3RF for B300 partner-cooled). Dell asks for the latest baseboard firmware before any GPU service request (KB 000516349).
 
 Components updated in this bundle (verbatim from the release notes — full text in [[b300-firmware-release-notes]]):
 
