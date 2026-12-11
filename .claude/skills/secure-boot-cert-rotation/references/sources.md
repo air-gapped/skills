@@ -44,6 +44,7 @@ Per-source verification dates (run `freshen secure-boot-cert-rotation` to re-pro
 | SUSE-SU-2026:0741-2 (shim 16.1) | 2026-12-09 | 2026-06-16, SLES 15 SP6 / SP6 LTSS / SAP SP6, `shim-16.1-150300.4.31.3`; -1 (2026-03-02) covers 15 SP4/SP5/SP7 and Micro 5.2-5.5; neither says "dual-signed" or names the 2023 CA |
 | KubeVirt persistent TPM/UEFI state docs | 2026-12-09 | page reachable; no documented varstore reset-to-template path exists; KubeVirt v1.10.0 GA 2026-11-18 (`PathForNVram` in `pkg/util/util.go` at v1.8.0, v1.9.1, v1.10.0; `rendervolumes.go` at v1.7.0; `persistent-state-for` / `HasPersistentEFI` still in `backend-storage.go` at v1.10.0) |
 | `virt-firmware` (virt-fw-vars) | 2026-12-09 | PyPI **26.10 (2026-10-13)** still latest; wheel `vars.py` read: `--microsoft-kek {none,2011,2023,all}` and `--microsoft-db {none,win11,win23,win+rom23,…}` unchanged |
+| Harvester v1.8.3 (https://github.com/harvester/harvester/releases/tag/v1.8.3) | 2026-12-11 | GA (`isPrerelease=false`) 2026-12-08; 1.8.x row now ends at 1.8.3. Patch release on the 1.8 line; virt-launcher base not re-inspected for 1.8.3 |
 
 ## The mechanism (dates, cert map, firmware-ignores-expiry)
 - Microsoft — "Windows Secure Boot certificate expiration and CA updates" (support.microsoft.com topic

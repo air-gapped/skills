@@ -39,7 +39,7 @@ to SLES 16.0 / `ovmf-202502`; the `-ms` varstores of 1.9.0 and 1.9.1 carry the 2
 | **1.5.x** (incl. 1.5.2, last GA; past end of maintenance, EOL 2026-12-30) | SLES 15.6 / `ovmf-202308` | ❌ **No — 2011-only** |
 | **1.6.0 / 1.6.1** | SLES 15.7 / `ovmf-202408` | ✅ Yes |
 | **1.7.x** (maintenance line; latest 1.7.3, 2026-08-07) | SLES 15.7 / `ovmf-202408` | ✅ Yes |
-| **1.8.x** (1.8.0 GA 2026-04-24 → 1.8.2, 2026-08-06) | SLES 15.7 / `ovmf-202408` | ✅ Yes |
+| **1.8.x** (1.8.0 GA 2026-04-24 → 1.8.3, 2026-12-08) | SLES 15.7 / `ovmf-202408` | ✅ Yes |
 | **1.9.x** (1.9.0 2026-09-16 → **1.9.1, 2026-11-10 = latest GA**) | **SLES 16.0** / `ovmf-202502` | ✅ Yes |
 
 → **No 1.5.x release contains the 2023 certs**, and there is no node patch that adds them to guests — a 1.5.x
