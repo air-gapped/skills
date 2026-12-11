@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "0775c0b76bc3d57d",
+  "date": "2026-12-12",
+  "content_hash": "ed2173eb07840e5e",
   "cases": [
-    "07-merged-qwen3-vl-checkpoint-no-template"
+    "04-setting-extra-body-chat-template"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "07-merged-qwen3-vl-checkpoint-no-template": "haiku"
+    "04-setting-extra-body-chat-template": "haiku"
   },
-  "with_skill": 0.8889,
-  "without_skill": 0.6111,
-  "without_from": "stored",
+  "with_skill": 0.8667,
+  "without_skill": 0.4333,
+  "without_from": "this run",
   "baselines": {
     "02-running-mistral-small-3-1": {
       "score": 0.6667,
@@ -52,6 +52,15 @@
         "claude-sonnet-5-5"
       ],
       "date": "2026-12-09"
+    },
+    "04-setting-extra-body-chat-template": {
+      "score": 0.4333,
+      "id": "2e84c5bcd33b",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-12"
     }
   }
 }

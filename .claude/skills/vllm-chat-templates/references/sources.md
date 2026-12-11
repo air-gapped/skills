@@ -20,6 +20,7 @@ No release after v0.35.0 (`gh release list` 2026-12-09; latest transformers v5.2
 
 | Ref | URL | Status | Notes |
 |---|---|---|---|
+| GHSA-pg33-83w5-55qm | https://github.com/vllm-project/vllm/security/advisories/GHSA-pg33-83w5-55qm | published 2026-12-11, medium | "Rust frontend bypasses trust_request_chat_template and renders request-controlled chat templates"; affected `>= 0.22.0, < 0.33.0`, patched 0.33.0 by PR #62673. GHSA-x567-49g5-p4cf now lists `>= 0.16.0, <= 0.23.0` with patched 0.32.0 (updated 2026-10-26); the skill keeps v0.16.0–v0.31.0 because the fix (#50300) first ships in 0.32.0. |
 | GHSA-6gwm-4grm-wq99 | https://github.com/vllm-project/vllm/security/advisories/GHSA-6gwm-4grm-wq99 | published 2026-12-08, medium; range `>= 0.15.0, < 0.35.0`, patched 0.35.0 | Request `chat_template_kwargs` with `tokenize` + `padding` / `max_length` builds a padded token list before the length check; OOM-kills the API server. Fixed by PR #69852 (server-owned kwargs, row above). Added to `debugging.md` § Rendering limits. |
 | GHSA-4r96-ccfx-mq85 | https://github.com/vllm-project/vllm/security/advisories/GHSA-4r96-ccfx-mq85 | published 2026-12-08, low; range `>= 0.13.0, < 0.35.0`, patched 0.35.0 | DeepSeek V3.2 encoder quadratic in consecutive tool messages. Not applied (low, request-size DoS, no operator action beyond upgrading). |
 | PR #62887 | https://github.com/vllm-project/vllm/pull/62887 | CLOSED unmerged 2026-12-08 | DeepSeek V4.1 `continue_final_message` without EOS; not cited in skill text. |
