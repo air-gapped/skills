@@ -1,9 +1,8 @@
 {
   "date": "2026-12-11",
-  "content_hash": "3309d4ce2eb5997a",
+  "content_hash": "90e3e7882d087643",
   "cases": [
-    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops",
-    "09-rhaiis-openshift-airgap-mirror-and-upstream-nonroot-image"
+    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops"
   ],
   "runs_per_case": 5,
   "model": "haiku",
@@ -12,11 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops": "haiku",
-    "09-rhaiis-openshift-airgap-mirror-and-upstream-nonroot-image": "haiku"
+    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops": "sonnet"
   },
-  "with_skill": 0.73,
-  "without_skill": 0.2767,
+  "with_skill": 0.72,
+  "without_skill": 0.4,
   "without_from": "this run",
   "baselines": {
     "01-openshift-root-and-route": {
@@ -74,9 +72,9 @@
       "date": "2026-12-08"
     },
     "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops": {
-      "score": 0.32,
-      "id": "4ba938503058",
-      "judge": "haiku",
+      "score": 0.4,
+      "id": "4efeae50a135",
+      "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],

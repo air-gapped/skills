@@ -85,7 +85,7 @@ Prefill and decode pods need network line-of-sight. IB/RoCE recommended for prod
 - **Repo**: https://github.com/LMCache/LMCache
 - Dual role: tiered offload within a pod (CPU/NVMe) + cross-pod disagg.
 - Integrated into production-stack Helm chart — easiest path to a running disagg setup.
-- **vLLM v0.34.0 and v0.35.0 + lmcache ≥ 0.5.7**: `LMCacheConnectorV1` (in-process) fails at engine start with `No module named 'lmcache.integration.vllm.vllm_v1_adapter'`; lmcache 0.5.7 and later no longer ship that module (0.5.6 is the last that does) and vLLM's generic requirement still allows them. Pin `lmcache==0.5.6` in the image, or run LMCache as its own process and use `LMCacheMPConnector` (see the `lmcache-mp` skill).
+- **vLLM v0.34.0 and v0.35.0 + lmcache ≥ 0.5.7**: `LMCacheConnectorV1` (in-process) fails at engine start with `No module named 'lmcache.integration.vllm.vllm_v1_adapter'`; lmcache 0.5.7 and later no longer ship that module (0.5.6 is the last that does). v0.34.0's `requirements/kv_connectors.txt` allows them (`lmcache >= 0.5.6`), and v0.35.0's pins `lmcache == 0.5.7.post1`, so the v0.35.0 KV-connector install brings the broken version. Pin `lmcache==0.5.6` in the image, or run LMCache as its own process and use `LMCacheMPConnector` (see the `lmcache-mp` skill).
 - Tutorial: https://blog.lmcache.ai/en/2025/04/11/shaping-nixl-based-pd-disaggregation-in-vllm-v1/
 
 For KV-cache sizing (tiers, capacity math, offload distinction from disagg), see the `vllm-caching` skill.
