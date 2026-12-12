@@ -57,7 +57,7 @@ Key differences that trip Jinja-first engineers:
   parentheses. Sprig pipes never use parentheses.
 - **No `namespace()`**, no `{% set %}` that escapes scope, no loopcontrols.
   Go's `range` is scoped and `break` / `continue` didn't exist before Go
-  1.22 (they do now; Helm still uses a vendored Go).
+  1.18 (they do now; Helm still uses a vendored Go).
 - **Sprig is load-bearing.** Helm relies on hundreds of Sprig functions
   (`toYaml`, `trimPrefix`, `required`, `lookup`, `randAlphaNum`,
   `genCA`, `genSignedCert`, ...). None of these exist in Jinja.
