@@ -92,7 +92,8 @@ OpenShift uses PSA **alongside** SCCs, not instead of them. A pod must pass both
 - **Global warnings/audits**: `restricted` profile
 - **Auto-labeling**: a controller labels namespaces with PSA level matching the most
   privileged SCC available to service accounts in that namespace
-- `openshift-*` namespaces default to `restricted` enforcement from OCP 4.12
+- Label sync is off for system `openshift-*` namespaces; from OCP 4.12 it is on for
+  user-created `openshift-*` namespaces that have an Operator installed
 
 ### Per-Namespace Override
 
@@ -127,7 +128,8 @@ Three verification methods:
 
 **RHTAS** (Red Hat Trusted Artifact Signer): deploys on-prem Sigstore stack
 (Fulcio, Rekor, TSA, TUF) via operator. Current: RHTAS 1.5 (GA 2026-10-06),
-OCP 4.19-5.0; on OCP 4.18 use RHTAS 1.4 (4.18-4.22; maintenance ends 2026-12-10).
+OCP 4.19-5.0; RHTAS 1.4 (4.18-4.22) left maintenance on 2026-12-10, so OCP 4.18 has no maintained
+RHTAS release: upgrade the cluster to 4.19+ for RHTAS 1.5.
 
 ### SBOM and Attestation
 

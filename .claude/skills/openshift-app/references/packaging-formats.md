@@ -398,7 +398,7 @@ and published in the Red Hat Ecosystem Catalog **before** operator certification
 
 ## OpenShift Templates (Legacy)
 
-- Template Service Broker: deprecated OCP 4.2, removed OCP 4.4
+- Template Service Broker: deprecated OCP 4.2, removed OCP 4.5
 - `oc process` and `oc new-app --template` still work in OCP 4.18+
 - NOT formally deprecated as a feature but "no longer recommended"
 - Not portable to vanilla Kubernetes -- the primary reason to avoid
