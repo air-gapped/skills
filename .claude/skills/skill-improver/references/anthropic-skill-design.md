@@ -54,7 +54,7 @@ A skill is a **folder**, not a markdown file. The file system is context enginee
 | `arguments` | Named positional arguments for `$name` substitution. Space-separated string or YAML list, mapped to positions in order. |
 | `model` | `opus`, `sonnet`, `haiku`, `fable`, or full model ID. An alias resolves to the current release of that family (`fable` → Fable 5.2 since v2.1.321; Fable 5 in Claude-apps gateway sessions); record the full id where a measurement must be reproducible. The value applies to the turn only when the user runs the skill with `/name`; when Claude invokes it the session keeps its model (also in plan mode, auto mode and under model restrictions), and a non-fork skill's `model` never moves subagents, forks or compaction off the session model. With `context: fork` it is the forked subagent's model. |
 | `hooks` | Hooks scoped to skill lifecycle. |
-| `shell` | `bash` (default) or `powershell` for `` !`command` `` and ```!``` blocks. `powershell` requires `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`. |
+| `shell` | `bash` (default) or `powershell` for `` !`command` `` and ```!``` blocks. `powershell` needs the PowerShell tool: on by default on Windows (Bedrock, Vertex and Foundry from v2.1.143; rolling out elsewhere), set `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` on Linux/macOS (`pwsh` on PATH); `=0` turns it off. |
 | `argument-hint` | Autocomplete hint, e.g. `[issue-number]`. |
 | `disable-model-invocation` | `true` = only the user can invoke via `/name`. Removes description from Claude's context. Also blocks preloading into subagents and blocks the skill running when a scheduled task fires with it as the prompt. |
 | `user-invocable` | `false` = hidden from `/` menu; only Claude can invoke. Description stays in context. |
@@ -276,7 +276,7 @@ Current Claude Code facts that affect skill authoring and runs:
 | `disableBundledSkills` | `settings.json` / `CLAUDE_CODE_DISABLE_BUNDLED_SKILLS` | Hide bundled skills, workflows and built-in slash commands from the model. |
 | `CLAUDE_CODE_SAFE_MODE` | env var / `--safe-mode` | Start with ALL customizations disabled (CLAUDE.md, plugins, skills, hooks, MCP) to isolate whether a skill causes a problem. |
 | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | env var | Override the total skill-description budget (default 1% of context window, 8,000-char fallback). |
-| `CLAUDE_CODE_USE_POWERSHELL_TOOL` | env var | Must be `1` for skills with `shell: powershell`. |
+| `CLAUDE_CODE_USE_POWERSHELL_TOOL` | env var | `1` enables the PowerShell tool on Linux/macOS, needed there for `shell: powershell`; on Windows it is on by default (v2.1.143 for Bedrock, Vertex, Foundry) and `0` turns it off. |
 | `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` | env var | `1` loads `CLAUDE.md` from `--add-dir` directories. Skills from `--add-dir` load regardless. |
 
 ### Tool Rename: Task → Agent

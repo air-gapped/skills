@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-11",
-  "content_hash": "fa3c9038f3f6e453",
+  "date": "2026-12-12",
+  "content_hash": "689b0a19746063c8",
   "cases": [
-    "11-which-skills-are-stale"
+    "03-trigger-fix-empirically"
   ],
   "runs_per_case": 5,
   "model": "haiku",
@@ -11,21 +11,20 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "11-which-skills-are-stale": "haiku"
+    "03-trigger-fix-empirically": "haiku"
   },
-  "with_skill": 0.8667,
-  "without_skill": 0.5333,
+  "with_skill": 0.84,
+  "without_skill": 0.4,
   "without_from": "this run",
   "baselines": {
     "03-trigger-fix-empirically": {
-      "score": 0.48,
+      "score": 0.4,
       "id": "916d0eb436df",
       "judge": "haiku",
       "models": [
-        "claude-haiku-5-5",
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-12"
     },
     "08-freshen-pass-plan": {
       "score": 0.6,
