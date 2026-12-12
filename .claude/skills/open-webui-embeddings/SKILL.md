@@ -69,7 +69,7 @@ The `slim` container variant (`USE_SLIM_DOCKER=true`) ships with no local embedd
 | `RAG_EMBEDDING_ENGINE` must be `openai`, `ollama`, or `azure_openai` | Saving embedding settings 400s: `Slim requires an external embedding engine (openai, ollama, azure_openai).` |
 | No local reranker is ever loaded | Falls back to cosine scoring (Open WebUI's normal no-reranker behavior) unless `RAG_RERANKING_ENGINE=external` (or `decisions`) is set |
 | `VECTOR_DB` defaults to `pgvector`, not `chroma`; knowledge search works only through pgvector | Any other `VECTOR_DB` still starts — the failure arrives on the first search, not at boot. Test a search after deploying |
-| File storage must be local, not S3/GCS/Azure | Configuring a bucket backend fails at startup on slim |
+| File storage must be `local` or (v0.12.0+) `s3`, not GCS/Azure | Configuring GCS or Azure (or S3 below v0.12.0) fails at startup on slim |
 
 Once the external embedder/reranker is wired, every rule elsewhere in this file applies unchanged: prefixes (`references/prefix-models.md`), the strict Cohere rerank shape (§Wire shapes below), and the weak-reranker warning above.
 
