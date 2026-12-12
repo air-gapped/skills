@@ -102,7 +102,7 @@ namespaces with PSA levels matching the most privileged SCC available.
 
 | Argo CD line | Bundled Helm | OpenShift GitOps |
 |---|---|---|
-| 3.6.x | Helm 4 (4.3.2 at 3.6.4) | -- (no GitOps release ships 3.6 yet) |
+| 3.6.x | Helm 4 (4.3.3 at 3.6.6) | -- (no GitOps release ships 3.6 yet) |
 | **3.5.x** | Helm 4 (4.2.1 upstream) | **1.22** (Argo CD 3.5.x, Helm 4.2.4; supports OCP 4.18-5.0) |
 | 3.4.x | 3.19.4 | 1.21 (Argo CD 3.4.x; Helm 3.19.4, 3.19.5 from 1.21.4) |
 | 3.3.x | 3.19.4 | 1.20 (Argo CD 3.3.2) |
