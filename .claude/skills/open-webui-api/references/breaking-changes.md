@@ -9,7 +9,7 @@ The API is officially "experimental" (docs, verbatim: "this is an experimental s
 | 0.5.0 | 2024-12-25 | folders, channels, evaluations routers added |
 | 0.6.6 | 2025-05 | notes router; LICENSE gains branding clause |
 | 0.6.19 | 2025-08-09 | SCIM 2.0 router (experimental); Docling moved to `/v1` (declared breaking) |
-| 0.6.26 | 2025-09 | file upload gains `process_in_background` (async processing → poll status) |
+| 0.6.26 | 2025-08-28 | file upload gains `process_in_background` (async processing → poll status) |
 | 0.6.34 | 2025-10-16 | **JWT default expiry: never → 4 weeks** — long-lived JWT automation dies silently |
 | 0.6.35 | 2025-11-06 | `GET /api/v1/models/` → `/api/v1/models/list` (collision with OpenAI-compat alias) |
 | 0.6.37 | 2025-11-24 | **`ENABLE_API_KEY` → `ENABLE_API_KEYS`, default flipped to OFF, no fallback for the old name**; key creation permission-gated; restriction vars renamed (those DO fall back); SCIM covered by key restrictions |
