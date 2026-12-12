@@ -93,8 +93,9 @@ Verified against the subiquity tags (`24.04.x`, `24.10.1`, `25.04`, `25.10`, `26
 and `main`):
 
 - **New top-level keys after 24.04:** `kernel-crash-dumps` and `zdevs` are **absent
-  from the 24.04 schema** and present from 24.10 onward. A config using them *warns*
-  (v1 tolerates unknown keys) on 24.04 but functions on 24.10+.
+  from the 24.04 schema**; `kernel-crash-dumps` is present from 24.10 and `zdevs` from
+  25.04. A config using them *warns* (v1 tolerates unknown keys) on an installer
+  without the key and functions on one that has it.
 - **`kernel-crash-dumps` default changed at 24.10:** default (`enabled: null`) =
   dynamic enablement on capable amd64/arm64/s390x (via `kdump-tools`); pre-24.10 it was
   disabled by default.

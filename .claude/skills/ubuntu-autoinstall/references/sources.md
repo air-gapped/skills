@@ -9,6 +9,7 @@ implementation) and the GitHub release/tag list.
 
 | Ref | URL / location | Pinned | Last verified | Verified claim |
 |---|---|---|---|---|
+| subiquity `autoinstall-schema.json` per tag (`git grep -w zdevs <tag>` in a local clone) | 2026-12-12 | `zdevs` absent at 24.04.x, 24.08.1, 24.10.1; present from 25.04 (and 25.04-beta) through 26.10 |
 | subiquity repo | https://github.com/canonical/subiquity | `main` | 2026-12-09 | Live (pushed 2026-12-03), not archived, default branch `main`. |
 | Latest release | https://github.com/canonical/subiquity/releases | `26.10` | 2026-12-09 | `isLatest`: **`26.10`** (2026-10-15, interim). LTS lines: `26.04.1` (2026-08-28), `24.04.5` (2026-09-10, bug fixes only). 26.10 adds `accepted-errors` and the `/boot` rule (rows below) and an experimental `hybrid` `mode: use_gap` gated behind a server flag (not documented: needs a modified installer snap). 24.04 + 26.04 LTS targeting unchanged. No release since 26.10 (re-checked 2026-12-09); `main` is now 27.04 development. |
 | Release tags | https://github.com/canonical/subiquity/tags | — | 2026-12-09 | Tags `24.04.1`–`24.04.5`, `24.08.1`, `24.10.1`, `25.04`, `25.10`, `26.04`, `26.04.1`, `26.10-devel`, `26.10-beta`, `26.10`, `27.04-devel` exist. |
