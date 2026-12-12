@@ -108,7 +108,7 @@ Llama both auto-derive fast tokenizers from their SentencePiece
 
 **Known divergence:** issue #41870 (transformers 4.57.1) — `GemmaTokenizerFast`
 introduces its own BOS/EOS rather than honoring the SentencePiece
-file's. Unknown tokens mis-map to ID 3. Still open as of 2026-04. A
+file's. Unknown tokens mis-map to ID 3. Closed 2025-12-04 by the stale bot with no fix. A
 preflight tool should compare fast vs slow output when custom
 `.model` files are present.
 

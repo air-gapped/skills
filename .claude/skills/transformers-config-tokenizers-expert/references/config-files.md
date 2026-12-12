@@ -239,7 +239,7 @@ functions because tokenizer.chat_template is not set and no template
 argument was passed!"* Workaround: manual
 `hf_hub_download("google/gemma-4-E2B-it", "chat_template.jinja")`.
 
-**Issue #42914** (open, transformers 4.57.3, 2025-12-16): with
+**Issue #42914** (transformers 4.57.3; works on v5, no 4.x backport): with
 `HF_HUB_OFFLINE=1`, `AutoTokenizer.from_pretrained` still tries to
 hit `huggingface.co/api/models/...` to resolve `chat_template.jinja`.
 For air-gapped preflight: pre-seed the cache in an online phase, or

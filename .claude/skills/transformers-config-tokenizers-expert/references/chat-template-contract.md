@@ -272,15 +272,16 @@ with open(template_path) as f:
 
 Open as of 2026-04-21.
 
-### Issue #42914 (open, transformers 4.57.3)
+### Issue #42914 (transformers 4.x; works on v5)
 
 With `HF_HUB_OFFLINE=1`, `AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-*")`
 still tries to reach `huggingface.co/api/models/...` to resolve
 `chat_template.jinja`. Plain `tokenizer_config.json` path honors
 offline mode; the sidecar discovery does not.
 
-BERT-era models unaffected (no separate jinja file). Opened
-2025-12-16, still open as of 2026-04.
+BERT-era models unaffected (no separate jinja file). Closed 2026-01-12
+after the reporter confirmed it works on `5.0.0rc1`; no 4.x backport.
+On 4.x, use the workaround below or upgrade to v5.
 
 For air-gapped preflight:
 - Pre-seed the cache during an online phase with an explicit

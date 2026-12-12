@@ -16,6 +16,7 @@ refs).
 
 | URL | Purpose | Last verified |
 |---|---|---|
+| transformers issues #42914, #41870, #45205 (gh api issues + comments + timeline) | 2026-12-12 | #42914 closed 2026-01-12 completed: reporter confirmed it works on 5.0.0rc1, maintainer: no 4.x backport. #41870 closed 2025-12-04 and #45205 closed 2026-06-10, both after the stale bot's notice, no linked PR (on #45205 a maintainer planned docs only) |
 | https://github.com/huggingface/transformers/blob/main/src/transformers/tokenization_utils_base.py | PreTrainedTokenizerBase, SPECIAL_TOKENS_ATTRIBUTES, property accessors | 2026-12-09 |
 | https://github.com/huggingface/transformers/blob/main/src/transformers/tokenization_utils_tokenizers.py | TokenizersBackend + passthrough | 2026-12-09 |
 | https://github.com/huggingface/transformers/blob/main/src/transformers/tokenization_python.py | PythonBackend | 2026-12-09 |

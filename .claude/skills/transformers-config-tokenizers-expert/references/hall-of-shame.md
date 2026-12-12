@@ -225,7 +225,8 @@ In-loop handler (lines 227-254) correctly checks `is string` vs
 `tokenizer.chat_template` is `None`. Workaround: manual
 `hf_hub_download`.
 
-Open as of 2026-04-21.
+Closed 2026-06-10 by the stale bot with no linked fix; a maintainer only
+planned docs. Check the loaded `tokenizer.chat_template` rather than assume a fix.
 
 ### added_tokens_decoder absent
 
