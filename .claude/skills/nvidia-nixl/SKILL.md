@@ -30,15 +30,15 @@ NIXL is a thin abstraction over heterogeneous transport backends. A `nixlAgent` 
 
 | Item | Value | Source |
 |---|---|---|
-| Latest release | **v1.5.2** (2026-10-29) | `gh release list --repo ai-dynamo/nixl` |
-| HEAD pyproject version | **1.6.0** (unreleased) | `pyproject.toml` |
+| Latest release | **v1.6.0** (2026-12-11); v1.5.2 (2026-10-29) before it | `gh release list --repo ai-dynamo/nixl` |
+| Upgrading to 1.6.0 | Rebuild out-of-tree backend plugins (plugin API v3, exact-match loader) and Device API consumers against the 1.6.0 headers; telemetry shared-memory readers need layout v6 (exact match); NIXL-EP drops the high-throughput kernels and `update_memory_buffers()` loses `num_nvl_bytes` | v1.6.0 release notes |
 | What vLLM pins | **`nixl == 1.5.2`** (exact) at vLLM v0.34.0 and v0.35.0; `1.5.0` at v0.32.0–v0.33.0. The NixlConnector needs NIXL ≥ 1.5 since vLLM v0.33.0 | `requirements/kv_connectors.txt` |
 | PyPI wheels | `nixl-cu12`, `nixl-cu13` (auto-selects at runtime via PyTorch CUDA version since 1.0.1) | `pip install nixl` |
 | Torch dep pin | `torch==2.11.*`; `nixl_ep` wheels build against 2.11–2.14 and select by installed Torch at import; NIXL-EP needs PyTorch ≥ 2.10 since v1.5.0 (#2136) | `pyproject.toml`, `contrib/Dockerfile` |
 | C++ standard | **C++20** since v1.3.0 (#1571) — building NIXL or a plugin from source now needs a C++20 toolchain | release notes |
 | UCX version | `1.23.x` tested and bundled in wheels since v1.5.0 (#2163); `UCX_MAX_HCA_PER_GPU=auto` set automatically on UCX ≥ 1.21 (1.2.0, #1637) | repo `README.md`, `src/plugins/ucx/ucx_utils.cpp` |
 | GPU vendors | NVIDIA; **AMD Instinct (MI300X/MI325X gfx942, MI350X/MI355X gfx950) via ROCm/HIP since v1.3.0** (#1642, #1647), `nixlbench` included | release notes |
-| Plugins | **15**: ucx, libfabric, mooncake, uccl, gpunetio, cuda_gds, gds_mt, posix, hf3fs, obj (S3), azure_blob, gusli, telemetry, **infinia** (DDN, new in 1.3.0), **tracing** | `src/plugins/` at tags v1.5.1 and v1.5.2. On the unreleased `release/1.6.0` branch `gds_mt` folds into `cuda_gds` (`GDS` with `mode=mt`; `GDS_MT` stays as an alias) and `redis`, `doca_memos`, `gpudirect_tcpxo` are added |
+| Plugins | **17** at v1.6.0: ucx, libfabric, mooncake, uccl, gpunetio, cuda_gds, posix, hf3fs, obj (S3), azure_blob, gusli, telemetry, infinia (DDN), tracing, **redis**, **doca_memos** (BlueField-3+, DOCA ≥ 4.4), **gpudirect_tcpxo**. `gds_mt` folded into `cuda_gds` (`GDS` with `mode=mt`; `GDS_MT` stays as an alias) | `src/plugins/` at tag v1.6.0 |
 | Memory types | `DRAM`, `VRAM`, `FILE`, `BLOCK`, `OBJ` | `src/api/python/_api.py` |
 | Operations | `READ`, `WRITE` | (no SEND/RECV — one-sided) |
 

@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-09",
-  "content_hash": "d345fe950f4af92d",
+  "date": "2026-12-12",
+  "content_hash": "96c6834354ef80c7",
   "cases": [
-    "00-backend-selection"
+    "05-nixl-ep-rank-refactor-break"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-backend-selection": "haiku"
+    "05-nixl-ep-rank-refactor-break": "haiku"
   },
-  "with_skill": 0.8889,
-  "without_skill": 0.2778,
-  "without_from": "stored",
+  "with_skill": 0.8,
+  "without_skill": 0.3333,
+  "without_from": "this run",
   "baselines": {
     "00-backend-selection": {
       "score": 0.2778,
@@ -27,13 +27,13 @@
       "date": "2026-12-08"
     },
     "05-nixl-ep-rank-refactor-break": {
-      "score": 0.4444,
-      "id": "c4adb5514e42",
+      "score": 0.3333,
+      "id": "bba40a424ba4",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-12"
     },
     "02-debug-segfault": {
       "score": 0.6667,

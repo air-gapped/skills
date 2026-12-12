@@ -204,7 +204,7 @@ For per-request profiling: `agent.capture_telemetry=True` then `agent.get_xfer_t
 - Pre-v1.0.1: notification-on-repost bug — first prep's notif "wins" forever. Bump NIXL.
 - The plugin uses the node's (or image's) `libfabric.so.1`; the wheel only builds against libfabric 1.21 headers. Below libfabric 2.7.0 (AWS fork 2.6.0amzn1.0), same-host EFA READs complete before the data lands — see "Transfer succeeds but data is wrong" step 6.
 - Below v1.5.2, EFA runtimes could silently lose remote WRITE completions: wheels built against 1.21 headers never disabled unsolicited write recv. Use ≥ 1.5.2.
-- A transfer whose remote agent is the local agent (self-transfer) goes over the rails like any other write but its expected-completion count is forced to 0: it reports `DONE` before the writes land (caller frees the handle, late completions hit freed memory) or never reports done. Present in v1.5.2 and earlier; fixed on `main` only. Use another backend (UCX, POSIX memcpy) for same-agent copies until a release carries the fix.
+- A transfer whose remote agent is the local agent (self-transfer) goes over the rails like any other write but its expected-completion count is forced to 0: it reports `DONE` before the writes land (caller frees the handle, late completions hit freed memory) or never reports done. Present in v1.6.0 and earlier; fixed on `main` only (#2758). Use another backend (UCX, POSIX memcpy) for same-agent copies until a release carries the fix.
 
 ### Mooncake
 - Preview status. Don't deploy in production without testing the specific Mooncake commit.
