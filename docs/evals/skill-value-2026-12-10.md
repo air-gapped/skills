@@ -15,11 +15,12 @@ text was changed for this measurement.
 - **no measured help**: everything else (not shown to help; not shown not to).
 - ⚠ marks a case whose gap is −0.2 or lower: the skill scored clearly below no skill.
 
-Result: 40 skills — 28 clearly help, 10 show no measured help, 2 show no help. One case scores below no skill.
+Result: 41 skills — 29 clearly help, 10 show no measured help, 2 show no help. One case scores below no skill.
 
 | skill | cases | with | without | gap | spread | verdict |
 |---|---|---|---|---|---|---|
 | openshell-best-practices ¹ | 6 | 0.91 | 0.13 | 0.79 | 0.13 | clearly helps |
+| llm-d-best-practices ² | 10 | 0.92 | 0.13 | 0.79 | 0.06 | clearly helps |
 | rook-ceph-best-practices | 9 | 0.92 | 0.27 | 0.65 | 0.14 | clearly helps |
 | netbox-best-practices | 16 | 0.65 | 0.12 | 0.53 | 0.12 | clearly helps |
 | rancher-logging-exit | 8 | 0.83 | 0.30 | 0.53 | 0.13 | clearly helps |
@@ -62,6 +63,9 @@ Result: 40 skills — 28 clearly help, 10 show no measured help, 2 show no help.
 
 ¹ Measured on the text at 40ad39ce (2026-12-09), before that night's freshen and
 trim commits. All other skills were measured on the text at 3faca89d.
+
+² Measured 2026-12-12 on the text at 36d96631 (skill text last changed in
+3945ef3f).
 
 ## Primary-source cases (added 2026-12-11)
 

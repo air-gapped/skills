@@ -751,7 +751,7 @@
       "name": "llm-d-best-practices",
       "source": "./",
       "description": "llm-d operations — deploy, configure, operate and upgrade the Kubernetes inference stack whose router (EPP) fronts vLLM and SGLang pods: scheduling profiles, approximate and precise prefix-cache routing with KV events, flow control (priority bands, fairness, per-flow bounds, Retry-After, admitters), P/D disaggregation, active-active EPP, hot reload, KEDA autoscaling, observability, air-gapped install, 1.0→1.1 upgrade, and routing tests on llm-d-inference-sim.",
-      "version": "0.20261211.5",
+      "version": "0.20261212.6",
       "author": {
         "name": "Jörgen"
       },
