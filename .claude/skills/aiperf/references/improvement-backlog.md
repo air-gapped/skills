@@ -4,7 +4,8 @@ Prior skill-improver runs and ceiling findings.
 
 ## Open
 
-(none)
+- **aiperf 0.15.0 on PyPI (uploaded 2026-12-12 00:10Z), no GitHub release or notes yet.** Update the Versions line in SKILL.md and `references/cli.md` (both say v0.14.0 is the stable release), and read the 0.15.0 notes for changes to the caveats tied to v0.14.0.
+  Blocker: the v0.15.0 GitHub release notes are not published (`gh release list --repo ai-dynamo/aiperf` shows v0.14.0 as Latest).
 
 ## Decided
 
