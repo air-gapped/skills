@@ -16,8 +16,8 @@ Radix-cache selection through v0.5.20 (`managers/scheduler.py`); v0.5.21+ builds
 if is_hybrid_ssm:                               # Mamba / SSM family
     cache = HiMambaRadixCache(...)              # if --enable-hierarchical-cache
 elif is_hybrid_swa:                             # SWA family (Llama4, GptOss, Gemma4, MiMoV2, Step3p5)
-    cache = HiRadixCache(...)                   # SWA-aware as of v0.5.11 (PR #23391)
-    # pre-v0.5.11 this branch fell through to MHA-only HiRadixCache and raised ValueError
+    cache = HiRadixCache(...)                   # SWA-aware as of v0.5.12 (PR #23391)
+    # pre-v0.5.12 this branch fell through to MHA-only HiRadixCache and raised ValueError
 else:                                           # MHA / MLA / DSA via NSA
     cache = HiRadixCache(...) or HiMambaRadixCache(...)  # depending on indexer pool
 ```
@@ -46,13 +46,13 @@ Hybrid-SSM detection (`scheduler.py:765-769`): models inheriting `Qwen3NextConfi
 |---|---|---|---|---|---|---|
 | **MHA / MLA** | Llama-3, DeepSeek-R1, Qwen2.5, Mistral-Large | ✓ all | ✓ all | ✓ all | ✓ all | ✓ all |
 | **NSA / DSA** | DeepSeek-V3.2 | ✓ v0.5.9+ | ✓ v0.5.9+ | ✓ v0.5.11 | ✓ v0.5.9+ | partial |
-| **Hybrid SSM** (Mamba/GDN) | Qwen3-Next, **Qwen3.5**, Qwen3.6 *(if SSM)*, MiniMax-M2 | partial — needs `--mamba-scheduler-strategy extra_buffer` + `--max-mamba-cache-size N` | ✓ **v0.5.10** (PR #21259) | ✓ **v0.5.11** (PR #23241) | partial | not documented |
+| **Hybrid SSM** (Mamba/GDN) | Qwen3-Next, **Qwen3.5**, Qwen3.6 *(if SSM)*, MiniMax-M2 | partial — needs `--mamba-scheduler-strategy extra_buffer` + `--max-mamba-cache-size N` | ✓ **v0.5.11** (PR #21259) | ✓ **v0.5.11** (PR #23241) | partial | not documented |
 | **Hybrid SWA — guarded** | MiMoV2 (#11215), Step3p5, Step3p7, Gemma2, Gemma3, Gemma3n | ✓ (auto `disable_hybrid_swa_memory`) | ✓ | ✓ | ✓ | ✓ |
-| **Hybrid SWA — unguarded** | **every hybrid-SWA arch except Step3p5 and Step3p7** — incl. Llama-4, gpt-oss, Gemma-**4**, Granite-SWA, DeepSeek-V4, MiMo-V2, Laguna, Mellum, MuseGlimmer, Inkling, UnlimitedOCR | ⚠ silent fallthrough — SWA layers treated as full attention (no hicache-conditional guard; orthogonal to v0.5.11 SWA HiCache) | same | same | same | same |
-| **Hybrid SWA — proper** | Mistral-class SWA-only | ✓ **v0.5.11+** (PR #23391) | ✓ | ✓ | ✓ | ✓ |
+| **Hybrid SWA — unguarded** | **every hybrid-SWA arch except Step3p5 and Step3p7** — incl. Llama-4, gpt-oss, Gemma-**4**, Granite-SWA, DeepSeek-V4, MiMo-V2, Laguna, Mellum, MuseGlimmer, Inkling, UnlimitedOCR | ⚠ silent fallthrough — SWA layers treated as full attention (no hicache-conditional guard; orthogonal to v0.5.12 SWA HiCache) | same | same | same | same |
+| **Hybrid SWA — proper** | Mistral-class SWA-only | ✓ **v0.5.12+** (PR #23391) | ✓ | ✓ | ✓ | ✓ |
 | **DeepSeek V4 UnifiedRadix** | DeepSeek-V4 | tracking issue #23639 closed 2026-05-19 ("resolved on main"); test on the deployed tag | same | same | same | same |
 
-Pre-v0.5.11 SWA error message: `ValueError: HiRadixCache only supports MHA, MLA, and NSA (DSA) models` (issue [#23659](https://github.com/sgl-project/sglang/issues/23659), closed 2026-05-08). PR [#23391](https://github.com/sgl-project/sglang/pull/23391) merged 2026-05-06 (day-0 Gemma 4), shipping proper SWA support in HiRadixCache as of v0.5.11. Upgrade to ≥ v0.5.11 to clear the error.
+Pre-v0.5.12 SWA error message: `ValueError: HiRadixCache only supports MHA, MLA, and NSA (DSA) models` (issue [#23659](https://github.com/sgl-project/sglang/issues/23659), closed 2026-05-08). PR [#23391](https://github.com/sgl-project/sglang/pull/23391) merged 2026-05-06 (day-0 Gemma 4), shipping proper SWA support in HiRadixCache as of v0.5.12. Upgrade to ≥ v0.5.12 to clear the error.
 
 ## What "unguarded SWA fallthrough" means in practice
 
@@ -93,7 +93,7 @@ For any unguarded arch with `--enable-hierarchical-cache`:
 
 1. **Don't enable hicache on those archs** — easiest, lossless option for now.
 2. **Pass `--disable-hybrid-swa-memory` explicitly** AND **verify quality** with a held-out eval (e.g. MMLU, GSM8K) before going live. See `test/manual/4-gpu-models/test_qwen35_hicache.py:32` for the verification pattern.
-3. **Upgrade to ≥ v0.5.11** — PR #23391 (merged 2026-05-06) added proper SWA support to HiRadixCache, so on v0.5.11+ the guarded/unguarded distinction collapses for SWA-proper models; the unguarded-fallthrough footgun above remains for every hybrid-SWA arch lacking a hicache-conditional guard — which at v1.0.0 is all of them except Step3p5 and Step3p7.
+3. **Upgrade to ≥ v0.5.12** — PR #23391 (merged 2026-05-06) added proper SWA support to HiRadixCache, so on v0.5.12+ the guarded/unguarded distinction collapses for SWA-proper models; the unguarded-fallthrough footgun above remains for every hybrid-SWA arch lacking a hicache-conditional guard — which at v1.0.0 is all of them except Step3p5 and Step3p7.
 
 ## Tested combinations (CI / benchmark evidence)
 
@@ -112,8 +112,8 @@ If the operator hit the vLLM hybrid wall on an older pair (LMCache fails to star
 
 | Coming from | SGLang equivalent | Caveat |
 |---|---|---|
-| vLLM native CPU offload (`--kv-offloading-size`) on hybrid | `--enable-hierarchical-cache --hicache-ratio 2` (no L3) | Hybrid SSM since v0.5.10, hybrid SWA since v0.5.11 |
-| LMCache + DRAM tier | Same — L1+L2 only | Hybrid works (Mamba v0.5.10, SWA v0.5.11+). Sizing is per-rank not total |
+| vLLM native CPU offload (`--kv-offloading-size`) on hybrid | `--enable-hierarchical-cache --hicache-ratio 2` (no L3) | Hybrid SSM since v0.5.10, hybrid SWA since v0.5.12 |
+| LMCache + DRAM tier | Same — L1+L2 only | Hybrid works (Mamba v0.5.10, SWA v0.5.12+). Sizing is per-rank not total |
 | LMCache + NVMe tier | `--hicache-storage-backend nixl` with NIXL POSIX plugin | NIXL hybrid support depends on plugin |
 | NixlConnector 1P1D (P/D disagg) | SGLang PD-disagg + `--hicache-storage-backend mooncake/nixl --disaggregation-decode-enable-offload-kvcache` | PD itself works on hybrid; runtime attach/detach tied to Mooncake bug #23457 |
 | MooncakeConnector | `--hicache-storage-backend mooncake` | Native; richer policy controls |
@@ -143,6 +143,7 @@ Verify against `test_qwen35_hicache.py` first — that's the only CI-covered pat
 
 ## Roadmap
 
-- **v0.5.11 (shipped 2026-05-05):** SWA support in HiRadixCache (PR #23391 merged 2026-05-06), 3FS Mamba/DSA (PR #23241), hybrid CP (#22996).
+- **v0.5.11 (shipped 2026-05-05):** Mooncake Mamba/DSA (PR #21259), 3FS Mamba/DSA (PR #23241).
+- **v0.5.12:** SWA support in HiRadixCache (PR #23391, merged 2026-05-06).
 - The 2026 Q1 SGLang roadmap (issue [#12780](https://github.com/sgl-project/sglang/issues/12780), inactivity-closed 2026-07-06) listed "production-level reliability across HiCache" as an open goal.
 - DeepSeek V4 UnifiedRadix HiCache (issue [#23639](https://github.com/sgl-project/sglang/issues/23639)) — covers c4/c4_indexer/c128 compressed KV offload; closed 2026-05-19 as "resolved on main".

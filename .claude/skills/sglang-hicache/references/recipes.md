@@ -73,7 +73,7 @@ python -m sglang.launch_server \
 
 ## Recipe 3 — Qwen3.5 (hybrid SSM) on Mooncake — vLLM-broken case
 
-The case vLLM v0.19.1 + LMCache 0.4.4 crashes on. SGLang HiCache handles it — Mooncake SSM support since v0.5.10.
+The case vLLM v0.19.1 + LMCache 0.4.4 crashes on. SGLang HiCache handles it — Mooncake SSM support since v0.5.11.
 
 ```bash
 python -m sglang.launch_server \
@@ -254,7 +254,7 @@ Useful counters:
 - `sglang:cache_hit_rate` — overall hit rate
 - `sglang:cached_tokens_total{cache_source="device|host|storage"}` — prompt tokens served from L1 / L2 / L3
 - `sglang:prefetched_tokens_total` — tokens transferred from L3 into L2
-- `sglang:storage_prefetch_hit_tokens_total` — tokens an L3 query reported as hits (v0.5.22+)
+- `sglang:storage_prefetch_hit_tokens_total` — tokens an L3 query reported as hits (v0.5.20+)
 - `sglang:hicache_host_used_tokens` / `sglang:hicache_host_total_tokens` — L2 occupancy
 - `sglang:evicted_tokens_total` — device KV slots freed by eviction
 - `sglang:hicache_backup_tokens_total` / `sglang:hicache_backup_bytes_total` — L2→L3 backup volume

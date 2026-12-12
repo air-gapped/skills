@@ -114,7 +114,7 @@ MiMo-V2, Step3p5 / Step3p7, Laguna (only when it actually has a sliding window),
 Mellum, MuseGlimmer, Inkling and UnlimitedOCR. A model on this list is routed
 through `UnifiedRadixCache` with the SWA component, so its sliding-window layers
 are cached and evicted as SWA rather than as full attention. PR #27759 made that
-the default for hybrid models in v0.5.13, and **v0.5.19 made the unified radix
+the default for hybrid models in v0.5.14, and **v0.5.19 made the unified radix
 tree the default for every model, not just hybrid ones**. Do not tell an operator
 to pass `--disable-hybrid-swa-memory` or avoid hicache for these three.
 
@@ -167,4 +167,4 @@ After boot, confirm hicache wired up:
 curl -s http://localhost:30000/metrics | grep -E '^sglang:(cache_hit_rate|cached_tokens_total|storage_prefetch_hit_tokens_total|prefetched_tokens_total|hicache_host_used_tokens|evicted_tokens_total)'
 ```
 
-Look for `sglang:cached_tokens_total{cache_source="device|host|storage"}` (L1 / L2 / L3 hits), `sglang:storage_prefetch_hit_tokens_total` (L3 prefetch hits, v0.5.22+), `sglang:hicache_host_used_tokens` / `sglang:hicache_host_total_tokens` (L2 occupancy) and `sglang:cache_hit_rate`.
+Look for `sglang:cached_tokens_total{cache_source="device|host|storage"}` (L1 / L2 / L3 hits), `sglang:storage_prefetch_hit_tokens_total` (L3 prefetch hits, v0.5.20+), `sglang:hicache_host_used_tokens` / `sglang:hicache_host_total_tokens` (L2 occupancy) and `sglang:cache_hit_rate`.

@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-11",
-  "content_hash": "83637564dd0b142a",
+  "date": "2026-12-12",
+  "content_hash": "8bf70732a99b0038",
   "cases": [
-    "00-vllm-to-sglang-hybrid-migration"
+    "04-hybrid-path-changed-after-upgrade"
   ],
   "runs_per_case": 5,
   "model": "haiku",
@@ -11,10 +11,10 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-vllm-to-sglang-hybrid-migration": "sonnet"
+    "04-hybrid-path-changed-after-upgrade": "sonnet"
   },
   "with_skill": 0.8,
-  "without_skill": 0.3333,
+  "without_skill": 0.7667,
   "without_from": "this run",
   "baselines": {
     "01-production-storage-backend-selection": {
@@ -27,13 +27,13 @@
       "date": "2026-12-08"
     },
     "04-hybrid-path-changed-after-upgrade": {
-      "score": 0.6667,
-      "id": "0db544a4c9e4",
+      "score": 0.7667,
+      "id": "15fb24e3e7ff",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-12"
     },
     "06-write-and-prefetch-policy-for-p99-slo": {
       "score": 0.4444,

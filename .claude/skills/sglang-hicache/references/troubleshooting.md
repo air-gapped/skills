@@ -6,8 +6,8 @@ Symptom → diagnosis → fix. Recheck via `gh issue view <N> --repo sgl-project
 
 ### `ValueError: HiRadixCache only supports MHA, MLA, and NSA (DSA) models`
 
-- **Cause**: SWA-class model (Gemma 3-4, Mistral, Llama-4 SWA layers) on v0.5.10 or earlier.
-- **Fix**: Upgrade to ≥ v0.5.11 — PR [#23391](https://github.com/sgl-project/sglang/pull/23391) (merged 2026-05-06, closing #23659) ships SWA HiCache with day-0 Gemma 4. On builds you cannot upgrade, disable hicache on this arch.
+- **Cause**: SWA-class model (Gemma 3-4, Mistral, Llama-4 SWA layers) on v0.5.11 or earlier.
+- **Fix**: Upgrade to ≥ v0.5.12 — PR [#23391](https://github.com/sgl-project/sglang/pull/23391) (merged 2026-05-06, closing #23659) ships SWA HiCache with day-0 Gemma 4. On builds you cannot upgrade, disable hicache on this arch.
 
 ### `AssertionError: enable_hierarchical_cache and disable_radix_cache are mutually exclusive`
 

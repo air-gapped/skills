@@ -130,7 +130,7 @@ Where the TOML has `master_server_address`, `metadata_server`, `global_segment_s
 1. **MultiConnector composition** — vLLM can mix NixlConnector + OffloadingConnector. SGLang assumes one L3.
 1b. **Native multi-tier offload** — since vLLM v0.22.0, `TieringOffloadingSpec` stacks a CPU primary tier with ordered `fs` / `obj` / `p2p` secondary tiers in one connector, including cross-instance sharing over a shared filesystem. SGLang's L1→L2→L3 is a fixed three-tier shape by comparison.
 2. **`--cpu-offload-gb` for model weights** — vLLM weight-offload is separate from KV-offload. SGLang has no direct equivalent (use TP/PP scaling).
-3. **NVIDIA Dynamo native control plane** — vLLM is the reference deploy for Dynamo today; SGLang+Dynamo is on the 2026 roadmap (issue [#17130](https://github.com/sgl-project/sglang/issues/17130)).
+3. **NVIDIA Dynamo native control plane** — vLLM is the reference deploy for Dynamo today; SGLang+Dynamo is listed on the 2026 Q1 roadmap (issue [#17130](https://github.com/sgl-project/sglang/issues/17130), closed 2026-05-26); check the current SGLang + Dynamo docs before relying on it.
 
 ## Known gotchas during migration
 
@@ -147,10 +147,10 @@ Is the model hybrid-attention (Gemma-4, Qwen3.5/3.6, gpt-oss, Llama-4)?
 ├── No → vLLM caching works; don't migrate just to migrate
 └── Yes
     ├── Hybrid SSM (Qwen3-Next/3.5/3.6, MiniMax-M2)?
-    │   └── SGLang v0.5.10 + Mooncake L3 ✓
+    │   └── SGLang v0.5.11 + Mooncake L3 ✓
     ├── Hybrid SWA (Gemma-4, gpt-oss, Llama-4)?
-    │   └── SGLang ≥ v0.5.11 — SWA HiCache shipped (PR #23391). For the unguarded
+    │   └── SGLang ≥ v0.5.12 — SWA HiCache shipped (PR #23391). For the unguarded
     │       Llama-4/gpt-oss/Gemma-4 archs still pass --disable-hybrid-swa-memory + verify quality
     └── DSA (DeepSeek-V3.2)?
-        └── SGLang v0.5.10 + Mooncake L3 ✓ (3FS since v0.5.11)
+        └── SGLang v0.5.11 + Mooncake or 3FS L3 ✓
 ```

@@ -4,9 +4,9 @@ Pick exactly one (omit `--hicache-storage-backend` for L1+L2 only). Backend fact
 
 ## Selection summary
 
-| Backend | Production-ready | Hybrid-model support (2026-05-29; v0.5.13 #27759 made HiCache default-on for hybrids via UnifiedTree — re-verify per backend) | Layout requirement | Key dep |
+| Backend | Production-ready | Hybrid-model support (2026-05-29; v0.5.14 #27759 made HiCache default-on for hybrids via UnifiedTree — re-verify per backend) | Layout requirement | Key dep |
 |---|---|---|---|---|
-| `mooncake` | ✓ best-tested 2026 | Mamba/SSM ✓ (v0.5.10), DSA ✓ (v0.5.10), SWA ✓ (v0.5.11) | `page_first` or `page_first_direct` | RDMA NICs + master daemon |
+| `mooncake` | ✓ best-tested 2026 | Mamba/SSM ✓ (v0.5.11), DSA ✓ (v0.5.11), SWA ✓ (v0.5.12) | `page_first` or `page_first_direct` | RDMA NICs + master daemon |
 | `hf3fs` | ✓ on DeepSeek operator clusters | Mamba/SSM + DSA ✓ (v0.5.11, PR #23241) | any | DeepSeek 3FS deployment |
 | `nixl` | ✓ for NVIDIA Dynamo / GB200 | depends on NIXL plugin | `page_first` or `page_first_direct` for zero-copy | `nixl-cu12` or `nixl-cu13` |
 | `aibrix` | partial (PrisKV not OSS) | not documented | configurable | `aibrix-kvcache` Python lib |
@@ -21,7 +21,7 @@ Also accepted, no recipe in this skill: `sim`, `mori` (the AMD UMBP store, modul
 
 ## `mooncake`
 
-Best-supported L3 backend in 2026. First with hybrid-Mamba support (PR [#21259](https://github.com/sgl-project/sglang/pull/21259) in v0.5.10); `hf3fs` followed in v0.5.11 (PR #23241).
+Best-supported L3 backend in 2026. First with hybrid-Mamba support (PR [#21259](https://github.com/sgl-project/sglang/pull/21259), merged ten days before `hf3fs`'s PR #23241; both first ship in v0.5.11).
 
 ### Install
 
@@ -59,7 +59,7 @@ Equivalent env-var fallbacks (used when no extra-config provided): `MOONCAKE_TE_
 - KV tensors are NOT persistent — process exit drops them. For persistence, use 3FS or NIXL+S3.
 - Memory fragmentation can fail allocations before reaching 100% usage. Tune `global_segment_size`.
 - SGLang 0.5.6+ TTFT regression vs 0.5.5 with Mooncake L3 — issue [#16797](https://github.com/sgl-project/sglang/issues/16797), inactivity-closed with no fix. A/B against L1+L2 only; `best_effort` prefetch bypasses and isolates the L3 wait.
-- Multi-node runtime-attach uses the head node's hostname for all ranks — issue [#23457](https://github.com/sgl-project/sglang/issues/23457). Inject `MOONCAKE_LOCAL_HOSTNAME` per node before launch.
+- Multi-node runtime-attach uses the head node's hostname for all ranks — issue [#23457](https://github.com/sgl-project/sglang/issues/23457), fixed in v0.5.21 (PR #29668). Below that, inject `MOONCAKE_LOCAL_HOSTNAME` per node before launch.
 - Layer-first layout is auto-rewritten to `page_first*` (`resolve_storage_layout_compatibility()` in `hicache_hook.py`). Check boot log.
 - DeepSeek-V3.2 PD tool-call empty output — issue [#21176](https://github.com/sgl-project/sglang/issues/21176) (v0.5.9). Pin v0.5.10+.
 
@@ -90,7 +90,7 @@ The JSON file needs `file_path_prefix`, `file_size`, `numjobs` and `entries`; `m
 ### Gotchas
 
 - Hybrid Mamba/DSA support shipped in v0.5.11 (PR #23241). Pre-v0.5.11 fails with `ValueError: HiRadixCache only supports MHA and MLA yet` on Qwen3-Next / Qwen3.5 / DeepSeek-V3.2 — upgrade to ≥ v0.5.11.
-- `/flush_cache` times out under TP=2 — issue [#20499](https://github.com/sgl-project/sglang/issues/20499).
+- `/flush_cache` times out under TP=2 — issue [#20499](https://github.com/sgl-project/sglang/issues/20499), closed 2026-05-13 with no linked fix; re-test on your version before relying on `/flush_cache` under TP > 1.
 
 ## `nixl`
 
