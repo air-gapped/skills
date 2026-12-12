@@ -137,16 +137,16 @@ This is the burst of multi-pod robustness work that, combined with the icon fixe
 | #23709 | 2026-04-14 | **Replace BaseHTTPMiddleware with pure ASGI implementations.** Major perf fix — removes serialization bottleneck under concurrency. |
 | #23829 | 2026-04-17 | Fix `chat:outlet` update overwritten by stale write-back (race in event ordering). |
 | #24015 | 2026-04-24 | `perf: redirect default model profile image to canonical static URL`. Browser caches one asset. |
-| #24412 | 2026-05-09 | Arena model profile images. |
-| #24420 | 2026-05-09 | `profile_image_url` validation — replace brittle allowlist with safe-scheme validation. |
+| #24412 | 2026-05-08 | Arena model profile images (issue; shipped in v0.9.4, 2026-05-09). |
+| #24420 | 2026-05-08 | `profile_image_url` validation — replace brittle allowlist with safe-scheme validation. |
 
 Plus the Nov–Dec 2025 work:
 
 | PR | Date | What it does |
 |---|---|---|
 | #18996 | 2025-11 | User-specific Socket.IO rooms — eliminates O(N) user fan-out on each event. |
-| #19097 | 2025-11-07 | Preload group IDs, drop `profile_image_url` from list responses. |
-| #19395 | 2025-12-02 | Redis-shared `MODELS` state (commit `b5e5617a4`). |
+| #19097 | 2025-11-11 | Preload group IDs, drop `profile_image_url` from list responses. |
+| #19395 | 2025-11-27 | Redis-shared `MODELS` state (commit `b5e5617a4`; issue #19395 closed 2025-12-14). |
 | #19488 | 2025-12 | `rediss://` (TLS) restored via python-socketio 5.15.0. |
 | #19519 | 2025-12-21 | Base64 stripped from "most endpoints". |
 | #19871 | 2025-12-11 | Use `SCAN` instead of `KEYS` for Redis Cluster compatibility. |

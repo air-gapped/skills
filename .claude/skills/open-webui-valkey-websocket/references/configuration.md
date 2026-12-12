@@ -81,8 +81,8 @@ Default `pypdf` and `SentenceTransformers` are documented (in the official scali
 
 | Var | Default | Notes |
 |---|---|---|
-| `CONTENT_EXTRACTION_ENGINE` | `pypdf` | Set to `tika` and run an Apache Tika sidecar/service. |
-| `TIKA_SERVER_URL` | unset | Required if `tika`. |
+| `CONTENT_EXTRACTION_ENGINE` | `''` (built-in loaders) | Set to `tika` and run an Apache Tika sidecar/service. |
+| `TIKA_SERVER_URL` | `http://tika:9998` | Set it when the Tika service has another name or port. |
 | `RAG_EMBEDDING_ENGINE` | `sentencetransformers` | Set to `openai` (works for any OpenAI-compat) or `ollama`. Saves ~500 MB per worker. |
 
 ## Secrets — must be identical across all pods
@@ -102,7 +102,7 @@ When the IdP returns large profile pictures (Microsoft/Entra is notorious — 10
 | Var | Default | Notes |
 |---|---|---|
 | `OAUTH_PICTURE_CLAIM` | `picture` | Set to `""` to skip avatar pickup entirely. |
-| `OAUTH_UPDATE_PICTURE_ON_LOGIN` | `True` | Set to `False` to keep existing avatars but stop re-syncing on every login. |
+| `OAUTH_UPDATE_PICTURE_ON_LOGIN` | `False` | Keep it `False` (pin it explicitly) so existing avatars are not re-synced on every login. |
 | `ENABLE_PROFILE_IMAGE_URL_FORWARDING` | `True` | Added 0.9.3. Set `False` to suppress 302→external profile-image URLs (privacy/perf). |
 
 ## OAuth multi-pod session state
@@ -123,7 +123,7 @@ When the IdP returns large profile pictures (Microsoft/Entra is notorious — 10
 | Var | Default | Notes |
 |---|---|---|
 | `ENABLE_OTEL` | `False` | OpenTelemetry export (traces/metrics/logs). |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | unset | E.g. `http://otel-collector:4317`. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:4317` | E.g. `http://otel-collector:4317`. |
 | `OTEL_SERVICE_NAME` | `open-webui` | Override per environment. |
 
 ---
