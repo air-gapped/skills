@@ -22,16 +22,16 @@ The published image is **self-contained**: its Dockerfile bakes the full `.venv`
 
 ```bash
 # 1. Resolve a real digest for the release you want (don't pin :latest).
-#    Image tags drop the git tag's "v": release v0.24.9 is image tag 0.24.9
-#    (also 0.24 and latest); ":v0.24.9" fails with "manifest unknown".
-skopeo inspect docker://ghcr.io/sooperset/mcp-atlassian:0.24.9 | jq -r '.Digest'
+#    Image tags drop the git tag's "v": release v0.24.10 is image tag 0.24.10
+#    (also 0.24 and latest); ":v0.24.10" fails with "manifest unknown".
+skopeo inspect docker://ghcr.io/sooperset/mcp-atlassian:0.24.10 | jq -r '.Digest'
 
 # 2. Copy into your registry. --all preserves the multi-arch manifest;
 #    drop it / use --override-arch to copy a single platform if the gap is one arch.
 skopeo copy --all \
   docker://ghcr.io/sooperset/mcp-atlassian@sha256:<digest> \
   docker://harbor.internal/mirror/mcp-atlassian@sha256:<digest>
-# (also tag it for humans: skopeo copy ...:0.24.9 ...:0.24.9)
+# (also tag it for humans: skopeo copy ...:0.24.10 ...:0.24.10)
 
 # 3. Connect to Claude Code. stdio MCP server → `docker run -i` is mandatory.
 claude mcp add mcp-atlassian \

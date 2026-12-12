@@ -79,10 +79,10 @@ The container-CA step is the **most common air-gap surprise** — a self-contain
 
 ```bash
 # 1. resolve + mirror the prebuilt image, pinned by digest (supply-chain hygiene).
-#    Image tags carry NO "v" (git tag v0.24.9 → image 0.24.9); ":v0.24.9" is "manifest unknown".
+#    Image tags carry NO "v" (git tag v0.24.10 → image 0.24.10); ":v0.24.10" is "manifest unknown".
 skopeo copy --all \
-  docker://ghcr.io/sooperset/mcp-atlassian:0.24.9 \
-  docker://harbor.internal/mirror/mcp-atlassian:0.24.9
+  docker://ghcr.io/sooperset/mcp-atlassian:0.24.10 \
+  docker://harbor.internal/mirror/mcp-atlassian:0.24.10
 # 2. connect (stdio needs -i); mount the internal CA so TLS verifies
 claude mcp add mcp-atlassian \
   -e JIRA_URL=https://jira.internal.company.com \
