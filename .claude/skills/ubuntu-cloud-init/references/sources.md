@@ -8,6 +8,7 @@ Re-probe with `skill-improver freshen ubuntu-cloud-init`. Claims verified agains
 
 | Ref | URL / location | Pinned | Last verified | Verified claim |
 |---|---|---|---|---|
+| cloud-init 26.2.1 (gh release view 26.2.1; ChangeLog at tag) | 2026-12-12 | published 2026-12-10: "redact 'ds' key from instance-data.json for non-root users. Avoid potential leak of sensitive data such as admin_pass on config-drive (CVE-2026-122155)", GHSA-wc3f-vmp9-4rp3. Whether Ubuntu's 26.2-0ubuntu1~24.04.3 / ~26.04.3 carry the fix: not checked |
 | cloud-init repo | https://github.com/canonical/cloud-init | `main` | 2026-12-09 | Live (**pushed 2026-12-04**), not archived, default branch `main`. |
 | Latest release | https://github.com/canonical/cloud-init/releases | `26.2` | 2026-12-09 | **`26.2`** (2026-07-29), up from `26.1` (2026-02-28). **Adds no breaking-changes entry** — `breaking_changes.rst` still tops out at 26.1, re-read on current `main` this pass (2026-12-07, still no 26.2 entry). Highlights are additive (NetworkManager `route-metric`, Azure and BSD options). "26.04 LTS ≈ 26.1" still describes the LTS pairing. |
 | Ubuntu package versions | Launchpad `getPublishedSources` (source `cloud-init`, series noble / resolute) | — | 2026-12-09 | noble: `26.2-0ubuntu1~24.04.2` in **Updates** (2026-10-23), `25.1.4-0ubuntu0~24.04.1` in Security, release pocket `24.1.3-0ubuntu3`. resolute: `26.2-0ubuntu1~26.04.2` in **Updates** and Security (2026-11-18), release pocket `26.1-0ubuntu2`. So an updated 24.04 or 26.04 runs 26.2 (previously 26.1). |

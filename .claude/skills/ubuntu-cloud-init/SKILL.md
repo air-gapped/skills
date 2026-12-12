@@ -25,7 +25,7 @@ correct cloud-config from a description) with a strong validation/debug path, ai
 at **on-prem / air-gapped Ubuntu Server LTS** using the **NoCloud** datasource.
 
 Versions: Ubuntu SRUs new upstream releases to every supported LTS, so an
-updated 24.04 and an updated 26.04 run the same cloud-init (26.2 in `-updates`; a host still on 26.1 lacks the 26.2 changes below).
+updated 24.04 and an updated 26.04 run the same cloud-init (26.2 in `-updates`; a host still on 26.1 lacks the 26.2 changes below). Upstream 26.2.1 (CVE-2026-122155) hides the datasource's `ds` key in `instance-data.json` from non-root users; below it, any local user can read datasource secrets such as a config-drive `admin_pass` there, so keep secrets out of meta-data.
 24.04's package patches out several upstream breaking changes; 26.04's carries
 none. Check the host before assuming behaviour: `dpkg -s cloud-init | grep Version`
 (`~24.04` suffix = patched noble build).
