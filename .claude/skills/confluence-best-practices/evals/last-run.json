@@ -1,26 +1,20 @@
 {
-  "date": "2026-12-07",
-  "content_hash": "1c34866335efbc90",
+  "date": "2026-12-12",
+  "content_hash": "f780251d43e9d19d",
   "cases": [
-    "02-lean-agent-governance",
-    "04-agent-writes-weekly-notes-dc",
-    "05-search-misses-not-index-corruption",
-    "07-bulk-delete-stale-pages-guard"
+    "05-search-misses-not-index-corruption"
   ],
-  "runs_per_case": 3,
-  "model": "sonnet",
+  "runs_per_case": 5,
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "02-lean-agent-governance": "haiku",
-    "04-agent-writes-weekly-notes-dc": "haiku",
-    "05-search-misses-not-index-corruption": "haiku",
-    "07-bulk-delete-stale-pages-guard": "sonnet"
+    "05-search-misses-not-index-corruption": "haiku"
   },
-  "with_skill": 0.8611,
-  "without_skill": 0.5556,
+  "with_skill": 0.8,
+  "without_skill": 0.6667,
   "without_from": "this run",
   "baselines": {
     "02-lean-agent-governance": {
@@ -42,13 +36,13 @@
       "date": "2026-12-07"
     },
     "05-search-misses-not-index-corruption": {
-      "score": 0.5556,
-      "id": "b41f9c2ab0a9",
+      "score": 0.6667,
+      "id": "2c44b41799d3",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-12"
     },
     "07-bulk-delete-stale-pages-guard": {
       "score": 0.4444,

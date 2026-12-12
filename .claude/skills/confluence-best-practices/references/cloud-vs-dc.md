@@ -5,8 +5,8 @@ This skill is **self-hosted Data Center first, Cloud-compatible.** Get the diale
 ## Version & EOL state (DC)
 
 - **Latest feature release: 11.1.0 (2026-12-01)** — **not LTS**; follows 11.0 (2026-10-08, latest patch 11.0.1). 11.0 set **Java 25 minimum** and is upgradeable **only from the latest 10.2.x** (10.2.13+); 11.1 has **no rolling upgrade (ZDU)** from earlier versions. Treat both as feature releases, not a new default.
-- **Active LTS lines:** **10.2** (first released 2025-12-02 → EOL **2027-12-02**; **Java 21 only**, drops Java 17; latest patch 10.2.23, 2026-12-01) and **9.2** (2024-12-09 → EOL **2026-12-10**; latest patch 9.2.31). **8.5** LTS is already **EOL (2025-12-15)**.
-- ⚠ **9.2 support ends 2026-12-10 — compute the runway from today's date; past that date 9.2 is unsupported.** An instance
+- **Active LTS lines:** **10.2** (first released 2025-12-02 → EOS **2028-03-31**, extended from 2027-12-02; **Java 21 only**, drops Java 17; latest patch 10.2.23, 2026-12-01) and **9.2** (2024-12-09 → EOS **2027-03-31**, extended from 2026-12-10; latest patch 9.2.31). **8.5** LTS is already **EOL (2025-12-15)**.
+- ⚠ **9.2 support ends 2027-03-31 — compute the runway from today's date; past that date 9.2 is unsupported.** An instance
   still on 9.2 should be planning the 10.2 hop now — and note 10.2 is **Java 21
   only**, so the JVM upgrade is part of that hop, not a separate later task.
 - **Patches ship monthly.** Read the instance footer or the release-notes page for the current patch rather than quoting this file.

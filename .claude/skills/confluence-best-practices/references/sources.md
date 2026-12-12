@@ -12,6 +12,8 @@ Full research provenance: `autoresearch/results/confluence-best-practices-resear
 
 | Source | Tier | Supports |
 |---|---|---|
+| Configuring Search (https://confluence.atlassian.com/conf101/configuring-search-1652926105.html) + Search syntax (https://confluence.atlassian.com/doc/confluence-search-syntax-158720.html) | A | 2026-12-12: "Starting with Confluence 9.5, exact search is enabled by default for most languages" (OpenSearch); syntax page: exact search "enabled by default for OpenSearch (except for Chinese, Custom Japanese, and CJK indexing languages); disabled by default for Lucene" |
+| Atlassian support end-of-life policy (https://confluence.atlassian.com/support/atlassian-support-end-of-life-policy-201851003.html) | A | 2026-12-12: Confluence "9.2 (EOS date: 31 March 2027 extended from 10 Dec 2026)", "10.2 (EOS date: 31 March 2028 extended from 2 Dec 2027)", 11.0 EOS 8 October 2028. Supersedes the endoflife.date dates in the row below |
 | confluence.atlassian.com/doc/spaces-139459.html | A | Space = container ("different folders"); global vs personal; blueprints; Space Directory |
 | confluence.atlassian.com/enterprise/confluence-spaces-with-too-many-nesting-levels-1489809653.html | A | Official health check: deep page trees degrade *performance*; remediation moves |
 | confluence.atlassian.com/doc/use-labels-to-categorize-spaces-136647.html | A | Space categories = labels on spaces; Space Directory grouping |

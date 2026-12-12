@@ -43,7 +43,7 @@ The engine is **Apache Lucene** by default; **OpenSearch is DC-only, opt-in, sin
 **The Indexing Language setting** (Admin → General Configuration → Formatting & International Settings) is **instance-wide** (not per-space) and controls **stemming + stop-words**; **changing it requires a full reindex.** Options include English (default), German, French, Russian, Chinese, **CJK**, **Custom Japanese**, etc.
 
 **Search behaviour & traps:**
-- **Whole-word / stemmed by default** — exact-substring search is off unless a sysadmin enables the `confluence.search.improvements.exact` dark feature + reindex.
+- **Whole-word / stemmed by default** — exact search is on by default with OpenSearch from 9.5 (except Chinese, Custom Japanese and CJK) after a reindex; with Lucene it stays off unless a sysadmin enables the `confluence.search.improvements.exact` dark feature + reindex.
 - **Stop-words are stripped even inside quoted phrases** (`"the it crowd"` drops "the"/"it").
 - **Special characters aren't indexed** — `"DOC-8510"` searches `doc AND 8510` (the classic "why can't I find my ticket key" trap).
 - **Wildcards:** trailing `*`/`?` supported; **no leading wildcard** (`*term` fails — regex `/.../ ` workaround); **wildcards don't stem** (`Managemen*` matches far less than `Management`).
