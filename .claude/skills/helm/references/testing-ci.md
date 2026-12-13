@@ -602,7 +602,7 @@ based on conventional commits scoped to the chart path.
 
 ## Helmfile
 
-Declarative multi-release management. v1.8.7. Supports Helm 3+4.
+Declarative multi-release management. v1.9.0. Supports Helm 3+4.
 
 ### helmfile.yaml
 
