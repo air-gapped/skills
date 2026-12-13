@@ -2,9 +2,9 @@
 name: vllm-speculative-decoding
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob
 description: |-
-  Pick, configure, tune, monitor vLLM speculative decoding in production. Eleven built-in SpeculativeMethod options at v0.35.0 (ngram, ngram_gpu, draft_model, dfly, suffix, eagle, eagle3, dflash, dspark, mtp, extract_hidden_states, plus plugin-registered ones; custom_class, medusa and mlp_speculator removed), `--speculative-config` JSON schema, which methods pair with which target model family, Prometheus acceptance metric surface, version gates, composability with chunked prefill / PP / LoRA / FP8 / structured outputs, Arctic Inference (suffix on ≤ v0.33.x), where spec-dec stops paying at high batch.
+  Choose, configure, tune and monitor vLLM speculative decoding: every built-in method (ngram, suffix, draft model, EAGLE and EAGLE-3, MTP, DFlash and newer ones; Medusa and MLPSpeculator removed), the `--speculative-config` schema, which method fits which model family, acceptance metrics, version gates, composability with chunked prefill, PP, LoRA, FP8 and structured outputs, and where it stops paying at high batch.
 when_to_use: |-
-  Trigger on speculative decoding, draft model, EAGLE/EAGLE-2/EAGLE-3, MTP/multi-token prediction, deepseek_mtp, glm4_moe_mtp, qwen3_next_mtp, Medusa, MLPSpeculator, DFlash, suffix decoding, ngram speculation, acceptance rate / AL, -sc, --num-speculative-tokens, prompt_lookup_min/max, draft_tensor_parallel_size, parallel_drafting, vllm:spec_decode_num_drafts, vllm:spec_decode_num_accepted_tokens, SuffixDecodingCache, P-EAGLE, PARD, dynamic-K, rejection_sample_method. Low-acceptance troubleshooting, BS>=32 regressions, method-selection decisions, air-gapped draft-checkpoint sourcing. Also implicit — "speed up decode", "draft model for X", "audit spec dec", "deploy-memo speculative", "can we get more tokens/sec".
+  Use for speculative decoding, draft models or heads (published or self-trained), acceptance rate low or flat (`spec_decode_num_accepted_tokens`), repetitive agent edits that could be guessed ahead, a method for a model with no head or small sibling, an EAGLE3 startup error, or speeding up decode.
 ---
 
 # vLLM speculative decoding — operator skill
