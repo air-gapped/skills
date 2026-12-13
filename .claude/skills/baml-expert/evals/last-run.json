@@ -1,68 +1,129 @@
 {
-  "date": "2026-12-08",
-  "content_hash": "6fda810ffd633312",
+  "date": "2026-12-13",
+  "content_hash": "576d47ec7bbe6b4d",
   "cases": [
+    "00-add-ticket-classifier-function",
     "01-fix-broken-baml-file",
-    "07-hand-edited-generated-client"
+    "02-stream-to-fastapi-ndjson",
+    "03-pdf-invoice-extraction-with-fixture-test",
+    "04-anthropic-drops-second-system-block",
+    "05-fallback-timeout-cut-short",
+    "06-weekly-changing-taxonomy",
+    "07-hand-edited-generated-client",
+    "08-optimize-prompt-in-ci-with-local-model",
+    "09-baml-or-dspy-for-pipeline"
   ],
   "runs_per_case": 3,
-  "model": "sonnet",
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
+    "00-add-ticket-classifier-function": "haiku",
     "01-fix-broken-baml-file": "sonnet",
-    "07-hand-edited-generated-client": "sonnet"
+    "02-stream-to-fastapi-ndjson": "haiku",
+    "03-pdf-invoice-extraction-with-fixture-test": "haiku",
+    "04-anthropic-drops-second-system-block": "haiku",
+    "05-fallback-timeout-cut-short": "haiku",
+    "06-weekly-changing-taxonomy": "sonnet",
+    "07-hand-edited-generated-client": "sonnet",
+    "08-optimize-prompt-in-ci-with-local-model": "haiku",
+    "09-baml-or-dspy-for-pipeline": "haiku"
   },
-  "with_skill": 0.8056,
-  "without_skill": 0.5278,
+  "with_skill": 0.8367,
+  "without_skill": 0.4744,
   "without_from": "this run",
   "baselines": {
     "02-stream-to-fastapi-ndjson": {
       "score": 0.3333,
-      "id": "97f9eca65260",
+      "id": "697e0d6788e3",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "03-pdf-invoice-extraction-with-fixture-test": {
-      "score": 0.8333,
-      "id": "d295de49eb2e",
+      "score": 0.7778,
+      "id": "c642b5e84788",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "07-hand-edited-generated-client": {
-      "score": 0.1667,
-      "id": "1df3b961854d",
+      "score": 0.1111,
+      "id": "4858fe1d781a",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "08-optimize-prompt-in-ci-with-local-model": {
       "score": 0.0,
-      "id": "ea3f75606a10",
+      "id": "13aacc071a4b",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "01-fix-broken-baml-file": {
-      "score": 0.8889,
-      "id": "69cb2f4dde66",
+      "score": 0.6111,
+      "id": "53f4de786f9f",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
+    },
+    "00-add-ticket-classifier-function": {
+      "score": 0.8889,
+      "id": "9b3e1d5c206d",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "04-anthropic-drops-second-system-block": {
+      "score": 0.3889,
+      "id": "38e4e7eae100",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "05-fallback-timeout-cut-short": {
+      "score": 0.4667,
+      "id": "bca5e3704731",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "06-weekly-changing-taxonomy": {
+      "score": 0.6667,
+      "id": "43369254abeb",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "09-baml-or-dspy-for-pipeline": {
+      "score": 0.5,
+      "id": "d73c597a9546",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }

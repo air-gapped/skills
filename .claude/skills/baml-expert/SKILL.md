@@ -1,11 +1,14 @@
 ---
 name: baml-expert
-description: BAML (Boundary ML) expert for projects defining LLM calls as typed functions in .baml files with a generated Python client. Use whenever the repo contains baml_src/, baml_client/, baml-cli commands, or imports from baml_py / baml_client. Covers .baml syntax (function, class, enum, client, test, retry_policy, attributes), Python integration (baml_client sync/async, streaming, ClientRegistry, Collector, TypeBuilder), Schema-Aligned Parsing, ctx.output_format, @@assert / @@check tests, @stream.done / @stream.not_null / @stream.with_state streaming, multimodal (image/audio/pdf), debugging via BAML_LOG plus Boundary Studio, and prompt optimization (baml-cli optimize, GEPA, BAML vs DSPy). Triggers even unnamed — "add an LLM function", "fix a failing parse", "add a test for the prompt", "stream the response" in a project with baml_src/. Prefer over raw LLM-SDK guidance here; defer to jinja-expert for standalone chat-template / .j2 work.
+description: |-
+  BAML (Boundary ML) for projects that define LLM calls as typed functions in `.baml` files with a generated Python client: `.baml` syntax (functions, classes, enums, clients, tests, retry policies, attributes), the `baml_client` API (sync/async, streaming, ClientRegistry, Collector, TypeBuilder), schema-aligned parsing, `@@assert`/`@@check` tests, `@stream.*` attributes, multimodal inputs, generators, fallback and retry clients, debugging and prompt optimisation.
+when_to_use: |-
+  Use whenever a repo has `baml_src/`, `baml_client/`, `generators.baml` or `baml-cli`, or imports `baml_py`, even for plain asks like adding an LLM function, fixing a parse, the string "null" or missing fields in output, streaming a result or adding a prompt test. For standalone Jinja or chat templates use `jinja-expert`.
 ---
 
 # BAML expert
 
-BAML = small DSL for typed LLM calls. Author `.baml` files in `baml_src/`, run `baml-cli generate`, get a typed Python package at `baml_client/`. The generated `b` object exposes each function as a typed method. BAML handles prompt rendering, HTTP, retries, fallbacks, streaming, and **Schema-Aligned Parsing (SAP)** — robust coercion of messy LLM output into typed objects.
+BAML: `.baml` files in `baml_src/` → `baml-cli generate` → typed Python package `baml_client/`, whose `b` object exposes each function as a typed method. BAML handles prompt rendering, HTTP, retries, fallbacks, streaming and **Schema-Aligned Parsing (SAP)**.
 
 Use this skill for any task touching `.baml` files, `baml_client`, or calls into it. Read the full repo layout first if unclear: the convention is `baml_src/*.baml` + generated `baml_client/` (gitignored; regenerated on every change).
 

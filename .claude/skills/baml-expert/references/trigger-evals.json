@@ -1,0 +1,98 @@
+[
+  {
+    "query": "baml-cli generate fails with a version mismatch between the generator block and baml-py, how do I fix it without --no-version-check?",
+    "should_trigger": true,
+    "source": "body: workflow step 2 generator version",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Run just the ExtractResume tests with baml-cli test and exclude the slow ones, plus how do I read the exit codes?",
+    "should_trigger": true,
+    "source": "body: Test section CLI flags and exit codes",
+    "bucket": "explicit"
+  },
+  {
+    "query": "In our repo with baml_src/ I want to stream a function result and only emit the parent object once its id field is set. What attribute does that?",
+    "should_trigger": true,
+    "source": "body: @stream.not_null",
+    "bucket": "implicit"
+  },
+  {
+    "query": "My extraction keeps returning the string \"null\" for missing fields instead of leaving them out. Can I change how the schema tells the model about nullable fields?",
+    "should_trigger": true,
+    "source": "body: render_null_as in ctx.output_format",
+    "bucket": "implicit"
+  },
+  {
+    "query": "The answers from my typed LLM function are mediocre and the prompt has gotten huge. Is there a way to have the prompt rewritten automatically against my test cases rather than hand-tuning?",
+    "should_trigger": true,
+    "source": "body: Improving a prompt, baml-cli optimize",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Getting this and not sure why:\nBamlValidationError: Failed to parse LLM response: Missing required field: seniority\nraw_output: 'The candidate looks senior...'\nfrom b.ExtractResume(text)",
+    "should_trigger": true,
+    "source": "body: error handling, detailed_message",
+    "bucket": "contextual"
+  },
+  {
+    "query": "generators.baml currently has:\ngenerator target {\n  output_type \"python/pydantic\"\n  output_dir \"../\"\n  version \"0.205.0\"\n}\nand baml-cli generate errors out after I upgraded baml-py. What now?",
+    "should_trigger": true,
+    "source": "body: generator version check",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here is my client:\nclient<llm> Primary { provider fallback options { strategy [Fast, Slow] } retry_policy Backoff }\nTimeout on the child is 10s but the parent is 60s and calls still die at 10s. Why?",
+    "should_trigger": true,
+    "source": "body: composite-client timeouts take MIN",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Write a Jinja2 macro for my Ansible .j2 template that loops over hostvars and renders an nginx upstream block",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My vLLM server ignores chat_template_kwargs enable_thinking, the rendered prompt never changes. How do I see the exact prompt it uses?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Why does AutoTokenizer load tokenizer.json but ignore extra_special_tokens in tokenizer_config.json on transformers v5?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My llm-d EPP fails at startup with 'failed to create KV-events pool'. How do I set zmqEndpoint for the precise prefix cache scorer?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Qwen on vLLM returns the tool call as plain text inside content. Which --tool-call-parser should I pass with --enable-auto-tool-choice?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I make a Python class with a baml-style decorator that registers its methods in a global registry?",
+    "should_trigger": false,
+    "source": "decoy-keyword-collision",
+    "bucket": "negative"
+  },
+  {
+    "query": "Using the OpenAI Python SDK directly, how do I stream a chat completion and parse the JSON output into a Pydantic model with response_format?",
+    "should_trigger": false,
+    "source": "decoy-adjacent-domain",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you explain the difference between a mutex and a semaphore and when to use each?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
