@@ -1,22 +1,9 @@
 ---
 name: harvester-upgrade
-description: >-
-  Plan and run a controlled, COMMUNITY-edition Harvester HCI upgrade off an EOL line up to latest stable — the
-  no-skip minor ladder (1.5→1.6→1.7→1.8→1.9; embedded RKE2/KubeVirt/Longhorn/SLE-Micro ride along), gated at each
-  hop on first upgrading the EXTERNAL Rancher + a matching Harvester UI-extension (1.6↔Rancher 2.12, 1.7↔2.13,
-  1.8↔2.14, 1.9↔2.15). Covers air-gapped version detection, why node-upgrade order is NOT operator-choosable (forced
-  serial; the pause knob is v1.7.0+ only) and how to protect VM-hosted control planes anyway via anti-affinity
-  spread + N+1 live-migration, making self-managed RKE2 guests Harvester-aware (cloud-provider, CSI,
-  qemu-guest-agent), per-hop breaking changes (wicked→NetworkManager, Intel NIC rename, DHCP IP churn), the
-  enforced pre-flight health gates, and the no-downgrade backup/rollback reality. Companion to
-  k8s-components-checker and rancher-upgrade.
-when_to_use: >-
-  Use when the user mentions a Harvester upgrade, "upgrade Harvester", Harvester 1.5/1.6/1.7/1.8/1.9, Harvester
-  stuck on EOL, the Harvester↔Rancher↔RKE2 pairing, the Harvester UI extension, a controlled/staged HCI upgrade,
-  live-migrating VMs during a host upgrade, keeping VM-hosted control planes quorate across a host upgrade, or
-  making RKE2 guests Harvester-aware (cloud provider, CSI). Also symptom prompts: upgrade stuck / "Pre-drained",
-  wicked→NetworkManager, node "Waiting Reboot". NOT for the Rancher-server upgrade (use rancher-upgrade) or the
-  single-cluster component verdict (use k8s-components-checker).
+description: |-
+  Plan and run a controlled upgrade of community Harvester HCI off an end-of-life line to the latest stable: the no-skip minor ladder, each hop gated on first upgrading the external Rancher and the matching Harvester UI extension, air-gapped version detection, why node upgrade order is forced and which versions can pause it, protecting VM-hosted control planes with anti-affinity and N+1 live migration, making self-managed RKE2 guests Harvester-aware (cloud provider, CSI, guest agent), per-hop breaking changes (wicked to NetworkManager, NIC renames, DHCP IP churn), pre-flight gates, and no-downgrade rollback.
+when_to_use: |-
+  Use for upgrading Harvester, the Harvester, Rancher and RKE2 pairing, `nodeUpgradeOption`, keeping etcd or control-plane VMs quorate during host upgrades, RKE2 guests without load balancers or volumes, or an upgrade stuck in Pre-drained or Waiting Reboot. Not for the Rancher server upgrade.
 ---
 
 # harvester-upgrade

@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Walk me through upgrading Harvester from 1.5.2 to 1.9 — can I jump straight to 1.7?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "What does nodeUpgradeOption: manual do in Harvester upgrade-config, and which versions have it?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "We run an old Harvester cluster that's out of support. How do I get it to the latest release without breaking our VMs?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Our three etcd VMs for a Kubernetes cluster run on our hypervisor hosts. How do I make sure they don't all go down when the hosts get upgraded one after another?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "My self-built RKE2 cluster on our HCI platform doesn't create cloud load balancers or attach volumes. What do I need to install so it knows it's running on Harvester?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Upgrade to v1.6 has been sitting for an hour. kubectl get nodes shows harvester-node-2 SchedulingDisabled and the upgrade status says 'Pre-drained'. Longhorn shows a volume with 1 replica, degraded. What now?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "After the hop the node came up and `nmcli` works but my old /etc/wicked config is gone and the VLAN interfaces are missing. Pasting the network section of config.yaml: install:\n  management_interface:\n    interfaces:\n      - name: eno1\n    bond_options:\n      mode: active-backup",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "The Harvester dashboard inside Rancher lost the Virtual Machines tab after I upgraded Harvester to 1.7.1. Rancher is still 2.12.3, ui-plugin-catalog image is the old one.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Our Rancher 2.11 server is running the old logging chart in cattle-logging-system and the operator version is inside the CVE range. How do I move to upstream logging-operator safely?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Dell R660 servers: will they still boot once the 2011 Microsoft KEK expires? Should I push the 2023 db keys through iDRAC?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Plan the mimir-distributed chart upgrade from 5.4 to 6.0; do I need classic-architecture.yaml to avoid Kafka ingest storage?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Flow shows ACTIVE=false and no logs reach Loki. Output is a ClusterOutput in another namespace, what scope rule am I missing?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Rook upgrade left the CSI ctrlplugin at 0/2 and the toolbox prints handle_auth_bad_method after the cephx key rotation. How do I fix it?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I upgrade a Harvest harvester combine at the farm — what's the maintenance interval for a John Deere combine's hydraulic system before the season?",
+    "should_trigger": false,
+    "source": "decoy-keyword",
+    "bucket": "negative"
+  },
+  {
+    "query": "Upgrade our Proxmox VE 8 cluster to 9 node by node, keeping Ceph and live-migrating the VMs between hosts.",
+    "should_trigger": false,
+    "source": "decoy-adjacent",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a bash script that renames all .jpeg files in a directory to .jpg.",
+    "should_trigger": false,
+    "source": "decoy-generic",
+    "bucket": "negative"
+  }
+]
