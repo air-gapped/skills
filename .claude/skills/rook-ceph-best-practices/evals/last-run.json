@@ -1,104 +1,118 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-13",
   "content_hash": "d5001e391d21fde3",
   "cases": [
     "00-cve-fix-plan-from-old-rook",
-    "01-health-err-after-bump"
+    "01-health-err-after-bump",
+    "02-csi-keytype-mixed-kernels",
+    "03-rook-120-csi-broken",
+    "04-tentacle-prep",
+    "05-toolbox-permission-denied-mid-rotation",
+    "06-leftover-err-after-rotation",
+    "07-monitoring-forbidden-helm",
+    "08-allowedciphers-lockout"
   ],
   "runs_per_case": 3,
-  "model": "sonnet",
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
-    "00-cve-fix-plan-from-old-rook": "sonnet",
-    "01-health-err-after-bump": "sonnet"
+    "00-cve-fix-plan-from-old-rook": "haiku",
+    "01-health-err-after-bump": "haiku",
+    "02-csi-keytype-mixed-kernels": "haiku",
+    "03-rook-120-csi-broken": "haiku",
+    "04-tentacle-prep": "haiku",
+    "05-toolbox-permission-denied-mid-rotation": "haiku",
+    "06-leftover-err-after-rotation": "haiku",
+    "07-monitoring-forbidden-helm": "haiku",
+    "08-allowedciphers-lockout": "haiku"
   },
-  "with_skill": 0.8167,
-  "without_skill": 0.1,
-  "without_from": "stored",
+  "with_skill": 0.9519,
+  "without_skill": 0.2852,
+  "without_from": "this run",
   "baselines": {
     "00-cve-fix-plan-from-old-rook": {
       "score": 0.0,
-      "id": "66b7859f3613",
-      "judge": "sonnet",
+      "id": "d7b91c33a793",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "01-health-err-after-bump": {
       "score": 0.2,
-      "id": "22cf8af8c8a7",
-      "judge": "sonnet",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "02-csi-keytype-mixed-kernels": {
-      "score": 0.5333,
-      "id": "1029ab5881c2",
-      "judge": "sonnet",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "03-rook-120-csi-broken": {
-      "score": 0.0833,
-      "id": "864700bafbf7",
-      "judge": "sonnet",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "04-tentacle-prep": {
-      "score": 0.4167,
-      "id": "643049590e28",
+      "id": "2dfb07a2bae3",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
+    },
+    "02-csi-keytype-mixed-kernels": {
+      "score": 0.2,
+      "id": "d273d8b12138",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "03-rook-120-csi-broken": {
+      "score": 0.0,
+      "id": "0f19dbc8e357",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "04-tentacle-prep": {
+      "score": 0.25,
+      "id": "b129ffcfd331",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     },
     "05-toolbox-permission-denied-mid-rotation": {
-      "score": 0.7778,
-      "id": "41bae3671d5f",
-      "judge": "sonnet",
+      "score": 0.6667,
+      "id": "5f8ca008e697",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "06-leftover-err-after-rotation": {
-      "score": 0.9167,
-      "id": "bb392abab45b",
-      "judge": "sonnet",
+      "score": 0.5833,
+      "id": "4337c5428c27",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "07-monitoring-forbidden-helm": {
-      "score": 1.0,
-      "id": "f9d5a177f71d",
-      "judge": "sonnet",
+      "score": 0.6667,
+      "id": "6c7c89735e8b",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "08-allowedciphers-lockout": {
-      "score": 0.1667,
-      "id": "22f6a12c7081",
-      "judge": "sonnet",
+      "score": 0.0,
+      "id": "4f2d68827dee",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     }
   }
 }

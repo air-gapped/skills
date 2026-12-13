@@ -1,162 +1,116 @@
 {
   "skill": "rook-ceph-best-practices",
-  "extracted": "2026-09-23",
-  "extractor_model": "session-default",
-  "extractor_model_resolved": [
-    "claude-opus-5-5[1m]"
-  ],
-  "skill_md_sha": "669c85d45ee2",
-  "extraction_cost_usd": 0.3394,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "87be5aa10a21",
   "claims": [
     {
       "id": 0,
-      "question": "Which is the first Rook release line that dropped support for Ceph Reef?",
-      "skill_answer": "Rook v1.19 (minimum Ceph 19.2.0)"
+      "question": "Why does a Ceph upgrade under Rook require Rook to be upgraded before the Ceph image?",
+      "skill_answer": "The operator is upgraded first (Helm rook-ceph chart), then the Ceph image, then key rotation, then toolbox; never reorder.",
+      "section": "Upgrade order — never reorder"
     },
     {
       "id": 1,
-      "question": "What Kubernetes version range does Rook v1.20.x support?",
-      "skill_answer": "1.31\u20131.37"
+      "question": "What must a Ceph cluster show before starting any upgrade hop?",
+      "skill_answer": "HEALTH_OK, CephCluster phase Ready, all PGs active+clean, all mons in quorum.",
+      "section": "Upgrade order — never reorder"
     },
     {
       "id": 2,
-      "question": "What Kubernetes version range does Rook v1.19.x support?",
-      "skill_answer": "1.30\u20131.35"
+      "question": "How do you confirm after a Ceph image bump that all daemons run the same version?",
+      "skill_answer": "Run `ceph versions`; the overall section should have one line whose count equals the total number of daemons.",
+      "section": "Upgrade order — never reorder"
     },
     {
       "id": 3,
-      "question": "What is the minimum Tentacle version supported by Rook v1.20?",
-      "skill_answer": "Ceph 20.2.1"
+      "question": "Why is a floating image tag such as :v20 with imagePullPolicy IfNotPresent risky?",
+      "skill_answer": "A node keeps running a stale cached image; pin full build tags plus digest.",
+      "section": "Upgrade order — never reorder"
     },
     {
       "id": 4,
-      "question": "Which Rook v1.19 patch release first supports the AES256K CephX key type?",
-      "skill_answer": "v1.19.9"
+      "question": "What does the Rook operator do about cluster health when an update is requested?",
+      "skill_answer": "It checks health when an update is requested and refuses to start from HEALTH_ERR.",
+      "section": "Upgrade order — never reorder"
     },
     {
       "id": 5,
-      "question": "What is the minimum Rook v1.19 patch release that fixes CVE-2025-30156?",
-      "skill_answer": "v1.19.10"
+      "question": "How should you check which kernel version your Kubernetes nodes run?",
+      "skill_answer": "kubectl get nodes -o custom-columns=NODE:.metadata.name,KERNEL:.status.nodeInfo.kernelVersion",
+      "section": "CVE-2025-30156 and AES256K — the short path"
     },
     {
       "id": 6,
-      "question": "What is the minimum Rook v1.20 patch release that fixes CVE-2025-30156?",
-      "skill_answer": "v1.20.6"
+      "question": "How do you find orphaned OSD auth entities that no longer exist in the cluster?",
+      "skill_answer": "Compare `ceph auth ls | grep ^osd.` with `ceph osd ls`; for orphans check `ceph osd find N`, back up with `ceph auth get osd.N`, then `ceph auth rm osd.N`.",
+      "section": "CVE-2025-30156 and AES256K — the short path"
     },
     {
       "id": 7,
-      "question": "Which ceph-csi version ships with Rook v1.19.11?",
-      "skill_answer": "ceph-csi 3.16.3 (AES256K backport)"
+      "question": "Why should you save a baseline of the cluster state (ceph auth ls, osd tree, pods) before a risky change like key rotation?",
+      "skill_answer": "So you have a record to compare against; after the admin key rotates the toolbox cannot authenticate until it reloads the keyring.",
+      "section": "CVE-2025-30156 and AES256K — the short path"
     },
     {
       "id": 8,
-      "question": "What minimum cephcsi version is needed for AES256K on the Rook 1.20 line?",
-      "skill_answer": "cephcsi 3.17.1"
+      "question": "What does the 'errno 13 RADOS permission denied' error in the toolbox mean during key rotation?",
+      "skill_answer": "The toolbox's keyring is stale after admin key rotation (handle_auth_bad_method); an older toolbox needs a restart, a current one recovers by itself.",
+      "section": "CVE-2025-30156 and AES256K — the short path"
     },
     {
       "id": 9,
-      "question": "What was the last Ceph Reef release and when was it released?",
-      "skill_answer": "18.2.8, 2026-03-20"
+      "question": "In Rook, what is the toolbox pod used for?",
+      "skill_answer": "It is the pod from which you run ceph CLI commands against the cluster; it follows the cephImage unless an image is set.",
+      "section": "Upgrade order — never reorder"
     },
     {
       "id": 10,
-      "question": "What is the latest Ceph Squid point release?",
-      "skill_answer": "19.2.6"
+      "question": "What is the Helm install order after Rook v1.20 for charts?",
+      "skill_answer": "rook-ceph, then ceph-csi-drivers, then rook-ceph-cluster.",
+      "section": "Rook v1.20: CSI moves to ceph-csi-operator"
     },
     {
       "id": 11,
-      "question": "What is the latest Ceph Tentacle point release?",
-      "skill_answer": "20.2.4"
+      "question": "What symptom appears if CSI RBAC/ServiceAccounts are missing and the CSI controller plugin cannot start?",
+      "skill_answer": "The ctrlplugin Deployments sit at 0/2 and every attach/detach in the cluster fails.",
+      "section": "Rook v1.20: CSI moves to ceph-csi-operator"
     },
     {
       "id": 12,
-      "question": "Which Ceph Tentacle release causes data corruption with CSI read affinity?",
-      "skill_answer": "20.2.0 (rook#16839)"
+      "question": "What custom CSI settings migration is needed when CSI moves to an operator?",
+      "skill_answer": "Migrate custom CSI settings by hand to ceph-csi-operator OperatorConfig / Driver CRs before the hop.",
+      "section": "Rook v1.20: CSI moves to ceph-csi-operator"
     },
     {
       "id": 13,
-      "question": "Which Ceph Reef releases carry a BlueStore corruption regression?",
-      "skill_answer": "18.2.5 and 18.2.6, fixed in 18.2.7"
+      "question": "How do you disable a ceph-mgr module declaratively in a Rook CephCluster?",
+      "skill_answer": "Under spec.mgr.modules add an entry with name rook and enabled: false.",
+      "section": "Tentacle: disable the rook mgr module first"
     },
     {
       "id": 14,
-      "question": "Which Ceph versions contain the fix for CVE-2025-30156?",
-      "skill_answer": "Squid 19.2.6 and Tentacle 20.2.4, plus daemon key rotation to AES256K"
+      "question": "Does Rook itself depend on the mgr rook orchestrator module?",
+      "skill_answer": "No, Rook does not use the module; the only loss is some dashboard orchestrator pages.",
+      "section": "Tentacle: disable the rook mgr module first"
     },
     {
       "id": 15,
-      "question": "What minimum Rook v1.19 patch is required before upgrading to Rook v1.20?",
-      "skill_answer": "v1.19.5"
+      "question": "What must be enabled for Rook's Helm-installed operator to create ServiceMonitors for Prometheus?",
+      "skill_answer": "Operator chart value monitoring.enabled: true (ServiceMonitor RBAC) plus CephCluster spec.monitoring.enabled.",
+      "section": "Monitoring with a Helm-installed operator"
     },
     {
       "id": 16,
-      "question": "What minimum Linux kernel version is needed for AES256K CephX keys on CSI clients?",
-      "skill_answer": "7.0 (7.2 for FIPS)"
+      "question": "What error does the operator loop on when ServiceMonitor RBAC is missing?",
+      "skill_answer": "servicemonitors.monitoring.coreos.com ... is forbidden.",
+      "section": "Monitoring with a Helm-installed operator"
     },
     {
       "id": 17,
-      "question": "Which CephCluster field pins the CSI CephX key type to aes?",
-      "skill_answer": "spec.security.cephx.csi.keyType: aes"
-    },
-    {
-      "id": 18,
-      "question": "What keyRotationPolicy value triggers generation-based rotation of Rook daemon CephX keys?",
-      "skill_answer": "KeyGeneration, with spec.security.cephx.daemon.keyGeneration set above the current value"
-    },
-    {
-      "id": 19,
-      "question": "Which two Ceph health codes appear as HEALTH_ERR when daemons first run the CVE-2025-30156-fixed version before key rotation?",
-      "skill_answer": "AUTH_INSECURE_SERVICE_KEY_TYPE and AUTH_INSECURE_SERVICE_TICKETS"
-    },
-    {
-      "id": 20,
-      "question": "What error does the Rook toolbox show after the admin key is rotated?",
-      "skill_answer": "handle_auth_bad_method \u2026 [errno 13] RADOS permission denied"
-    },
-    {
-      "id": 21,
-      "question": "From which Rook version can health warnings be muted via spec.healthCheck.muteHealthWarning?",
-      "skill_answer": "v1.19.10"
-    },
-    {
-      "id": 22,
-      "question": "In Rook v1.20, what is the required Helm install order for the charts?",
-      "skill_answer": "rook-ceph \u2192 ceph-csi-drivers \u2192 rook-ceph-cluster"
-    },
-    {
-      "id": 23,
-      "question": "What happens if the ceph-csi-drivers chart is skipped on Rook v1.20?",
-      "skill_answer": "CSI ctrlplugin Deployments stay 0/2; all attach/detach fails (rook#17644)"
-    },
-    {
-      "id": 24,
-      "question": "Which ceph-csi-drivers chart value is left unset, making ceph-csi-operator fall back to its hard-coded cephcsi image?",
-      "skill_answer": "operatorConfig.driverSpecDefaults.imageSet.name (ceph-csi-operator#605)"
-    },
-    {
-      "id": 25,
-      "question": "What error does the Ceph mgr crash-loop with on Tentacle when the rook mgr module is enabled?",
-      "skill_answer": "NotImplementedError from node_proxy_fullreport in the prometheus module (rook#18124)"
-    },
-    {
-      "id": 26,
-      "question": "Which environment variable disables Rook v1.20's deletion of unused CRUSH rules?",
-      "skill_answer": "ROOK_DELETE_UNUSED_CRUSH_RULES"
-    },
-    {
-      "id": 27,
-      "question": "What RGW settings must be set before upgrading an RGW multisite deployment to Ceph 19.2.6?",
-      "skill_answer": "rgw_sigv4_insecure=true and rgw_s3_client_max_sig_ver=2"
-    },
-    {
-      "id": 28,
-      "question": "Which Rook release starts purging CephObjectStoreUser S3 credentials that are not declared in the CR?",
-      "skill_answer": "Rook v1.17"
-    },
-    {
-      "id": 29,
-      "question": "Which Rook operator Helm chart value creates the RBAC needed for managing ServiceMonitors?",
-      "skill_answer": "monitoring.enabled: true"
+      "question": "Does the Rook operator create PrometheusRules for Ceph alerts?",
+      "skill_answer": "No, the operator never creates PrometheusRules; they must be shipped separately.",
+      "section": "Monitoring with a Helm-installed operator"
     }
   ]
 }

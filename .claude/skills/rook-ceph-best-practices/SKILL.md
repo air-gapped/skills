@@ -1,30 +1,9 @@
 ---
 name: rook-ceph-best-practices
-description: >-
-  Operate, configure and upgrade Rook-managed Ceph on Kubernetes (CephCluster
-  CR; rook-ceph, rook-ceph-cluster and ceph-csi-drivers charts;
-  ceph-csi-operator). Core
-  knowledge: the Rook -> Ceph -> key-rotation upgrade order and its version
-  gates; the CVE-2025-30156 fix (new AES256K CephX key type, daemon key
-  rotation, the six AUTH_INSECURE_* health codes, kernel 7.0 for CSI keys);
-  the Rook v1.20 move of CSI to ceph-csi-operator and the new ceph-csi-drivers
-  chart; disabling the rook mgr module before Tentacle; Helm monitoring RBAC.
-when_to_use: >-
-  Use for any Rook/Ceph operator task: "upgrade rook", "upgrade ceph under
-  rook", "bump cephVersion.image", "rook helm chart upgrade", "rook v1.20",
-  "ceph-csi-drivers chart", "ceph-csi-operator", "CVE-2025-30156", "aes256k",
-  "cephx key rotation", "keyRotationPolicy", "keyGeneration",
-  "AUTH_INSECURE_SERVICE_KEY_TYPE", "muteHealthWarning", "allowedCiphers",
-  "rook toolbox permission denied", "rook mgr module", "rook-ceph monitoring
-  ServiceMonitor forbidden", "which Ceph versions does Rook support".
-  Symptoms: HEALTH_ERR after a Ceph point-release bump, CSI ctrlplugin 0/2
-  after a Rook upgrade, toolbox `handle_auth_bad_method` / errno 13, mgr
-  crash-looping on Tentacle, PVC mounts failing after key rotation.
-  NOT for other Ceph questions just because the cluster runs under Rook:
-  PG states, slow ops, OSD OOM, stuck PVCs after node loss go to
-  ceph-troubleshooting; OSD memory sizing, Multus/network, EC pools go to
-  ceph-performance; RGW, S3 errors, CephObjectStoreAccount go to ceph-s3.
-argument-hint: "[upgrade|cephx|csi|monitoring] (optional focus area)"
+description: |-
+  Operate, configure and upgrade Rook-managed Ceph on Kubernetes (CephCluster CR, rook-ceph, rook-ceph-cluster and ceph-csi-drivers charts, ceph-csi-operator): the Rook, Ceph and key-rotation upgrade order and its gates, the CVE-2025-30156 fix (AES256K CephX keys, daemon key rotation, AUTH_INSECURE_* health codes), CSI moving to ceph-csi-operator, the rook mgr module before Tentacle, and Helm monitoring RBAC.
+when_to_use: |-
+  Use for upgrading Rook or Ceph under Rook, `cephVersion.image`, cephx key rotation, HEALTH_ERR after a point release, CSI ctrlplugin 0/2 after an upgrade, toolbox `handle_auth_bad_method`, mgr crash-looping on Tentacle, PVC mounts failing after key rotation, or ServiceMonitor forbidden. PG states, slow ops and OSD OOM are `ceph-troubleshooting`; sizing and networks `ceph-performance`; RGW and S3 `ceph-s3`.
 ---
 
 # rook-ceph-best-practices
