@@ -1,0 +1,98 @@
+[
+  {
+    "query": "We're on mimir-distributed chart 5.7 and I need to plan the upgrade to 6.x. What's the safest hop order for an air-gapped cluster?",
+    "should_trigger": true,
+    "source": "body: chart ladder",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Do I have to ship classic-architecture.yaml with the 6.0 chart, or can I just set kafka.enabled: false and keep going?",
+    "should_trigger": true,
+    "source": "body: load-bearing fact 3",
+    "bucket": "explicit"
+  },
+  {
+    "query": "our metrics pipeline broke right after we bumped the chart, every prometheus gets connection refused on the old push URL. nothing in the pods looks wrong",
+    "should_trigger": true,
+    "source": "body: nginx->gateway rename",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Can I go back if the new Mimir release goes badly? I'm about to do the long-term storage upgrade and want to know if rolling back is safe.",
+    "should_trigger": true,
+    "source": "body: fact 9 downgrade",
+    "bucket": "implicit"
+  },
+  {
+    "query": "helm upgrade on our Mimir keeps timing out, and the ingesters take forever to come back. Is it safe to just kill the rollout operator?",
+    "should_trigger": true,
+    "source": "body: fact 7 rollout-operator",
+    "bucket": "implicit"
+  },
+  {
+    "query": "After the upgrade ingestion stopped. Values I applied:\nkafka:\n  enabled: false\ningester:\n  replicas: 3\nPods are all Running but no samples land. What happened?",
+    "should_trigger": true,
+    "source": "body: fact 3 outage",
+    "bucket": "contextual"
+  },
+  {
+    "query": "helm upgrade failed with: Internal error occurred: failed calling webhook \"no-downscale.grafana.com\": context deadline exceeded. This is the mimir-distributed 6.0.6 chart, rerun?",
+    "should_trigger": true,
+    "source": "body: fact 7 webhook",
+    "bucket": "contextual"
+  },
+  {
+    "query": "The gateway pod is crash-looping after the chart bump with: [emerg] host not found in resolver kube-dns.kube-system.svc.cluster.local. We run RKE2 and this is a Mimir install, what's wrong?",
+    "should_trigger": true,
+    "source": "body: global.dnsService gotcha",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Write a PromQL query for the p99 of cortex_request_duration_seconds on the Mimir query-frontend, and send it with X-Scope-OrgID for tenant team-a.",
+    "should_trigger": false,
+    "source": "neighbour: prometheus-mimir-grafana",
+    "bucket": "negative"
+  },
+  {
+    "query": "Review my Helm chart: values.schema.json passes but my replicaCount override is ignored by the Deployment template. How do I fix _helpers.tpl?",
+    "should_trigger": false,
+    "source": "neighbour: helm",
+    "bucket": "negative"
+  },
+  {
+    "query": "Plan the Harvester upgrade from 1.5 to 1.6 for us. What has to happen to Rancher first and how do I protect the VM-hosted control planes?",
+    "should_trigger": false,
+    "source": "neighbour: harvester-upgrade",
+    "bucket": "negative"
+  },
+  {
+    "query": "What are the required stops for upgrading self-managed GitLab from 17.3 to 18.x on the Helm chart? Sidekiq migrations seem stuck.",
+    "should_trigger": false,
+    "source": "neighbour: gitlab-best-practices",
+    "bucket": "negative"
+  },
+  {
+    "query": "Before we adopt this new log shipper, can you vet it for air-gap readiness? Does it phone home or download anything at runtime?",
+    "should_trigger": false,
+    "source": "neighbour: airgap-vetting",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Greek mythology essay needs a section on Mimir, the Norse figure who guards the well of wisdom. Can you upgrade the intro paragraph so it flows better?",
+    "should_trigger": false,
+    "source": "decoy: keyword collision",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I upgrade the Ceph version under Rook? Need the order for Rook operator, Ceph image and key rotation on our k8s cluster.",
+    "should_trigger": false,
+    "source": "decoy: adjacent domain (upgrade of another storage stack)",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you help me write a short script that renames all the files in a folder to lowercase?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

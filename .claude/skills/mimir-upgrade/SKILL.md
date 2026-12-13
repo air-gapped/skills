@@ -1,22 +1,9 @@
 ---
 name: mimir-upgrade
-description: >-
-  Plan and run a controlled, COMMUNITY-edition Grafana Mimir upgrade on the `mimir-distributed` Helm chart,
-  air-gap first — the chart↔app minor-to-minor ladder and the short path from 5.x, the classic-vs-ingest-storage decision (the chart ships a supported `classic-architecture.yaml`; `kafka.enabled:
-  false` alone is NOT the switch and causes an ingestion outage), the community-specific nginx→gateway rename
-  that silently moves the proxy's DNS name and breaks every remote_write client, the silent-no-op vs crashloop
-  asymmetry between stale chart keys and stale app config, rollout-operator sequencing and the abort levers that
-  deadlock a namespace, per-hop verification, and air-gap image/CRD/egress work. Companion to
-  k8s-components-checker.
-when_to_use: >-
-  Use when the user mentions upgrading Grafana Mimir or the mimir-distributed Helm chart, a Mimir 2.x→3.x move,
-  chart 5.x→6.x, "mimir upgrade", staying on classic architecture vs adopting ingest storage / Kafka,
-  `classic-architecture.yaml`, the Kafka-based ingest storage architecture, migrating nginx→gateway on the Mimir
-  chart, rollout-operator behaviour for ingesters/store-gateways, or air-gapped Mimir image staging. Also symptom
-  prompts: remote_write broke after a Mimir chart upgrade, ingestion stopped after enabling/disabling Kafka,
-  helm upgrade hangs or is rejected by a webhook, ingesters not going Ready, "can I roll back Mimir".
-  NOT for querying Mimir or PromQL (use prometheus-mimir-grafana); NOT for compat verdicts
-  (use k8s-components-checker).
+description: |-
+  Plan and run a controlled upgrade of community Grafana Mimir on the `mimir-distributed` Helm chart, air-gap first: the chart and app minor-to-minor ladder, classic architecture vs Kafka ingest storage (`classic-architecture.yaml`; `kafka.enabled: false` alone causes an ingestion outage), the nginx-to-gateway rename that breaks remote_write clients, stale chart keys vs stale app config, rollout-operator sequencing and abort levers, per-hop checks, and air-gap images, CRDs and egress.
+when_to_use: |-
+  Use for upgrading Mimir or its chart across majors, classic vs ingest storage, remote_write or ingestion broken after an upgrade, a gateway or nginx pod crash-looping after a chart bump, helm upgrade hanging or rejected by a webhook, ingesters not Ready, or rolling back Mimir. Not for PromQL (`prometheus-mimir-grafana`) or compatibility verdicts (`k8s-components-checker`).
 ---
 
 # mimir-upgrade
