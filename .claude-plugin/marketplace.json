@@ -820,8 +820,8 @@
     {
       "name": "postgres-operator-best-practices",
       "source": "./",
-      "description": "Run, configure, upgrade and troubleshoot the Zalando postgres-operator (acid.zalan.do `postgresql` CRs, Spilo, Patroni, WAL-G) on Kubernetes",
-      "version": "0.20261209.31",
+      "description": "Run, configure, upgrade and troubleshoot the Zalando postgres-operator (acid.zalan.do `postgresql` CRs, Spilo, Patroni, WAL-G) on Kubernetes: the major operator upgrade and its three silently changed…",
+      "version": "0.20261213.32",
       "author": {
         "name": "Jörgen"
       },

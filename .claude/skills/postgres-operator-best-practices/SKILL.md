@@ -1,30 +1,9 @@
 ---
 name: postgres-operator-best-practices
-description: >-
-  Run, configure, upgrade and troubleshoot the Zalando postgres-operator
-  (acid.zalan.do `postgresql` CRs, Spilo, Patroni, WAL-G) on Kubernetes.
-  Core knowledge: the v1.x -> v2.x major upgrade and its three changed
-  defaults that bite silently (`kubernetes_use_configmaps` true,
-  spilo-17 -> spilo-18, scram-sha-256 password encryption); the Patroni
-  DCS living in deprecated v1 Endpoints and the split-brain hazard in
-  switching to ConfigMaps; Helm never updating the CRDs; exactly which
-  spec changes trigger a rolling update of Spilo pods; in-place major
-  version upgrades and their success/failure annotations; PDBs, delete
-  protection, password rotation, logical backups, maintenance windows.
-when_to_use: >-
-  Use for any task touching the Zalando postgres-operator: "upgrade the
-  postgres operator", "postgres-operator 2.0", "zalando postgres helm
-  values", "OperatorConfiguration", "acid.zalan.do", "spilo image bump",
-  "patroni leader election", "kubernetes_use_configmaps", "v1 Endpoints
-  is deprecated warning", "postgres major version upgrade in place",
-  "why did my postgres pods roll", "postgresql CR stuck", "logical
-  backup cronjob", "connection pooler / pgbouncer". Symptoms: unknown
-  field errors after a chart bump, config options silently ignored,
-  unexpected switchovers, `last-major-upgrade-failure` annotation,
-  clusters not syncing, PDB blocking a node drain.
-  NOT for migrating off Zalando onto CloudNativePG - that is the sibling
-  skill postgres-operator-cloudnative-pg-migration.
-argument-hint: "[upgrade|dcs|ops] (optional focus area)"
+description: |-
+  Run, configure, upgrade and troubleshoot the Zalando postgres-operator (acid.zalan.do `postgresql` CRs, Spilo, Patroni, WAL-G) on Kubernetes: the major operator upgrade and its three silently changed defaults (`kubernetes_use_configmaps`, the Spilo image, scram-sha-256), the Patroni DCS in deprecated v1 Endpoints and the split-brain risk of switching to ConfigMaps, Helm never updating CRDs, which spec changes roll Spilo pods, in-place Postgres major upgrades, PDBs, delete protection, password rotation, logical backups and maintenance windows.
+when_to_use: |-
+  Use for any Zalando postgres-operator task: upgrading it or its Helm values, OperatorConfiguration, a Spilo bump, Patroni leader election, unexpected switchovers or pod rolls, unknown fields after a chart bump, a stuck postgresql CR, `last-major-upgrade-failure`, pgbouncer, or a PDB blocking a drain. Not for migrating off Zalando to CloudNativePG.
 ---
 
 # postgres-operator-best-practices
