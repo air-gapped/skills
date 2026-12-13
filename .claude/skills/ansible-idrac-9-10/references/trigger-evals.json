@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Does dellemc.openmanage.idrac_bios accept x_auth_token? I get 'Unsupported parameters' when I pass it after idrac_session.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Show me the block/always pattern for idrac_session so the session is deleted even when a task in the middle fails.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "my ansible playbook that sets DNS on our new Dell R670 servers says it ran fine but nothing changed on the BMC. the old R660s work",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Our Dell servers' Redfish API suddenly returns 401 after we updated the BMC firmware, but the same password works in the web UI. Playbook uses the uri module.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "We have a mix of 16G and 17G PowerEdge boxes in one inventory. How do I write one playbook that handles both for BMC network settings?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "TASK [Configure iDRAC network] fatal: [r770-01]: FAILED! => {\"msg\": \"Unable to communicate with iDRAC r770-01.lab. This may be due to one of the following: TLS/SSL handshake ...\"} using dellemc.openmanage.idrac_network, what's wrong?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "fatal: [xe9780-02]: FAILED! => {\"status\": 401, \"url\": \"https://10.1.4.22/redfish/v1/Managers/iDRAC.Embedded.1\", \"msg\": \"Status code was 401 and not [200]: HTTP Error 401: Unauthorized\"} -- the task is ansible.builtin.uri with url_username and url_password, there is no WWW-Authenticate header in the response",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "After upgrading the collection to 11.0.0 my role fails with 'couldn't resolve module/action dellemc.openmanage.idrac_timezone_ntp'. Here is the task:\n- dellemc.openmanage.idrac_timezone_ntp:\n    idrac_ip: \"{{ ip }}\"\n    idrac_user: root\n    idrac_password: \"{{ pw }}\"\n    setup_idrac_timezone: UTC",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Write generator.yml for snmp_exporter so I can scrape iDRAC 9 power and temperature OIDs with SNMPv3.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Will our servers still boot after the Microsoft Secure Boot 2011 CA expiry? How do I push the new KEK with racadm bioscert?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "fabricmanager won't start on our B300 HGX box running Ubuntu 24.04, nvidia-smi says system not yet initialized",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My chat_template.jinja renders add_generation_prompt twice and a variable set inside a for loop is lost after the loop.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How much HBM and what TDP does a GB300 NVL72 rack need, and what cooling flow rate?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Python script's iDRAC username keyword collides with a variable called racadm in my Makefile; how do I rename a make variable safely?",
+    "should_trigger": false,
+    "source": "keyword-decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I configure Redfish-style REST BMC access on a Supermicro X13 board with an API token using curl?",
+    "should_trigger": false,
+    "source": "adjacent-decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write an ansible role that installs nginx and deploys a templated vhost config with a handler to reload.",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

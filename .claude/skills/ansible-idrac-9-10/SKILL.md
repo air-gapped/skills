@@ -1,31 +1,9 @@
 ---
 name: ansible-idrac-9-10
-description: >-
-  Run and debug `dellemc.openmanage` Ansible playbooks against Dell
-  PowerEdge **iDRAC 9** (14G–16G) and **iDRAC 10** (17G — R670, R770,
-  R6715, R7715, XE9780, XE9785). Covers the iDRAC 10 / iDRAC 9 ≥
-  7.30.10.50 `BasicAuthState: Unadvertised` default that silently 401s
-  `ansible.builtin.uri` (Dell KB 000437501), the `idrac_session` +
-  `x_auth_token` lifecycle with `block:/always:`, `force_basic_auth:
-  true` fallback for raw Redfish, modules that reject tokens
-  (`idrac_bios`, `idrac_firmware`, `idrac_system_info`), iDRAC 10
-  attribute deltas (`iDRAC.IPv4Static.*` → `iDRAC.IPv4.Static*`,
-  `iDRAC.NIC.*` → `iDRAC.Network.*`, ACME+SCEP → `iDRAC.ACE`,
-  `BIOS.SysSecurity.AcPwrRcvry*` → `System.ServerPwr.*`), modules
-  removed in 11.0.0 (`idrac_network` → `idrac_network_attributes`,
-  `idrac_syslog`, `idrac_timezone_ntp`), iDRAC 10 Redfish Jobs URI under
-  `/Oem/Dell/Jobs/`, WS-MAN removed on 17G, and version pins
-  (collection ≥9.12.3 broad / ≥10.0.2 full; 9.12.1 for iDRAC 8).
-when_to_use: >-
-  Trigger on iDRAC, iDRAC9, iDRAC10, 17G, PowerEdge 17G, Dell BMC,
-  `dellemc.openmanage`, `idrac_session`, `idrac_attributes`,
-  `idrac_bios`, `idrac_firmware`, `idrac_user`, `idrac_network`,
-  `racadm`, `BasicAuthState`, `X-Auth-Token`, `force_basic_auth`, SCP,
-  LC. Also symptoms: 401 with no `WWW-Authenticate`,
-  "TLS/SSL handshake" on writes only, sensor 404 after firmware bump,
-  attributes silently no-op'ing, "Dell ansible playbook stopped after
-  firmware upgrade". Also mixed iDRAC 9+10 inventories needing per-gen
-  branching.
+description: |-
+  Run and debug `dellemc.openmanage` Ansible playbooks against Dell PowerEdge iDRAC 9 and iDRAC 10 (17G): the `BasicAuthState: Unadvertised` default that silently 401s `ansible.builtin.uri`, the `idrac_session` and `x_auth_token` lifecycle with block and always, `force_basic_auth` for raw Redfish, modules that reject tokens (`idrac_bios`, `idrac_firmware`), renamed iDRAC 10 attributes, modules removed from newer collection majors, the iDRAC 10 Redfish Jobs URI, WS-MAN removal, and collection version pins per generation.
+when_to_use: |-
+  Use for iDRAC, Dell BMC or racadm automation, `idrac_*` modules, a 401 without WWW-Authenticate, TLS errors on writes only, attributes that silently do nothing, a playbook broken after a firmware or collection upgrade (including "couldn't resolve module"), or mixed iDRAC 9 and 10 inventories.
 ---
 
 # Ansible against iDRAC 9 and iDRAC 10
