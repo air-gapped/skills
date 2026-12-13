@@ -1,25 +1,9 @@
 ---
 name: analytical-troubleshooting
-description: >-
-  Structured live troubleshooting for deviation problems: something worked (or
-  should work) and now doesn't, and the cause is unknown. Staged method — quick
-  likelihood-weighted tests first, escalating to a comparative IS/IS-NOT
-  specification with distinctions-and-changes analysis when quick tests fail or
-  the search space is large. Influenced by the problem-analysis tradition of
-  Kepner & Tregoe. Works whether the user runs the tests (agent directs, user
-  executes) or the agent can test directly.
-when_to_use: >-
-  Use whenever the user wants to troubleshoot, diagnose, or narrow down an
-  unexplained fault — "why does X crash / freeze / fail", "works on A but not
-  B", "started failing after...", "never worked right", "intermittent",
-  "flaky", "heisenbug", "we've tried everything", "help me find the cause" —
-  in hardware, servers, networks, Kubernetes, storage, or software. Also use
-  mid-conversation when unstructured guess-and-fix has stalled after a few
-  failed attempts. NOT for post-incident reviews or postmortems of
-  already-resolved incidents (use understanding-human-error), statistical
-  process variation, choosing between design options, or ordinary code
-  debugging where the failure reproduces cheaply on demand (a failing unit
-  test after a commit — bisect and debug directly).
+description: |-
+  Structured live troubleshooting of a deviation: something worked, or should work, and now does not, cause unknown. Quick likelihood-weighted tests first, then an IS/IS-NOT specification with distinctions and changes (Kepner-Tregoe tradition), whether the user or the agent runs the tests.
+when_to_use: |-
+  Use for troubleshooting or diagnosing an unexplained fault in hardware, servers, networks, Kubernetes, storage or software: "why does X crash or fail", "works on A but not B", fails on some nodes but not others with the same config, "started failing after", intermittent or flaky faults, a pasted log of a recurring failure, or guess-and-fix that has stalled. Not for postmortems of resolved incidents, choosing between designs, or a failing test that reproduces cheaply (bisect it).
 ---
 
 # Analytical Troubleshooting

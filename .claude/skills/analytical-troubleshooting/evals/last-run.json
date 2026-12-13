@@ -1,11 +1,17 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-13",
   "content_hash": "e213340888738e6a",
   "cases": [
     "00-sparse-hardware-kickoff",
-    "02-day-one-twin-server"
+    "01-red-herring-cluster",
+    "02-day-one-twin-server",
+    "03-handheld-scanner-dropouts-spec-doc",
+    "04-intermittent-fiber-link-test-order",
+    "05-backup-window-creep-flash-purchase",
+    "06-rabbitmq-nine-day-stall-verification-choice",
+    "07-zfs-snapshot-purge-runbook"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
@@ -13,83 +19,89 @@
   "judge_model": "haiku",
   "judges": {
     "00-sparse-hardware-kickoff": "haiku",
-    "02-day-one-twin-server": "haiku"
+    "01-red-herring-cluster": "haiku",
+    "02-day-one-twin-server": "haiku",
+    "03-handheld-scanner-dropouts-spec-doc": "haiku",
+    "04-intermittent-fiber-link-test-order": "sonnet",
+    "05-backup-window-creep-flash-purchase": "haiku",
+    "06-rabbitmq-nine-day-stall-verification-choice": "haiku",
+    "07-zfs-snapshot-purge-runbook": "haiku"
   },
-  "with_skill": 0.8452,
-  "without_skill": 0.5429,
-  "without_from": "stored",
+  "with_skill": 0.8571,
+  "without_skill": 0.7063,
+  "without_from": "this run",
   "baselines": {
     "00-sparse-hardware-kickoff": {
-      "score": 0.4857,
+      "score": 0.5714,
       "id": "ccd0ec279c35",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "01-red-herring-cluster": {
-      "score": 0.7714,
+      "score": 0.8571,
       "id": "5b7a210e9f58",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "02-day-one-twin-server": {
-      "score": 0.6,
+      "score": 0.6667,
       "id": "f511eff627ce",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "03-handheld-scanner-dropouts-spec-doc": {
-      "score": 0.6333,
+      "score": 0.6667,
       "id": "bf9f18c20685",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "04-intermittent-fiber-link-test-order": {
-      "score": 0.4,
+      "score": 0.4444,
       "id": "8daa1a5ef946",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "05-backup-window-creep-flash-purchase": {
       "score": 1.0,
-      "id": "791e1aa64c1e",
-      "judge": "sonnet",
+      "id": "3f8e920cd94e",
+      "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "06-rabbitmq-nine-day-stall-verification-choice": {
-      "score": 0.5333,
+      "score": 0.6667,
       "id": "1362c2672800",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "07-zfs-snapshot-purge-runbook": {
-      "score": 0.7333,
+      "score": 0.7778,
       "id": "0348252b60c5",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     }
   }
 }

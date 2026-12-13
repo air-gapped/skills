@@ -6,7 +6,7 @@
     "bucket": "explicit"
   },
   {
-    "query": "my api service worked fine last week and now it doesn't and nobody changed anything (they say) \u2014 help me narrow down the cause",
+    "query": "my api service worked fine last week and now it doesn't and nobody changed anything (they say) — help me narrow down the cause",
     "should_trigger": true,
     "source": "description-mined",
     "bucket": "implicit"
@@ -42,7 +42,7 @@
     "bucket": "explicit"
   },
   {
-    "query": "the outage is resolved \u2014 write a blameless postmortem about yesterday's incident for the team",
+    "query": "the outage is resolved — write a blameless postmortem about yesterday's incident for the team",
     "should_trigger": false,
     "source": "sibling (understanding-human-error)",
     "bucket": "negative"
@@ -72,9 +72,27 @@
     "bucket": "negative"
   },
   {
-    "query": "give me a health check overview of my cluster \u2014 nothing is wrong, just want a status report",
+    "query": "give me a health check overview of my cluster — nothing is wrong, just want a status report",
     "should_trigger": false,
     "source": "keyword-collision (diagnose/check, no deviation)",
+    "bucket": "negative"
+  },
+  {
+    "query": "pods on node worker-3 keep going NotReady every few hours, here's the kubelet log:\nE1212 03:14:07 kubelet.go:2412] \"Error getting node\" err=\"node \\\"worker-3\\\" not found\"\nworker-1 and worker-2 are identical hardware and fine. This started after the kernel update on the 5th. Where do I even start?",
+    "should_trigger": true,
+    "source": "body-mined",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Run my skill's eval cases with and without the skill loaded and tell me whether it actually helps compared to a bare model.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "headless opencode run against my local vllm endpoint keeps failing the tool-call scenario at step 3, can you dump the NDJSON transcript and check the parser?",
+    "should_trigger": false,
+    "source": "neighbour",
     "bucket": "negative"
   }
 ]
