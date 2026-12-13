@@ -2,9 +2,9 @@
 name: jira-best-practices
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob, WebFetch
 description: |-
-  Advise on USING Jira well, not operating it: make the structural call — is this an epic, a story, a task, or a sub-task? — and diagnose why a Jira is a dread, then recommend the lean fix. Adapt to the organisation's OWN hierarchy names, conventions, and working language instead of imposing a methodology. Self-hosted-first: Jira Data Center 10.3/11.x (no Cloud AI; dual Epic Link + Parent Link). Built for an agent that ACTS on Jira through the jira-cli tool or the mcp-atlassian MCP server while advising the user; Jira web-UI and admin-schema guidance is secondary. Covers ALL project types — software AND non-software (operations, engineering, services, business).
+  Advise on using Jira well: decide whether work is an epic, story, task or sub-task, break a large initiative into a sensible issue set, and diagnose why a Jira is bloated or a chore, then recommend the lean fix in the organisation's own hierarchy, names and language. Self-hosted Data Center first (Epic Link vs Parent Link), for software and non-software teams, for an agent acting through jira-cli or mcp-atlassian.
 when_to_use: |-
-  Use whenever the user asks "is this an epic or a story / task / sub-task", "epic vs story", "where should this work go", or wants Jira leaner / less of a chore / less of a dread — even if Jira isn't named. Fires on "our Jira is a mess / bloated / slow", "too many required fields to create a ticket", "filling in a ticket is a chore", "simplify our workflow", "too many statuses", "status vs resolution", "jira best practices", "reduce Jira ceremony", "set up Jira for a non-software / ops / business team", "Jira without sprints or story points", "kill manual status reports", "Jira automation out of control", "how many custom fields", "standardise our hierarchy", "teams use epic/story differently", "non-English / localized issues / statuses". NOT for low-level jira-cli / mcp-atlassian command mechanics, or Cloud-only features (Rovo AI, work items, Spaces).
+  Use for epic vs story questions, tracking a migration, rollout or upgrade in Jira, too many required fields or statuses, status vs resolution, workflow or automation sprawl, teams using the hierarchy differently, or localized Jira values. Not for jira-cli or mcp-atlassian command mechanics, or Cloud-only features.
 ---
 
 # jira-best-practices — use Jira leanly, structure work sensibly, adapt to the org
@@ -104,7 +104,7 @@ Full treatment — the WBS spine, the grain tests, the three axes, the per-domai
 
 ## Discover before advising (and stay language-safe)
 
-A recommendation that hardcodes "Bug", "Done", or "High" is wrong on the next instance — and doubly wrong on a non-English one, where the configured value might be "Fehler", "Erledigt", "Hoch". **Discover the org's real values, and anchor logic on language-independent keys.** (Fetch these via `jira-cli` or the `mcp-atlassian` discovery tools — `jira_get_transitions`, `jira_search_fields`, `jira_get_link_types`, `jira_get_project_components`, `jira_get_all_projects`; the full endpoint↔tool mapping is in `references/multilingual-and-discovery.md`. This skill says *what* to look at and *which key to anchor on*.)
+**Discover the org's real values (a non-English instance says "Fehler", "Erledigt"), and anchor logic on language-independent keys.** (Fetch these via `jira-cli` or the `mcp-atlassian` discovery tools — `jira_get_transitions`, `jira_search_fields`, `jira_get_link_types`, `jira_get_project_components`, `jira_get_all_projects`; the full endpoint↔tool mapping is in `references/multilingual-and-discovery.md`. This skill says *what* to look at and *which key to anchor on*.)
 
 | To learn… | DC REST v2 | Language-safe anchor |
 |---|---|---|
@@ -118,7 +118,7 @@ A recommendation that hardcodes "Bug", "Done", or "High" is wrong on the next in
 | What a project actually *allows* | `GET /issue/createmeta`, `/issue/{key}/editmeta` | reflects real config, not English defaults |
 
 **The two rules that prevent localized-value bugs:**
-1. **Anchor on keys, not names.** Prefer JQL `statusCategory = Done` over `status = "Done"`; reference custom fields by `cf[NNNNN]`; transition by `id`. These survive any UI language and any per-user translation.
+1. **Anchor on keys, not names**: `statusCategory = Done`, `cf[NNNNN]`, transition `id`.
 2. **Canonical strings on DC need a service account.** REST/webhooks return values in the **authenticating (or triggering) user's** profile language — there is **no per-request override on DC** (`X-Force-Accept-Language` is Cloud-only). To get stable canonical strings, use a **service account whose profile language is set to the canonical language**, and one with **admin rights** (permissions decide which statuses are even visible — a separate axis from language).
 
 Full discovery recipes, the non-English search/indexing caveats (CJK, umlaut+wildcard, Indexing Language = "Other"), and the JQL canonical-vs-translated asymmetries are in **`references/multilingual-and-discovery.md`**.

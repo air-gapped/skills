@@ -1,110 +1,129 @@
 {
-  "date": "2026-12-11",
-  "content_hash": "37680e51b0447f25",
+  "date": "2026-12-13",
+  "content_hash": "bd5031fc6c4b57c8",
   "cases": [
+    "00-build-dc-migration-issue-set",
+    "01-diagnose-reports-count-reopened-as-resolved",
+    "02-decide-ops-team-hierarchy-feature-level",
+    "03-guard-translate-german-statuses",
+    "04-diagnose-epic-children-missing-from-roadmap",
+    "05-build-lean-create-screen-for-it-requests",
+    "06-guard-automation-to-fix-stale-reports",
+    "07-decide-epic-vs-component-for-recurring-security",
+    "08-mcp-atlassian-old-sse-jira-dc-103-support",
     "09-mcp-atlassian-batch-create-epic-link-1400-custom-fields"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
+    "00-build-dc-migration-issue-set": "haiku",
+    "01-diagnose-reports-count-reopened-as-resolved": "haiku",
+    "02-decide-ops-team-hierarchy-feature-level": "haiku",
+    "03-guard-translate-german-statuses": "haiku",
+    "04-diagnose-epic-children-missing-from-roadmap": "haiku",
+    "05-build-lean-create-screen-for-it-requests": "haiku",
+    "06-guard-automation-to-fix-stale-reports": "sonnet",
+    "07-decide-epic-vs-component-for-recurring-security": "haiku",
+    "08-mcp-atlassian-old-sse-jira-dc-103-support": "haiku",
     "09-mcp-atlassian-batch-create-epic-link-1400-custom-fields": "sonnet"
   },
-  "with_skill": 0.3667,
-  "without_skill": 0.1667,
+  "with_skill": 0.8,
+  "without_skill": 0.4911,
   "without_from": "this run",
   "baselines": {
     "00-build-dc-migration-issue-set": {
-      "score": 0.4444,
-      "id": "c88ee787adc6",
+      "score": 0.3333,
+      "id": "fb60fe6df096",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "01-diagnose-reports-count-reopened-as-resolved": {
-      "score": 0.8667,
-      "id": "555721a65596",
+      "score": 1.0,
+      "id": "8573e9a3373e",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "02-decide-ops-team-hierarchy-feature-level": {
-      "score": 0.8667,
-      "id": "4d2f2c540de2",
+      "score": 0.6667,
+      "id": "7f352c45dcd5",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "03-guard-translate-german-statuses": {
-      "score": 0.4667,
-      "id": "3c04f7942604",
+      "score": 0.2,
+      "id": "07f8cdf5e3e9",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "04-diagnose-epic-children-missing-from-roadmap": {
-      "score": 1.0,
-      "id": "1521340a3490",
-      "judge": "sonnet",
+      "score": 0.8,
+      "id": "5a6a1c9cc7cf",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "05-build-lean-create-screen-for-it-requests": {
-      "score": 0.8,
-      "id": "885a3da59f66",
+      "score": 0.6667,
+      "id": "5b0b67d21795",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "06-guard-automation-to-fix-stale-reports": {
-      "score": 0.6,
-      "id": "8f610d7702ef",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-08"
-    },
-    "07-decide-epic-vs-component-for-recurring-security": {
-      "score": 1.0,
-      "id": "d3316976a304",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-11-20"
-    },
-    "08-mcp-atlassian-old-sse-jira-dc-103-support": {
-      "score": 0.1,
-      "id": "45832b6ddbd4",
+      "score": 0.2,
+      "id": "3db9d5dcba8c",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
+    },
+    "07-decide-epic-vs-component-for-recurring-security": {
+      "score": 0.9333,
+      "id": "23198c448904",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "08-mcp-atlassian-old-sse-jira-dc-103-support": {
+      "score": 0.0,
+      "id": "9f2697d3f56a",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     },
     "09-mcp-atlassian-batch-create-epic-link-1400-custom-fields": {
-      "score": 0.1667,
+      "score": 0.1111,
       "id": "05fb1e804aba",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
     }
   }
 }

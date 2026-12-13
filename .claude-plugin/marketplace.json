@@ -722,8 +722,8 @@
     {
       "name": "jira-best-practices",
       "source": "./",
-      "description": "Advise on USING Jira well, not operating it: make the structural call",
-      "version": "0.20261211.37",
+      "description": "Advise on using Jira well: decide whether work is an epic, story, task or sub-task, break a large initiative into a sensible issue set, and diagnose why a Jira is bloated or a chore, then recommend…",
+      "version": "0.20261213.38",
       "author": {
         "name": "Jörgen"
       },

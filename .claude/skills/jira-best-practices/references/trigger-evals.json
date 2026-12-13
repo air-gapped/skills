@@ -118,5 +118,71 @@
     "should_trigger": false,
     "source": "sibling (jira-cli) decomposition decoy",
     "bucket": "negative"
+  },
+  {
+    "query": "Using the jira-best-practices approach, tell me whether 'migrate the build agents to the new image' should be an epic or a story in our DC instance",
+    "should_trigger": true,
+    "source": "body-mined",
+    "bucket": "explicit"
+  },
+  {
+    "query": "We're on Jira Data Center 10.3 and I keep hitting the Epic Link vs Parent Link split. Which one should I set when I create child issues, and what does the Advanced Roadmaps hierarchy do to it?",
+    "should_trigger": true,
+    "source": "body-mined",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Here's our create screen config: 14 required fields incl. 'Business Value', 'Impact Area', 'Customer Segment', 'Cost Centre', 'Risk Rating'. People copy-paste junk into them. Which should I drop?\n\nRequired: Summary, Description, Component, Fix Version, Labels, Business Value, ...",
+    "should_trigger": true,
+    "source": "body-mined",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Our workflow export shows these statuses: Open, Triage, Ready, In Progress, In Review, In Test, Blocked, On Hold, Waiting, Done, Closed, Resolved, Verified. Everyone says it's a mess. What do we cut?",
+    "should_trigger": true,
+    "source": "body-mined",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Our ops team's board has a 'Resolution' of Done on tickets still in status 'In Progress' after an automation rule ran:\nRule: When issue created -> Set resolution = Done\nAutomation keeps firing. Is the rule design the problem?",
+    "should_trigger": true,
+    "source": "body-mined",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I add a custom hook for my Jira DC mcp-atlassian server so jira_search runs in read-only mode?",
+    "should_trigger": false,
+    "source": "neighbour (jira-confluence-mcp)",
+    "bucket": "negative"
+  },
+  {
+    "query": "Which Confluence space should hold our incident postmortems, and should each one be a child page of the runbook index?",
+    "should_trigger": false,
+    "source": "neighbour (confluence-best-practices)",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a cloud-init user-data that creates an ops user, installs chrony, and adds our internal CA on first boot of an Ubuntu 24.04 server.",
+    "should_trigger": false,
+    "source": "neighbour (ubuntu-cloud-init)",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Makefile fails with 'missing separator' on line 12 of the deploy target; how do I fix it?",
+    "should_trigger": false,
+    "source": "neighbour (makefile-best-practices)",
+    "bucket": "negative"
+  },
+  {
+    "query": "What's the difference between an epic and a sprint in an agile software architecture book chapter I'm summarising on Scrum for my university course on Kubernetes operators?",
+    "should_trigger": false,
+    "source": "keyword-collision decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How should we structure Azure DevOps work item types: epic, feature, user story, task?",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy",
+    "bucket": "negative"
   }
 ]

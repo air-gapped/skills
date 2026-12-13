@@ -1,112 +1,116 @@
 {
   "skill": "jira-best-practices",
-  "extracted": "2026-12-11",
-  "extractor_model": "session-default",
-  "extractor_model_resolved": [
-    "claude-opus-5-5"
-  ],
-  "skill_md_sha": "c1685a247ac3",
-  "extraction_cost_usd": 0.1574,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "0c29a2424331",
   "claims": [
     {
       "id": 0,
-      "question": "What is the minimum mcp-atlassian version that fixes unauthenticated SSE tools, JIRA_PROJECTS_FILTER binding, and header-URL SSRF?",
-      "skill_answer": "v0.24.1"
+      "question": "Which Jira issue types may be parents of a Sub-task in default Jira?",
+      "skill_answer": "Any standard type can parent a sub-task; sub-tasks are child-only and parent nothing.",
+      "section": "The hierarchy — by role, not by name"
     },
     {
       "id": 1,
-      "question": "What is the latest mcp-atlassian release as of December 2026?",
-      "skill_answer": "v0.24.9"
+      "question": "Is a Story a larger item that sits above a Task in default Jira?",
+      "skill_answer": "No. Story, Task and Bug are peers on the deliverable level; neither can parent the other.",
+      "section": "The hierarchy — by role, not by name"
     },
     {
       "id": 2,
-      "question": "Up to which mcp-atlassian version do tools run unauthenticated as the operator under --transport sse?",
-      "skill_answer": "v0.23.0 and earlier"
+      "question": "What should you use instead of an Epic for a grouping that never finishes?",
+      "skill_answer": "If it never closes, it is a Label or Component, not an Epic.",
+      "section": "The hierarchy — by role, not by name"
     },
     {
       "id": 3,
-      "question": "What minimum Jira Server/Data Center version does mcp-atlassian support?",
-      "skill_answer": "v8.14+ with PAT auth"
+      "question": "What distinguishes a Story from a Task in Jira?",
+      "skill_answer": "Story = user/customer value; Task = team/operational/technical need; size does not decide.",
+      "section": "The hierarchy — by role, not by name"
     },
     {
       "id": 4,
-      "question": "What is the latest Jira Data Center release as of December 2026, and its release date?",
-      "skill_answer": "11.3.15, released 2026-12-02"
+      "question": "How should a blocks/duplicates relationship between issues be modeled in Jira?",
+      "skill_answer": "As an issue link, not parent/child; links do not roll up in reporting, hierarchy does.",
+      "section": "The hierarchy — by role, not by name"
     },
     {
       "id": 5,
-      "question": "Until when is the Jira Data Center 11.3 LTS line supported?",
-      "skill_answer": "2027-12-03"
+      "question": "What is the usual restriction on sub-tasks regarding sprints?",
+      "skill_answer": "A sub-task cannot be in a different sprint than its parent, and is locked to the parent's project.",
+      "section": "The hierarchy — by role, not by name"
     },
     {
       "id": 6,
-      "question": "On what date did Jira Data Center 10.3 go out of support?",
-      "skill_answer": "2026-12-05"
+      "question": "In large-work decomposition, how should the sequence between issues be encoded?",
+      "skill_answer": "With blocks / is blocked by dependency links, not by nesting.",
+      "section": "Decompose large work — one initiative into an ordered issue set"
     },
     {
       "id": 7,
-      "question": "What was the last Jira Data Center 10.3.x release?",
-      "skill_answer": "10.3.29"
+      "question": "When should a piece of work get its own issue rather than a checklist item?",
+      "skill_answer": "Only if it will be estimated/logged against, has its own owner, runs days, or needs independent reporting.",
+      "section": "Decompose large work — one initiative into an ordered issue set"
     },
     {
       "id": 8,
-      "question": "When did Atlassian end sales of Data Center to new customers?",
-      "skill_answer": "2026-03-30"
+      "question": "How should N repeated, similar targets (e.g. 30 servers) be tracked in Jira?",
+      "skill_answer": "Group by risk/failure-domain into waves/batches, never one ticket per unit; per-unit steps are a checklist.",
+      "section": "Decompose large work — one initiative into an ordered issue set"
     },
     {
       "id": 9,
-      "question": "What is the read-only end-of-life date for Atlassian Data Center?",
-      "skill_answer": "2029-03-28"
+      "question": "Which JQL form is robust across UI languages for finding finished issues?",
+      "skill_answer": "Use statusCategory = Done rather than status = \"Done\".",
+      "section": "Discover before advising (and stay language-safe)"
     },
     {
       "id": 10,
-      "question": "Which Jira issue implements a unified Parent field replacing Epic Link and Parent Link, and is it in Data Center?",
-      "skill_answer": "JPOSERVER-4430; not implemented in Data Center"
+      "question": "What fixed enum values does a status category take in Jira?",
+      "skill_answer": "new / indeterminate / done / undefined (To Do / In Progress / Done).",
+      "section": "Discover before advising (and stay language-safe)"
     },
     {
       "id": 11,
-      "question": "Which header overrides the response language per request in Jira REST, and is it available on Data Center?",
-      "skill_answer": "X-Force-Accept-Language; Cloud-only, no Data Center equivalent"
+      "question": "How do you reference a custom field language-independently in JQL?",
+      "skill_answer": "By cf[NNNNN] (clause name) rather than the translated field name.",
+      "section": "Discover before advising (and stay language-safe)"
     },
     {
       "id": 12,
-      "question": "What are the fixed statusCategory.key values in Jira REST?",
-      "skill_answer": "new, indeterminate, done, undefined"
+      "question": "Why should the Create screen be shorter than the Edit/View screen?",
+      "skill_answer": "Too many create fields make users enter garbage or avoid Jira; a Screen Scheme maps Create/Edit/View to different screens.",
+      "section": "Lean levers — de-bloat the configuration"
     },
     {
       "id": 13,
-      "question": "What custom field counts does Atlassian give as optimal and degraded for Jira Data Center?",
-      "skill_answer": "Under 800 optimal; over 1,200 degraded"
+      "question": "What is the standard way to model closed-ness without a status zoo?",
+      "skill_answer": "One or two terminal statuses plus a small Resolution set (Done, Won't Fix, Duplicate, Canceled), set only on closing transitions.",
+      "section": "Lean levers — de-bloat the configuration"
     },
     {
       "id": 14,
-      "question": "Which jira field-list property gives a field's language-independent name?",
-      "skill_answer": "untranslatedName (plus clauseNames such as cf[NNNNN])"
+      "question": "What must you do on a reopen transition so reports stay correct?",
+      "skill_answer": "Clear the Resolution, otherwise reports keep counting the item as resolved.",
+      "section": "Lean levers — de-bloat the configuration"
     },
     {
       "id": 15,
-      "question": "Does mcp-atlassian's jira_batch_create_issues set epic/parent links inline?",
-      "skill_answer": "No; links are silently dropped, so link afterward with jira_link_to_epic"
+      "question": "Why avoid chaining Automation for Jira rules on generic triggers like 'Issue updated'?",
+      "skill_answer": "Chain-firing causes rule sprawl and loops; scope rules, filter early, keep rule-to-rule triggering off.",
+      "section": "Kill the busywork — workflows, automation, reporting"
     },
     {
       "id": 16,
-      "question": "Can a Jira sub-task be in a different sprint than its parent?",
-      "skill_answer": "No"
+      "question": "What should non-software teams use instead of sprints and story points?",
+      "skill_answer": "Kanban with WIP limits and clear ownership; drop story points and velocity, use time or due dates.",
+      "section": "Non-software & non-agile teams"
     },
     {
       "id": 17,
-      "question": "In Jira Data Center, which feature provides hierarchy levels above Epic?",
-      "skill_answer": "Advanced Roadmaps, bundled in Jira Software DC"
-    },
-    {
-      "id": 18,
-      "question": "What is the default of the Automation for Jira 'Allow rule trigger' setting?",
-      "skill_answer": "Off, which prevents rule-to-rule triggering loops"
-    },
-    {
-      "id": 19,
-      "question": "Can the jira-cli `jira issue move` command transition an issue by transition id?",
-      "skill_answer": "No; it takes only the localized transition name"
+      "question": "Why is velocity a poor cross-team or per-person KPI?",
+      "skill_answer": "It is a vanity metric that corrupts estimation; velocity is only a team planning aid.",
+      "section": "Anti-patterns (call these out)"
     }
   ]
 }
