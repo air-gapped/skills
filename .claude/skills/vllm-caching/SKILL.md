@@ -1,9 +1,9 @@
 ---
 name: vllm-caching
 description: |-
-  vLLM tiered KV cache configuration for production H100/H200 clusters. Native CPU offload, LMCache (CPU+NVMe+GDS), NixlConnector (disaggregated prefill), MooncakeConnector (RDMA), MultiConnector composition. Version gates, sizing math (flag total across TP, not per-GPU — opposite of SGLang), KV-vs-weights offload distinction operators most often get wrong.
+  vLLM tiered KV cache: native CPU offload, LMCache (CPU, NVMe, GDS), NixlConnector for disaggregated prefill, MooncakeConnector, MultiConnector, version gates, and sizing (the flag is a total across TP, not per GPU, unlike SGLang), plus KV offload vs weight offload.
 when_to_use: |-
-  Trigger on "vllm kv cache", "kv offload", "prefix caching", "LMCache", "NixlConnector", "MooncakeConnector", "kv_offloading_size", "kv-offloading-backend", "disaggregated prefill", "tiered kv", "CPU offload kv", "long context concurrency", "TTFT too slow", "prefill bottleneck", "GDS cuFile", "gpu_memory_utilization full", "how many concurrent requests", "KV won't fit", "long prompts too slow", "extending vLLM KV beyond HBM". SGLang-to-vLLM migration on CPU KV sizing, whether to add LMCache to existing deploy. Also implicit contexts — "audit KV config", "deploy-memo cache", "serve_args kv", "cache strategy for {model}", "long-context serve recipe" — any time authoring/reviewing a KV-cache deploy recipe.
+  Use for KV offload or prefix caching on vLLM, `--kv-offloading-size` or backend, deprecated KV flags in serve args such as `--calculate-kv-scales`, slow TTFT or prefill on long or repeated prompts, more concurrency at long context, KV that won't fit HBM, `--cpu-offload-gb` doing nothing, a NixlConnector or LMCache serve command or error (including NIXL version errors), or reviewing a KV-cache deploy recipe.
 ---
 
 # vLLM tiered KV caching

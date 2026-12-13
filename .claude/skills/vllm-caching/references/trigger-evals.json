@@ -1,0 +1,98 @@
+[
+  {
+    "query": "I'm moving from SGLang to vLLM and need to size --kv-offloading-size on an 8x H100 TP=8 box with 1.5 TB RAM. Is the value per GPU or total?",
+    "should_trigger": true,
+    "source": "body: sizing math",
+    "bucket": "explicit"
+  },
+  {
+    "query": "What does --calculate-kv-scales do on v0.28 and later? My serve args still have it.",
+    "should_trigger": true,
+    "source": "body: version gates",
+    "bucket": "explicit"
+  },
+  {
+    "query": "My long prompts take forever to start streaming and the GPUs sit mostly idle during prefill. Can I keep old KV around in system RAM somehow so repeated documents don't get recomputed?",
+    "should_trigger": true,
+    "source": "body: offload root causes",
+    "bucket": "implicit"
+  },
+  {
+    "query": "We only fit about 12 concurrent 64k requests per replica before it queues. Is there a way to stretch that without buying more GPUs?",
+    "should_trigger": true,
+    "source": "body: sizing / long-context",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Does adding --cpu-offload-gb help with KV cache? I set it to 100 and nothing changed in my throughput.",
+    "should_trigger": true,
+    "source": "body: cpu-offload-gb vs kv-offloading-size",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Startup log says: External LMCacheMPConnector is not available, cannot import name 'get_kv_cache_spec_kind'. Running vllm/vllm-openai:v0.35.0 with --kv-offloading-backend lmcache --kv-offloading-size 200. Hybrid model, and now it complains about HMA. What do I change?",
+    "should_trigger": true,
+    "source": "body: version gates / lmcache MP",
+    "bucket": "contextual"
+  },
+  {
+    "query": "vllm serve Qwen/Qwen3.5-122B --tensor-parallel-size 4 --kv-transfer-config '{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_both\"}' --disable-hybrid-kv-cache-manager  -- is that last flag still needed on 0.35?",
+    "should_trigger": true,
+    "source": "body: HMA pitfall",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Traceback: RuntimeError: NIXL >= 1.5.0 is required. I pip installed nixl 1.4.1 into the image to match an older cluster, running vLLM v0.33. Why is it failing?",
+    "should_trigger": true,
+    "source": "body: version gates / nixl pin",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I enable HiCache with a Mooncake L3 backend in SGLang and size --hicache-ratio for a 70B model?",
+    "should_trigger": false,
+    "source": "neighbour sglang-hicache",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a NIXL agent that registers memory with registerMem and exchanges metadata over ETCD between two workers using the UCX backend.",
+    "should_trigger": false,
+    "source": "neighbour nvidia-nixl",
+    "bucket": "negative"
+  },
+  {
+    "query": "I want to run LMCache as its own DaemonSet with the lmcache/standalone image and have several vLLM pods per node reach it over gRPC. How do I wire the L2 tier?",
+    "should_trigger": false,
+    "source": "neighbour lmcache-mp",
+    "bucket": "negative"
+  },
+  {
+    "query": "Our llm-d EPP is routing with approximate prefix-cache scorer but hit rate is low; how do I configure precise prefix-cache routing with kvEventsConfig?",
+    "should_trigger": false,
+    "source": "neighbour llm-d-best-practices",
+    "bucket": "negative"
+  },
+  {
+    "query": "Should I serve this 70B model in NVFP4 or FP8 on B200, and which --quantization value does vLLM want for a ModelOpt checkpoint?",
+    "should_trigger": false,
+    "source": "neighbour vllm-quantization",
+    "bucket": "negative"
+  },
+  {
+    "query": "My browser cache keeps serving stale CSS after deploy; how do I set Cache-Control headers and bust the cache in nginx?",
+    "should_trigger": false,
+    "source": "decoy keyword collision (cache)",
+    "bucket": "negative"
+  },
+  {
+    "query": "Tune PostgreSQL shared_buffers and effective_cache_size for a 64 GB server running mostly analytic queries.",
+    "should_trigger": false,
+    "source": "decoy adjacent domain (database memory/cache tuning)",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you help me write a good commit message for my latest changes?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
