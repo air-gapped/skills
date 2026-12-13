@@ -1,0 +1,98 @@
+[
+  {
+    "query": "How do I serve BAAI/bge-m3 on vLLM now that --task embed is gone? Do I use --runner pooling?",
+    "should_trigger": true,
+    "source": "body: runner-flags",
+    "bucket": "explicit"
+  },
+  {
+    "query": "My client sends dimensions=512 to /v1/embeddings and gets a 400 from vLLM on bge-m3. Is that a bug or expected?",
+    "should_trigger": true,
+    "source": "body: Matryoshka section",
+    "bucket": "explicit"
+  },
+  {
+    "query": "I want a rerank endpoint for my RAG pipeline, using a Qwen3 reranker on my own GPU box. What do I run to get it going?",
+    "should_trigger": true,
+    "source": "body: reranking cheat sheet",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Which quantized version of Whisper turbo will fit on my 24 GB card and still be fast for transcribing meeting recordings?",
+    "should_trigger": true,
+    "source": "body: stt cheat sheet",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I need to run OCR on scanned PDFs with a local vision model, the DeepSeek one. Anything I should know about prefix caching or modes?",
+    "should_trigger": true,
+    "source": "body: ocr recipe",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I ran `vllm serve Qwen/Qwen3-Embedding-0.6B --task embed` and got: error: unrecognized arguments: --task embed. vLLM version is 0.35.",
+    "should_trigger": true,
+    "source": "body: pitfall 1 task removed",
+    "bucket": "contextual"
+  },
+  {
+    "query": "curl http://vllm:8000/rerank returns 404 Not Found but /health is fine. Here is my command: vllm serve BAAI/bge-reranker-v2-m3 --runner generate. What's wrong?",
+    "should_trigger": true,
+    "source": "body: probe-endpoint exit 2 / runner-flags",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Pasted from my pod spec: args: [\"vllm\",\"serve\",\"jinaai/jina-embeddings-v4-vllm-retrieval\",\"--runner\",\"pooling\"]. The vectors come back huge, one per token. Why?",
+    "should_trigger": true,
+    "source": "body: Jina v4 pooling ALL",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Which scorer should I put in the Open WebUI RAG settings, and what query/passage prefix does the embedding model need so retrieval quality doesn't drop?",
+    "should_trigger": false,
+    "source": "neighbour: open-webui-embeddings",
+    "bucket": "negative"
+  },
+  {
+    "query": "I want to serve Qwen-Image with vllm serve --omni and generate images through /v1/images/generations. How do I size the stages?",
+    "should_trigger": false,
+    "source": "neighbour: vllm-omni",
+    "bucket": "negative"
+  },
+  {
+    "query": "enable_thinking=False is ignored by my vLLM chat template and the system prompt shows up twice in the rendered prompt.",
+    "should_trigger": false,
+    "source": "neighbour: vllm-chat-templates",
+    "bucket": "negative"
+  },
+  {
+    "query": "What does finish_reason length vs stop mean in /v1/chat/completions streaming, and how do I assemble tool call deltas?",
+    "should_trigger": false,
+    "source": "neighbour: chat-completions-api",
+    "bucket": "negative"
+  },
+  {
+    "query": "Where do I put VLLM_HOST_IP and HF_HUB_OFFLINE so vLLM never touches huggingface.co in an air-gapped cluster?",
+    "should_trigger": false,
+    "source": "neighbour: vllm-configuration",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Elasticsearch cluster reranks search results slowly after I added a function_score query. How do I speed up the query phase?",
+    "should_trigger": false,
+    "source": "decoy: keyword collision (rerank, score)",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I transcribe audio files with the OpenAI Whisper API hosted by OpenAI, and what does it cost per minute?",
+    "should_trigger": false,
+    "source": "decoy: adjacent domain, hosted API",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you help me write a Python function that reads a CSV and prints the top ten rows by a column?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

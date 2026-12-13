@@ -1,9 +1,9 @@
 ---
 name: vllm-input-modalities
 description: |-
-  vLLM non-chat inference surfaces — text embeddings (`/v1/embeddings`, `/v2/embed`), reranking/scoring (`/rerank`, `/score`), speech-to-text (`/v1/audio/transcriptions`, `/v1/audio/translations`), document OCR via VLMs. Covers 2026 `--runner pooling` (replacing `--task embed`), v0.20 deprecations (`score`→`classify`, multitask pooling, `encode`→`token_embed`+`token_classify`), Matryoshka/MRL, ColBERT/ColPali/ColQwen late-interaction MaxSim, Cohere v2 `/v2/embed`, Jina v3/v4/v5 quirks, cross-encoder score templates, Whisper large-v3-turbo quants, DeepSeek-OCR recipe (NGramPerReqLogitsProcessor — removed in v0.34.0, no prefix cache, GUNDAM mode).
+  vLLM endpoints other than chat: embeddings (`/v1/embeddings`, `/v2/embed`), reranking and scoring (`/rerank`, `/score`), speech-to-text (`/v1/audio/transcriptions`), and document OCR with VLMs. Covers `--runner pooling` and `--convert` (replacing `--task embed`), pooling deprecations, Matryoshka, ColBERT, ColPali and ColQwen late interaction, Cohere-style `/v2/embed`, Jina quirks, cross-encoder templates, Whisper quants and the DeepSeek-OCR recipe.
 when_to_use: |-
-  Trigger on any non-chat vLLM endpoint or non-`/v1/chat/completions` model. Covers `--runner pooling`, `--convert embed|classify`, `--pooler-config`, `--hf-overrides is_matryoshka`, CLS/LAST/MEAN/ALL pooling; BGE-M3, Qwen3-Embedding, Jina v3/v4/v5, Qwen3-Reranker, BGE-reranker, mxbai-rerank, ColBERT, ColPali, ColQwen3/3.5, jina-reranker-v3/m0; Whisper, Voxtral, Qwen3-ASR/Omni, Kimi-Audio, Ultravox, FunASR, GLM-ASR; DeepSeek-OCR, dots-OCR, GLM-OCR, Nemotron-Parse. Narrow phrasings — "is --task embed still supported", "which Whisper quant fits 24 GB", "how to serve ColPali". Also implicit — "serve embed model", "deploy Whisper", "embed endpoint for {model}", "rerank endpoint", "OCR pipeline vLLM", "audit embedder", "deploy-memo for embedding", "spec-study embed/rerank/ASR/OCR".
+  Use for serving an embedding, reranker, ASR or OCR model on vLLM, a `/rerank` or `/score` 404, `--task embed` errors, which Whisper fits a GPU, ColPali serving, or auditing an embedder deploy.
 ---
 
 # vLLM — embeddings, reranking, speech-to-text, OCR
