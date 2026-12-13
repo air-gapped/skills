@@ -91,7 +91,7 @@ test-bench: ## Run benchmarks
 
 lint: ## Run golangci-lint
 	@command -v golangci-lint >/dev/null 2>&1 || \
-	  (echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest)
+	  (echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest)
 	golangci-lint run ./...
 
 fmt: ## Format code
