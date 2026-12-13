@@ -1,0 +1,98 @@
+[
+  {
+    "query": "vllm serve Qwen/Qwen-Image --omni --tensor-parallel-size 2 keeps OOMing on stage 1. How do I set gpu memory per stage instead of the global flag?",
+    "should_trigger": true,
+    "source": "body: stage-overrides",
+    "bucket": "explicit"
+  },
+  {
+    "query": "What's the difference between POST /v1/videos and /v1/videos/sync for Wan2.2? My sync call returns a 504 after ten minutes.",
+    "should_trigger": true,
+    "source": "body: videos sync timeout",
+    "bucket": "explicit"
+  },
+  {
+    "query": "I want to run an image generation model like Qwen-Image on our GPU box and expose it with an OpenAI-style API. What do I need to install?",
+    "should_trigger": true,
+    "source": "body: deploy/install",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Can I get a text-to-speech endpoint that clones a voice from an uploaded sample? Which model and how do I upload the reference audio?",
+    "should_trigger": true,
+    "source": "body: voice upload, Qwen3-TTS",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I upgraded vllm and now my video generation server won't boot after pip install. Not sure which versions go together with the omni package.",
+    "should_trigger": true,
+    "source": "body: version pins",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Traceback: RuntimeError: --omni flag requires a valid instance of vllm-omni\n  File \".../vllm/entrypoints/cli/main.py\", line 61\nI ran `vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct --omni` in the vllm/vllm-openai:v0.35.0 image. What's wrong?",
+    "should_trigger": true,
+    "source": "body: how it plugs in, pins",
+    "bucket": "contextual"
+  },
+  {
+    "query": "My websocket client for /v1/realtime sends 16kHz PCM16 and then waits forever for audio back. Server log says vllm-omni 0.34.0, Qwen3-Omni, input_audio_buffer.commit received. Here's the client loop: ws.send(json.dumps({'type':'input_audio_buffer.commit'}))",
+    "should_trigger": true,
+    "source": "body: realtime pitfall",
+    "bucket": "contextual"
+  },
+  {
+    "query": "docker run vllm/vllm-omni:v0.34.0 Qwen/Qwen3-Omni-30B-A3B-Instruct --port 8091  -> container exits immediately with no server. Full command above, any idea?",
+    "should_trigger": true,
+    "source": "body: container empty entrypoint",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I dump the Prometheus metrics from my embedding model served by vLLM and chart the embeddings throughput? I want a rerank endpoint too.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Our vLLM TTFT alert keeps firing. Which PromQL on vllm:num_requests_waiting and kv_cache_usage_perc should I use to tell queueing from preemption?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Run aiperf profile against my endpoint with concurrency 32 and a mooncake trace, then explain goodput SLO results.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Review my vLLM Kubernetes manifest: the pod takes 8 minutes to boot and gets killed by the liveness probe; HF cache is on emptyDir.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "What's the precedence between a vLLM YAML --config file and VLLM_* env vars, and how do I set HF_HUB_OFFLINE for an air-gapped mirror?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Omni build of the Ikea wardrobe has a diffusion of screws in the PAX frame; which vendor sells replacement dowels?",
+    "should_trigger": false,
+    "source": "keyword-collision decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Set up ComfyUI with Stable Diffusion on my Windows laptop's RTX 4070 for local image generation using a node workflow.",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy (non-vLLM image gen)",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Python function that retries an HTTP request three times with exponential backoff.",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

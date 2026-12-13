@@ -1,9 +1,9 @@
 ---
 name: vllm-omni
 description: |-
-  vLLM-Omni output-side multimodal generation — image (FLUX.1/2, Qwen-Image, GLM-Image, BAGEL, SD3.5, HunyuanImage-3.0), video (Wan2.1/2.2, LTX-2, HunyuanVideo-1.5), TTS (Qwen3-TTS, CosyVoice3, Voxtral-TTS), any-to-any omni (Qwen3-Omni, Qwen2.5-Omni, MiMo-Audio) via `vllm serve --omni`. Stage-based disaggregation (OmniConnector + Mooncake + RDMA), `/v1/images/generations`, async+sync `/v1/videos`, `/v1/audio/speech` with voice-upload, PCM16 WebSocket `/v1/realtime`, Ulysses/Ring SP + CFG-parallel, DiT FP8/INT8/GGUF, CUDA/ROCm/NPU/XPU/MUSA matrix, release pitfalls (GLM-Image transformers>=5.0).
+  vLLM-Omni, output-side multimodal generation with `vllm serve --omni`: image, video and TTS models and any-to-any omni models (Qwen-Omni and similar), stage-based disaggregation, `/v1/images/generations`, async and sync `/v1/videos`, `/v1/audio/speech` with voice upload, the `/v1/realtime` WebSocket, sequence and CFG parallelism, DiT quantization, the hardware matrix and release pitfalls.
 when_to_use: |-
-  Trigger on any vLLM deployment producing non-text output (image/video/audio) or any-to-any omni model, or model names ending `-Image`/`-TTS`/`-Omni`/`-Video`. Keywords — `vllm serve --omni`, `vllm-omni`, `/v1/images/generations`, `/v1/videos`, `/v1/audio/speech`, `/v1/audio/voices`, `/v1/realtime`, `async_chunk`, `stage_configs_path`, OmniConnector, MooncakeStore, OmniDiffusionSamplingParams, FlowUniPC, TeaCache, Cache-DiT, Sage/Ring/Ulysses, `--ulysses-degree`, `--ring-degree`, Thinker/Talker/Code2Wav, BAGEL, Wan2.2, FLUX.2-klein, ComfyUI bridge, verl RL. Narrow phrasings — "serve Qwen-Image", "Qwen3-Omni streaming audio", "async video job". Also implicit — "deploy image gen", "TTS endpoint", "video gen pipeline", "audit omni", "deploy-memo for {model}-Image/-TTS/-Video". NOT for embeddings/reranking/STT/OCR (→ `vllm-input-modalities`).
+  Use for serving any image, video or speech generation model or omni model on vLLM (names ending -Image, -TTS, -Omni, -Video), stage memory and overrides, video job timeouts, vllm and vllm-omni version pairing, container entrypoint, realtime audio sample rates, or auditing an omni deploy. Not for embeddings, reranking, STT or OCR (`vllm-input-modalities`).
 ---
 
 # vLLM-Omni — output-side multimodal serving
