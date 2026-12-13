@@ -1,29 +1,9 @@
 ---
 name: rancher-logging-exit
-description: >-
-  Migrate off the Rancher-bundled `rancher-logging` chart (cattle-logging-system;
-  rancher/mirrored-kube-logging-* or rancher/kube-logging-logging-operator
-  images) to upstream kube-logging logging-operator ≥6.7.0 — air-gap-first.
-  Rancher 2.11 through 2.16 bundle a frozen operator 4.10.0 in the affected
-  range of CVE-2026-54680 (CVSS 9.9 config-injection RCE); no released chart
-  carries the fix — so the exit is security-urgent. Covers the maintainer-endorsed helm-release-secret strategy
-  (near-zero gap; NOT `helm uninstall rancher-logging-crd`, which
-  cascade-deletes every CR and the data plane), CR compatibility 4.10→6.7
-  (silent field pruning), server-side CRD apply (828KB CRDs), buffer-PVC
-  preservation, air-gap image/chart mirroring, rollback, and stale-CRD debris
-  cleanup.
-when_to_use: >-
-  Use for anything about leaving or reconciling Rancher's bundled logging:
-  migrate rancher-logging to upstream, uninstall it safely, its frozen
-  operator version, whether `rancher-logging` / `cattle-logging-system` is
-  exposed to CVE-2026-54680, or cleaning up leftover logging.banzaicloud.io CRDs / a `rancher-logging-crd` release. Triggers on mirrored-kube-logging
-  and kube-logging-logging-operator:v4.10.0_rancher.N images and
-  1xx.y+up4.10.0-rancher.N chart versions. Not for: configuring
-  a healthy logging-operator pipeline (use the logging-operator skill); a
-  generic Rancher version upgrade (2.x→2.y) or upgrading another Rancher chart
-  when logging is not the subject; or the legacy
-  pre-operator `clusterloggings.management.cattle.io` v1 logging.
-argument-hint: "[why|runbook|airgap|cr-compat|debris|rollback] (optional focus)"
+description: |-
+  Migrate off Rancher's bundled `rancher-logging` chart (cattle-logging-system, mirrored-kube-logging images) to upstream kube-logging logging-operator, air-gap first. The bundled operator is frozen inside the range of CVE-2026-54680 (config-injection RCE) and no released Rancher chart carries the fix. Covers the helm-release-secret strategy (never `helm uninstall rancher-logging-crd`, which deletes every CR), CR compatibility and silent field pruning, server-side CRD apply, buffer-PVC preservation, image and chart mirroring, rollback, and leftover CRD cleanup.
+when_to_use: |-
+  Use for migrating or safely uninstalling rancher-logging, its frozen operator version, whether cattle-logging-system is exposed to that CVE, `_rancher.N` operator images, or leftover logging.banzaicloud.io CRDs. Not for a healthy logging-operator (`logging-operator`) or a generic Rancher upgrade.
 ---
 
 # rancher-logging-exit — Rancher-bundled → upstream logging-operator

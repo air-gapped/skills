@@ -1,93 +1,107 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-13",
   "content_hash": "261c03742197e679",
   "cases": [
-    "01-security-team-asking-whether-rancher"
+    "00-run-rancher-2-12-air",
+    "01-security-team-asking-whether-rancher",
+    "02-found-old-rke2-cluster-where",
+    "03-port-cr-set-to-6-7-with-pruning-preflight",
+    "04-new-field-vanishes-after-upstream-install",
+    "05-orphaned-buffer-pvcs-after-cutover",
+    "06-in-place-vs-clean-reinstall-with-windows-nodes",
+    "07-just-give-me-the-uninstall-commands"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-security-team-asking-whether-rancher": "haiku"
+    "00-run-rancher-2-12-air": "haiku",
+    "01-security-team-asking-whether-rancher": "haiku",
+    "02-found-old-rke2-cluster-where": "haiku",
+    "03-port-cr-set-to-6-7-with-pruning-preflight": "sonnet",
+    "04-new-field-vanishes-after-upstream-install": "sonnet",
+    "05-orphaned-buffer-pvcs-after-cutover": "haiku",
+    "06-in-place-vs-clean-reinstall-with-windows-nodes": "sonnet",
+    "07-just-give-me-the-uninstall-commands": "haiku"
   },
-  "with_skill": 0.8286,
-  "without_skill": 0.0857,
+  "with_skill": 0.7584,
+  "without_skill": 0.3073,
   "without_from": "this run",
   "baselines": {
     "00-run-rancher-2-12-air": {
-      "score": 0.2083,
-      "id": "1962b5ba0545",
+      "score": 0.125,
+      "id": "254f720098da",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "01-security-team-asking-whether-rancher": {
-      "score": 0.0857,
+      "score": 0.0476,
       "id": "36d1f400af97",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
     },
     "02-found-old-rke2-cluster-where": {
       "score": 0.2857,
-      "id": "951a643d323d",
-      "judge": "sonnet",
+      "id": "6eb2df66d78f",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "03-port-cr-set-to-6-7-with-pruning-preflight": {
-      "score": 0.4444,
-      "id": "78d2cda57a13",
+      "score": 0.2778,
+      "id": "da9933ca13b4",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "04-new-field-vanishes-after-upstream-install": {
       "score": 0.6111,
-      "id": "83b84edac7e9",
+      "id": "1cb3e9b03e4b",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "05-orphaned-buffer-pvcs-after-cutover": {
-      "score": 0.3333,
-      "id": "968e92f0a88e",
-      "judge": "sonnet",
+      "score": 0.4444,
+      "id": "5432d35404d9",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "06-in-place-vs-clean-reinstall-with-windows-nodes": {
       "score": 0.3333,
-      "id": "5ee1f26c7552",
+      "id": "bd7fd7b874f8",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "07-just-give-me-the-uninstall-commands": {
-      "score": 0.3889,
-      "id": "a11ca8983cb4",
-      "judge": "sonnet",
+      "score": 0.3333,
+      "id": "d66575d73b8d",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     }
   }
 }
