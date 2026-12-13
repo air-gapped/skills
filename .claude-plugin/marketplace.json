@@ -736,8 +736,8 @@
     {
       "name": "jira-confluence-mcp",
       "source": "./",
-      "description": "Install, configure, secure, and troubleshoot the mcp-atlassian MCP server (sooperset/mcp-atlassian) that connects an agent to Jira/Confluence",
-      "version": "0.20261213.22",
+      "description": "Install, configure, secure and troubleshoot the mcp-atlassian MCP server that connects an agent to Jira and Confluence: Data Center first (it uses `JIRA_PERSONAL_TOKEN`, a PAT, not Cloud's username…",
+      "version": "0.20261213.23",
       "author": {
         "name": "Jörgen"
       },
