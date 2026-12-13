@@ -1,31 +1,9 @@
 ---
 name: redis-to-valkey
-description: >-
-  Migrate Redis deployments (especially Bitnami Redis Helm charts in Sentinel
-  HA mode) to Valkey on Kubernetes, including fully air-gapped clusters.
-  Core knowledge: the RDB-version wall (Valkey replicates/loads only from
-  Redis ≤ 7.2.x; Redis 7.4+ writes RDB v12 which Valkey rejects; Valkey 9
-  writes its own v80/v81 — a one-way door), the two transfer layers
-  (version-bound REPLICAOF/DUMP-RESTORE vs version-agnostic logical replay
-  with RedisShake or rdb-cli), a side-by-side cutover runbook, Valkey chart
-  selection (groundhog2k / CloudPirates / official valkey-io tradeoffs),
-  Bitnami-redis→valkey values translation, consumer-app reconnection
-  (Sentinel discovery, master-set names, frozen redis_version 7.2.4),
-  Prometheus exporter continuity, air-gap tool/image mirroring, and Argo CD
-  source rewiring away from charts.bitnami.com. Part of the bitnami-exit
-  suite.
-when_to_use: >-
-  Use whenever the task involves replacing Redis with Valkey or retiring
-  Bitnami Redis: "migrate redis to valkey", "replace bitnami redis",
-  "valkey sentinel chart", "bitnami exit", "bitnami alternative",
-  "REPLICAOF valkey", "RedisShake", "copy redis data to valkey", "can
-  valkey read my dump.rdb". Symptoms: failing docker.io/bitnami/redis
-  image pulls, "Can't handle RDB format version 12", a Valkey replica
-  coming up empty after pointing at Redis, charts pinned to
-  charts.bitnami.com/bitnamilegacy, server version misreported as 7.2.4,
-  dual-channel Sentinel failover bugs. Covers Helm and Argo CD. NOT for
-  Redis Cluster (sharded) topologies or tuning a healthy Valkey.
-argument-hint: "[chart|data|cutover|apps|airgap] (optional focus area)"
+description: |-
+  Migrate Redis (especially Bitnami Redis charts in Sentinel mode) to Valkey on Kubernetes, air-gapped too: the RDB-version wall (Valkey loads only Redis 7.2 and older), REPLICAOF vs RedisShake or rdb-cli, a side-by-side cutover runbook, Valkey chart choice, Bitnami values translation, reconnecting apps (Sentinel master-set names, frozen `redis_version`), exporters, image mirroring and Argo CD sources.
+when_to_use: |-
+  Use for replacing Redis or Bitnami Redis with Valkey, copying Redis data to Valkey, failing bitnami image pulls, "Can't handle RDB format version", an empty Valkey replica, charts pinned to bitnamilegacy, INFO still showing redis_version 7.2.4, or Sidekiq or another client not finding the master after cutover. Not for Redis Cluster or tuning a healthy Valkey.
 ---
 
 # redis-to-valkey

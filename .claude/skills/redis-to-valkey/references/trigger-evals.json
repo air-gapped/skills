@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Can I just run REPLICAOF on my new Valkey pointing at the old Redis 7.4 master to copy the data over?",
+    "should_trigger": true,
+    "source": "body: RDB-version wall",
+    "bucket": "explicit"
+  },
+  {
+    "query": "We need to move our Redis keys into Valkey. Source is Redis 8.2. Should I use RedisShake with target_redis_proto_max_bulk_len or rdb-cli?",
+    "should_trigger": true,
+    "source": "body: version-agnostic logical replay",
+    "bucket": "explicit"
+  },
+  {
+    "query": "our bitnami redis pods won't come back after a node reboot, image pull fails for the tag. we want off bitnami entirely and onto something that keeps sentinel HA. where do I start?",
+    "should_trigger": true,
+    "source": "body: why this migration exists",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I have a dump.rdb from our old redis. Will the new valkey 9 server be able to read it or do I need to convert it first?",
+    "should_trigger": true,
+    "source": "body: transfer method / RDB wall",
+    "bucket": "implicit"
+  },
+  {
+    "query": "after switching to valkey my app still shows redis_version 7.2.4 in INFO and our version check complains. is something wrong with the install?",
+    "should_trigger": true,
+    "source": "body: consumer-app reconnection, frozen redis_version",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Replaced the Redis release with Valkey but the new Valkey replica came up with zero keys after I set REPLICAOF. Log says:\n\nLoading RDB produced by version 7.4.1\nCan't handle RDB format version 12\nFatal error loading the DB, check server logs. Exiting.\n\nWhat now?",
+    "should_trigger": true,
+    "source": "body: symptom, RDB v12",
+    "bucket": "contextual"
+  },
+  {
+    "query": "ArgoCD app is failing to sync:\n\nrepository: https://charts.bitnami.com/bitnamilegacy\nchart: redis\ntargetRevision: 19.6.4\n\nWe're migrating this to valkey. How should I rewire the Application source?",
+    "should_trigger": true,
+    "source": "body: Argo CD source rewiring",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Sidekiq can't find the master after the cutover. Config:\n\nREDIS_SENTINELS=valkey-sentinel:26379\nREDIS_MASTER_SET=redis-master\n\nSENTINEL get-master-addr-by-name redis-master returns nil on the new valkey release. Old release used mymaster.",
+    "should_trigger": true,
+    "source": "body: master-set names, Sentinel discovery",
+    "bucket": "contextual"
+  },
+  {
+    "query": "My LiteLLM proxy runs on 4 pods against Valkey Sentinel but rate limits aren't enforced across pods. Where do I set the redis config?",
+    "should_trigger": false,
+    "source": "neighbour: litellm-valkey",
+    "bucket": "negative"
+  },
+  {
+    "query": "Open WebUI with 3 replicas keeps dropping websocket connections even though WEBSOCKET_MANAGER=redis points at our Valkey Sentinel. Streaming is choppy.",
+    "should_trigger": false,
+    "source": "neighbour: open-webui-valkey-websocket",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I create a LiteLLM virtual key with a max_budget of 50 and budget_duration 30d through the /key/generate endpoint?",
+    "should_trigger": false,
+    "source": "neighbour: litellm-api",
+    "bucket": "negative"
+  },
+  {
+    "query": "My ApplicationSet with a git generator keeps showing OutOfSync because of HPA replicas. How do I set ignoreDifferences?",
+    "should_trigger": false,
+    "source": "neighbour: argo-cd-apps",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I write a values.schema.json for my Helm chart so a misspelled key fails helm lint?",
+    "should_trigger": false,
+    "source": "neighbour: helm",
+    "bucket": "negative"
+  },
+  {
+    "query": "Valkey is also the name of a cat in my novel. Can you suggest a Redis-red color palette for the cover, and a name for his rival?",
+    "should_trigger": false,
+    "source": "keyword-collision decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I migrate our PostgreSQL 14 database to a new cluster using logical replication with minimal downtime?",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write me a bash script that backs up a directory to a tarball and keeps the last seven copies.",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

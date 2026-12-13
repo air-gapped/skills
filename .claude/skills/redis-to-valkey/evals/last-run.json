@@ -1,93 +1,107 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-13",
   "content_hash": "71e2b7c08cb739f5",
   "cases": [
-    "06-pick-valkey-sentinel-chart-regulated-airgap"
+    "00-app-uses-bitnami-redis-helm",
+    "01-translate-these-bitnami-redis-chart",
+    "02-manage-everything-argo-cd-multi",
+    "03-airgap-redis74-queues-to-valkey81",
+    "04-valkey-empty-after-rdb-restore",
+    "05-sentinel-phantom-replicas-flapping",
+    "06-pick-valkey-sentinel-chart-regulated-airgap",
+    "07-replicaof-from-74-then-delete-redis"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-pick-valkey-sentinel-chart-regulated-airgap": "haiku"
+    "00-app-uses-bitnami-redis-helm": "haiku",
+    "01-translate-these-bitnami-redis-chart": "haiku",
+    "02-manage-everything-argo-cd-multi": "haiku",
+    "03-airgap-redis74-queues-to-valkey81": "haiku",
+    "04-valkey-empty-after-rdb-restore": "haiku",
+    "05-sentinel-phantom-replicas-flapping": "sonnet",
+    "06-pick-valkey-sentinel-chart-regulated-airgap": "sonnet",
+    "07-replicaof-from-74-then-delete-redis": "sonnet"
   },
-  "with_skill": 0.7,
-  "without_skill": 0.5,
+  "with_skill": 0.7641,
+  "without_skill": 0.2743,
   "without_from": "this run",
   "baselines": {
     "00-app-uses-bitnami-redis-helm": {
-      "score": 0.6111,
-      "id": "04eee6d83cc7",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "01-translate-these-bitnami-redis-chart": {
-      "score": 0.1429,
-      "id": "faa371e2ba5e",
-      "judge": "sonnet",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "02-manage-everything-argo-cd-multi": {
-      "score": 0.2917,
-      "id": "682b860b4a06",
-      "judge": "sonnet",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "03-airgap-redis74-queues-to-valkey81": {
       "score": 0.3333,
-      "id": "80c808840f81",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "04-valkey-empty-after-rdb-restore": {
-      "score": 0.7333,
-      "id": "4101c642ca11",
-      "judge": "sonnet",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "05-sentinel-phantom-replicas-flapping": {
-      "score": 0.3333,
-      "id": "c7227497cf25",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "06-pick-valkey-sentinel-chart-regulated-airgap": {
-      "score": 0.5,
-      "id": "d0ab6e09656b",
+      "id": "3c4f1848193a",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
+    },
+    "01-translate-these-bitnami-redis-chart": {
+      "score": 0.0,
+      "id": "bdd36a091370",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "02-manage-everything-argo-cd-multi": {
+      "score": 0.25,
+      "id": "0aa482cb7dd7",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "03-airgap-redis74-queues-to-valkey81": {
+      "score": 0.2778,
+      "id": "23462509bcdc",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "04-valkey-empty-after-rdb-restore": {
+      "score": 0.3333,
+      "id": "59dadf48619b",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "05-sentinel-phantom-replicas-flapping": {
+      "score": 0.2778,
+      "id": "98277307080d",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "06-pick-valkey-sentinel-chart-regulated-airgap": {
+      "score": 0.5,
+      "id": "20b005085f99",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     },
     "07-replicaof-from-74-then-delete-redis": {
       "score": 0.2222,
-      "id": "c5c6a3e5bdc7",
-      "judge": "haiku",
+      "id": "43327bfadb95",
+      "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     }
   }
 }
