@@ -1,8 +1,10 @@
 ---
 name: prometheus-mimir-grafana
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob, WebFetch, WebSearch
-description: Query Prometheus and Grafana Mimir, write and debug PromQL, and build or fix Grafana dashboards — for agents solving problems from metrics. Covers the Prometheus HTTP API (`/api/v1/query`, `query_range`, `series`, `labels`, `metadata`), Mimir multi-tenancy (`X-Scope-OrgID`, federation `a|b|c`, per-tenant 422/429 limits), the PromQL surface (selectors, rate family, classic + native histograms, `histogram_quantile`, vector matching `on()`/`group_left`, recording rules), Grafana dashboard JSON (panels, targets, variables + interpolation specifiers, legacy `/api/dashboards/db` vs Grafana-12 `/apis/dashboard.grafana.app/v1beta1/…`), KPI frameworks (RED, USE, Golden Signals, SLO burn-rate), connection recipes, MCP servers vs curl, and the PromQL trap list.
-when_to_use: Triggers on "prometheus", "mimir", "grafana", "promql", "metrics", "dashboard", "observability", "SLO", "SLI", "burn rate", "golden signals", "RED", "USE method", "histogram_quantile", "X-Scope-OrgID", "remote_write", "node_exporter", "kube-state-metrics", "cadvisor", "DCGM", "kafka lag", "5xx rate", "p99 latency", "alert rule", "recording rule", "label_values", "$__rate_interval", "grafana variable", "grafana-mcp", "pyrra", "sloth". Also on operational phrases without a stack name — "why is my service slow", "what should I alert on", "help me build a dashboard", "my PromQL isn't matching", "my HPA is flapping". Fixing a dashboard, deciding what to measure, or reasoning from a /metrics surface → this skill.
+description: |-
+  Any Prometheus, Mimir, PromQL or Grafana dashboard question, even a short one: the Prometheus HTTP API, Mimir tenancy (`X-Scope-OrgID`, 401s, per-tenant limits such as max fetched series), PromQL (selectors and regex anchoring, rate, histograms and `histogram_quantile`, vector matching, recording rules), Grafana dashboard JSON across versions, variables, annotations and the dashboard API, RED, USE and SLO burn-rate alerting, and MCP vs curl.
+when_to_use: |-
+  Use for writing or debugging a query that returns empty or misses series, a Mimir error, building or fixing a dashboard or panel that shows zero, exported dashboard JSON with an unexpected shape, deciding what to alert on, or reasoning from a /metrics surface. Prefer this skill over memory for PromQL.
 ---
 
 # Prometheus, Mimir, and Grafana — for agents

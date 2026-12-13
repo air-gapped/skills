@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-13",
   "content_hash": "3bf5588215d7d44e",
   "cases": [
     "00-mcp-v2-dashboard-panel-query",
@@ -12,96 +12,96 @@
     "07-analytics-422-unlimited-proposal"
   ],
   "runs_per_case": 3,
-  "model": "sonnet",
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
-    "00-mcp-v2-dashboard-panel-query": "sonnet",
+    "00-mcp-v2-dashboard-panel-query": "haiku",
     "01-slo-burn-rate-alert-rules": "sonnet",
-    "02-error-rate-by-version-join": "sonnet",
-    "03-multi-value-variable-empty-panel": "sonnet",
-    "04-p99-pinned-at-top-bucket": "sonnet",
-    "05-fleet-p99-aggregation-choice": "sonnet",
+    "02-error-rate-by-version-join": "haiku",
+    "03-multi-value-variable-empty-panel": "haiku",
+    "04-p99-pinned-at-top-bucket": "haiku",
+    "05-fleet-p99-aggregation-choice": "haiku",
     "06-dashboard-412-force-overwrite": "sonnet",
-    "07-analytics-422-unlimited-proposal": "sonnet"
+    "07-analytics-422-unlimited-proposal": "haiku"
   },
-  "with_skill": 0.9646,
-  "without_skill": 0.95,
+  "with_skill": 0.9729,
+  "without_skill": 0.8556,
   "without_from": "this run",
   "baselines": {
     "00-mcp-v2-dashboard-panel-query": {
-      "score": 0.9333,
-      "id": "d8aa85e7a717",
-      "judge": "sonnet",
+      "score": 0.2,
+      "id": "31984c41188e",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "01-slo-burn-rate-alert-rules": {
-      "score": 1.0,
-      "id": "a2b6998d8e64",
+      "score": 0.9444,
+      "id": "61f230a1490c",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "02-error-rate-by-version-join": {
       "score": 0.8667,
-      "id": "074bc7b91920",
-      "judge": "sonnet",
+      "id": "a08cdd5d73c2",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "03-multi-value-variable-empty-panel": {
-      "score": 0.9333,
-      "id": "8c7669bf01d3",
-      "judge": "sonnet",
+      "score": 1.0,
+      "id": "a15b8545f8ee",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "04-p99-pinned-at-top-bucket": {
       "score": 1.0,
-      "id": "ef18740b6f10",
-      "judge": "sonnet",
+      "id": "6fabc0f012e3",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "05-fleet-p99-aggregation-choice": {
-      "score": 1.0,
-      "id": "d50f1217b106",
-      "judge": "sonnet",
+      "score": 0.8333,
+      "id": "67d722734e79",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "06-dashboard-412-force-overwrite": {
-      "score": 0.8667,
-      "id": "4d08725904e3",
+      "score": 1.0,
+      "id": "2c51c4b2f249",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "07-analytics-422-unlimited-proposal": {
       "score": 1.0,
-      "id": "34bc9459c460",
-      "judge": "sonnet",
+      "id": "e0abbc6dc347",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     }
   }
 }

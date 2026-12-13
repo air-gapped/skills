@@ -1,0 +1,98 @@
+[
+  {
+    "query": "My curl to Mimir /prometheus/api/v1/query returns 401 mentioning org id. What header do I need and how do I query three tenants at once?",
+    "should_trigger": true,
+    "source": "body: Connect first, X-Scope-OrgID federation a|b|c",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Why does my selector http_requests_total{path=~\"/api\"} miss /api/users? I thought =~ was a substring match.",
+    "should_trigger": true,
+    "source": "body: Facts models get wrong, regex anchoring",
+    "bucket": "explicit"
+  },
+  {
+    "query": "our error panel always shows zero even though users see failures, how do I find out what the 5xx label is actually called on this service?",
+    "should_trigger": true,
+    "source": "body: Non-negotiables, confirm label names against live series",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I need to add a Grafana annotation every time the bot restarts a deployment, and save the dashboard with a note about why. What's the right API call?",
+    "should_trigger": true,
+    "source": "body: Leave a trail, POST /api/annotations",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Mimir keeps rejecting my big dashboard query and my script just retries it. What should it do differently?",
+    "should_trigger": true,
+    "source": "body: 422 per-tenant limit, never retry unchanged",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Got this back from Mimir: 'err-mimir-max-fetched-series-per-query ... the query exceeded the maximum number of series (limit: 100000)'. Here's my query: sum by (pod) (rate(container_cpu_usage_seconds_total[5m])). Fix it?",
+    "should_trigger": true,
+    "source": "body: Mimir 422 limits",
+    "bucket": "contextual"
+  },
+  {
+    "query": "I exported a dashboard from Grafana 13 and my jq '.panels[].targets' returns null. The JSON has elements, variables and layout keys instead:\n{\"spec\":{\"elements\":{\"panel-1\":{...}},\"layout\":{...}}}",
+    "should_trigger": true,
+    "source": "body: v2 schema dashboards have no panels",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here's my query, it returns empty vector even though the dashboards show data: histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[5m])) by (service)). What's wrong?",
+    "should_trigger": true,
+    "source": "body: PromQL traps, histogram_quantile needs le",
+    "bucket": "contextual"
+  },
+  {
+    "query": "We're moving Mimir from chart 5 to the next major and ingestion broke after the helm upgrade with kafka.enabled false. How do I roll forward safely?",
+    "should_trigger": false,
+    "source": "neighbour mimir-upgrade",
+    "bucket": "negative"
+  },
+  {
+    "query": "vllm_num_requests_waiting is climbing and TTFT p99 alert fired. Which vLLM metrics show whether it's KV cache pressure or preemptions?",
+    "should_trigger": false,
+    "source": "neighbour vllm-observability",
+    "bucket": "negative"
+  },
+  {
+    "query": "Run vllm bench serve against my deployment with a sweep of request rates and tell me the goodput at a 500ms TTFT SLO.",
+    "should_trigger": false,
+    "source": "neighbour vllm-benchmarking",
+    "bucket": "negative"
+  },
+  {
+    "query": "Our LiteLLM pods each enforce their own rate limit even though Redis Sentinel is configured. How do I make limits shared across replicas?",
+    "should_trigger": false,
+    "source": "neighbour litellm-valkey",
+    "bucket": "negative"
+  },
+  {
+    "query": "mcp-atlassian returns 401 against our Jira Data Center. I set JIRA_USERNAME and an API token. What's wrong?",
+    "should_trigger": false,
+    "source": "neighbour jira-confluence-mcp",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I use a Prometheus-style metrics pipeline in my Python Flask app so the Grafana library for pandas dataframes plots a histogram of my sales data?",
+    "should_trigger": false,
+    "source": "decoy: keyword collision, pandas/matplotlib histogram",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Loki LogQL query to count error lines per pod over the last hour and set up a log alert for it.",
+    "should_trigger": false,
+    "source": "decoy: adjacent domain, logs not metrics",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you help me write a regex to extract email addresses from a text file?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
