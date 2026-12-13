@@ -1,23 +1,9 @@
 ---
 name: secure-boot-cert-rotation
-description: >-
-  Triage and fix the Microsoft Secure Boot 2011→2023 UEFI certificate rotation across Dell PowerEdge / iDRAC9
-  bare metal, Ubuntu/Linux servers, and Harvester HCI / KubeVirt guest VMs. All three 2011 CAs expired (two in June 2026,
-  Windows Production PCA 2011 on 2026-10-19) — but UEFI firmware ignores certificate expiry, so nothing
-  stopped booting; the real risks are forward-compat once a 2023-only-signed shim arrives (already true on
-  aarch64) plus a dbx/revocation freeze. Routes to the per-platform fix: iDRAC BIOS-staged keys applied on
-  reboot (Dell), fwupd-free manual `db` append self-authenticating via the existing 2011 KEK (Linux), and the
-  Harvester virt-launcher OVMF floor (v1.6.0) with ephemeral-vs-persistent NVRAM triage (VMs). Covers the
-  PK→KEK→db trust chain, the missing generic 2023 KEK payload, backup/rollback, and audit via mokutil /
-  efi-readvar / racadm bioscert / Redfish.
-when_to_use: >-
-  Use whenever secure boot certificate expiry, KEK/db/dbx updates, KEK CA 2011, Microsoft UEFI CA 2011/2023,
-  "did the June 2026 expiry break anything", or "will our servers still boot" come up. NOT for MOK enrollment
-  of self-signed kernel modules, or generic GRUB/UEFI boot repair. Also fires on symptom-only prompts that
-  never name the rotation: a kernel/shim update that won't boot, "Secure
-  Boot Violation" / "Invalid signature" at boot, "fwupdmgr does nothing on our servers", mokutil / efi-updatevar,
-  Dell PowerEdge secure boot BIOS, Harvester VM secure boot, OVMF varstore, virt-fw-vars, "should we
-  reinstall to fix secure boot".
+description: |-
+  Triage and fix the Microsoft Secure Boot 2011 to 2023 UEFI certificate rotation on Dell PowerEdge (iDRAC), Ubuntu and other Linux servers, and Harvester or KubeVirt VMs. The 2011 CAs have expired but firmware ignores expiry, so the real risks are 2023-only-signed shims and a frozen dbx. Covers the PK, KEK and db chain, per-platform fixes (iDRAC staged keys, a manual `db` append signed by the existing KEK, the OVMF floor and NVRAM triage for VMs), the missing generic 2023 KEK, backup, rollback and audit.
+when_to_use: |-
+  Use for Secure Boot certificate expiry, KEK, db or dbx updates, "will our servers still boot", reading `efi-readvar` or mokutil output, `efi-updatevar` without Setup Mode, "Secure Boot Violation" after a kernel or shim update, fwupdmgr doing nothing, or a secure-boot VM on Harvester that won't boot. Not for MOK enrollment of own modules, generic GRUB repair, or the Harvester upgrade itself.
 ---
 
 # secure-boot-cert-rotation

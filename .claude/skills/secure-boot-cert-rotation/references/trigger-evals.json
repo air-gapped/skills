@@ -1,0 +1,98 @@
+[
+  {
+    "query": "How do I audit whether the Microsoft UEFI CA 2023 is in db on our Ubuntu servers? I have mokutil and efi-readvar installed.",
+    "should_trigger": true,
+    "source": "body: audit-secureboot.sh / mokutil",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Can I append the 2023 db payload with efi-updatevar -a without putting the box in Setup Mode?",
+    "should_trigger": true,
+    "source": "body: db-first self-auth via 2011 KEK",
+    "bucket": "explicit"
+  },
+  {
+    "query": "We have a pile of Dell servers and I keep reading the secure boot certs from 2011 expired last summer. Do I need to do anything or will they stop booting?",
+    "should_trigger": true,
+    "source": "body: house rule 1, firmware ignores expiry",
+    "bucket": "implicit"
+  },
+  {
+    "query": "fwupdmgr says there's nothing to update for the keys on our rack servers, is that normal or is something broken?",
+    "should_trigger": true,
+    "source": "body: fwupd wrong tool for PowerEdge",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Some of our Harvester VMs use secure boot and I'm not sure if the new Microsoft keys are in them. How do I find out which ones even matter?",
+    "should_trigger": true,
+    "source": "body: VM surface triage",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I ran the check and got this:\n\ndb: Microsoft Windows Production PCA 2011, Microsoft Corporation UEFI CA 2011\nKEK: Microsoft Corporation KEK CA 2011\n\nIs that bad? What should I do first, db or KEK?",
+    "should_trigger": true,
+    "source": "body: verdict table",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Our new Ubuntu install keeps failing on a freshly built host with 'Secure Boot Violation / Invalid signature detected. Check Secure Boot Policy in Setup' right after the shim update. Firmware is a Dell R650, no changes to MOK.",
+    "should_trigger": true,
+    "source": "body: symptom prompts",
+    "bucket": "contextual"
+  },
+  {
+    "query": "racadm bioscert view --all shows only the 2011 certs on one R740 but the BIOS is current. Staged keys, applied on reboot? Here's the output:\nCertificate: Microsoft Corporation KEK CA 2011\nStatus: Active",
+    "should_trigger": true,
+    "source": "body: Dell staged keys",
+    "bucket": "contextual"
+  },
+  {
+    "query": "My Harvester cluster is on 1.4.2 and the VM with secure boot enabled won't boot after I tried virt-fw-vars to enroll keys. What now?",
+    "should_trigger": false,
+    "source": "neighbour: harvester-upgrade",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I write a cloud-config that adds an SSH key and installs packages on first boot of an Ubuntu 24.04 VM?",
+    "should_trigger": false,
+    "source": "neighbour: ubuntu-cloud-init",
+    "bucket": "negative"
+  },
+  {
+    "query": "fabricmanager won't start on my B300 HGX host after installing the driver, MOK enrollment is done. What's missing?",
+    "should_trigger": false,
+    "source": "neighbour: nvidia-datacenter-bringup",
+    "bucket": "negative"
+  },
+  {
+    "query": "Our dellemc.openmanage idrac_attributes task fails with 401 after the iDRAC firmware update. How do I switch to session auth?",
+    "should_trigger": false,
+    "source": "neighbour: ansible-idrac-9-10",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I set the CPU governor to performance and mask deep C-states on our GPU inference hosts?",
+    "should_trigger": false,
+    "source": "neighbour: gpu-host-tuning",
+    "bucket": "negative"
+  },
+  {
+    "query": "My TLS certificate for nginx expired yesterday and browsers show a warning. How do I renew it with certbot?",
+    "should_trigger": false,
+    "source": "decoy: keyword collision (certificate expiry)",
+    "bucket": "negative"
+  },
+  {
+    "query": "I enrolled a self-signed kernel module signing key with mokutil --import and need to rebuild the DKMS module so it loads under Secure Boot.",
+    "should_trigger": false,
+    "source": "decoy: adjacent MOK enrollment",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you explain the difference between a process and a thread?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
