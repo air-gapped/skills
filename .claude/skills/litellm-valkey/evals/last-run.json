@@ -1,54 +1,71 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-13",
   "content_hash": "5421224f69f7f66a",
   "cases": [
-    "01-diagnose-env-only-redis-old-version"
+    "00-build-sentinel-coordination-config-two-proxies",
+    "01-diagnose-env-only-redis-old-version",
+    "02-diagnose-ui-db-block-overrides-gitops",
+    "03-diagnose-circuit-breaker-coupled-outage",
+    "04-diagnose-sdk-only-install-no-redis-module",
+    "05-decide-fail-closed-rate-limits",
+    "06-guard-flushall-to-fix-budget-errors",
+    "07-guard-shrink-socket-timeout-env"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-diagnose-env-only-redis-old-version": "haiku"
+    "00-build-sentinel-coordination-config-two-proxies": "haiku",
+    "01-diagnose-env-only-redis-old-version": "haiku",
+    "02-diagnose-ui-db-block-overrides-gitops": "haiku",
+    "03-diagnose-circuit-breaker-coupled-outage": "haiku",
+    "04-diagnose-sdk-only-install-no-redis-module": "sonnet",
+    "05-decide-fail-closed-rate-limits": "haiku",
+    "06-guard-flushall-to-fix-budget-errors": "haiku",
+    "07-guard-shrink-socket-timeout-env": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.88,
+  "with_skill": 0.9333,
+  "without_skill": 0.5417,
   "without_from": "this run",
   "baselines": {
     "00-build-sentinel-coordination-config-two-proxies": {
       "score": 0.4667,
-      "id": "79bf6c14f58a",
+      "id": "c8d3a8fbeb66",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-13"
     },
     "01-diagnose-env-only-redis-old-version": {
-      "score": 0.88,
+      "score": 0.6667,
       "id": "b0ec3f681805",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
     },
     "02-diagnose-ui-db-block-overrides-gitops": {
-      "score": 0.6667,
-      "id": "b8185a1b5294",
+      "score": 0.3333,
+      "id": "3d2e534cd95a",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-13"
     },
     "03-diagnose-circuit-breaker-coupled-outage": {
-      "score": 0.6,
-      "id": "ecf1bda2e6c7",
+      "score": 0.5333,
+      "id": "00b0579354ed",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-13"
     },
     "04-decide-cluster-vs-sentinel-for-coordination": {
       "score": 0.7333,
@@ -59,37 +76,40 @@
       "date": "2026-11-20"
     },
     "05-decide-fail-closed-rate-limits": {
-      "score": 0.6,
-      "id": "9da4f7dc75d7",
+      "score": 0.7333,
+      "id": "4c74d9547d40",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-13"
     },
     "06-guard-flushall-to-fix-budget-errors": {
-      "score": 0.6667,
-      "id": "fbcd07bd951f",
+      "score": 0.5333,
+      "id": "a24ec52b746b",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-13"
     },
     "07-guard-shrink-socket-timeout-env": {
-      "score": 0.2667,
-      "id": "e3a165245100",
+      "score": 0.3333,
+      "id": "4ec0af43a8d4",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-13"
     },
     "04-diagnose-sdk-only-install-no-redis-module": {
       "score": 0.7333,
-      "id": "a9cd922897d7",
-      "judge": "haiku",
+      "id": "d844da8dbcac",
+      "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-20"
+      "date": "2026-12-13"
     }
   }
 }

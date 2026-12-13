@@ -1,59 +1,116 @@
 {
   "skill": "litellm-valkey",
-  "extracted": "2026-08-19",
-  "extractor_model": "session-default",
-  "skill_md_sha": "944f9b157d78",
-  "extraction_cost_usd": 0.1295,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "dcde7d0a0d42",
   "claims": [
     {
       "id": 0,
-      "question": "What is the minimum LiteLLM version where `general_settings.coordination_redis` is first-class?",
-      "skill_answer": "v1.93.0 (PR #32661)"
+      "question": "When a multi-replica proxy that is supposed to share rate limits through Redis loses its Redis connection and does not fail closed, what effective limit does the fleet enforce?",
+      "skill_answer": "Each pod silently enforces limits per-pod in memory, so a fleet of N pods enforces N times every configured rate limit and budgets drift.",
+      "section": "LiteLLM proxy + Redis/Valkey multi-pod — operator reference"
     },
     {
       "id": 1,
-      "question": "In LiteLLM, which four sources can supply the coordination Redis, in precedence order?",
-      "skill_answer": "coordination_redis config block, Admin-UI DB copy, borrowed response-cache client, REDIS_* env"
+      "question": "What is the only end-to-end proof that multi-pod rate limiting is truly shared?",
+      "skill_answer": "Load-test the actual limit: send more than the limit in RPM across all pods and confirm 429s at about 1x, not about N x, the configured value.",
+      "section": "Non-negotiables before trusting multi-pod enforcement"
     },
     {
       "id": 2,
-      "question": "What does LiteLLM do when Redis coordination fails or is never wired?",
-      "skill_answer": "Silently falls back to per-pod in-memory enforcement; warning log only, no metric"
+      "question": "Why is a cache-only health check (e.g. a cache ping endpoint) insufficient to prove that rate-limit coordination Redis works?",
+      "skill_answer": "It tests only the response cache client, so it is blind to a separate coordination Redis.",
+      "section": "Which Redis am I actually coordinating through?"
     },
     {
       "id": 3,
-      "question": "Which LiteLLM admin endpoint reports which coordination Redis source won, and what does `source: null` mean?",
-      "skill_answer": "GET /coordination_redis/settings; null means per-pod mode"
+      "question": "Why can a pod keep running per-pod after Redis comes back if the Redis was unreachable at startup?",
+      "skill_answer": "The Redis ping happens at boot; if the target is unreachable then, the pod logs that coordination stays in-memory and stays per-pod until restarted.",
+      "section": "Which Redis am I actually coordinating through?"
     },
     {
       "id": 4,
-      "question": "What is the default value of LiteLLM's REDIS_CIRCUIT_BREAKER_RECOVERY_TIMEOUT and how many failures trip it?",
-      "skill_answer": "60 seconds, after 5 failed operations"
+      "question": "In Redis Cluster, what is the purpose of braces in a key like {api_key:sk-...}:requests?",
+      "skill_answer": "The braces are cluster hash tags that force related keys into the same slot; they are load-bearing and must not be cleaned up.",
+      "section": "Gotchas that cost hours"
     },
     {
       "id": 5,
-      "question": "Which LiteLLM setting makes budgets reject requests when Redis fails, and is there a rate-limit equivalent?",
-      "skill_answer": "fail_closed_budget_enforcement: true; rate limits have fail_closed_rate_limit_enforcement only from v1.105.0"
+      "question": "What happens to multi-key atomic Lua checks (all-or-nothing across several counters) when running against Redis Cluster?",
+      "skill_answer": "They degrade to per-slot Lua calls with best-effort refunds, since keys in different slots cannot be in one script; a crash mid-loop can inflate counters until the window expires.",
+      "section": "Sentinel and Cluster — support matrix that moved late"
     },
     {
       "id": 6,
-      "question": "What are LiteLLM's staleness bounds for Redis sync, DualCache batch reads, in-memory tiers, and leaked parallel-request slots?",
-      "skill_answer": "1s, 10s, 60s, 3600s"
+      "question": "What does a CROSSSLOT error mean on a clustered Redis, and the general fix?",
+      "skill_answer": "Multi-key operations touched keys in different hash slots; the fix is grouping the keys with a common hash tag.",
+      "section": "Sentinel and Cluster — support matrix that moved late"
     },
     {
       "id": 7,
-      "question": "Is REDIS_CONNECTION_POOL_KWARGS functional in LiteLLM, and what is the working alternative?",
-      "skill_answer": "No-op; use cache_params.max_connections"
+      "question": "Why is a Redis eviction policy like volatile-lru dangerous when the same Redis holds both a response cache and rate-limit/spend counters?",
+      "skill_answer": "Once maxmemory fills, eviction removes rate-limit counters, spend state and buffers along with cache entries; use noeviction or a separate instance for the cache.",
+      "section": "Gotchas that cost hours"
     },
     {
       "id": 8,
-      "question": "Which rate limiter does LiteLLM use by default, and what env var restores the legacy one?",
-      "skill_answer": "v3 Lua-per-request limiter; LEGACY_MULTI_INSTANCE_RATE_LIMITING=true"
+      "question": "What is the effect of flushing all keys (a flushall) on a Redis shared between the response cache and coordination state?",
+      "skill_answer": "It wipes coordination too: rate-limit counters, spend counters, the spend buffer and cron locks, plus any co-tenant of the instance.",
+      "section": "Gotchas that cost hours"
     },
     {
       "id": 9,
-      "question": "Which redis-py version regression breaks LiteLLM v1.93.0 with an ssl_check_hostname TypeError?",
-      "skill_answer": "redis-py 5.3.1 (issue #34614)"
+      "question": "What happens when two separate application deployments share one Redis logical database without key prefixes?",
+      "skill_answer": "Their unprefixed keys collide, corrupting each other's locks and counters; use one logical DB per deployment or a distinct namespace prefix.",
+      "section": "Non-negotiables before trusting multi-pod enforcement"
+    },
+    {
+      "id": 10,
+      "question": "Is Valkey usable as a drop-in target for a client that speaks Redis, and which Redis version does it behave like?",
+      "skill_answer": "Yes; standard Redis configuration against Valkey works and it behaves as Redis 7.2.",
+      "section": "Gotchas that cost hours"
+    },
+    {
+      "id": 11,
+      "question": "When Redis errors occur, does a typical proxy default to failing open or closed for budget enforcement, and what setting changes that?",
+      "skill_answer": "The default fails open; setting fail_closed_budget_enforcement: true makes budgets reject on Redis failure.",
+      "section": "Non-negotiables before trusting multi-pod enforcement"
+    },
+    {
+      "id": 12,
+      "question": "Why does a 'config change takes a minute to apply on other pods' symptom occur in a multi-pod setup without cross-pod invalidation?",
+      "skill_answer": "Each pod caches config/auth in memory with roughly 60s TTLs, so changes only show up after the TTL, unless invalidation rides Redis pub/sub.",
+      "section": "Triage table"
+    },
+    {
+      "id": 13,
+      "question": "How does a Redis ACL that lacks a pub/sub channel grant affect cross-pod invalidation?",
+      "skill_answer": "The proxy logs 'No permissions to access a channel' and falls back to TTL-based lag.",
+      "section": "Triage table"
+    },
+    {
+      "id": 14,
+      "question": "What kind of circuit-breaker behaviour can make rate limiting and budgets both fail together for about a minute?",
+      "skill_answer": "A shared Redis circuit breaker: after 5 consecutive failed operations it fast-fails every call sharing it for a recovery timeout of 60 seconds.",
+      "section": "Triage table"
+    },
+    {
+      "id": 15,
+      "question": "In a Sentinel setup, which parameters identify the Redis topology instead of a host and port?",
+      "skill_answer": "A list of sentinel nodes (host, port pairs, typically port 26379) plus the service (master set) name, e.g. mymaster.",
+      "section": "Production config that actually coordinates"
+    },
+    {
+      "id": 16,
+      "question": "When do you need a sentinel_password in addition to the data-node password?",
+      "skill_answer": "Only if the Sentinels themselves require authentication; the password field is for data-node auth.",
+      "section": "Production config that actually coordinates"
+    },
+    {
+      "id": 17,
+      "question": "Why is a high maintained 'connected_clients' count with 'No connection available' errors plausible when connection pools are rebuilt periodically?",
+      "skill_answer": "The async client and pool are rebuilt on a cache TTL (600s) and the old pool is not disconnected, so connections accumulate.",
+      "section": "Triage table"
     }
   ]
 }

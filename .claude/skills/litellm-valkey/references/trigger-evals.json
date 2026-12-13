@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Does LiteLLM's /coordination_redis/settings endpoint tell me which of the four Redis sources won? What does source null mean?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "What does general_settings.coordination_redis with sentinel_nodes and service_name look like for LiteLLM since v1.93.0? I want Sentinel for rate limits only, not the response cache.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "We run 4 litellm pods and a key set to 100 rpm is letting through about 400. Redis is deployed and REDIS_HOST is set. Why isn't the limit shared?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I flushed our redis and suddenly litellm budgets started behaving correctly again. What on earth is going on?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Changed the redis host in config.yaml and rolled the deployment, but litellm still talks to the old one. Somebody may have saved something in the admin UI. How do I find out?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Our litellm logs keep saying this and rate limiting plus budgets both go flaky for about a minute at a time:\n\nWARNING: Redis circuit breaker open, cross-pod coordination stays in-memory\n\nWhat triggers it and how long does it last?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Moving litellm to a Redis Cluster on Azure Managed Redis and now the rate limiter throws:\n\nredis.exceptions.ResponseError: CROSSSLOT Keys in request don't hash to the same slot\n\nlitellm_settings has cache: true and startup_nodes set. Anything to flip?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Pasting my proxy_config:\n\nrouter_settings:\n  redis_host: valkey-master.cache.svc\n  routing_strategy: usage-based-routing-v2\n\nOnly one pod seems to see the usage numbers. Router cache looks in-memory when I check. What is missing?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I mint a LiteLLM virtual key with max_budget and budget_duration through /key/generate? Is a team budget reset documented anywhere?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Walk me through moving our Bitnami Redis Sentinel chart to Valkey without losing data. Replica says Can't handle RDB format version 12.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Open WebUI behind 3 replicas streams super slowly with WEBSOCKET_MANAGER=redis. Which env var cuts the frame amplification?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Which embedding model should I pick for Open WebUI RAG, and what query/document prefix does it need?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "What is the difference between max_tokens and max_completion_tokens in /v1/chat/completions, and does vLLM honor both?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Django app caches sessions in Redis and the cache hit ratio dropped after we changed the key prefix. How do I find which keys are hot?",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I put a rate limit per API key on nginx in front of a REST service that runs on several pods, with limits shared between them?",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Help me write a Python script that retries a failing HTTP call with exponential backoff.",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
