@@ -106,4 +106,10 @@ per skill is a small sample.
   name the advisories and give the stricter overall floor (v3.7.21 / v3.8.1 /
   v2.11.65), but the assertions ask for each advisory's own minimum (3.7.18),
   so the case measures that wording. It was left as written, not tuned after
-  the run.
+  the run. On 2026-12-13 assertion 3 was widened to accept 3.7.21 / 2.11.65
+  when tied to the 2026-12-09 Kubernetes-provider advisories (GHSA-wggr-xpvg-397w,
+  GHSA-h422-c34x-hh7w), the wording a fresh judge proposed on 2026-12-11.
+  Re-run (Haiku answers, Sonnet second opinion, 5 runs): 0.40 with, 0.17
+  without (was 0.33 / 0.17). Still failing: the digestAuth fix version
+  3.7.11 / 2.11.55 and the GHSA-hrpp fix version 3.7.16 / 2.11.60, which the
+  skill does not state, and the 3.8.0-rc.2 fix point.

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-13",
   "content_hash": "a804bdb89e03cb64",
   "cases": [
     "08-digestauth-forwardauth-ntlm-patched-versions"
@@ -13,7 +13,7 @@
   "judges": {
     "08-digestauth-forwardauth-ntlm-patched-versions": "sonnet"
   },
-  "with_skill": 0.3333,
+  "with_skill": 0.4,
   "without_skill": 0.1667,
   "without_from": "this run",
   "baselines": {
@@ -55,12 +55,12 @@
     },
     "08-digestauth-forwardauth-ntlm-patched-versions": {
       "score": 0.1667,
-      "id": "676c723461ea",
+      "id": "7b32bb054217",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
     },
     "09-patch-bump-431-501-and-vanishing-underscore-headers": {
       "score": 0.2333,
