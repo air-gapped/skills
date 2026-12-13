@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Run benchmark_moe.py --tune for Qwen3-235B on our new B200 nodes so we stop getting the default MoE config warning",
+    "should_trigger": true,
+    "source": "body: MoE autotune",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Should I set --enable-expert-parallel with --enable-eplb and --all2all-backend deepep_low_latency for DeepSeek-V3 on 16 GPUs?",
+    "should_trigger": true,
+    "source": "body: Wide-EP",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Our vLLM server on H100s has great raw tokens per second but p95 time to first token blows our SLO under load. What should I change first?",
+    "should_trigger": true,
+    "source": "body: triage tree",
+    "bucket": "implicit"
+  },
+  {
+    "query": "After upgrading vLLM, decode got noticeably slower with the exact same flags. How do I find which setting changed behavior?",
+    "should_trigger": true,
+    "source": "body: regressions",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I have 8 GPUs and a big mixture-of-experts model. Is it better to split it with tensor parallel or expert parallel for speed?",
+    "should_trigger": true,
+    "source": "body: TP/EP decision tree",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I measured P95 ITL spikes every few seconds in my vLLM metrics, and batch sizes fluctuate between 3 and 70. Is this CUDA graph capture sizes?",
+    "should_trigger": true,
+    "source": "body: ITL spikes triage",
+    "bucket": "contextual"
+  },
+  {
+    "query": "vLLM logs: 'Using default MoE config. Performance might be sub-optimal! Config file not found at .../E=128,N=768,device_name=NVIDIA_B200.json'. Is that a big deal and how do I fix it?",
+    "should_trigger": true,
+    "source": "body: benchmark_moe warning",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here's my launch: vllm serve zai/GLM-4.6 --tensor-parallel-size 8 --enable-dbo --max-num-batched-tokens 4096\n\nAssertionError at startup about all2all backend. What's wrong?",
+    "should_trigger": true,
+    "source": "body: DBO assertion",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Run vllm bench serve with request-rate sweeps and report P99 TTFT and goodput for my two configs",
+    "should_trigger": false,
+    "source": "neighbour vllm-benchmarking",
+    "bucket": "negative"
+  },
+  {
+    "query": "Which Grafana alerts should I set for vllm:num_preemptions_total and kv_cache_usage_perc, and how do I wire OTLP tracing?",
+    "should_trigger": false,
+    "source": "neighbour vllm-observability",
+    "bucket": "negative"
+  },
+  {
+    "query": "How much HBM bandwidth does a GB300 NVL72 rack have and how much power and cooling does it need?",
+    "should_trigger": false,
+    "source": "neighbour vllm-nvidia-hardware",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Kubernetes Deployment for vLLM with a PVC for the HF cache, HF_TOKEN from a Secret and a startup probe that tolerates slow boots",
+    "should_trigger": false,
+    "source": "neighbour vllm-deployment",
+    "bucket": "negative"
+  },
+  {
+    "query": "Set the CPU governor to performance and mask deep C-states on my GPU server, and check the PCIe link speed",
+    "should_trigger": false,
+    "source": "neighbour gpu-host-tuning",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Postgres queries are slow after the table grew; how do I tune shared_buffers and add a covering index to improve throughput?",
+    "should_trigger": false,
+    "source": "keyword collision decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I enable response caching and rate limits in a LiteLLM proxy in front of my models?",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you explain the difference between a list and a tuple in Python?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
