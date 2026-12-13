@@ -1,9 +1,9 @@
 ---
 name: vllm-tool-parsers
 description: |-
-  vLLM tool-calling operator reference — picking `--tool-call-parser` per model family, writing custom parsers via `--tool-parser-plugin`, navigating vLLM source + GitHub tracker to debug any specific tool-call question. Pointer map, not source paraphrase. All 40+ built-in parsers (JSON-sentinel, pythonic, XML, harmony grammars), CLI contract, `prev_tool_call_arr`/`streamed_args_for_tool` flush invariants, diagnostic playbook (isolate template-vs-parser via raw `/v1/completions` + unicodedata codepoint decode).
+  Tool calling on vLLM: picking `--tool-call-parser` per model family (Llama JSON or pythonic, Mistral, DeepSeek, Qwen3, GLM, Hermes, gpt-oss), pairing it with the chat template and reasoning parser, writing a custom parser with `--tool-parser-plugin`, and debugging calls that never fire.
 when_to_use: |-
-  Trigger on any tool-calling/function-calling question against a vLLM deployment — `--tool-call-parser`/`--enable-auto-tool-choice` flag issues, "tool call not firing", missing `}` at stream end, `finish_reason` stuck on `stop`, any `<tool_call>`/`<|tool_calls_begin|>`/`[TOOL_CALLS]`/`<|python_tag|>` sentinel in raw content, Claude Code/LangChain/OpenAI-SDK tool failures, pythonic-vs-JSON for Llama, Mistral v11, DeepSeek `｜` (U+FF5C), GLM XML, Qwen3 XML vs Qwen3-Coder, Hermes `skip_special_tokens=False`. Applies even without naming the parser — "my Qwen isn't calling tools" is this skill. Also implicit — "MCP tools not firing", "audit tool parser", "deploy-memo tool calling".
+  Use for any tool or function calling question against vLLM, even when no parser is named ("my Qwen isn't calling tools"): `--enable-auto-tool-choice`, a call returned as plain text, a missing `}` at stream end, `finish_reason` stuck on `stop`, raw `<tool_call>`, `[TOOL_CALLS]` or `<|python_tag|>` in content, a parser import error after an upgrade, or tool failures from Claude Code, LangChain, MCP or the OpenAI SDK.
 ---
 
 # vLLM Tool Parsers — Navigation Map
@@ -167,7 +167,7 @@ New in-tree parser (v0.32.0+): write a unified `Parser` in `vllm/parser/` — su
 
 ## Reasoning-parser pairing
 
-Several tool parsers gate on a reasoning-end sentinel. Mismatched pair = tool parser sees reasoning text as content, misses sentinels, or emits from inside `<think>`. Table below is a pointer — verify by reading the tool-parser file for the `adjust_request`/`is_reasoning_end` interaction.
+Several tool parsers gate on a reasoning-end sentinel. Table below is a pointer — verify by reading the tool-parser file for the `adjust_request`/`is_reasoning_end` interaction.
 
 | Tool parser | Pair with | Why |
 |---|---|---|

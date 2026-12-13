@@ -1,112 +1,116 @@
 {
   "skill": "vllm-tool-parsers",
-  "extracted": "2026-10-03",
-  "extractor_model": "session-default",
-  "extractor_model_resolved": [
-    "claude-opus-5-5"
-  ],
-  "skill_md_sha": "0678517735d5",
-  "extraction_cost_usd": 0.2651,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "6cb3248b17b0",
   "claims": [
     {
       "id": 0,
-      "question": "Which vLLM CLI flag must accompany --enable-auto-tool-choice, or startup raises a TypeError?",
-      "skill_answer": "--tool-call-parser"
+      "question": "Which two CLI flags must be set together for vLLM auto tool choice?",
+      "skill_answer": "`--enable-auto-tool-choice` together with `--tool-call-parser <name>`; the first alone raises a TypeError.",
+      "section": "The CLI contract"
     },
     {
       "id": 1,
-      "question": "Does vLLM's --tool-call-parser accept an 'auto' value?",
-      "skill_answer": "No on the Python frontend; you must name a concrete parser. The experimental Rust frontend (VLLM_USE_RUST_FRONTEND=1) auto-detects both parsers from the model name."
+      "question": "What happens at the API level if a client sends tool_choice=\"none\"?",
+      "skill_answer": "No tool_calls are returned; calls come back only for auto, required or a named tool.",
+      "section": "Diagnostic playbook"
     },
     {
       "id": 2,
-      "question": "In vLLM, which file holds the _TOOL_PARSERS_TO_REGISTER mapping from CLI name to parser class?",
-      "skill_answer": "vllm/tool_parsers/__init__.py"
+      "question": "Why should you not edit a parser inside site-packages in running pods?",
+      "skill_answer": "The pod drifts from its image, the edit is lost on restart or reschedule, and there is no rollback; ship a plugin file or rebuild the image.",
+      "section": "The CLI contract"
     },
     {
       "id": 3,
-      "question": "How many tool-call-parser names are registered in vLLM v0.35.0?",
-      "skill_answer": "61 (62 at v0.34.0 with jamba, 58 at v0.33.0, 54 at v0.32.0)"
+      "question": "Why does a chat template mismatch make tool calls arrive as plain text content?",
+      "skill_answer": "Each parser expects the sentinels its reference Jinja template makes the model emit; with the wrong template the model never emits them (e.g. JSON vs pythonic flavour).",
+      "section": "The CLI contract"
     },
     {
       "id": 4,
-      "question": "Which class implements vLLM's qwen3_coder and qwen3_xml tool parsers?",
-      "skill_answer": "Qwen3EngineToolParser, with logic in vllm/parser/qwen3.py (mimo shared it through v0.31.0 and has its own MiMoToolParser from v0.32.0)"
+      "question": "What invariant holds between current_text, previous_text and delta_text in a streaming parser?",
+      "skill_answer": "current_text == previous_text + delta_text, and likewise for token ids; deltas may span multiple tokens.",
+      "section": "Framework contract (mental model)"
     },
     {
       "id": 5,
-      "question": "In which vLLM version did the mistral tool parser move onto the unified parser engine (vllm/parser/mistral.py)?",
-      "skill_answer": "v0.27.0 (PR #48947)"
+      "question": "What must a streaming tool parser's non-streaming extract method be, state-wise?",
+      "skill_answer": "extract_tool_calls is stateless (non-streaming), while extract_tool_calls_streaming is stateful per delta.",
+      "section": "Framework contract (mental model)"
     },
     {
       "id": 6,
-      "question": "In which vLLM version was the deepseek_v41 tool parser added?",
-      "skill_answer": "v0.30.0"
+      "question": "What does a streaming parser return to signal it consumed a delta but has nothing to emit?",
+      "skill_answer": "None; DeltaMessage(content=...) is pass-through and DeltaMessage(tool_calls=[...]) is tool progress.",
+      "section": "Framework contract (mental model)"
     },
     {
       "id": 7,
-      "question": "On vLLM v0.30.0, what must the installed xgrammar expose for the deepseek_v41 parser to grammar-constrain strict tool parameter schemas?",
-      "skill_answer": "builtin_structural_tag.get_deepseek_v4_1_structural_tag (from v0.31.0 xgrammar is pinned and the parser uses the builtin deepseek_v4_1 structural tag)"
+      "question": "When is the streaming finish_reason 'tool_calls'?",
+      "skill_answer": "When at least one returned DeltaMessage carried tool_calls, the request did not name a tool, and the engine stopped on stop; a max_tokens-truncated stream keeps length.",
+      "section": "Framework contract (mental model)"
     },
     {
       "id": 8,
-      "question": "From which vLLM version can --tool-parser-plugin take a dotted, importable module name instead of a file path?",
-      "skill_answer": "v0.30.0 (PR #45241)"
+      "question": "What is the purpose of adjust_request in a tool parser?",
+      "skill_answer": "Modify the request before generation, e.g. set skip_special_tokens=False or inject a grammar.",
+      "section": "Framework contract (mental model)"
     },
     {
       "id": 9,
-      "question": "Which pip package must you install for vLLM's cohere_command3/cohere_command4 tool parsers, which otherwise raise ImportError?",
-      "skill_answer": "cohere-melody (CI pins 0.14.0)"
+      "question": "Why must a tool parser be paired with a matching reasoning parser for thinking models?",
+      "skill_answer": "Otherwise the tool parser sees reasoning text as content, misses sentinels, or emits tool calls from inside the think block; several gate on the reasoning-end tag like </think>.",
+      "section": "Reasoning-parser pairing"
     },
     {
       "id": 10,
-      "question": "Does `--tool-call-parser minimax` still resolve in vLLM v0.25.1 and later?",
-      "skill_answer": "No, the bare minimax name was removed at v0.25.1."
+      "question": "Which reasoning parser pairs with hermes on Qwen3 thinking models, and why?",
+      "skill_answer": "qwen3; hermes gates on </think>.",
+      "section": "Reasoning-parser pairing"
     },
     {
       "id": 11,
-      "question": "In which vLLM version were the dots, hy_v4 and muse_glimmer tool parsers added?",
-      "skill_answer": "v0.29.0"
+      "question": "What is the first thing to check when a vLLM tool call does not fire?",
+      "skill_answer": "That the serve command has both --enable-auto-tool-choice and --tool-call-parser <name>, then the request's tool_choice.",
+      "section": "Diagnostic playbook"
     },
     {
       "id": 12,
-      "question": "In which vLLM version were the kimi_k3 and inkling tool parsers added?",
-      "skill_answer": "v0.27.0"
+      "question": "How do you isolate whether the template or the parser is at fault for a missing tool call?",
+      "skill_answer": "Bypass the parser: call /v1/completions with the chat-rendered prompt via apply_chat_template and inspect raw model text.",
+      "section": "Diagnostic playbook"
     },
     {
       "id": 13,
-      "question": "Since vLLM v0.27.0, how does gpt-oss/Harmony handle json_schema response_format?",
-      "skill_answer": "Rewrites it into a Harmony-aware structural_tag that constrains the whole generation (PR #45560)."
+      "question": "Why keep skip_special_tokens false when dumping raw model output while debugging tool calls?",
+      "skill_answer": "The default true strips special-token sentinels like <|tool_call|> or [TOOL_CALLS] from the text, which looks like the model never emitted them.",
+      "section": "Diagnostic playbook"
     },
     {
       "id": 14,
-      "question": "In vLLM streaming tool calls, what decides whether finish_reason is tool_calls?",
-      "skill_answer": "Whether at least one streamed delta carried tool_calls, with no named tool and the engine stopping on stop; prev_tool_call_arr is not read."
+      "question": "How do you tell a lookalike Unicode sentinel from the real one in raw output?",
+      "skill_answer": "Dump non-ASCII codepoints with unicodedata (e.g. full-width ｜ U+FF5C vs ASCII |) and diff the deployed template against the reference at character level.",
+      "section": "Diagnostic playbook"
     },
     {
       "id": 15,
-      "question": "What initial value does current_tool_id have in a vLLM ToolParser?",
-      "skill_answer": "-1"
+      "question": "How do you find open bugs for a specific parser in the vLLM tracker?",
+      "skill_answer": "Use gh search issues --repo vllm-project/vllm \"<parser-name> tool\" --state open, and gh search prs for merged fixes; read the issue directly rather than trusting memory.",
+      "section": "Bug archaeology (don't trust static lists — search)"
     },
     {
       "id": 16,
-      "question": "As of vLLM v0.35.0, which parsers still carry the prev_tool_call_arr = [{\"arguments\": {}}] placeholder, the old workaround for forcing finish_reason=tool_calls?",
-      "skill_answer": "pythonic, llama4_pythonic, olmo3, lfm2 (minicpm5xml carried it through v0.34.0)"
+      "question": "What decorator registers a custom tool parser and how is it loaded?",
+      "skill_answer": "@ToolParserManager.register_module([\"name\"]); launch with --tool-parser-plugin /abs/path/file.py --tool-call-parser name.",
+      "section": "Writing a custom parser"
     },
     {
       "id": 17,
-      "question": "Which Unicode codepoint is the full-width pipe used in DeepSeek tool-call sentinels?",
-      "skill_answer": "U+FF5C"
-    },
-    {
-      "id": 18,
-      "question": "Which vLLM reasoning parser should be paired with the seed_oss tool parser, and which end tag does it gate on?",
-      "skill_answer": "seed_oss; gates on </seed:think>"
-    },
-    {
-      "id": 19,
-      "question": "Which vLLM GitHub RFC tracks the tool-parser parse_delta refactor?",
-      "skill_answer": "RFC #11522, \"Refactor tool parsers to eliminate coding errors\""
+      "question": "What is the recommended approach to writing a new custom tool parser?",
+      "skill_answer": "Copy the existing parser closest in output format (pythonic, hermes JSON-in-tags, or XML) and honor the four state fields; follow tests/tool_parsers/common_tests.py.",
+      "section": "Writing a custom parser"
     }
   ]
 }

@@ -1,0 +1,98 @@
+[
+  {
+    "query": "What --tool-call-parser value do I pass to vllm serve for Llama 3.1 70B, and do I also need --enable-auto-tool-choice?",
+    "should_trigger": true,
+    "source": "body: CLI contract",
+    "bucket": "explicit"
+  },
+  {
+    "query": "I want to write a custom parser and load it with --tool-parser-plugin. Which base class do I subclass and how do I register it with ToolParserManager?",
+    "should_trigger": true,
+    "source": "body: plugin wiring",
+    "bucket": "explicit"
+  },
+  {
+    "query": "My Qwen model just prints the function call as text instead of actually calling my tools through the OpenAI endpoint. Why?",
+    "should_trigger": true,
+    "source": "body: diagnostic playbook",
+    "bucket": "implicit"
+  },
+  {
+    "query": "When I stream, the last tool call arguments are cut off and the JSON is missing the closing brace. Is that a vLLM bug or my client?",
+    "should_trigger": true,
+    "source": "body: flush invariants",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Llama keeps answering with a python-style list of calls like [get_weather(city='Oslo')] but my client expects JSON tool_calls. How do I fix that?",
+    "should_trigger": true,
+    "source": "body: pythonic vs JSON",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Here is my launch: `vllm serve mistralai/Mistral-Small --tool-call-parser mistral --enable-auto-tool-choice`. The response content shows `[TOOL_CALLS][{\"name\": \"search\"...` and tool_calls is empty. What is wrong?",
+    "should_trigger": true,
+    "source": "body: sentinel in raw content",
+    "bucket": "contextual"
+  },
+  {
+    "query": "ImportError: cannot import name 'ToolParser' from 'vllm.entrypoints.openai.tool_parsers' after I upgraded vllm. My plugin file is below:\n\nfrom vllm.entrypoints.openai.tool_parsers import ToolParser, ToolParserManager\n\n@ToolParserManager.register_module('mine')\nclass MineParser(ToolParser): ...",
+    "should_trigger": true,
+    "source": "body: where things live, v0.14 move",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Claude Code pointed at my vLLM DeepSeek V3.1 gets tool calls with finish_reason 'stop' and the tool name comes back mangled. Raw completion shows <｜tool▁calls▁begin｜>. Where do I look?",
+    "should_trigger": true,
+    "source": "body: DeepSeek U+FF5C, finish_reason",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I make vLLM stop putting <think> text into reasoning_content and keep it in content for Qwen3?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write an opencode scenario that runs a multi-step tool-calling task headless against my local endpoint and dumps the NDJSON transcript.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I run Claude Code headlessly in CI with an isolated config and assert on the stream-json transcript?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My chat_template_kwargs enable_thinking is being ignored by vLLM and the prompt doesn't match the model card. Which template is it using?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "What is the difference between max_tokens and max_completion_tokens in /v1/chat/completions and which servers honor stream_options?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Python function-calling wrapper fails with 'tool call' ValueError in a unit test for my C parser library; how do I debug the tokenizer?",
+    "should_trigger": false,
+    "source": "keyword-collision decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I configure speculative decoding with EAGLE3 on vLLM to speed up decode?",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you explain how a binary search tree works?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

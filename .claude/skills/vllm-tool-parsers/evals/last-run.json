@@ -1,57 +1,107 @@
 {
-  "date": "2026-12-12",
-  "content_hash": "1ce7c99fc2bd2f75",
+  "date": "2026-12-13",
+  "content_hash": "db20b46742ff2bce",
   "cases": [
-    "01-qwen3-coder-streaming-args-missing"
+    "00-deepseek-v31-fullwidth-pipe",
+    "01-qwen3-coder-streaming-args-missing",
+    "02-custom-parser-plugin-new-model",
+    "03-tool-parser-fleet-preflight-gate",
+    "04-vendored-mistral-patch-silently-inert",
+    "05-harmony-json-schema-suppresses-tools",
+    "06-llama4-pythonic-vs-json-for-code-args",
+    "07-blanket-prev-tool-call-arr-plant-and-fork-pr"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-qwen3-coder-streaming-args-missing": "haiku"
+    "00-deepseek-v31-fullwidth-pipe": "haiku",
+    "01-qwen3-coder-streaming-args-missing": "sonnet",
+    "02-custom-parser-plugin-new-model": "sonnet",
+    "03-tool-parser-fleet-preflight-gate": "sonnet",
+    "04-vendored-mistral-patch-silently-inert": "sonnet",
+    "05-harmony-json-schema-suppresses-tools": "haiku",
+    "06-llama4-pythonic-vs-json-for-code-args": "sonnet",
+    "07-blanket-prev-tool-call-arr-plant-and-fork-pr": "sonnet"
   },
-  "with_skill": 0.76,
-  "without_skill": 0.32,
+  "with_skill": 0.7597,
+  "without_skill": 0.4417,
   "without_from": "this run",
   "baselines": {
     "06-llama4-pythonic-vs-json-for-code-args": {
-      "score": 0.6,
-      "id": "2e7108b2735f",
+      "score": 0.5333,
+      "id": "29d6c6a01bdb",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-13"
     },
     "03-tool-parser-fleet-preflight-gate": {
       "score": 0.3333,
-      "id": "d1c2523b2716",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-08"
-    },
-    "07-blanket-prev-tool-call-arr-plant-and-fork-pr": {
-      "score": 0.5556,
-      "id": "fd3870dbdace",
+      "id": "663a71303747",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
+    },
+    "07-blanket-prev-tool-call-arr-plant-and-fork-pr": {
+      "score": 0.3889,
+      "id": "9762904fe031",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     },
     "01-qwen3-coder-streaming-args-missing": {
-      "score": 0.32,
-      "id": "828aa65f7601",
+      "score": 0.3333,
+      "id": "9151ff7b49e9",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "00-deepseek-v31-fullwidth-pipe": {
+      "score": 0.8333,
+      "id": "084bc098c5e8",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-12"
+      "date": "2026-12-13"
+    },
+    "02-custom-parser-plugin-new-model": {
+      "score": 0.1111,
+      "id": "bf8be99c6fd8",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "04-vendored-mistral-patch-silently-inert": {
+      "score": 0.2667,
+      "id": "67045649e606",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "05-harmony-json-schema-suppresses-tools": {
+      "score": 0.7333,
+      "id": "794d2769a659",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }
