@@ -2,9 +2,9 @@
 name: jira-cli
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob, WebFetch
 description: |-
-  Drive Atlassian Jira from the terminal with the `jira` CLI (jira-cli, v1.7.0) against ANY Jira — Cloud or on-premise/Data Center. Covers the full command surface (issue / epic / sprint / board / project / release), the non-interactive automation contract (`--no-input` + `--plain`/`--raw`/`--csv` for agent-safe, parseable output), JQL filtering, GitHub/Jira markdown → Atlassian Document Format (ADF) conversion, authentication for every backend (Cloud API token, on-prem basic, PAT/bearer, mTLS), and live-discovery of instance-specific values (project keys, issue types, statuses, priorities, link types, custom fields) instead of guessing them.
+  Drive Jira from the terminal with the `jira` CLI (jira-cli) against Cloud or Data Center: issues, epics, sprints, boards and releases, non-interactive automation (`--no-input`, `--plain`, `--raw`, `--csv`), JQL, Markdown to ADF or wiki markup, authentication (API token, basic, PAT or bearer, mTLS), and discovering the instance's real project keys, types, statuses and fields.
 when_to_use: |-
-  Trigger whenever the user wants to create, read, search, edit, transition, assign, comment on, link, clone, or report on Jira issues / epics / sprints / boards / releases FROM THE COMMAND LINE or a script — even when the tool is not named. Fires on "jira-cli", "jira issue list/create/edit/move", "jira sprint", "jira epic", "jira me/init", "transition a ticket from the CLI", "bulk-update Jira", "script Jira", "JQL from the terminal", "export Jira to CSV/JSON", "create a Jira ticket non-interactively", "automate Jira in CI", "the jira command hangs / prompts", "jira 401", "JIRA_API_TOKEN", "JIRA_AUTH_TYPE=bearer", "PAT or mTLS for Jira", "Jira markdown / ADF not rendering" — against Cloud OR Server/Data Center. NOT for the Jira REST API directly, the Jira web UI, or Confluence.
+  Use for creating, searching, editing, transitioning, assigning, commenting on or exporting Jira issues from a shell or script, CSV or JSON export, bulk updates, Jira in CI, a jira command that hangs or prompts, a 401, `JIRA_API_TOKEN` or `JIRA_AUTH_TYPE`. Not for the REST API directly, the web UI, or Confluence.
 ---
 
 # jira-cli — Atlassian Jira from the terminal

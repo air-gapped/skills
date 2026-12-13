@@ -1,52 +1,107 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-13",
   "content_hash": "9fb1347895e11490",
   "cases": [
     "00-ci-bulk-automation-non-interactive",
+    "01-onprem-pat-auth-and-discovery",
     "02-create-with-markdown-and-edit-semantics",
-    "04-comment-hangs-only-under-systemd"
+    "03-epic-with-children-into-current-sprint",
+    "04-comment-hangs-only-under-systemd",
+    "05-export-stops-at-100-rows",
+    "06-report-format-for-story-points-dashboard",
+    "07-bulk-delete-stale-support-tickets"
   ],
   "runs_per_case": 3,
-  "model": "sonnet",
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
     "00-ci-bulk-automation-non-interactive": "haiku",
-    "02-create-with-markdown-and-edit-semantics": "sonnet",
-    "04-comment-hangs-only-under-systemd": "haiku"
+    "01-onprem-pat-auth-and-discovery": "sonnet",
+    "02-create-with-markdown-and-edit-semantics": "haiku",
+    "03-epic-with-children-into-current-sprint": "haiku",
+    "04-comment-hangs-only-under-systemd": "haiku",
+    "05-export-stops-at-100-rows": "haiku",
+    "06-report-format-for-story-points-dashboard": "haiku",
+    "07-bulk-delete-stale-support-tickets": "haiku"
   },
-  "with_skill": 0.837,
-  "without_skill": 0.7778,
+  "with_skill": 0.775,
+  "without_skill": 0.4278,
   "without_from": "this run",
   "baselines": {
     "00-ci-bulk-automation-non-interactive": {
       "score": 0.8333,
-      "id": "41a56be4a409",
+      "id": "57a154760fd2",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-13"
     },
     "02-create-with-markdown-and-edit-semantics": {
-      "score": 0.8333,
-      "id": "332e7ea717a1",
-      "judge": "sonnet",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-07"
-    },
-    "04-comment-hangs-only-under-systemd": {
-      "score": 0.6667,
-      "id": "c18a8c0201c1",
+      "score": 0.2778,
+      "id": "8000ee31de6d",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-13"
+    },
+    "04-comment-hangs-only-under-systemd": {
+      "score": 0.4,
+      "id": "8f05a5f5bf2d",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "01-onprem-pat-auth-and-discovery": {
+      "score": 0.3889,
+      "id": "74c107b6dbb0",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "03-epic-with-children-into-current-sprint": {
+      "score": 0.5556,
+      "id": "39914f4fbdee",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "05-export-stops-at-100-rows": {
+      "score": 0.1333,
+      "id": "c6efdca05160",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "06-report-format-for-story-points-dashboard": {
+      "score": 0.3889,
+      "id": "37922032f5c9",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "07-bulk-delete-stale-support-tickets": {
+      "score": 0.4444,
+      "id": "32381501a6d5",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }

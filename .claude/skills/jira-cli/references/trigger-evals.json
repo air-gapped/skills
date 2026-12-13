@@ -88,5 +88,53 @@
     "should_trigger": false,
     "source": "generic",
     "bucket": "negative"
+  },
+  {
+    "query": "my script just hangs forever on `jira issue create -tBug -s\"Login broken\" -P PROJ-12` in CI, no output, job times out after 6h. what's wrong?",
+    "should_trigger": true,
+    "source": "body: pitfall 1 --no-input",
+    "bucket": "contextual"
+  },
+  {
+    "query": "jira issue move PROJ-88 \"Done\"\nError: Available states for issue PROJ-88: 'To Do', 'In Progress', 'Review', 'Closed'\nhow do I script this so it works?",
+    "should_trigger": true,
+    "source": "body: Step 0 transitions",
+    "bucket": "contextual"
+  },
+  {
+    "query": "I set JIRA_API_TOKEN and my on-prem Jira is behind SSO, but `jira me` fails with: Error: invalid character '<' looking for beginning of value. Here's my ~/.config/.jira/.config.yml: installation: Local, server: https://jira.corp.example, login: jdoe",
+    "should_trigger": true,
+    "source": "body: Cloud vs DC auth/SSO",
+    "bucket": "contextual"
+  },
+  {
+    "query": "What's the right way to split a big epic into stories and sub-tasks? Our Jira hierarchy is a mess and people use epics as buckets.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Set up the mcp-atlassian server so Claude can read our Jira, and I get 401 with JIRA_PERSONAL_TOKEN on Data Center",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How should we organise Confluence spaces and archive stale pages so people can find things?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a cloud-init user-data that creates an admin user and installs packages on first boot of an Ubuntu 24.04 server",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Run opencode headless against my local vLLM endpoint and dump the NDJSON transcript for a tool-calling scenario",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
   }
 ]
