@@ -1,29 +1,9 @@
 ---
 name: ceph-troubleshooting
-description: >-
-  Diagnose and recover an unhealthy Ceph cluster, with Rook-on-Kubernetes
-  specifics: slow or stuck recovery/backfill under the mClock scheduler
-  (why osd_max_backfills "does nothing"), nearfull/backfillfull/full,
-  inconsistent/unfound/incomplete/down PGs, BLUESTORE_SLOW_OP_ALERT vs
-  SLOW_OPS, OSD OOM kills from pod memory sizing, mon quorum loss and
-  restore-quorum, OSD removal with the kubectl-rook-ceph plugin, stale RBD
-  watchers after node loss, and field-reported failure modes on Squid 19.2
-  and Tentacle 20.2.
-when_to_use: >-
-  Use when a Ceph or Rook-Ceph cluster is unhealthy or misbehaving: "ceph
-  health detail", "HEALTH_WARN", "HEALTH_ERR", "recovery is slow",
-  "backfill stuck", "osd_max_backfills not working", "mclock", "PG
-  inconsistent", "pg repair", "unfound objects", "mark_unfound_lost", "PG
-  incomplete", "PG down", "PG unknown", "slow ops", "BLUESTORE_SLOW_OP_ALERT",
-  "OSD OOMKilled", "osd_memory_target", "nearfull", "backfill_toofull",
-  "OSD full", "mon quorum lost", "restore-quorum", "remove an OSD",
-  "purge-osd", "kubectl rook-ceph", "RBD image has watchers", "PVC won't
-  attach after node died", "blocklist". NOT for anything caused by an
-  upgrade or the AES256K key rotation — AUTH_INSECURE_* health codes,
-  toolbox handle_auth_bad_method, ServiceMonitor RBAC errors go to
-  rook-ceph-best-practices; sizing a healthy cluster is ceph-performance;
-  RGW/S3 including large omap in the index pool is ceph-s3.
-argument-hint: "[recovery|pg|osd|mon|csi] (optional focus area)"
+description: |-
+  Diagnose and recover an unhealthy Ceph cluster, with Rook on Kubernetes: slow or stuck recovery and backfill under mClock (why osd_max_backfills does nothing), nearfull, backfillfull and full, inconsistent, unfound, incomplete or down PGs, BLUESTORE_SLOW_OP_ALERT vs SLOW_OPS, OSD OOM kills, mon quorum loss and restore-quorum, OSD removal with the kubectl-rook-ceph plugin, stale RBD watchers after node loss, and field-reported failure modes.
+when_to_use: |-
+  Use for HEALTH_WARN or HEALTH_ERR, `ceph health detail` output, PG repair, slow ops, OSDs OOMKilled, full OSDs, lost quorum, removing an OSD, or a PVC that won't attach after a node died. Upgrade or key-rotation fallout (AUTH_INSECURE_*, handle_auth_bad_method) is `rook-ceph-best-practices`; sizing is `ceph-performance`; RGW is `ceph-s3`.
 ---
 
 # ceph-troubleshooting

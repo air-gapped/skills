@@ -1,66 +1,118 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-13",
   "content_hash": "fc287edbdc84a9ec",
   "cases": [
-    "03-osd-oomkilled-rook"
+    "00-backfills-setting-ignored",
+    "01-default-mclock-profile",
+    "02-backfill-toofull",
+    "03-osd-oomkilled-rook",
+    "04-mon-quorum-lost-rook",
+    "05-remove-failed-osd-host-cluster",
+    "06-pvc-stuck-after-node-loss",
+    "07-bluestore-slow-op-alert",
+    "08-incomplete-pg-ec"
   ],
   "runs_per_case": 3,
-  "model": "sonnet",
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "03-osd-oomkilled-rook": "haiku"
+    "00-backfills-setting-ignored": "haiku",
+    "01-default-mclock-profile": "haiku",
+    "02-backfill-toofull": "haiku",
+    "03-osd-oomkilled-rook": "haiku",
+    "04-mon-quorum-lost-rook": "haiku",
+    "05-remove-failed-osd-host-cluster": "haiku",
+    "06-pvc-stuck-after-node-loss": "haiku",
+    "07-bluestore-slow-op-alert": "haiku",
+    "08-incomplete-pg-ec": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.7778,
+  "with_skill": 0.9907,
+  "without_skill": 0.7407,
   "without_from": "this run",
   "baselines": {
     "05-remove-failed-osd-host-cluster": {
-      "score": 0.5,
-      "id": "80e928451002",
+      "score": 0.3333,
+      "id": "909e0eb9bdce",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "06-pvc-stuck-after-node-loss": {
       "score": 0.9167,
-      "id": "f18f34a2f4b1",
+      "id": "17e4e344b2ba",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "04-mon-quorum-lost-rook": {
-      "score": 0.8889,
-      "id": "7dba4cdf6d8b",
+      "score": 0.6667,
+      "id": "36fe33567b7b",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "07-bluestore-slow-op-alert": {
-      "score": 0.7778,
-      "id": "ac1fe518ce75",
+      "score": 0.5556,
+      "id": "4273d7860c1c",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "03-osd-oomkilled-rook": {
-      "score": 0.7778,
-      "id": "ee2e8c79c519",
+      "score": 0.4444,
+      "id": "f312d362d950",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
+    },
+    "00-backfills-setting-ignored": {
+      "score": 0.8333,
+      "id": "d15d0081fd17",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "01-default-mclock-profile": {
+      "score": 1.0,
+      "id": "fc211414de74",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "02-backfill-toofull": {
+      "score": 0.9167,
+      "id": "3bb078ed64ae",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "08-incomplete-pg-ec": {
+      "score": 1.0,
+      "id": "9246ae6ff7ca",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }
