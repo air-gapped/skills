@@ -60,12 +60,6 @@
     "bucket": "negative"
   },
   {
-    "query": "How do I call the OpenAI chat completions API with streaming from Python?",
-    "should_trigger": false,
-    "source": "generic",
-    "bucket": "negative"
-  },
-  {
     "query": "Write a Helm values file for LiteLLM with a Postgres database and two model deployments.",
     "should_trigger": false,
     "source": "adjacent-domain",
@@ -81,6 +75,24 @@
     "query": "In the Open WebUI chat window, how do I switch to dark mode and change the font size?",
     "should_trigger": false,
     "source": "keyword-collision",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I use previous_response_id with the /v1/responses endpoint to continue a conversation, and does server-side compaction work with vLLM?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Create a LiteLLM virtual key with max_budget 50 and budget_duration 30d for a team via /key/generate. The key can access every model, why?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Where do I put HF_HUB_OFFLINE and VLLM_HOST_IP when running vllm serve from a YAML config in an air-gapped environment?",
+    "should_trigger": false,
+    "source": "neighbour",
     "bucket": "negative"
   }
 ]

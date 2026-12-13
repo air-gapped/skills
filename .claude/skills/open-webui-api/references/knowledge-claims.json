@@ -1,69 +1,116 @@
 {
   "skill": "open-webui-api",
-  "extracted": "2026-08-19",
-  "extractor_model": "session-default",
-  "skill_md_sha": "93bf12f5d45a",
-  "extraction_cost_usd": 0.1075,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "5cecc5b22312",
   "claims": [
     {
       "id": 0,
-      "question": "What environment variable must be set to enable API keys in Open WebUI, given they are off by default since 0.6.37?",
-      "skill_answer": "ENABLE_API_KEYS=true (the older ENABLE_API_KEY name is silently ignored)"
+      "question": "Why can a request to a mistyped API path return HTTP 200 with HTML on a single-page-app backend?",
+      "skill_answer": "The SPA catch-all serves index.html with HTTP 200 for any unknown path, so check Content-Type is application/json.",
+      "section": "Gotchas that cost hours (v0.11.0 through v0.14.0)"
     },
     {
       "id": 1,
-      "question": "How long do Open WebUI JWTs remain valid by default since version 0.6.34?",
-      "skill_answer": "4 weeks (previously they never expired)"
+      "question": "How do you detect that a scripted HTTP call returned an HTML page instead of an API response?",
+      "skill_answer": "Check that the response Content-Type is application/json (and that the status is 2xx); jq failing on the body also signals HTML.",
+      "section": "The API in 30 seconds"
     },
     {
       "id": 2,
-      "question": "What replaced the access_control field on Open WebUI resources in 0.10.0?",
-      "skill_answer": "access_grants: a list of {principal_type, principal_id, permission} objects"
+      "question": "Why should you not trust the version field inside an OpenAPI document for a deployed service?",
+      "skill_answer": "Because it may be a static placeholder (here always '0.1.0'); query the real version endpoint, GET /api/version.",
+      "section": "The API in 30 seconds"
     },
     {
       "id": 3,
-      "question": "Under Open WebUI 0.10.x access_grants, what does an absent access_grants field mean for a resource?",
-      "skill_answer": "Private; public requires an explicit user:* read grant"
+      "question": "What does the HTTP Authorization Bearer scheme look like for sending a token?",
+      "skill_answer": "Authorization: Bearer <jwt-or-api-key>.",
+      "section": "The API in 30 seconds"
     },
     {
       "id": 4,
-      "question": "What format does the Open WebUI config export use since 0.10.0?",
-      "skill_answer": "A flat dot-keyed dict, e.g. {\"ui.default_models\": ...}, not a nested blob"
+      "question": "What should a service account used for automation ideally have regarding privileges?",
+      "skill_answer": "Dedicated non-admin service accounts plus an endpoint allowlist, since API keys inherit the owner's full power with no scoping.",
+      "section": "Auth — the trap zone (read before first request)"
     },
     {
       "id": 5,
-      "question": "Which environment variable must be true for Open WebUI to mount /docs and /openapi.json?",
-      "skill_answer": "ENV=dev; the Docker image ships ENV=prod"
+      "question": "Why is it better to store API keys hashed and show them only once at creation?",
+      "skill_answer": "Keys stored hashed and shown once mean a lost key cannot be read back and must be rotated.",
+      "section": "Auth — the trap zone (read before first request)"
     },
     {
       "id": 6,
-      "question": "What version does Open WebUI's openapi.json report in info.version?",
-      "skill_answer": "Always \"0.1.0\"; use GET /api/version instead"
+      "question": "What should automation run on, a short-lived session JWT or a long-lived API key, and why?",
+      "skill_answer": "An API key, because JWTs expire (4 weeks default) or are revoked on password change, while the sk- key keeps working.",
+      "section": "Auth — the trap zone (read before first request)"
     },
     {
       "id": 7,
-      "question": "What HTTP status and content does Open WebUI return for an unknown API path?",
-      "skill_answer": "HTTP 200 with the SPA's index.html (HTML-200 trap)"
+      "question": "If a token check depends on Redis and Redis errors, what does fail-open mean for sign-out enforcement?",
+      "skill_answer": "Fail-open means the token is accepted rather than rejected, so a sign-out or password change may not cut access until Redis is reachable again.",
+      "section": "Auth — the trap zone (read before first request)"
     },
     {
       "id": 8,
-      "question": "Why does POST /api/v1/models/model/update return 500 in Open WebUI 0.11.0?",
-      "skill_answer": "access_grants omitted; send it explicitly, e.g. \"access_grants\": []"
+      "question": "What happens when MFA is enabled to a password sign-in endpoint that previously returned a token?",
+      "skill_answer": "It returns an authenticator challenge instead of a token, so mint service-account API keys before enabling MFA.",
+      "section": "Auth — the trap zone (read before first request)"
     },
     {
       "id": 9,
-      "question": "How must custom_params values be encoded in Open WebUI model payloads?",
-      "skill_answer": "As JSON strings, e.g. {\"reasoning\": \"{\\\"effort\\\": \\\"medium\\\"}\"}, not nested objects"
+      "question": "When a JSON body contains fields the server model doesn't define and extra='ignore' is set in pydantic, what happens?",
+      "skill_answer": "The unknown fields are silently ignored, so old-shaped payloads appear to succeed while doing nothing.",
+      "section": "The 0.10.0 break — unlearn the old shapes"
     },
     {
       "id": 10,
-      "question": "Which environment variable enables the /api/v1/scim/v2 mount in Open WebUI?",
-      "skill_answer": "ENABLE_SCIM=true, plus a restart"
+      "question": "In a resource ACL model that is private by default, what is needed to make something public?",
+      "skill_answer": "An explicit grant to the wildcard principal (user:* with read permission); absent grants means private.",
+      "section": "The 0.10.0 break — unlearn the old shapes"
     },
     {
       "id": 11,
-      "question": "What is the page-size cap for GET /api/v1/users/ and GET /api/v1/chats/?page= in Open WebUI 0.11.0?",
-      "skill_answer": "30/page for users, 60/page for chats; no limit param at 0.11.0 (chats accept limit, capped at 60, from 0.13.5)"
+      "question": "Why can a response that redacts fields by access level be dangerous when its output is fed back into an import or sync?",
+      "skill_answer": "A list response that drops fields can round-trip an emptied catalog back through import/sync, overwriting real data.",
+      "section": "The 0.10.0 break — unlearn the old shapes"
+    },
+    {
+      "id": 12,
+      "question": "How do environment-variable-seeded settings that are persisted to a database behave after the first start?",
+      "skill_answer": "The env var seeds the DB only when the key has no row; afterwards the DB value wins and env changes are ignored (ENABLE_PERSISTENT_CONFIG=true default).",
+      "section": "Gotchas that cost hours (v0.11.0 through v0.14.0)"
+    },
+    {
+      "id": 13,
+      "question": "What is the proper way to change runtime configuration for a DB-persisted-settings app instead of editing deployment env?",
+      "skill_answer": "Change runtime config via the API, not the deployment env.",
+      "section": "Gotchas that cost hours (v0.11.0 through v0.14.0)"
+    },
+    {
+      "id": 14,
+      "question": "Why do endpoints that list unbounded results without a page parameter cause problems for scripts?",
+      "skill_answer": "GET /api/v1/chats/ without page returns everything unbounded; pagination is inconsistent across endpoints (users capped at 30/page).",
+      "section": "Gotchas that cost hours (v0.11.0 through v0.14.0)"
+    },
+    {
+      "id": 15,
+      "question": "Why might API docs endpoints like /docs and /openapi.json be unavailable on a production container?",
+      "skill_answer": "They need ENV=dev; the Docker image ships ENV=prod, so those paths return the SPA.",
+      "section": "Gotchas that cost hours (v0.11.0 through v0.14.0)"
+    },
+    {
+      "id": 16,
+      "question": "How can you find which hop in a proxy chain drops a request parameter?",
+      "skill_answer": "Bisect with an error probe: send the parameter with an invalid type at each hop; a hop that errors is forwarding, one that succeeds silently is dropping.",
+      "section": "Debugging pattern that works"
+    },
+    {
+      "id": 17,
+      "question": "What is the typical class of vulnerability where ownership is checked at the wrong granularity or client-supplied IDs are trusted?",
+      "skill_answer": "Cross-tenant and privilege bugs: ownership checked at wrong granularity, or client-supplied ids trusted instead of re-derived server-side, reachable by any authenticated caller.",
+      "section": "Security floor: v0.12.2 published, latest release in practice"
     }
   ]
 }
