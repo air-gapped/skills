@@ -1,23 +1,9 @@
 ---
 name: keda
-description: >-
-  Configure, operate, and master KEDA (Kubernetes Event-driven Autoscaling) —
-  ScaledObject, ScaledJob, TriggerAuthentication CRDs, 80+ scalers, HPA
-  behavior tuning, scale-to-zero, the KEDA HTTP Add-on, production hardening,
-  multi-trigger semantics, scalingModifiers formulas, GitOps integration, and
-  troubleshooting stuck scalers. Covers the common traps (cooldownPeriod only
-  applies to N→0, CPU/memory cannot drive scale-to-zero alone, activationThreshold
-  vs threshold, multi-trigger max-of semantics, HPA conflicts).
-when_to_use: >-
-  Triggers on "KEDA", "kedacore", "ScaledObject", "ScaledJob",
-  "TriggerAuthentication", "ClusterTriggerAuthentication", "keda.sh/v1alpha1",
-  "autoscaling.keda.sh", "keda-hpa-", "keda-operator", event-driven autoscaling,
-  scale-to-zero in Kubernetes, external metrics apiserver issues, stuck
-  scalers, or any Kubernetes autoscaling question involving queues (SQS,
-  Kafka, RabbitMQ, Azure Service Bus, Pub/Sub), cron schedules, Prometheus
-  queries, or external metric sources. Also triggers on cpu/memory scaler
-  questions when KEDA is mentioned. Do NOT trigger on pure HPA-only questions
-  that don't involve KEDA.
+description: |-
+  KEDA, event-driven autoscaling on Kubernetes: ScaledObject, ScaledJob, TriggerAuthentication, scalers (queues, cron, Prometheus, CPU and memory), HPA behavior, scale-to-zero, the HTTP Add-on, scalingModifiers, pausing and adopting workloads, and stuck scalers.
+when_to_use: |-
+  Use for any KEDA or ScaledObject question, scaling on queue length, cron schedules or Prometheus queries, `idleReplicaCount`, the paused-replicas annotation, slow scale-down despite `cooldownPeriod`, an admission webhook rejecting a ScaledObject because an HPA already exists, CPU triggers and scale-to-zero, or HPA targets showing `<unknown>`. Not for a plain HPA with no KEDA.
 ---
 
 # KEDA — Kubernetes Event-driven Autoscaling
@@ -48,9 +34,6 @@ exists, KEDA's admission webhook rejects the ScaledObject until the manual HPA
 is deleted (or adopted via annotation
 `scaledobject.keda.sh/transfer-hpa-ownership: "true"`).
 
-ScaledJob is different: no HPA. KEDA spawns new `Job` resources when triggers
-activate, and jobs run to completion — they are never killed to scale down.
-
 ## Decide between ScaledObject, ScaledJob, and HTTP Add-on
 
 | Workload | Use |
@@ -59,8 +42,6 @@ activate, and jobs run to completion — they are never killed to scale down.
 | One event → one job that must complete uninterrupted | `ScaledJob` |
 | HTTP traffic, scale on RPS or concurrency (inc. scale-to-zero) | KEDA HTTP Add-on (`HTTPScaledObject`) |
 
-The killer case for `ScaledJob`: a long-running message handler whose pod is
-terminated mid-work by the HPA loses progress. Jobs are immune to that.
 
 ## Canonical templates
 
@@ -236,12 +217,8 @@ spec:
 
 ## Gotchas that bite in production
 
-Every item here has cost people incidents. Internalize them.
-
 **1. `cooldownPeriod` only governs `N → 0`, not `N → 1`.**
-Scale-down from 10 pods to 1 is controlled entirely by HPA's
-`behavior.scaleDown.stabilizationWindowSeconds` (default 300s). Setting
-`cooldownPeriod: 1800` does not slow N→1 scale-down. Configure both.
+N→1 is HPA `behavior.scaleDown.stabilizationWindowSeconds` (default 300s). Configure both.
 
 **2. CPU and memory scalers cannot drive scale-to-zero alone.**
 HPA requires `minReplicas ≥ 1` for resource metrics — no pods means no
@@ -249,13 +226,10 @@ CPU signal to wake them. Pair CPU/memory with a secondary scaler
 (`cron`, a queue trigger, `prometheus`) that can evaluate without running pods.
 
 **3. `activationThreshold` is ignored when `minReplicaCount ≥ 1`.**
-It only gates the `0 → 1` transition. If `minReplicaCount: 1`, setting a high
-`activationThreshold` does nothing — pods are always running, so activation
-is always true. Don't try to use it as a second scale-down threshold.
+It only gates `0 → 1`; never use it as a second scale-down threshold.
 
 **4. Multiple triggers on a ScaledObject combine as `max`, not sum.**
-If Kafka lag suggests 10 pods and CPU suggests 5, the result is **10**. For a
-weighted combination or ratio, use `advanced.scalingModifiers.formula` (KEDA
+For a weighted combination or ratio, use `advanced.scalingModifiers.formula` (KEDA
 2.13+). See `references/patterns.md`.
 
 **5. `idleReplicaCount` only works with the value `0`.**

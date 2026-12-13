@@ -1,112 +1,116 @@
 {
   "skill": "keda",
-  "extracted": "2026-12-11",
-  "extractor_model": "session-default",
-  "extractor_model_resolved": [
-    "claude-opus-5-5"
-  ],
-  "skill_md_sha": "87d21b32fa74",
-  "extraction_cost_usd": 0.1467,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "37a7ada9f7c8",
   "claims": [
     {
       "id": 0,
-      "question": "What is the default pollingInterval for a KEDA ScaledObject?",
-      "skill_answer": "30 seconds"
+      "question": "Which component handles the 0→1 activation of a workload in KEDA, and how often does it check?",
+      "skill_answer": "The KEDA operator polls triggers every pollingInterval (default 30s); any active trigger wakes the workload.",
+      "section": "Mental model"
     },
     {
       "id": 1,
-      "question": "What is the default cooldownPeriod for a KEDA ScaledObject?",
-      "skill_answer": "300 seconds"
+      "question": "Which component handles scale-up from 1 to N replicas, and how is the replica count computed?",
+      "skill_answer": "The HPA managed by KEDA reads external metrics via the metrics apiserver; replicas = ceil(sum(metric) / target).",
+      "section": "Mental model"
     },
     {
       "id": 2,
-      "question": "Which replica transition does KEDA's cooldownPeriod govern?",
-      "skill_answer": "Only N\u21920 (1\u21920 deactivation), not N\u21921"
+      "question": "What damps N→1 scale-down in an HPA by default?",
+      "skill_answer": "behavior.scaleDown.stabilizationWindowSeconds, default 300s.",
+      "section": "Mental model"
     },
     {
       "id": 3,
-      "question": "What is the default HPA scaleDown stabilizationWindowSeconds?",
-      "skill_answer": "300 seconds"
+      "question": "What happens to a ScaledJob's jobs when load falls?",
+      "skill_answer": "No HPA is used; KEDA spawns Job resources when triggers activate and jobs run to completion, never killed to scale down.",
+      "section": "Mental model"
     },
     {
       "id": 4,
-      "question": "What name does KEDA give the HPA it creates for a ScaledObject?",
-      "skill_answer": "keda-hpa-<scaledobject-name>"
+      "question": "Why use a Job-based scaler instead of a Deployment autoscaler for a long-running message handler?",
+      "skill_answer": "A pod terminated mid-work by the HPA loses progress; Jobs are immune to that.",
+      "section": "Decide between ScaledObject, ScaledJob, and HTTP Add-on"
     },
     {
       "id": 5,
-      "question": "Which annotation lets a KEDA ScaledObject adopt an existing HPA on the same target?",
-      "skill_answer": "scaledobject.keda.sh/transfer-hpa-ownership: \"true\""
+      "question": "What kind of workload suits a ScaledObject versus a ScaledJob?",
+      "skill_answer": "ScaledObject for long-running services (web, consumer, worker); ScaledJob for one event→one job that must complete uninterrupted.",
+      "section": "Decide between ScaledObject, ScaledJob, and HTTP Add-on"
     },
     {
       "id": 6,
-      "question": "How do multiple triggers on one KEDA ScaledObject combine?",
-      "skill_answer": "Max of desired replicas, not sum"
+      "question": "When a ScaledObject has two triggers, how are their desired replica counts combined?",
+      "skill_answer": "As the max of desired replicas, not the sum; whichever trigger wants more pods wins.",
+      "section": "Canonical templates"
     },
     {
       "id": 7,
-      "question": "From which KEDA version is advanced.scalingModifiers.formula available?",
-      "skill_answer": "KEDA 2.13"
+      "question": "In a queue trigger, what does the 'value' target mean versus an activation value?",
+      "skill_answer": "value is the target messages per replica; activationValue is the threshold at which the workload wakes from 0.",
+      "section": "Canonical templates"
     },
     {
       "id": 8,
-      "question": "Which KEDA releases are exposed to GHSA-637c-6jxx-4rwm (operator ServiceAccount token disclosure)?",
-      "skill_answer": "Every release up to and including 2.20.2"
+      "question": "In a cron-based scaling trigger, what does desiredReplicas act as when other triggers also demand replicas?",
+      "skill_answer": "A floor: overlapping cron triggers combine as max, so if other triggers demand more they win.",
+      "section": "Canonical templates"
     },
     {
       "id": 9,
-      "question": "In which KEDA version was GHSA-637c-6jxx-4rwm first fixed?",
-      "skill_answer": "2.21.0, with no 2.20 backport"
+      "question": "What does the 'accurate' scaling strategy for event-driven jobs do?",
+      "skill_answer": "It uses queueLength minus runningJobs, avoiding over-provisioning.",
+      "section": "Canonical templates"
     },
     {
       "id": 10,
-      "question": "What is the minimum KEDA version that fixes both GHSA-637c-6jxx-4rwm and GHSA-gr7g-84gh-82fg?",
-      "skill_answer": "2.21.1"
+      "question": "Does the scale-to-zero cooldown period control scale-down from 10 pods to 1?",
+      "skill_answer": "No; cooldownPeriod only governs N→0. N→1 is controlled by HPA behavior.scaleDown.stabilizationWindowSeconds (default 300s).",
+      "section": "Gotchas that bite in production"
     },
     {
       "id": 11,
-      "question": "What does KEDA GHSA-gr7g-84gh-82fg allow?",
-      "skill_answer": "A principal with create on ScaledObjects deletes another HPA via horizontalPodAutoscalerConfig.name"
+      "question": "Why can CPU or memory metrics alone not drive scale-to-zero?",
+      "skill_answer": "HPA requires minReplicas ≥ 1 for resource metrics; no pods means no CPU signal to wake them, so pair with a trigger like cron, queue or prometheus.",
+      "section": "Gotchas that bite in production"
     },
     {
       "id": 12,
-      "question": "Which authentication methods does the KEDA 2.21 upgrade break until tokens get an approved audience?",
-      "skill_answer": "Vault Kubernetes auth and boundServiceAccountToken auth"
+      "question": "What does an activation threshold do when minReplicaCount is 1 or more?",
+      "skill_answer": "It is ignored, since it only gates the 0→1 transition and pods are always running.",
+      "section": "Gotchas that bite in production"
     },
     {
       "id": 13,
-      "question": "What extra RBAC does KEDA 2.20 require?",
-      "skill_answer": "events.k8s.io RBAC"
+      "question": "Why should you set a fallback replica count on production external-metric triggers?",
+      "skill_answer": "If the metric source is unreachable for failureThreshold polls, KEDA injects the fallback replica count rather than leaving the deployment flapping to minReplicaCount.",
+      "section": "Gotchas that bite in production"
     },
     {
       "id": 14,
-      "question": "From KEDA 2.21, under what conditions does the operator stop polling a ScaledObject's scalers?",
-      "skill_answer": "minReplicaCount > 0, no idleReplicaCount, and no useCachedMetrics"
+      "question": "Why can't a cluster run both KEDA and another external-metrics provider like Prometheus Adapter?",
+      "skill_answer": "external.metrics.k8s.io can only be served by one component at a time; pick one provider.",
+      "section": "Gotchas that bite in production"
     },
     {
       "id": 15,
-      "question": "Which value is the only one that works reliably for KEDA idleReplicaCount?",
-      "skill_answer": "0"
+      "question": "Why is a very short polling interval across many scaled objects a bad idea?",
+      "skill_answer": "pollingInterval 5 across 50 ScaledObjects = 600 queries/min against one metric source such as Prometheus; 30s is the sane default.",
+      "section": "Gotchas that bite in production"
     },
     {
       "id": 16,
-      "question": "Which KEDA scalers do not support useCachedMetrics?",
-      "skill_answer": "cpu, memory, and cron"
+      "question": "What does setting a pause annotation with a replica count do to an autoscaled workload?",
+      "skill_answer": "autoscaling.keda.sh/paused-replicas pins it to exactly that many replicas until removed.",
+      "section": "Pausing and adopting"
     },
     {
       "id": 17,
-      "question": "Why does KEDA fallback not work for cpu/memory triggers?",
-      "skill_answer": "Fallback requires metricType AverageValue, which resource metrics lack"
-    },
-    {
-      "id": 18,
-      "question": "What is the API group of the KEDA HTTP Add-on's HTTPScaledObject CRD?",
-      "skill_answer": "http.keda.sh/v1alpha1"
-    },
-    {
-      "id": 19,
-      "question": "What is the maturity status of the KEDA HTTP Add-on as of v0.16.0?",
-      "skill_answer": "Still beta, pre-1.0; breaking changes possible"
+      "question": "What are the first three things to check on a stuck ScaledObject?",
+      "skill_answer": "kubectl describe scaledobject (Ready and reason), check the HPA keda-hpa-<name> exists, and read the keda-operator logs.",
+      "section": "Debugging a stuck ScaledObject"
     }
   ]
 }

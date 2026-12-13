@@ -1,0 +1,98 @@
+[
+  {
+    "query": "How do I set idleReplicaCount on a ScaledObject so it runs 2 pods when active but drops to zero when idle?",
+    "should_trigger": true,
+    "source": "body gotcha 5",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Add the autoscaling.keda.sh/paused-replicas annotation to pin my worker at 5 while I debug, and tell me how to remove it afterwards.",
+    "should_trigger": true,
+    "source": "body pausing table",
+    "bucket": "explicit"
+  },
+  {
+    "query": "My queue consumer sits at zero pods even though there are messages waiting. It only scales on cpu right now. How can I make it wake up from nothing?",
+    "should_trigger": true,
+    "source": "body gotcha 2",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I want to run 10 pods on weekdays 7 to 18 Stockholm time and 5 pods in the evening, otherwise 1. Can the cluster do that without a CronJob that patches replicas?",
+    "should_trigger": true,
+    "source": "body cron template",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Scaling down from 10 pods to 1 takes forever even though I set the cooldown to 30 minutes. Why does the number I set do nothing?",
+    "should_trigger": true,
+    "source": "body gotcha 1",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I get this when applying: admission webhook denied the request: the HPA 'order-api' is already managing the target deployment. I made that HPA by hand last year. What do I do?",
+    "should_trigger": true,
+    "source": "body gotcha 6",
+    "bucket": "contextual"
+  },
+  {
+    "query": "kubectl get hpa shows <unknown>/20 for keda-hpa-orders but kubectl describe scaledobject says Ready=True Active=True and operator logs are clean. Here's the apiservice output: v1beta1.external.metrics.k8s.io  datadog/datadog-cluster-agent-metrics-api  True. What's wrong?",
+    "should_trigger": true,
+    "source": "body gotcha 7",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Reviewing this trigger block: - type: cpu\n  metricType: Utilization\n  metadata:\n    value: \"70\"\nand fallback: {failureThreshold: 3, replicas: 3}. The operator logs say fallback is not supported for this metric type. How do I fix it?",
+    "should_trigger": true,
+    "source": "body gotcha 8",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Our vLLM pods roll out through a Deployment and I want the model server replica count to follow queue depth. How do I roll out the llm-d router so requests go to the right inference pool?",
+    "should_trigger": false,
+    "source": "neighbour llm-d-best-practices",
+    "bucket": "negative"
+  },
+  {
+    "query": "Review my vLLM Deployment manifest: liveness probe kills the pod during the 12 minute model load. How should I tune initialDelaySeconds and the cache mounts?",
+    "should_trigger": false,
+    "source": "neighbour vllm-deployment",
+    "bucket": "negative"
+  },
+  {
+    "query": "Which vllm: Prometheus metrics should I alert on for slow TTFT, and why is num_preemptions climbing in Grafana?",
+    "should_trigger": false,
+    "source": "neighbour vllm-observability",
+    "bucket": "negative"
+  },
+  {
+    "query": "After upgrading Keycloak, users get a redirect loop on /auth. What hostname and proxy settings in keycloak.conf do I need behind the ingress?",
+    "should_trigger": false,
+    "source": "neighbour keycloak-iam",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Argo CD Application is stuck OutOfSync because the HPA keeps changing replicas. How do I set ignoreDifferences for it?",
+    "should_trigger": false,
+    "source": "neighbour argo-cd-apps",
+    "bucket": "negative"
+  },
+  {
+    "query": "Why does my keda sensor in Home Assistant keep reporting unavailable? The Zigbee keda-1 device drops off every night.",
+    "should_trigger": false,
+    "source": "keyword-collision decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I configure a plain HorizontalPodAutoscaler on CPU utilization with a 5 minute scale-down stabilization window for my Deployment? No other autoscaler installed.",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Python function that retries an HTTP request three times with exponential backoff.",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

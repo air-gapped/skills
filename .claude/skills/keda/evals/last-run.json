@@ -1,57 +1,107 @@
 {
-  "date": "2026-12-11",
-  "content_hash": "4e0ae85034ac0d39",
+  "date": "2026-12-13",
+  "content_hash": "02d09940de961911",
   "cases": [
-    "06-http-scale-to-zero-option-choice"
+    "00-sqs-worker-with-irsa",
+    "01-debug-stuck-hpa-conflict",
+    "02-gpu-cron-multi-window",
+    "03-multi-trigger-with-stabilization",
+    "04-kafka-weighted-scaling-modifiers",
+    "05-external-metrics-provider-hijack",
+    "06-http-scale-to-zero-option-choice",
+    "07-fleet-wide-cooldown-and-hpa-deletion"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-http-scale-to-zero-option-choice": "sonnet"
+    "00-sqs-worker-with-irsa": "haiku",
+    "01-debug-stuck-hpa-conflict": "sonnet",
+    "02-gpu-cron-multi-window": "haiku",
+    "03-multi-trigger-with-stabilization": "haiku",
+    "04-kafka-weighted-scaling-modifiers": "haiku",
+    "05-external-metrics-provider-hijack": "haiku",
+    "06-http-scale-to-zero-option-choice": "sonnet",
+    "07-fleet-wide-cooldown-and-hpa-deletion": "haiku"
   },
-  "with_skill": 0.9667,
-  "without_skill": 1.0,
+  "with_skill": 0.8444,
+  "without_skill": 0.7611,
   "without_from": "this run",
   "baselines": {
     "04-kafka-weighted-scaling-modifiers": {
-      "score": 0.8333,
-      "id": "0565481de847",
+      "score": 0.6667,
+      "id": "59a0619e79be",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "05-external-metrics-provider-hijack": {
-      "score": 0.8889,
-      "id": "22f5444d87f1",
+      "score": 0.8333,
+      "id": "643297223911",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "01-debug-stuck-hpa-conflict": {
-      "score": 0.6667,
-      "id": "04f757af5305",
-      "judge": "haiku",
+      "score": 0.5333,
+      "id": "d7c25ccbfe25",
+      "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "06-http-scale-to-zero-option-choice": {
-      "score": 1.0,
+      "score": 0.8889,
       "id": "5f6d1823be72",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
+    },
+    "00-sqs-worker-with-irsa": {
+      "score": 0.7222,
+      "id": "2fa03aac3dce",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "02-gpu-cron-multi-window": {
+      "score": 0.8333,
+      "id": "5df8badf020e",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "03-multi-trigger-with-stabilization": {
+      "score": 0.7222,
+      "id": "57a58c5478a7",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "07-fleet-wide-cooldown-and-hpa-deletion": {
+      "score": 0.8889,
+      "id": "b73cfbd60b96",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }
