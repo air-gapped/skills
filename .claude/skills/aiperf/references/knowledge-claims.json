@@ -1,59 +1,116 @@
 {
   "skill": "aiperf",
-  "extracted": "2026-08-19",
-  "extractor_model": "session-default",
-  "skill_md_sha": "82bca6dee838",
-  "extraction_cost_usd": 0.1414,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "6d05c689b986",
   "claims": [
     {
       "id": 0,
-      "question": "What is the latest stable AIPerf release on PyPI and its release date?",
-      "skill_answer": "v0.11.0, released 2026-07-08"
+      "question": "Why does running a request-rate benchmark without a concurrency cap produce a misleading curve on a slow server?",
+      "skill_answer": "The benchmark queues indefinitely and the timing manager falls behind, producing a curve that looks like system collapse but is client-side queue buildup; pair it with a concurrency ceiling (2-3x expected steady-state inflight).",
+      "section": "Critical pitfalls"
     },
     {
       "id": 1,
-      "question": "What Python versions does AIPerf require?",
-      "skill_answer": ">=3.10, <3.14"
+      "question": "Why must you pass the tokenizer explicitly when the served model name differs from its Hugging Face ID?",
+      "skill_answer": "If the served model and HF ID differ (custom path, fine-tune, gated repo), every token-count metric is fiction because client-side tokenization uses the wrong tokenizer.",
+      "section": "Critical pitfalls"
     },
     {
       "id": 2,
-      "question": "In AIPerf, what is the difference between the TTFT and TTFO metrics for reasoning models?",
-      "skill_answer": "TTFT counts any first token including reasoning; TTFO is first non-reasoning output token"
+      "question": "What does reading token counts from the server's usage field instead of re-tokenizing client-side avoid?",
+      "skill_answer": "It avoids client/server tokenizer drift entirely; use it whenever the server is trustworthy (it auto-enables stream_options.include_usage for streaming).",
+      "section": "Critical pitfalls"
     },
     {
       "id": 3,
-      "question": "At what token granularity do Mooncake trace hash_ids encode prefix blocks?",
-      "skill_answer": "512 tokens"
+      "question": "Why should a benchmark against a cold inference pod include a warmup phase?",
+      "skill_answer": "Skipping warmup on cold pods skews results; warmup (e.g. --warmup-duration 30 or --warmup-request-count 100) is opt-in.",
+      "section": "Critical pitfalls"
     },
     {
       "id": 4,
-      "question": "What is AIPerf's default --export-level?",
-      "skill_answer": "records (per-request metrics, no payloads)"
+      "question": "Is a per-request goodput SLO the same as a percentile SLO such as p99 TTFT under 400 ms, and how do you express the latter?",
+      "skill_answer": "No, goodput asks whether each individual request is below the threshold; set a single threshold and check goodput / request_throughput >= 0.99 to express 'p99 under the budget'.",
+      "section": "Critical pitfalls"
     },
     {
       "id": 5,
-      "question": "What is the default --benchmark-grace-period in aiperf profile?",
-      "skill_answer": "30 seconds (infinite for user-centric mode)"
+      "question": "Why is writing every request/response payload to disk a bad idea on a very long benchmark run?",
+      "skill_answer": "Raw export writes every request/response payload to disk; fine for 1k requests, catastrophic for 1M, so only escalate from the default records level when debugging.",
+      "section": "Critical pitfalls"
     },
     {
       "id": 6,
-      "question": "What does the aiperf --goodput flag measure and report?",
-      "skill_answer": "Per-request SLO compliance; reports good_request_count / benchmark_duration"
+      "question": "What does goodput equal zero alongside high throughput indicate?",
+      "skill_answer": "The SLO is failing across the board: requests complete but none meet all the thresholds.",
+      "section": "Two methodologies operators actually need"
     },
     {
       "id": 7,
-      "question": "Which tokenizer encoding does AIPerf's `--tokenizer builtin` use?",
-      "skill_answer": "tiktoken o200k_base (GPT-4o-class)"
+      "question": "Why should an A/B config comparison be done as a sweep rather than a single load point?",
+      "skill_answer": "Run a concurrency or request-rate sweep, not a single point, to see how the change affects the latency/throughput trade-off across load levels.",
+      "section": "Two methodologies operators actually need"
     },
     {
       "id": 8,
-      "question": "What is the default value of AIPERF_HTTP_VIDEO_POLL_INTERVAL for video_generation endpoints?",
-      "skill_answer": "0.1 seconds"
+      "question": "Why can a benchmark of a prefix-caching server using a small reused synthetic prompt pool or a repeated seed give misleading TTFT and throughput?",
+      "skill_answer": "The pool is reused (and the same seed regenerates the identical pool), so requests are served from the prefix cache and TTFT/throughput become cache measurements; size the pool >= requests plus warmup, use distinct seeds, and restart the server or reset the KV cache between configs.",
+      "section": "Two methodologies operators actually need"
     },
     {
       "id": 9,
-      "question": "Which AIPerf release added AMD ROCm GPU telemetry via amdsmi?",
-      "skill_answer": "v0.9.0 (PR #908)"
+      "question": "Why do repeated trials of a multi-run confidence benchmark on a prefix-caching server need different seeds per trial?",
+      "skill_answer": "Trials share one seed by default, so trials 2..N measure a warm cache; vary the seed per trial.",
+      "section": "Two methodologies operators actually need"
+    },
+    {
+      "id": 10,
+      "question": "What does a reasoning model's TTFT include that a non-reasoning TTFT does not, and what metric excludes it?",
+      "skill_answer": "TTFT counts reasoning tokens (reasoning_content SSE field); TTFO (time-to-first-output-token) measures the first non-reasoning output token.",
+      "section": "Critical pitfalls"
+    },
+    {
+      "id": 11,
+      "question": "What must the server do for a benchmark client to separate reasoning tokens from answer tokens in a stream?",
+      "skill_answer": "It must surface reasoning_content as a separate SSE field via a reasoning parser (e.g. vLLM --reasoning-parser); otherwise TTFO collapses to TTFT and reasoning_token_count stays 0.",
+      "section": "Critical pitfalls"
+    },
+    {
+      "id": 12,
+      "question": "Why does the trace block size need to match the recording rather than the server's page size when replaying a hashed-block trace?",
+      "skill_answer": "The hash_ids in the trace are blocks of the size it was recorded at; lowering it rebuilds prompts proportionally shorter and breaks the prefix structure, giving far lower ISL, too-good TTFT and near-zero cache hits. The server only needs a block size that divides the trace's.",
+      "section": "Critical pitfalls"
+    },
+    {
+      "id": 13,
+      "question": "Why does a fixed-schedule (timestamp replay) mode not fit synthetic data?",
+      "skill_answer": "Fixed-schedule needs per-record timestamps, which synthetic data does not have.",
+      "section": "Critical pitfalls"
+    },
+    {
+      "id": 14,
+      "question": "What are the four mutually exclusive request scheduling modes of the load generator, and what is the concurrency-only mode for?",
+      "skill_answer": "Concurrency-only burst (saturation/max throughput within a cap), request-rate, fixed-schedule trace replay, and user-centric-rate; picking the wrong one is the most common source of misleading numbers.",
+      "section": "The four scheduling modes — pick exactly one"
+    },
+    {
+      "id": 15,
+      "question": "What is required in every load-generation run to define when it ends?",
+      "skill_answer": "A stop condition: --request-count, --num-sessions, or --benchmark-duration.",
+      "section": "The four scheduling modes — pick exactly one"
+    },
+    {
+      "id": 16,
+      "question": "When is the user-centric rate mode used and what does it require?",
+      "skill_answer": "For per-user gap-controlled multi-turn workloads (KV-cache TTL testing); requires --num-users and multi-turn sessions with a mean of at least 2 turns.",
+      "section": "The four scheduling modes — pick exactly one"
+    },
+    {
+      "id": 17,
+      "question": "What does a benchmark health check or SLO validation aim to answer, and what workload should it replay?",
+      "skill_answer": "Whether the deployment meets the SLO under realistic load; replay a production trace at its real timestamps with goodput thresholds on TTFT, inter-token latency and request latency, after warmup.",
+      "section": "Two methodologies operators actually need"
     }
   ]
 }

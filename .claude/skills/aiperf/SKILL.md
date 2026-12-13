@@ -2,9 +2,9 @@
 name: aiperf
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob, WebFetch
 description: |-
-  NVIDIA AIPerf — vendor-neutral generative-AI inference benchmarking (genai-perf successor). `aiperf profile`: concurrency / request-rate / fixed-schedule trace replay / user-centric / multi-run confidence, 19 endpoint types (chat, completions, embeddings, rankings, responses, messages, audio transcription, image-gen/edit, video-gen, NIM, HF-TGI, raw, template), 14 custom dataset formats (single/multi-turn; mooncake, bailian, burst_gpt, baseten, weka, tracelab, h_cua_perf traces; random_pool, dag_jsonl, raw_payload, inputs_json, sagemaker_data_capture) plus SPEED-Bench, 40+ public datasets, goodput SLOs, GPU + Prometheus telemetry, plot/analyze/synthesize/kube subcommands, plugins, reasoning TTFT/TTFO split.
+  NVIDIA AIPerf, the vendor-neutral inference benchmark that succeeds genai-perf: `aiperf profile` load modes (concurrency, request rate, fixed-schedule trace replay, user-centric, multi-run confidence), endpoint types from chat and HF-TGI to embeddings, rankings and image or video generation, trace and public dataset formats, goodput SLOs, the reasoning TTFT/TTFO split, telemetry, sweeps, plots and plugins.
 when_to_use: |-
-  Trigger on "aiperf", "ai-dynamo/aiperf", "genai-perf migration", or "benchmark vllm / sglang / trt-llm / dynamo / nim / triton / ollama" — prefer over `vllm bench` when target is non-vLLM or trace-driven. Also `aiperf profile / plot / plugins / analyze-trace / synthesize / service`, "mooncake / bailian / burstgpt trace", "sharegpt", "speed-bench", "MMLU / AIME accuracy benchmark", "TTFO / time-to-first-output-token", "reasoning-token TTFT split", "goodput SLO", "DistServe goodput", "fixed-schedule replay", "user-centric rate", "prefill concurrency", "multi-run confidence", "DCGM / pynvml telemetry", "profile_export.jsonl", "NIM embeddings/rankings", "HF TEI rerank", "image / video generation benchmark", "register custom endpoint / dataset plugin". Defer to `vllm-benchmarking` for `vllm bench` workflows.
+  Use for aiperf, migrating from genai-perf, numbers that changed after an aiperf upgrade, benchmarking vLLM, SGLang, TensorRT-LLM, Dynamo, NIM, Triton, TGI or Ollama, trace replay (mooncake, bailian, burstgpt), multi-turn session benchmarks through a router, goodput SLOs, accuracy benchmarks, or reading profile_export.jsonl. For `vllm bench` use `vllm-benchmarking`.
 ---
 
 # AIPerf — NVIDIA generative-AI inference benchmarking
@@ -97,7 +97,7 @@ aiperf profile \
   --artifact-dir artifacts/health-$(date -Iseconds)
 ```
 
-The operator reports goodput-req/s and the offending tail percentiles. Goodput=0 with high throughput means the SLO is failing across the board.
+Report goodput-req/s and the offending tail percentiles.
 
 ### B — A/B comparison / before-after
 

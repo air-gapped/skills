@@ -1,0 +1,98 @@
+[
+  {
+    "query": "aiperf profile --endpoint-type chat --concurrency 32 --request-count 500 against our SGLang server, but I also want goodput with a TTFT under 300 ms. What's the flag?",
+    "should_trigger": true,
+    "source": "body: goodput SLOs",
+    "bucket": "explicit"
+  },
+  {
+    "query": "How do I replay a Mooncake trace at its original timestamps with aiperf? Which flags make it fixed-schedule?",
+    "should_trigger": true,
+    "source": "body: four scheduling modes",
+    "bucket": "explicit"
+  },
+  {
+    "query": "I want to test how long my KV cache holds between turns for multi-turn users, with a controlled gap per user. Which aiperf mode should I use?",
+    "should_trigger": true,
+    "source": "body: user-centric-rate",
+    "bucket": "implicit"
+  },
+  {
+    "query": "We're moving off genai-perf. The reasoning model numbers look different now, why would TTFT differ?",
+    "should_trigger": true,
+    "source": "body: genai-perf successor, reasoning TTFT/TTFO",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Need to benchmark a Triton-served embeddings and reranking endpoint, not vLLM. What tool and settings do I use to get latency numbers?",
+    "should_trigger": true,
+    "source": "body: endpoint types, non-vLLM targets",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I upgraded the benchmark tool to 0.15 and my TGI token counts dropped compared to last week's run. Is that expected?",
+    "should_trigger": true,
+    "source": "body: v0.15.0 output changes",
+    "bucket": "contextual"
+  },
+  {
+    "query": "I ran:\naiperf profile --model llama --url http://gw:8000 --request-rate 20 --concurrency 64\nand got a validation error about the scheduling mode. What did I do wrong?",
+    "should_trigger": true,
+    "source": "body: mutually exclusive modes, timing-modes",
+    "bucket": "contextual"
+  },
+  {
+    "query": "My multi-turn benchmark through the router suddenly pins all turns of a session to one replica after upgrading to 0.13.0, and results shifted. Header seen: X-Session-Affinity: 7f3a... How do I turn that off?",
+    "should_trigger": true,
+    "source": "body: v0.13.0 X-Session-Affinity",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I run vllm bench serve with --request-rate inf and a sharegpt dataset against my vLLM pod to get P99 ITL?",
+    "should_trigger": false,
+    "source": "neighbour vllm-benchmarking",
+    "bucket": "negative"
+  },
+  {
+    "query": "Which Prometheus metric should I alert on for vLLM KV cache usage, and what does num_requests_waiting growing mean?",
+    "should_trigger": false,
+    "source": "neighbour vllm-observability",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I serve Qwen-Image with vllm serve --omni and call /v1/images/generations?",
+    "should_trigger": false,
+    "source": "neighbour vllm-omni",
+    "bucket": "negative"
+  },
+  {
+    "query": "My vLLM MoE throughput is low on B200. Should I run benchmark_moe.py to tune fused MoE kernels, or change --max-num-batched-tokens?",
+    "should_trigger": false,
+    "source": "neighbour vllm-performance-tuning",
+    "bucket": "negative"
+  },
+  {
+    "query": "Getting NIXL_ERR_REMOTE_DISCONNECT between prefill and decode workers using NixlConnector. How do I set VLLM_NIXL_SIDE_CHANNEL_HOST?",
+    "should_trigger": false,
+    "source": "neighbour nvidia-nixl",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Python script benchmark with timeit shows the function is slow, how do I profile and speed up a hot loop with numpy?",
+    "should_trigger": false,
+    "source": "decoy keyword collision (benchmark/profile)",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Grafana dashboard JSON that shows p99 request latency from Prometheus for my Go web service.",
+    "should_trigger": false,
+    "source": "decoy adjacent domain",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you help me write a commit message for these changes?",
+    "should_trigger": false,
+    "source": "decoy generic",
+    "bucket": "negative"
+  }
+]
