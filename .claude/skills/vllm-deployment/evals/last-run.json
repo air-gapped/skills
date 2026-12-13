@@ -1,93 +1,129 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-13",
   "content_hash": "90e3e7882d087643",
   "cases": [
-    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops"
+    "00-multinode-segfault",
+    "01-openshift-root-and-route",
+    "02-keda-thrash",
+    "03-moe-cold-boot-cache-manifest",
+    "04-podman-lab-two-gpu-run",
+    "05-rollout-stuck-no-spare-gpus",
+    "06-control-plane-choice-12-node",
+    "07-aggressive-liveness-probe-guard",
+    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops",
+    "09-rhaiis-openshift-airgap-mirror-and-upstream-nonroot-image"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops": "sonnet"
+    "00-multinode-segfault": "haiku",
+    "01-openshift-root-and-route": "haiku",
+    "02-keda-thrash": "sonnet",
+    "03-moe-cold-boot-cache-manifest": "haiku",
+    "04-podman-lab-two-gpu-run": "haiku",
+    "05-rollout-stuck-no-spare-gpus": "sonnet",
+    "06-control-plane-choice-12-node": "haiku",
+    "07-aggressive-liveness-probe-guard": "haiku",
+    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops": "haiku",
+    "09-rhaiis-openshift-airgap-mirror-and-upstream-nonroot-image": "haiku"
   },
-  "with_skill": 0.72,
-  "without_skill": 0.4,
+  "with_skill": 0.9111,
+  "without_skill": 0.6852,
   "without_from": "this run",
   "baselines": {
     "01-openshift-root-and-route": {
       "score": 0.8,
-      "id": "bfd91c297a14",
+      "id": "fa1452fc3e2d",
       "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-11-24"
-    },
-    "03-moe-cold-boot-cache-manifest": {
-      "score": 1.0,
-      "id": "d23b8c1cd5f6",
-      "judge": "sonnet",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-08"
-    },
-    "04-podman-lab-two-gpu-run": {
-      "score": 0.7778,
-      "id": "29639be0bb0d",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-11-24"
-    },
-    "06-control-plane-choice-12-node": {
-      "score": 0.8333,
-      "id": "8022179bdcee",
-      "judge": "sonnet",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-08"
-    },
-    "07-aggressive-liveness-probe-guard": {
-      "score": 0.6667,
-      "id": "24704d8e5327",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-08"
-    },
-    "00-multinode-segfault": {
-      "score": 0.5556,
-      "id": "076b75735f74",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-08"
-    },
-    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops": {
-      "score": 0.4,
-      "id": "4efeae50a135",
-      "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
+    },
+    "03-moe-cold-boot-cache-manifest": {
+      "score": 0.9524,
+      "id": "6bb0a1fd8166",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "04-podman-lab-two-gpu-run": {
+      "score": 0.7778,
+      "id": "f88e287f8eb6",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "06-control-plane-choice-12-node": {
+      "score": 0.6111,
+      "id": "e6e9d157cc3d",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "07-aggressive-liveness-probe-guard": {
+      "score": 0.6667,
+      "id": "49c0e21ad7ca",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "00-multinode-segfault": {
+      "score": 0.7778,
+      "id": "8fe825e1c7ef",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "08-vllm-k8s-pod-ready-after-cuda-error-rolling-update-drops": {
+      "score": 0.4,
+      "id": "4ba938503058",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     },
     "09-rhaiis-openshift-airgap-mirror-and-upstream-nonroot-image": {
-      "score": 0.2333,
+      "score": 0.1667,
       "id": "9228ad686092",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
+    },
+    "02-keda-thrash": {
+      "score": 0.8667,
+      "id": "2a807251d232",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "05-rollout-stuck-no-spare-gpus": {
+      "score": 0.8333,
+      "id": "315608968b74",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }

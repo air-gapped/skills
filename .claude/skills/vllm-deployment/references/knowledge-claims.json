@@ -1,112 +1,116 @@
 {
   "skill": "vllm-deployment",
-  "extracted": "2026-12-11",
-  "extractor_model": "session-default",
-  "extractor_model_resolved": [
-    "claude-opus-5-5"
-  ],
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
   "skill_md_sha": "b41bfd5df6cd",
-  "extraction_cost_usd": 0.1325,
   "claims": [
     {
       "id": 0,
-      "question": "What volume type and medium should be mounted at /dev/shm for a TP>1 vLLM pod on Kubernetes?",
-      "skill_answer": "emptyDir with medium: Memory, sizeLimit 10Gi"
+      "question": "Why does a multi-GPU tensor-parallel pod on vanilla Kubernetes need a shared-memory volume at /dev/shm?",
+      "skill_answer": "Without --ipc=host equivalent, torch.distributed segfaults on the first all-reduce of a TP>1 pod; mount an emptyDir with medium: Memory and sizeLimit 10Gi at /dev/shm.",
+      "section": "The three load-bearing facts"
     },
     {
       "id": 1,
-      "question": "From which vLLM version is multiprocessing (not Ray) the upstream multi-node LWS recipe?",
-      "skill_answer": "v0.24.0"
+      "question": "What is the recommended Kubernetes primitive for multi-node model serving instead of a hand-built headless Service plus StatefulSet?",
+      "skill_answer": "LeaderWorkerSet (kubernetes-sigs/lws) as the group primitive.",
+      "section": "The three load-bearing facts"
     },
     {
       "id": 2,
-      "question": "Which flag do worker pods add in vLLM multi-node multiprocessing mode?",
-      "skill_answer": "--headless"
+      "question": "In a Ray-based multi-node vLLM setup, which executor backend flag does the leader pass to vllm serve?",
+      "skill_answer": "The leader runs vllm serve --distributed-executor-backend ray after the Ray cluster is formed.",
+      "section": "The three load-bearing facts"
     },
     {
       "id": 3,
-      "question": "Which LWS environment variables feed vLLM's --nnodes, --node-rank and --master-addr?",
-      "skill_answer": "LWS_GROUP_SIZE, LWS_WORKER_INDEX, LWS_LEADER_ADDRESS"
+      "question": "Why does the stock vllm/vllm-openai image fail to deploy on OpenShift or a restricted Pod Security Admission cluster?",
+      "skill_answer": "The image runs as root by default, which restricted PSA/OpenShift rejects at deploy time.",
+      "section": "The three load-bearing facts"
     },
     {
       "id": 4,
-      "question": "What UID does the built-in vllm user have in the upstream vllm/vllm-openai image?",
-      "skill_answer": "2000 (with runAsGroup 0)"
+      "question": "Why should a container image tag not be :latest in a production manifest?",
+      "skill_answer": "It breaks on every vLLM release; pin to a version tag and roll forward deliberately.",
+      "section": "Critical pitfalls (the short list — full treatment in references)"
     },
     {
       "id": 5,
-      "question": "What is the current Red Hat AI Inference Server CUDA image path and tag?",
-      "skill_answer": "registry.redhat.io/rhaii/vllm-cuda-rhel9:3.5.1"
+      "question": "Why does a default 30-second liveness initialDelaySeconds cause trouble for a large LLM pod?",
+      "skill_answer": "Cold model loads take 8-12 minutes, so the pod is liveness-killed before it ever becomes ready, causing a restart loop; use initialDelaySeconds 600 or a startupProbe.",
+      "section": "Minimum viable pod shape"
     },
     {
       "id": 6,
-      "question": "Before which RHAIIS version was the image path rhaiis/vllm-cuda-rhel9 used?",
-      "skill_answer": "3.4 (renamed to rhaii)"
+      "question": "What Kubernetes mechanism should be used to give a slow-starting container a long boot budget without delaying liveness checks afterwards?",
+      "skill_answer": "A startupProbe with a ~15-minute budget.",
+      "section": "Critical pitfalls (the short list — full treatment in references)"
     },
     {
       "id": 7,
-      "question": "Which Dockerfile target builds a non-root upstream vLLM image?",
-      "skill_answer": "vllm-openai-nonroot"
+      "question": "Why should a liveness probe not run inference such as /v1/completions?",
+      "skill_answer": "A generation probe queues behind real traffic and times out on a busy pod, so kubelet restarts healthy pods under load, each causing a full cold boot; keep liveness on /health.",
+      "section": "Critical pitfalls (the short list — full treatment in references)"
     },
     {
       "id": 8,
-      "question": "What is the default value of vLLM's --shutdown-timeout and its effect?",
-      "skill_answer": "0; aborts all in-flight requests on SIGTERM"
+      "question": "What is the difference between a readiness probe and a liveness probe in terms of what Kubernetes does on failure?",
+      "skill_answer": "Readiness drops the pod from Service endpoints; liveness restarts the container. Keep them separate.",
+      "section": "Critical pitfalls (the short list — full treatment in references)"
     },
     {
       "id": 9,
-      "question": "What is the default of VLLM_ENGINE_READY_TIMEOUT_S?",
-      "skill_answer": "600 seconds"
+      "question": "What happens to in-flight requests on SIGTERM in vLLM by default, and how do you let them drain?",
+      "skill_answer": "By default (--shutdown-timeout 0) they are aborted; set --shutdown-timeout N to drain up to N seconds and reject new requests.",
+      "section": "Critical pitfalls (the short list — full treatment in references)"
     },
     {
       "id": 10,
-      "question": "What value must VLLM_NO_USAGE_STATS and VLLM_DO_NOT_TRACK have to disable vLLM telemetry?",
-      "skill_answer": "Exactly \"1\"; \"true\" is silently ignored"
+      "question": "How should terminationGracePeriodSeconds relate to the application's drain timeout?",
+      "skill_answer": "Set it to the drain timeout plus about 30 s for teardown (>= --shutdown-timeout + 30); never cut it to speed eviction.",
+      "section": "Critical pitfalls (the short list — full treatment in references)"
     },
     {
       "id": 11,
-      "question": "To which host does vLLM send usage telemetry?",
-      "skill_answer": "stats.vllm.ai"
+      "question": "Why should a Hugging Face token be supplied via secretKeyRef rather than a literal env value?",
+      "skill_answer": "Never put a literal token in the manifest; take HF_TOKEN from a Secret via secretKeyRef.",
+      "section": "Reviewing a manifest — done when every row is marked"
     },
     {
       "id": 12,
-      "question": "From which vLLM version is --gpu-memory-utilization best left unset unless the GPU is shared?",
-      "skill_answer": "v0.34.0"
+      "question": "What must the product of tensor, pipeline and data parallel sizes equal in a single pod's manifest?",
+      "skill_answer": "TP x PP x DP must equal the pod's nvidia.com/gpu limit.",
+      "section": "Reviewing a manifest — done when every row is marked"
     },
     {
       "id": 13,
-      "question": "From which vLLM version does --watchdog-config exist for stack dumps of stuck engines?",
-      "skill_answer": "v0.33.0"
+      "question": "Why should VLLM_HOST_IP be set from the pod's status.podIP in Kubernetes?",
+      "skill_answer": "So the node advertises its pod IP for distributed communication, via fieldRef status.podIP; also pin NCCL_SOCKET_IFNAME on multi-NIC hosts.",
+      "section": "Reviewing a manifest — done when every row is marked"
     },
     {
       "id": 14,
-      "question": "After how long stuck does vLLM's watchdog dump stacks?",
-      "skill_answer": "300 seconds; off by default"
+      "question": "What goes wrong when NCCL_SOCKET_IFNAME is not pinned on a host with multiple network interfaces?",
+      "skill_answer": "NCCL picks the wrong interface and hangs on bootstrap; pin it explicitly.",
+      "section": "Critical pitfalls (the short list — full treatment in references)"
     },
     {
       "id": 15,
-      "question": "How long after engine death does the vLLM API server exit, and which env var prevents it?",
-      "skill_answer": "~5 s; VLLM_KEEP_ALIVE_ON_ENGINE_DEATH=1"
+      "question": "Why is a KEDA scaling threshold of 1-2 on a queue-length metric like num_requests_waiting a bad idea?",
+      "skill_answer": "It causes thrashing; use 5-10 per replica and cooldownPeriod 360.",
+      "section": "Critical pitfalls (the short list — full treatment in references)"
     },
     {
       "id": 16,
-      "question": "What is the default idle timeout of an OpenShift Route, and which annotation raises it?",
-      "skill_answer": "60 s; haproxy.router.openshift.io/timeout"
+      "question": "Why does an OpenShift Route break long streaming (SSE) responses by default and how is it fixed?",
+      "skill_answer": "The Route's 60 s idle timeout kills long SSE streams; annotate haproxy.router.openshift.io/timeout: 10m.",
+      "section": "Critical pitfalls (the short list — full treatment in references)"
     },
     {
       "id": 17,
-      "question": "From which OpenShift version is Gateway API GA?",
-      "skill_answer": "OCP 4.19 (dev-preview on 4.17)"
-    },
-    {
-      "id": 18,
-      "question": "What is the latest vLLM release and its date as of December 2026?",
-      "skill_answer": "v0.35.0, released 2026-12-08"
-    },
-    {
-      "id": 19,
-      "question": "What chart name and version is vLLM's in-tree example Helm chart?",
-      "skill_answer": "chart-vllm 0.0.2"
+      "question": "Why should --enforce-eager not be used in production vLLM deployments?",
+      "skill_answer": "Eager mode disables CUDA graphs/compilation, trading away performance; the review checks no --enforce-eager in production.",
+      "section": "Reviewing a manifest — done when every row is marked"
     }
   ]
 }

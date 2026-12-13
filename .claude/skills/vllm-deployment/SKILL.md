@@ -2,9 +2,9 @@
 name: vllm-deployment
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob
 description: |-
-  Use this skill when authoring, reviewing, or fixing a vLLM Kubernetes manifest, Docker/Podman pod, or OpenShift ServingRuntime — even when the user does not say "vllm". Triggers on: lab cluster performance practices, cache mount + survival across pod restarts (/root/.cache, VLLM_CACHE_ROOT, TORCHINDUCTOR_CACHE_DIR, TRITON_CACHE_DIR, "do we have caches saved"), HF_TOKEN secret in pod env, liveness + readiness probe tuning (initialDelaySeconds, failureThreshold, "pod takes 12 min to boot"), serve_args review, --enforce-eager rationale, MoE deployment ("ep2 dp2", --enable-expert-parallel, expert-parallel sizing), TP/PP sizing, ConfigMap parser-plugin mount, image tag selection, cold-boot reduction, multi-node LWS + Ray, control planes (llm-d, production-stack, AIBrix, NVIDIA Dynamo, KServe), KEDA autoscaling, GAIE routing, disaggregated prefill/decode (Nixl/Mooncake/LMCache/MORI-IO), RHAIIS on OpenShift (SCC, arbitrary UID, Routes 60s, ModelCar, air-gapped).
+  Author, review or fix a vLLM deployment, even when vLLM is not named: Kubernetes manifests, Docker or Podman pods, OpenShift ServingRuntimes (RHAIIS). Covers cluster performance practices, cache mounts that survive restarts ("do we have caches saved"), HF_TOKEN from a Secret, probes for slow boots, serve args, TP/PP and MoE expert-parallel sizing ("ep2 dp2"), a ConfigMap-mounted parser plugin, image tags and rolling updates, scaling one model down before deploying another, multi-node LeaderWorkerSet with Ray, KEDA autoscaling, OpenShift SCC, non-root and Route timeouts, air-gapped installs, and choosing a control plane (llm-d, production-stack, AIBrix, Dynamo, KServe).
 when_to_use: |-
-  Operator phrasings (no "vllm" word needed): "review {model} manifest", "scale down before deploying {other}", "rolling update broken", "audit model", "deploy-memo", "required_deploy", "cross-check flags", "flag drift", "how to run {model} in prod".
+  Use for reviewing or auditing a model manifest, a pod that takes minutes to boot, cross-checking serve flags, or how to run a model in production.
 ---
 
 # vLLM deployment (Kubernetes first, Docker lab, OpenShift sidebar)
