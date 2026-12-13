@@ -1,75 +1,89 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-13",
   "content_hash": "9007191b0713f66b",
   "cases": [
-    "06-aggregator-mode-choice-new-platform-cluster"
+    "00-re-rke2-containerd-kube-logging",
+    "01-logging-operator-pipeline-new-flow",
+    "02-need-install-kube-logging-logging",
+    "03-appliance-syslog-into-existing-loki-pipeline",
+    "04-cluster-scope-audit-archive-to-s3",
+    "05-all-destinations-stopped-after-splunk-decom",
+    "06-aggregator-mode-choice-new-platform-cluster",
+    "07-rollback-to-6-5-2-and-wipe-buffers"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-aggregator-mode-choice-new-platform-cluster": "sonnet"
+    "00-re-rke2-containerd-kube-logging": "haiku",
+    "01-logging-operator-pipeline-new-flow": "haiku",
+    "02-need-install-kube-logging-logging": "haiku",
+    "03-appliance-syslog-into-existing-loki-pipeline": "haiku",
+    "04-cluster-scope-audit-archive-to-s3": "sonnet",
+    "05-all-destinations-stopped-after-splunk-decom": "haiku",
+    "06-aggregator-mode-choice-new-platform-cluster": "sonnet",
+    "07-rollback-to-6-5-2-and-wipe-buffers": "haiku"
   },
-  "with_skill": 0.6,
-  "without_skill": 0.3333,
+  "with_skill": 0.8349,
+  "without_skill": 0.5022,
   "without_from": "this run",
   "baselines": {
     "00-re-rke2-containerd-kube-logging": {
-      "score": 0.5,
-      "id": "c322a54a023a",
-      "judge": "sonnet",
+      "score": 0.4444,
+      "id": "d8a53919ec45",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "01-logging-operator-pipeline-new-flow": {
-      "score": 0.5556,
-      "id": "ca1d12a59f92",
-      "judge": "sonnet",
+      "score": 0.4444,
+      "id": "6e5ac105f010",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "02-need-install-kube-logging-logging": {
-      "score": 0.5238,
-      "id": "803980059ed0",
-      "judge": "sonnet",
+      "score": 0.4286,
+      "id": "c320893e5bb3",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "03-appliance-syslog-into-existing-loki-pipeline": {
-      "score": 0.6667,
-      "id": "a55fb62406e1",
-      "judge": "sonnet",
+      "score": 0.5556,
+      "id": "5f23e6a0956b",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "04-cluster-scope-audit-archive-to-s3": {
-      "score": 0.8,
-      "id": "256a1c316667",
+      "score": 0.8667,
+      "id": "d3b8e4d7d1c6",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "05-all-destinations-stopped-after-splunk-decom": {
-      "score": 0.6667,
-      "id": "e0ee4bb8ba72",
-      "judge": "sonnet",
+      "score": 0.5556,
+      "id": "a07ea0b55e14",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "06-aggregator-mode-choice-new-platform-cluster": {
       "score": 0.3333,
@@ -78,16 +92,16 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
     },
     "07-rollback-to-6-5-2-and-wipe-buffers": {
-      "score": 0.3333,
-      "id": "2ecc11ebc424",
-      "judge": "sonnet",
+      "score": 0.3889,
+      "id": "6680a63e5b1b",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     }
   }
 }

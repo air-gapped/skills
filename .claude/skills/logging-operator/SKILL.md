@@ -1,31 +1,9 @@
 ---
 name: logging-operator
-description: >-
-  Configure and operate the kube-logging logging-operator (formerly Banzai
-  Cloud) on Kubernetes — the CRD-driven log pipeline: Fluent Bit collector →
-  fluentd or syslog-ng aggregator → outputs. Covers the 16-CRD model (Logging,
-  Flow/ClusterFlow, Output/ClusterOutput, FluentbitAgent, SyslogNG*,
-  LoggingRoute) and its scope traps, worked recipes — especially parsing JSON
-  pod logs on containerd (the Merge_Log/CRI `message`-vs-`log` trap and
-  enableDockerParserCompatibilityForCRI) — match/routing semantics,
-  buffer/backpressure and scaling, rendered-config debugging (fluentd-app
-  secret + configcheck pods), and the upgrade path with version floor 6.7.0
-  (CVE-2026-54680 config-injection RCE).
-when_to_use: >-
-  Use for any logging-operator / kube-logging CR or Helm-chart task: parsing
-  pod logs to JSON and shipping to Loki/Elasticsearch/S3/Splunk/Kafka/syslog,
-  a Flow not matching or ACTIVE=false, logs not arriving, fluentd buffers
-  growing, choosing fluentd vs syslog-ng mode, multi-tenant routing
-  (LoggingRoute), writing/reviewing Logging/Flow/Output/FluentbitAgent YAML,
-  or an upgrade. Symptoms: JSON logs arriving as one unparsed
-  `log`/`message` field, kubernetes.* metadata vanishing after a parser
-  filter, configcheck pod failing. Anything about the Rancher-BUNDLED
-  `rancher-logging` chart
-  specifically — migrating off it, or whether `cattle-logging-system` is
-  exposed to CVE-2026-54680 — is the rancher-logging-exit skill instead. Not
-  for fluent-operator (fluent.io), raw fluentd/fluent-bit off Kubernetes, or
-  Alloy/Vector/OTel pipelines.
-argument-hint: "[recipes|cr-model|outputs|modes|hardening|upgrade|debug] (optional focus)"
+description: |-
+  Configure and operate the kube-logging logging-operator on Kubernetes: the Fluent Bit to fluentd or syslog-ng to outputs pipeline, its CRDs (Logging, Flow, ClusterFlow, Output, ClusterOutput, FluentbitAgent, SyslogNG, LoggingRoute) and their scope traps, parsing JSON pod logs on containerd (the `message` vs `log` trap), routing, buffers and scaling, debugging the rendered config, and the upgrade path and its security floor.
+when_to_use: |-
+  Use for any logging-operator CR or Helm chart task: shipping pod logs to Loki, Elasticsearch, S3, Splunk, Kafka or syslog, a Flow not matching or ACTIVE=false, logs not arriving, fluentd buffers growing, JSON logs arriving unparsed, kubernetes metadata vanishing after a parser, configcheck failing, or an upgrade. Rancher's bundled `rancher-logging` is `rancher-logging-exit`. Not for fluent-operator or Alloy, Vector or OTel pipelines.
 ---
 
 # logging-operator — CRD-driven log pipelines on Kubernetes
