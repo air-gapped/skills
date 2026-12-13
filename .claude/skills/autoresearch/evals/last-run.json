@@ -1,93 +1,107 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-13",
   "content_hash": "d2e399f26430f720",
   "cases": [
-    "00-have-python-script-at-scripts"
+    "00-have-python-script-at-scripts",
+    "01-need-understand-current-state-webassembly",
+    "02-api-endpoint-at-api-users",
+    "03-triage-prompt-overnight-loop",
+    "04-resume-stalled-parser-run",
+    "05-image-resize-speedup-doesnt-transfer",
+    "06-retrieval-yaml-sweep-vs-loop",
+    "07-unattended-run-on-main-with-test-edits"
   ],
   "runs_per_case": 3,
-  "model": "sonnet",
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
-    "00-have-python-script-at-scripts": "sonnet"
+    "00-have-python-script-at-scripts": "haiku",
+    "01-need-understand-current-state-webassembly": "sonnet",
+    "02-api-endpoint-at-api-users": "haiku",
+    "03-triage-prompt-overnight-loop": "sonnet",
+    "04-resume-stalled-parser-run": "sonnet",
+    "05-image-resize-speedup-doesnt-transfer": "sonnet",
+    "06-retrieval-yaml-sweep-vs-loop": "sonnet",
+    "07-unattended-run-on-main-with-test-edits": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.8889,
-  "without_from": "stored",
+  "with_skill": 0.8056,
+  "without_skill": 0.6111,
+  "without_from": "this run",
   "baselines": {
     "04-resume-stalled-parser-run": {
-      "score": 0.8889,
-      "id": "fa002b787896",
+      "score": 0.6667,
+      "id": "f3b239e4c1ca",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "05-image-resize-speedup-doesnt-transfer": {
-      "score": 1.0,
-      "id": "f5e9ed9cc9b3",
+      "score": 0.8889,
+      "id": "dc379d411fe5",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "01-need-understand-current-state-webassembly": {
       "score": 0.3889,
-      "id": "e5219eaa64ba",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-08"
-    },
-    "00-have-python-script-at-scripts": {
-      "score": 0.8889,
-      "id": "f0c69d7cd49e",
+      "id": "be379db6a7c4",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
+    },
+    "00-have-python-script-at-scripts": {
+      "score": 0.7222,
+      "id": "4aabd6c3abee",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     },
     "02-api-endpoint-at-api-users": {
       "score": 0.8333,
-      "id": "c317304960c1",
-      "judge": "sonnet",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-08"
-    },
-    "03-triage-prompt-overnight-loop": {
-      "score": 0.5556,
-      "id": "82fb200ba555",
+      "id": "5509662d1957",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
+    },
+    "03-triage-prompt-overnight-loop": {
+      "score": 0.5,
+      "id": "c84dbf9c173e",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     },
     "06-retrieval-yaml-sweep-vs-loop": {
-      "score": 0.3333,
-      "id": "9d16f493a025",
+      "score": 0.4444,
+      "id": "8343e31a9240",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "07-unattended-run-on-main-with-test-edits": {
-      "score": 0.2778,
-      "id": "3f8d1d1ab82e",
-      "judge": "sonnet",
+      "score": 0.4444,
+      "id": "b3033a3da80e",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     }
   }
 }

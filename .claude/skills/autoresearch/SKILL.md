@@ -1,33 +1,10 @@
 ---
 name: autoresearch
 argument-hint: "[optimize|research|improve] [topic or target]"
-description: >-
-  Autonomous experiment loops that hill-climb a measurable metric — apply one
-  change, measure, keep it only if the number improved, revert if not, repeat
-  unattended. Also deep multi-perspective research producing a saved report, and
-  research-then-optimize when no metric exists yet.
-when_to_use: >-
-  Use whenever work should run as a measured loop rather than a one-shot edit:
-  "autoresearch", "experiment loop", "optimize autonomously", "hill climbing",
-  "hill-climb", "Karpathy loop", "iterative optimization", "keep trying until it
-  improves", "keep trying different approaches", "keep whatever improves", or
-  running overnight/unattended while the user is away. Also when any numeric
-  target (latency, p99, bundle size, compile time, throughput, loss, pass rate,
-  coverage) should be pursued through repeated measure-change-verify cycles
-  rather than a single fix; when the request is to research best practices and
-  THEN actually improve the thing; or for recursive multi-perspective research
-  that saves a report to optimize against later.
-allowed-tools:
-  - Read
-  - Edit
-  - Write
-  - Grep
-  - Glob
-  - Bash(git *)
-  - Bash(od:*)
-  - WebSearch
-  - WebFetch
-  - Agent
+description: |-
+  Autonomous experiment loops that hill-climb a measurable metric: apply one change, measure, keep it only if the number improved, revert otherwise, repeat unattended. Also deep multi-perspective research into a saved report, and research-then-optimize when no metric exists yet.
+when_to_use: |-
+  Use for `/autoresearch`, an experiment loop, hill-climbing, "keep trying until it improves", running overnight or unattended, a numeric target (latency, p99, bundle size, throughput, loss, pass rate) to reach by repeated measure-change-verify cycles, researching best practices and then actually improving the thing, or reading a loop's results.tsv and noise floor.
 ---
 
 # Autoresearch

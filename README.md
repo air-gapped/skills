@@ -16,7 +16,7 @@ Versioning scheme per plugin: `0.YYYYMMDD.N` where `YYYYMMDD` is the UTC date of
 <!-- skills-start -->
 | Plugin | Skill | Description |
 |---|---|---|
-| `agent` | [`autoresearch`](.claude/skills/autoresearch/SKILL.md) | Autonomous experiment loops that hill-climb a measurable metric — apply one change, measure, keep it only if the number improved, revert if not, repeat unattended. Also deep multi-perspective research producing a saved report, and… |
+| `agent` | [`autoresearch`](.claude/skills/autoresearch/SKILL.md) | Autonomous experiment loops that hill-climb a measurable metric: apply one change, measure, keep it only if the number improved, revert otherwise, repeat unattended. Also deep multi-perspective research into a saved report, and… |
 | `agent` | [`skill-improver`](.claude/skills/skill-improver/SKILL.md) | Improve, test and maintain Claude Code skills. Modes: `fix` runs a skill's eval cases and fixes what the failed answers show is missing; `improve` hill-climbs a 10-dimension quality rubric with blind scoring and an A/B comparator; `score` rates a… |
 | `bitnami-exit` | [`redis-to-valkey`](.claude/skills/redis-to-valkey/SKILL.md) | Migrate Redis (especially Bitnami Redis charts in Sentinel mode) to Valkey on Kubernetes, air-gapped too: the RDB-version wall (Valkey loads only Redis 7.2 and older), REPLICAOF vs RedisShake or rdb-cli, a side-by-side cutover runbook, Valkey chart… |
 | `ceph` | [`rook-ceph-best-practices`](.claude/skills/rook-ceph-best-practices/SKILL.md) | Operate, configure and upgrade Rook-managed Ceph on Kubernetes (CephCluster CR, rook-ceph, rook-ceph-cluster and ceph-csi-drivers charts, ceph-csi-operator): the Rook, Ceph and key-rotation upgrade order and its gates, the CVE-2025-30156 fix… |
