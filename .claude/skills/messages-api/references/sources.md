@@ -2,24 +2,32 @@
 
 Dated per-URL index. The `Freshened:` header stamp is authoritative.
 
-Freshened: 2026-12-07 — every row probed; findings in the 2026-12-07 table below (2026-10-20 table kept for history). Official docs read on platform.claude.com and code.claude.com.
+Freshened: 2026-12-13 — every row probed; findings in the 2026-12-13 table below (earlier tables kept for history). Official docs read on platform.claude.com and code.claude.com.
 
 Each repo was first examined by source at the "Snapshot" commit (2026-07-19, opencode/OGX later), then every skill claim about it was re-checked at the "Latest at stamp" release; behaviour that differs between the two carries an inline version gate in the skill. llama.cpp publishes both `bNNNNN` builds and semver releases (`gh release view --latest` = v1.1.1; the `bNNNNN` pre-release builds at master head are not releases). opencode runs two lines: v1 (npm `opencode-ai`) and v2 (npm `@opencode/cli`); both now have GitHub Release objects, v2 is the `latest` one.
 
 | Ref | URL | Snapshot (version @ commit) | Latest at stamp | Notes |
 |-----|-----|-----------------------------|-----------------|-------|
 | Anthropic Messages API spec | https://platform.claude.com/docs/en/api/messages | — | live docs | docs.anthropic.com 301s here |
-| vLLM (anthropic entrypoint) | https://github.com/vllm-project/vllm | v0.25.1 @ 9243e0124e | v0.35.0 (count_tokens only re-read) | |
+| vLLM (anthropic entrypoint) | https://github.com/vllm-project/vllm | v0.25.1 @ 9243e0124e | v0.35.0 | |
 | SGLang | https://github.com/sgl-project/sglang | v0.5.15.post1 @ 99f5a6f46b | v1.0.0 | |
-| LiteLLM | https://github.com/BerriAI/litellm | main @ b83c60b (v1.92.0 live-tested) | v1.112.2 | |
-| Bifrost | https://github.com/maximhq/bifrost | main @ 7a1543e85 | transports/v2.8.0 | |
+| LiteLLM | https://github.com/BerriAI/litellm | main @ b83c60b (v1.92.0 live-tested) | v1.113.4 | |
+| Bifrost | https://github.com/maximhq/bifrost | main @ 7a1543e85 | transports/v2.9.1 | |
 | Superagent Gateway | https://github.com/superagent-ai/gateway | main @ d182a5b | v0.1.1 | main 5 commits ahead of v0.1.1 (unchanged) |
-| opencode (anthropic provider) | https://github.com/anomalyco/opencode | v1.18.3 @ 127bdb307 | v1 1.19.6, v2 2.4.5 | repo moved `sst/` → `anomalyco/` (old URL redirects). v2 channel: npm `@opencode/cli`, `https://opencode.ai/v2/install`, brew `anomalyco/tap/opencode-v2`, AUR `opencode-beta`; `https://opencode.ai/v2/docs` redirects to `https://opencode.ai/docs/` (v2 is the documented install) |
+| opencode (anthropic provider) | https://github.com/anomalyco/opencode | v1.18.3 @ 127bdb307 | v1 1.19.6, v2 2.5.1 | repo moved `sst/` → `anomalyco/` (old URL redirects). v2 channel: npm `@opencode/cli`, `https://opencode.ai/v2/install`, brew `anomalyco/tap/opencode-v2`, AUR `opencode-beta`; `https://opencode.ai/v2/docs` redirects to `https://opencode.ai/docs/` (v2 is the documented install) |
 | llama.cpp | https://github.com/ggml-org/llama.cpp | b10068 @ 571d0d5 | v1.1.1 (b11742 at 2026-10-20) | |
-| Ollama | https://github.com/ollama/ollama | v0.32.1 @ 573386c | v0.40.21 | |
+| Ollama | https://github.com/ollama/ollama | v0.32.1 @ 573386c | v0.40.22 | |
 | mistral.rs | https://github.com/EricLBuehler/mistral.rs | v0.9.0 @ 0ae0476 | v0.9.5 (unchanged; master ahead) | |
 | Llama Stack / OGX | https://github.com/ogx-ai/ogx | v1.2.1 @ f05b98f | v2.0.0 | renamed; `llamastack/llama-stack` redirects |
-| Lemonade (AMD) | https://github.com/lemonade-sdk/lemonade | v11.0.0 @ b09a0e9 | v2026.50.7 | |
+| Lemonade (AMD) | https://github.com/lemonade-sdk/lemonade | v11.0.0 @ b09a0e9 | v2026.50.10 | |
+
+## 2026-12-13 freshen
+
+| Finding | Source (ref checked) |
+|---|---|
+| Ollama v0.40.22 (2026-12-05): `convertMessage` concatenates every `thinking` block of an assistant turn (was: last one wins); `StreamConverter` opens a new thinking block when thinking follows text or a tool call (was: dropped once the first thinking block closed). Release notes do not mention it | `gh api repos/ollama/ollama/compare/v0.40.21...v0.40.22` (`anthropic/anthropic.go`, tests `TestFromMessagesRequest_KeepsEveryThinkingBlock`, `TestStreamConverter_ThinkingAfterTextOrToolCallOpensNewBlock`) |
+| vLLM column re-read at v0.35.0: Anthropic-entrypoint commits after the v0.34.0 cut are #67348 and #71234 (already in the skill), #71061 (out-of-range `top_k` → 400 on every frontend), #70979 (refactor); no claim changes | `gh api repos/vllm-project/vllm/commits?path=vllm/entrypoints/anthropic` |
+| LiteLLM v1.113.4, Bifrost transports/v2.9.1, opencode v2.5.1, Lemonade v2026.50.10: compare against the stamped tags touches no Anthropic-route behaviour the skill states; SGLang v1.0.0, llama.cpp v1.1.1, mistral.rs v0.9.5, OGX v2.0.0, Superagent v0.1.1 unchanged; all docs URLs 200 | gh compare per repo; curl |
 
 ## 2026-12-09 partial freshen — vLLM v0.35.0 (stamp kept at 2026-12-07)
 

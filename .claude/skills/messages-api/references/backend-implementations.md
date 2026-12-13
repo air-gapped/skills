@@ -17,7 +17,7 @@ pipeline (except OGX, which passes through to Messages-native providers).
 | Feature | vLLM | SGLang | llama.cpp | Ollama | mistral.rs | OGX (Llama Stack) | Lemonade |
 |---|---|---|---|---|---|---|---|
 | Commit examined | 9243e0124e | 99f5a6f46b | 571d0d5 | 573386c | 0ae0476 | f05b98f | b09a0e9 |
-| Re-checked at | v0.34.0 | v1.0.0 | v1.1.1 | v0.40.21 | v0.9.5 | v2.0.0 | v2026.50.7 |
+| Re-checked at | v0.35.0 | v1.0.0 | v1.1.1 | v0.40.22 | v0.9.5 | v2.0.0 | v2026.50.10 |
 | `/v1/messages` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | `count_tokens` | Yes (real tokenization) | Yes | Yes | **No** | Yes | Yes | **No** |
 | Message Batches | No | No | No | No | No | **Yes (full)** | No |
@@ -126,6 +126,11 @@ default).
 - **No count_tokens route.**
 - **Actually executes `web_search` server-tool calls** (WebSearchAnthropicWriter
   re-invokes the model) — unique among local backends.
+- Several thinking blocks in one assistant turn (interleaved with text or
+  tool calls): v0.40.22+ keeps them all in history and streams thinking after
+  text or a tool call as a new block; earlier, history kept only the last
+  thinking block and the stream dropped any thinking after the first block
+  closed.
 - SSE set has thinking_delta but **no signature_delta** (thinking unsigned);
   input tokens estimated for
   message_start.
