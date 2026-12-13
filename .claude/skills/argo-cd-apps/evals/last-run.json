@@ -1,30 +1,48 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-13",
   "content_hash": "12b43effc62a0578",
   "cases": [
+    "00-applicationset-helm-oci-per-dir",
+    "01-outofsync-hpa-replicas",
+    "02-presync-db-migration-hook",
+    "03-appproject-multitenant-with-impersonation",
+    "04-upgrade-3.1-to-3.3-app-author-perspective",
+    "05-multisource-oci-chart-git-values",
+    "06-prune-ignores-preupgrade-resources",
+    "07-mutation-webhook-compare-option-cve",
+    "08-ssa-field-manager-regression-upgrade-target",
     "09-helm4-plain-http-oci-after-35-upgrade"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "09-helm4-plain-http-oci-after-35-upgrade": "haiku"
+    "00-applicationset-helm-oci-per-dir": "haiku",
+    "01-outofsync-hpa-replicas": "haiku",
+    "02-presync-db-migration-hook": "sonnet",
+    "03-appproject-multitenant-with-impersonation": "haiku",
+    "04-upgrade-3.1-to-3.3-app-author-perspective": "sonnet",
+    "05-multisource-oci-chart-git-values": "haiku",
+    "06-prune-ignores-preupgrade-resources": "sonnet",
+    "07-mutation-webhook-compare-option-cve": "haiku",
+    "08-ssa-field-manager-regression-upgrade-target": "sonnet",
+    "09-helm4-plain-http-oci-after-35-upgrade": "sonnet"
   },
-  "with_skill": 0.7,
-  "without_skill": 0.2667,
+  "with_skill": 0.7924,
+  "without_skill": 0.5281,
   "without_from": "this run",
   "baselines": {
     "03-appproject-multitenant-with-impersonation": {
-      "score": 0.7143,
+      "score": 0.7619,
       "id": "1f6468274580",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "04-upgrade-3.1-to-3.3-app-author-perspective": {
       "score": 0.1429,
@@ -33,25 +51,25 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "05-multisource-oci-chart-git-values": {
-      "score": 0.8333,
+      "score": 0.7778,
       "id": "ec3d5a5130fd",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "07-mutation-webhook-compare-option-cve": {
-      "score": 0.2,
+      "score": 0.1667,
       "id": "b1ee597fee08",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "01-outofsync-hpa-replicas": {
       "score": 1.0,
@@ -60,52 +78,52 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "00-applicationset-helm-oci-per-dir": {
-      "score": 0.7714,
+      "score": 0.8095,
       "id": "88f4a6f56fc0",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "02-presync-db-migration-hook": {
-      "score": 0.68,
+      "score": 0.7333,
       "id": "03341eac60e4",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "06-prune-ignores-preupgrade-resources": {
-      "score": 0.52,
+      "score": 0.6667,
       "id": "37695365152b",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "09-helm4-plain-http-oci-after-35-upgrade": {
-      "score": 0.2667,
-      "id": "838c930bc841",
-      "judge": "haiku",
+      "score": 0.1667,
+      "id": "6798d6935447",
+      "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
     },
     "08-ssa-field-manager-regression-upgrade-target": {
-      "score": 0.1333,
+      "score": 0.0556,
       "id": "932eb180801d",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
     }
   }
 }

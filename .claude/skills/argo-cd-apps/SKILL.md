@@ -1,24 +1,9 @@
 ---
 name: argo-cd-apps
-description: >-
-  Author and maintain Argo CD `Application` and `ApplicationSet` manifests as a
-  GitOps consumer (publisher), targeting Argo CD v3.4 / v3.5 / v3.6. Covers
-  source types (Helm, Kustomize, OCI, multi-source, plugin), sync policies +
-  options + waves + hooks, ApplicationSet generators (List, Cluster, Git, Matrix,
-  Merge, SCMProvider, PullRequest, Plugin, ClusterDecisionResource, OCI), Progressive
-  Sync (Beta), Source Hydrator (Beta since v3.5), AppProjects, RBAC, sync
-  impersonation (`destinationServiceAccounts`), GPG/cosign signature
-  verification, GitOps repo layout (mono vs poly, app-of-apps vs ApplicationSet
-  — Argo recommends ApplicationSet first), troubleshooting drift / OutOfSync /
-  sync loops / stuck-deletion / hook failures, and v3.0→v3.6 changes (annotation
-  tracking default, SSA-migration regression, CVE-2026-42880 Secret leak).
-  NOT for installing or operating the Argo CD control plane (HA, Dex,
-  repo-server tuning, UI customization).
-when_to_use: >-
-  Use whenever the user mentions Argo CD, ArgoCD, GitOps, Application CR,
-  ApplicationSet, app-of-apps, sync policy, sync wave, AppProject, GitOps repo,
-  publishing apps to Kubernetes via Argo, or migrating from Flux to Argo CD —
-  even if they don't say "Argo CD" explicitly.
+description: |-
+  Argo CD `Application` and `ApplicationSet` manifests on current Argo CD: sources (Helm, Kustomize, OCI, multi-source, plugin), sync policies, options, waves and hooks, generators, AppProjects, RBAC and impersonation, repo layout (app-of-apps vs ApplicationSet), and the recent changes that break old manifests (annotation tracking, server-side apply, schema `$ref`, Secret diffs).
+when_to_use: |-
+  Use for any Argo CD or GitOps question: an app stuck OutOfSync or in a sync loop, `ignoreDifferences` for HPA replicas, ServerSideApply, ordering a database, migration job and app, ApplicationSet templating, a sync error after an Argo CD upgrade, stuck deletion or failed hooks, or migrating from Flux. Not for installing or operating the Argo CD control plane.
 ---
 
 # Argo CD application authoring

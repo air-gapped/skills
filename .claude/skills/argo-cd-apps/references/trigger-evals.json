@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Can you check my ApplicationSet with the git directory generator? I want `project:` set to {{path.basename}} so each team folder gets its own AppProject",
+    "should_trigger": true,
+    "source": "body: gotcha 5 templated project",
+    "bucket": "explicit"
+  },
+  {
+    "query": "what's the difference between running argocd app sync with ServerSideApply=true in syncOptions vs the default client-side apply, and why does my meta-Application for Argo CD itself need it?",
+    "should_trigger": true,
+    "source": "body: gotcha 3 SSA for self-managing app",
+    "bucket": "explicit"
+  },
+  {
+    "query": "our deployment keeps showing as out of sync because the HPA changes replicas, how do I make git stop fighting the autoscaler?",
+    "should_trigger": true,
+    "source": "body: OutOfSync drivers / ignoreDifferences",
+    "bucket": "implicit"
+  },
+  {
+    "query": "should I use one parent app that points at a folder of child apps, or something newer? we have about 40 services across 3 clusters",
+    "should_trigger": true,
+    "source": "body: gotcha 6 ApplicationSet over app-of-apps",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I want to deploy a database before my app and only after a migration job finished, how do I order them in the GitOps repo?",
+    "should_trigger": true,
+    "source": "body: sync waves and hooks",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Sync failed with: `external schema $ref resolution is not supported` after we bumped Argo CD to 3.6.6. The chart has a values.schema.json with a $ref to https://json-schema.org/... What do I change?",
+    "should_trigger": true,
+    "source": "body: v3.6.6 Helm 4.3.3 schema $ref",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here's the diff of my Secret app:\n```yaml\nsyncPolicy:\n  syncOptions:\n    - RespectIgnoreDifferences=true\nignoreDifferences:\n  - kind: Secret\n    jsonPointers: [/data/password]\n```\nAfter sync the whole data map is gone. Why?",
+    "should_trigger": true,
+    "source": "body: Secret data-loss regression #29644",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Our security scanner flagged `IncludeMutationWebhook=true` in apps/prod/*.yaml and says argocd app diff --server-side-diff can leak secrets. We run v3.4.5. What now?",
+    "should_trigger": true,
+    "source": "body: gotcha 1 server-side diff leak",
+    "bucket": "contextual"
+  },
+  {
+    "query": "We're moving our Redis Sentinel from the Bitnami chart to Valkey. Can the new replica read the old dump.rdb? It fails with 'Can't handle RDB format version 12'.",
+    "should_trigger": false,
+    "source": "neighbour redis-to-valkey",
+    "bucket": "negative"
+  },
+  {
+    "query": "write a Helm chart helper in _helpers.tpl that builds the fullname and add a values.schema.json for the replicaCount and image keys",
+    "should_trigger": false,
+    "source": "neighbour helm",
+    "bucket": "negative"
+  },
+  {
+    "query": "Before we adopt this new open source dashboard tool in our disconnected network, can you check whether it phones home or downloads anything at runtime?",
+    "should_trigger": false,
+    "source": "neighbour airgap-vetting",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I serve a bge-m3 embedding model with vllm using --runner pooling and expose the /v1/embeddings endpoint?",
+    "should_trigger": false,
+    "source": "neighbour vllm-input-modalities",
+    "bucket": "negative"
+  },
+  {
+    "query": "Using the Open WebUI REST API, how do I create a group and add users to it with a script? I keep getting HTML back instead of JSON.",
+    "should_trigger": false,
+    "source": "neighbour open-webui-api",
+    "bucket": "negative"
+  },
+  {
+    "query": "my git repo has a merge conflict in a sync of my fork with upstream, how do I resolve the GitOps-style rebase? Also the 'sync' button in Dropbox keeps spinning",
+    "should_trigger": false,
+    "source": "keyword-collision decoy: sync / git",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I configure Flux CD's HelmRelease with a Kustomization to reconcile every 5 minutes and alert on Slack?",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy: Flux operations",
+    "bucket": "negative"
+  },
+  {
+    "query": "write me a python function that retries an HTTP request three times with exponential backoff",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
