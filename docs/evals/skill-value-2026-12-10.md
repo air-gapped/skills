@@ -112,4 +112,5 @@ per skill is a small sample.
   Re-run (Haiku answers, Sonnet second opinion, 5 runs): 0.40 with, 0.17
   without (was 0.33 / 0.17). Still failing: the digestAuth fix version
   3.7.11 / 2.11.55 and the GHSA-hrpp fix version 3.7.16 / 2.11.60, which the
-  skill does not state, and the 3.8.0-rc.2 fix point.
+  skill does not state, and the 3.8.0-rc.2 fix point. After those three facts were added to the
+  skill the same day: 0.80 with, 0.17 without.

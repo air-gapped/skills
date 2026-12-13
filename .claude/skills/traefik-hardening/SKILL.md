@@ -35,7 +35,7 @@ two criticals:
 
 | Advisory | Severity | What it is |
 |---|---|---|
-| GHSA-5w68-77r2-r64c | **critical** | **Complete authentication bypass in the `digestAuth` middleware** |
+| GHSA-5w68-77r2-r64c | **critical** | **Complete authentication bypass in the `digestAuth` middleware**: an unknown username gets an empty secret, so any client passes with no password. Fixed v3.7.11 / v2.11.55; no config workaround — remove `digestAuth` or restrict access until patched |
 | GHSA-qqjf-53cj-pwvv | **critical** | HTTP/3 backend NTLM connection reuse |
 
 Recurring advisory classes to check a plan against: path normalization
@@ -49,8 +49,9 @@ GHSA-62fc-8686-hfmq, GHSA-42cj-m3vj-89wv; `crossProviderNamespaces: []` read as
 unset, GHSA-wggr-xpvg-397w, v3.7.21 / v3.8.1 / v2.11.65), and NTLM/Negotiate-authenticated
 connections reused across clients — in `ForwardAuth` an unauthenticated client
 inherits another user's identity below v3.7.18 / v2.11.62 (GHSA-hrpp-p4fc-wwf8,
-then its `Proxy-Authorization` bypass GHSA-p956-6gvv-mxqp, also in v3.8.0-rc.1:
-move any rc.1 install to v3.8.0 GA or later). Until patched, set ForwardAuth
+fixed v3.7.16 / v2.11.60 but incompletely; its `Proxy-Authorization` bypass
+GHSA-p956-6gvv-mxqp is fixed v3.7.18 / v2.11.62 and on the 3.8 line in
+v3.8.0-rc.2, so v3.8.0-rc.1 is affected: move any rc.1 install to v3.8.0 GA or later). Until patched, set ForwardAuth
 `authRequestHeaders` to a list without `Proxy-Authorization`. The same release
 trains fixed path-parameter dot-segments (`/..;x/`) defeating route-scoped auth
 (GHSA-cp28-5662-543f, v3.7.18 / v2.11.62), unauthenticated memory exhaustion in
