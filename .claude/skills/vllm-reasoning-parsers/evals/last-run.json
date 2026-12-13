@@ -1,57 +1,107 @@
 {
-  "date": "2026-12-12",
-  "content_hash": "78bd2300848da202",
+  "date": "2026-12-13",
+  "content_hash": "75d2f44b0aecfb81",
   "cases": [
-    "00-deepseek-r1-null-reasoning"
+    "00-deepseek-r1-null-reasoning",
+    "01-custom-parser-plugin",
+    "02-qwen3-guided-json-broken",
+    "03-multitoken-delimiter-plugin-parser",
+    "04-tool-calls-vanish-with-reasoning-on",
+    "05-gptoss-notimplemented-after-upgrade",
+    "06-choose-parser-shape-out-of-tree",
+    "07-cache-parser-instance-globally"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-deepseek-r1-null-reasoning": "haiku"
+    "00-deepseek-r1-null-reasoning": "haiku",
+    "01-custom-parser-plugin": "haiku",
+    "02-qwen3-guided-json-broken": "haiku",
+    "03-multitoken-delimiter-plugin-parser": "haiku",
+    "04-tool-calls-vanish-with-reasoning-on": "haiku",
+    "05-gptoss-notimplemented-after-upgrade": "sonnet",
+    "06-choose-parser-shape-out-of-tree": "haiku",
+    "07-cache-parser-instance-globally": "haiku"
   },
-  "with_skill": 0.8,
-  "without_skill": 0.4333,
+  "with_skill": 0.8403,
+  "without_skill": 0.5069,
   "without_from": "this run",
   "baselines": {
     "01-custom-parser-plugin": {
-      "score": 0.7222,
-      "id": "6910b2ec473b",
+      "score": 0.6111,
+      "id": "6273db27e83d",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-13"
     },
     "03-multitoken-delimiter-plugin-parser": {
-      "score": 0.8333,
-      "id": "80d23e12d1fd",
+      "score": 0.4444,
+      "id": "e6c57732532d",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-11-24"
+      "date": "2026-12-13"
     },
     "06-choose-parser-shape-out-of-tree": {
-      "score": 0.4444,
-      "id": "e20d8039bd63",
+      "score": 0.3889,
+      "id": "c7d6470d77c1",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "00-deepseek-r1-null-reasoning": {
-      "score": 0.4333,
+      "score": 0.5556,
       "id": "1189bb936b06",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-12"
+      "date": "2026-12-13"
+    },
+    "02-qwen3-guided-json-broken": {
+      "score": 0.4444,
+      "id": "540f9153c920",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "04-tool-calls-vanish-with-reasoning-on": {
+      "score": 0.5,
+      "id": "d48d028ff87e",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "05-gptoss-notimplemented-after-upgrade": {
+      "score": 0.3333,
+      "id": "3810f64e3266",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "07-cache-parser-instance-globally": {
+      "score": 0.7778,
+      "id": "2ea52829505d",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }

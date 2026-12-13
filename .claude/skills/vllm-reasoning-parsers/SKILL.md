@@ -1,9 +1,9 @@
 ---
 name: vllm-reasoning-parsers
 description: |-
-  vLLM reasoning-parser operator + developer reference. `--reasoning-parser` CLI wiring, `ReasoningParser` contract (non-streaming `extract_reasoning` + per-delta `extract_reasoning_streaming`), `is_reasoning_end` xgrammar gating, `--structured-outputs-config.enable_in_reasoning` bypass, 44 built-in parsers with per-model quirks, 15 production pitfalls, authoring custom parsers via `@ReasoningParserManager.register_module` or plugin.
+  Reasoning parsers on vLLM: choosing `--reasoning-parser` per model, the `ReasoningParser` contract (`extract_reasoning`, `extract_reasoning_streaming`, `is_reasoning_end` gating of structured output and tool calls), per-model quirks (DeepSeek-R1, Qwen3, Kimi K2, Hunyuan, Granite, gpt-oss harmony), known pitfalls, and writing or auditing a parser or reasoning config.
 when_to_use: |-
-  Trigger on `reasoning_content`, `reasoning_parser_plugin`, `<think>`/`</think>` handling, harmony channels (`<|channel|>analysis`/`final`), Qwen3 prompt-side `<think>`, DeepSeek-R1 missing start tag, Kimi K2 tool-section implicit end, Hunyuan state machine, Granite phrase markers, `enable_thinking=False`, reasoning leaked into content, content empty while reasoning filled, structured output breaking with thinking disabled, tool calls not parsed when reasoning is on, adding a new reasoning model. Applies without "parser" in prompt. Also implicit — "audit reasoning config", "deploy-memo reasoning". NOT prompt-side Jinja (→ `vllm-chat-templates`) or tool-call JSON extraction (→ `vllm-tool-parsers`).
+  Use for `<think>` handling, `reasoning_content` null, reasoning leaking into content or content empty while reasoning is filled, Granite phrase markers in content, `enable_thinking=False`, structured output or tool calls breaking when thinking is on, a raw vLLM response that looks wrong for a reasoning model, or adding a new reasoning model. Prompt-side Jinja is `vllm-chat-templates`; tool-call extraction is `vllm-tool-parsers`.
 ---
 
 # vLLM reasoning parsers
@@ -12,17 +12,11 @@ Target: operators wiring up `--reasoning-parser NAME` on a chat-completion endpo
 
 ## What a reasoning parser actually does
 
-When a reasoning-trained model emits a single token stream like
-
-```
-<think>user asked X, let me check Y...</think>The answer is 42.
-```
-
-vLLM splits this into two fields on the chat-completion response: `reasoning` (the CoT) and `content` (the final answer). `--reasoning-parser NAME` selects the class that does the split. Without it, the whole stream lands in `content`.
+`--reasoning-parser NAME` splits the output into `reasoning` and `content`; without it the whole stream lands in `content`.
 
 > **Field-name note.** The response field is `reasoning` (`ChatMessage.reasoning` in `vllm/entrypoints/openai/chat_completion/protocol.py`, `DeltaMessage.reasoning` in `vllm/entrypoints/generate/base/protocol.py`). `reasoning_content` was **removed from the output in v0.16.0** ([#33402](https://github.com/vllm-project/vllm/pull/33402), merge `c5113f60`), and v0.28.0 documents the result as a breaking client change ([#50624](https://github.com/vllm-project/vllm/pull/50624)). Many third-party docs and clients still call it `reasoning_content`. **The asymmetry is the trap: input still accepts the old name and normalizes it, output never emits it.** So a request looks fine and a client reading `reasoning_content` off the response sees `null` every time, with no error, even when the parser ran correctly. Serving **v0.16.0 or newer, read `reasoning`**. Before debugging any parser, run `jq '.choices[0].message | keys'` — if `reasoning` is there, fix the client. A client that echoes history with both `reasoning` and `reasoning_content` gets 400 `duplicate field` from the Rust frontend through v0.33.x (fixed in v0.34.0) — send one key (`references/pitfalls.md` §15).
 
-The parser is also the gating authority for **xgrammar / structured output**: by default, grammar enforcement is held off until `is_reasoning_end(input_ids)` flips true, so the model thinks freely before being constrained to JSON. Flip that default with `--structured-outputs-config.enable_in_reasoning=true` — then the grammar applies from token 0 regardless of reasoning state (useful for structured CoT).
+Structured output waits for `is_reasoning_end(input_ids)`; `--structured-outputs-config.enable_in_reasoning=true` applies the grammar from token 0 (structured CoT).
 
 ## The contract (`ReasoningParser` ABC)
 

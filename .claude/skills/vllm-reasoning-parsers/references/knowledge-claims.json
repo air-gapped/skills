@@ -1,117 +1,116 @@
 {
   "skill": "vllm-reasoning-parsers",
-  "extracted": "2026-10-03",
-  "extractor_model": "session-default",
-  "extractor_model_resolved": [
-    "claude-opus-5-5"
-  ],
-  "skill_md_sha": "207dcec90bd8",
-  "extraction_cost_usd": 0.2496,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "3c1360da6932",
   "claims": [
     {
       "id": 0,
-      "question": "In which vLLM release was the `reasoning_content` field removed from chat-completion response output?",
-      "skill_answer": "v0.16.0 (PR #33402); the field is now `reasoning`."
+      "question": "What does a reasoning parser do to a model's single token stream containing a think block followed by an answer?",
+      "skill_answer": "It splits the stream into two response fields: `reasoning` (the chain of thought) and `content` (the final answer). Without --reasoning-parser the whole stream lands in `content`.",
+      "section": "What a reasoning parser actually does"
     },
     {
       "id": 1,
-      "question": "What is the chat-completion response field name for reasoning text in current vLLM?",
-      "skill_answer": "`reasoning` (on ChatMessage and DeltaMessage)."
+      "question": "By default, when does structured-output (grammar) enforcement begin for a reasoning model, and why?",
+      "skill_answer": "Grammar enforcement is held off until `is_reasoning_end(input_ids)` flips true, so the model can think freely before being constrained to JSON.",
+      "section": "What a reasoning parser actually does"
     },
     {
       "id": 2,
-      "question": "Does vLLM still accept `reasoning_content` as an input field in requests?",
-      "skill_answer": "Yes; input accepts and normalizes it, output never emits it."
+      "question": "How can grammar enforcement be made to apply from the first token regardless of reasoning state?",
+      "skill_answer": "Set `--structured-outputs-config.enable_in_reasoning=true`; useful for structured CoT.",
+      "section": "What a reasoning parser actually does"
     },
     {
       "id": 3,
-      "question": "Which vLLM flag makes structured-output grammar apply from token 0 regardless of reasoning state?",
-      "skill_answer": "`--structured-outputs-config.enable_in_reasoning=true`"
+      "question": "What is the purpose of the is_reasoning_end method on a reasoning parser?",
+      "skill_answer": "It reports whether the think-end equivalent has been emitted yet; used by xgrammar, non-streaming serving and the tool-call gate.",
+      "section": "The contract (`ReasoningParser` ABC)"
     },
     {
       "id": 4,
-      "question": "How many built-in reasoning parsers are registered in vLLM v0.35.0?",
-      "skill_answer": "44"
+      "question": "Why must a reasoning parser be tested separately for streaming and non-streaming?",
+      "skill_answer": "They are two independent code paths: a parser correct on extract_reasoning can be buggy on extract_reasoning_streaming and vice versa.",
+      "section": "The contract (`ReasoningParser` ABC)"
     },
     {
       "id": 5,
-      "question": "How many built-in reasoning parsers were registered in vLLM v0.32.0?",
-      "skill_answer": "38"
+      "question": "How is a custom reasoning parser file loaded into vLLM at serve time?",
+      "skill_answer": "Pass `--reasoning-parser-plugin /path/to/my_parser.py`, which importlib-loads the file; it registers itself via the `@ReasoningParserManager.register_module([\"my-name\"])` decorator at import, then `--reasoning-parser my-name` selects it.",
+      "section": "The CLI path"
     },
     {
       "id": 6,
-      "question": "What minimum vLLM version is needed for a `--reasoning-parser-plugin` to resolve under `vllm serve --headless`?",
-      "skill_answer": "v0.30.0 (PR #53124)."
+      "question": "Why does lazy registration of parsers matter at server startup?",
+      "skill_answer": "Lazy import means a broken parser file will not crash vLLM startup until somebody selects that parser.",
+      "section": "The CLI path"
     },
     {
       "id": 7,
-      "question": "At vLLM server startup, which function validates the `--reasoning-parser` name, and which function calls it?",
-      "skill_answer": "`validate_api_server_args`, called by `setup_server` in vllm/entrypoints/launchers/launcher.py after the plugin import; an unregistered name raises `KeyError: invalid reasoning parser`."
+      "question": "Why must a parser instance be created per request rather than shared?",
+      "skill_answer": "Stateful parsers would otherwise leak state between requests; a fresh parser per request is load-bearing for stateful parsers like Hunyuan.",
+      "section": "The CLI path"
     },
     {
       "id": 8,
-      "question": "What request-body parameter caps reasoning tokens in vLLM?",
-      "skill_answer": "`thinking_token_budget`"
+      "question": "If the chat template already puts the think opening tag in the prompt, why can a parser requiring a start tag return no reasoning?",
+      "skill_answer": "The output then contains only `...</think>answer`; a parser that requires a start tag finds none and returns (None, model_output). Fix: split on the end marker alone, tolerating a missing start.",
+      "section": "The 15 things that go wrong"
     },
     {
       "id": 9,
-      "question": "From which vLLM version does `thinking_token_budget` work on Model Runner V2?",
-      "skill_answer": "v0.28.0 (PR #46727)."
+      "question": "Why does the thinking-disabled chat template emitting an empty think block in the prompt matter for guided JSON?",
+      "skill_answer": "The parser's is_reasoning_end on the prompt must return True so xgrammar enforces from token 0; otherwise grammar silently stays gated.",
+      "section": "The 15 things that go wrong"
     },
     {
       "id": 10,
-      "question": "In which vLLM release did Model Runner V2 become the default for all models?",
-      "skill_answer": "v0.29.0"
+      "question": "What happens to output when the model hits max_tokens mid-reasoning, and how can it be avoided?",
+      "skill_answer": "The parser's truncation policy decides which field gets it (e.g. qwen3 with thinking on and deepseek_r1 put everything in reasoning). Cap reasoning with a thinking token budget so the run ends through the normal path.",
+      "section": "The 15 things that go wrong"
     },
     {
       "id": 11,
-      "question": "What do `GptOssReasoningParser.is_reasoning_end` methods return since vLLM v0.27.0?",
-      "skill_answer": "`True` unconditionally; extraction methods raise NotImplementedError pointing at HarmonyParser."
+      "question": "Why can tool calls disappear when a reasoning parser is on, and is dropping the parser a fix?",
+      "skill_answer": "The tool parser only sees the `content` half of the split; if the reasoning parser returns everything as reasoning, the tool parser sees nothing. Dropping the parser merely masks it by putting everything in content; the real fix moves the reasoning-end boundary.",
+      "section": "The 15 things that go wrong"
     },
     {
       "id": 12,
-      "question": "In which module does harmony/GPT-OSS reasoning parsing live in vLLM since v0.27.0?",
-      "skill_answer": "`vllm/parser/harmony.py` (HarmonyParser)."
+      "question": "Why is a tokenizer's handling of a think delimiter as one token or several relevant when writing a parser?",
+      "skill_answer": "A delimiter may be a single vocab token (use vocab.get) or multiple tokens (encode it and do sequence matching); a base class raising at init if vocab.get returns None can't be inherited for multi-token delimiters.",
+      "section": "The 15 things that go wrong"
     },
     {
       "id": 13,
-      "question": "What is the registry class for `--reasoning-parser mistral` since vLLM v0.27.0?",
-      "skill_answer": "`MistralParserReasoningAdapter`, logic in vllm/parser/mistral.py."
+      "question": "Why must a streaming parser return None when a delta is exactly the think start or end token?",
+      "skill_answer": "So the client does not see an empty delta.",
+      "section": "The 15 things that go wrong"
     },
     {
       "id": 14,
-      "question": "Does vLLM v0.27.0+ still raise ValueError when the mistral reasoning parser gets a non-MistralTokenizer?",
-      "skill_answer": "No; it falls back to the generic adjust_request path."
+      "question": "Why is a regex-on-text parser such as Granite's more complex in streaming?",
+      "skill_answer": "Its markers are phrases, not special tokens, so the streaming parser must buffer partial matches across deltas.",
+      "section": "The 15 things that go wrong"
     },
     {
       "id": 15,
-      "question": "Since which vLLM version was the glm45 reasoning parser moved onto the unified adapter path?",
-      "skill_answer": "v0.25.1"
+      "question": "What is the quickest way to write a custom parser when the delimiter is a single vocab token?",
+      "skill_answer": "Inherit BaseThinkingReasoningParser and override only the start_token and end_token properties; that covers most of the surface.",
+      "section": "Writing a custom parser"
     },
     {
       "id": 16,
-      "question": "Which vLLM reasoning parser names were added at v0.30.0?",
-      "skill_answer": "`deepseek_v41` and `k2_horizon`."
+      "question": "Which reasoning-parser flag enables reasoning in vllm serve, and is there a separate enable flag?",
+      "skill_answer": "Passing `--reasoning-parser NAME` enables reasoning and omitting it disables it; `--enable-reasoning` does not exist and errors as unrecognized.",
+      "section": "The 15 things that go wrong"
     },
     {
       "id": 17,
-      "question": "Which vLLM reasoning parser names were added at v0.29.0?",
-      "skill_answer": "`hy_v4`, `ling3`, and `muse_glimmer`."
-    },
-    {
-      "id": 18,
-      "question": "From which vLLM version does `--reasoning-parser-plugin` accept an importable site-packages module name as well as a file path?",
-      "skill_answer": "v0.30.0 (PR #45241); there is no entry-point discovery."
-    },
-    {
-      "id": 19,
-      "question": "Which function derives both reasoning and tool adapters from a unified vLLM model parser class?",
-      "skill_answer": "`make_adapters` in vllm/parser/engine/registered_adapters.py."
-    },
-    {
-      "id": 20,
-      "question": "Which vLLM reasoning parser names changed at v0.34.0?",
-      "skill_answer": "`ripple` and `zaya` were added; the `musespark1x` alias of `muse` was renamed `musespark`."
+      "question": "What cases should unit tests for a new reasoning parser cover in streaming mode?",
+      "skill_answer": "Delta that is only the start token, only the end token, end token spanning two deltas, content before the end token in the same delta, and content after it in the same delta.",
+      "section": "Testing a parser"
     }
   ]
 }
