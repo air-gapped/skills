@@ -1,39 +1,53 @@
 {
-  "date": "2026-12-11",
-  "content_hash": "b326b71f8a6e3304",
+  "date": "2026-12-13",
+  "content_hash": "57c42fc7bf242577",
   "cases": [
-    "03-qwen3-32b-w4a16-kv-scales-recipe"
+    "00-gb300-deepseek-multiturn-garbage",
+    "01-nvfp4-checkpoint-production",
+    "02-eagle3-on-quantized-target",
+    "03-qwen3-32b-w4a16-kv-scales-recipe",
+    "04-nvfp4-tp8-exclamation-garbage",
+    "05-online-fp8-quality-drop-qwen3-14b",
+    "06-h200-kv-bound-weights-vs-kvcache",
+    "07-sm120-nvfp4-moe-fleet-standardization"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "03-qwen3-32b-w4a16-kv-scales-recipe": "haiku"
+    "00-gb300-deepseek-multiturn-garbage": "haiku",
+    "01-nvfp4-checkpoint-production": "haiku",
+    "02-eagle3-on-quantized-target": "haiku",
+    "03-qwen3-32b-w4a16-kv-scales-recipe": "haiku",
+    "04-nvfp4-tp8-exclamation-garbage": "haiku",
+    "05-online-fp8-quality-drop-qwen3-14b": "haiku",
+    "06-h200-kv-bound-weights-vs-kvcache": "sonnet",
+    "07-sm120-nvfp4-moe-fleet-standardization": "sonnet"
   },
-  "with_skill": 0.7667,
-  "without_skill": 0.6667,
+  "with_skill": 0.8444,
+  "without_skill": 0.4847,
   "without_from": "this run",
   "baselines": {
     "00-gb300-deepseek-multiturn-garbage": {
-      "score": 0.6111,
-      "id": "9aeedfabcfa3",
+      "score": 0.5,
+      "id": "adba2af9e71b",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "06-h200-kv-bound-weights-vs-kvcache": {
-      "score": 0.7778,
-      "id": "cb099e163870",
-      "judge": "haiku",
+      "score": 0.5,
+      "id": "72ceab1dba4b",
+      "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-13"
     },
     "03-qwen3-32b-w4a16-kv-scales-recipe": {
       "score": 0.6667,
@@ -42,7 +56,52 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
+    },
+    "01-nvfp4-checkpoint-production": {
+      "score": 0.3889,
+      "id": "c0a53c65b050",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "02-eagle3-on-quantized-target": {
+      "score": 0.2778,
+      "id": "024d8e62cea8",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "04-nvfp4-tp8-exclamation-garbage": {
+      "score": 0.6,
+      "id": "afd7e117f839",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "05-online-fp8-quality-drop-qwen3-14b": {
+      "score": 0.5,
+      "id": "4d7256cf2710",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "07-sm120-nvfp4-moe-fleet-standardization": {
+      "score": 0.4444,
+      "id": "a2b1dbfe988c",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }

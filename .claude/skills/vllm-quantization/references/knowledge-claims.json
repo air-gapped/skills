@@ -1,59 +1,102 @@
 {
   "skill": "vllm-quantization",
-  "extracted": "2026-08-19",
-  "extractor_model": "session-default",
-  "skill_md_sha": "7421c1d03f3e",
-  "extraction_cost_usd": 0.1848,
+  "extracted": "2026-12-13",
+  "extractor_model": "hand-written generic claims",
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "04d2bea4362e",
+  "extraction_cost_usd": 0.3762,
   "claims": [
     {
       "id": 0,
-      "question": "How many `--quantization` flag values does vLLM v0.35.0 accept?",
-      "skill_answer": "35"
+      "question": "What KV-capacity multiplier do FP8 and NVFP4 KV cache give over BF16 KV cache?",
+      "skill_answer": "FP8 about 2x, NVFP4 about 4x."
     },
     {
       "id": 1,
-      "question": "Which vLLM release deprecated the `--calculate-kv-scales` flag?",
-      "skill_answer": "v0.19 (PR #37201)"
+      "question": "When serving is KV-capacity bound (long context, high concurrency), what matters more: weight format or KV-cache dtype?",
+      "skill_answer": "The KV-cache dtype (--kv-cache-dtype) matters much more than the weight format."
     },
     {
       "id": 2,
-      "question": "Which quantization methods are in vLLM's DEPRECATED_QUANTIZATION_METHODS list at v0.35.0?",
-      "skill_answer": "Only `fbgemm_fp8` (`fp_quant` was removed in v0.34.0)"
+      "question": "Why does weight quantization speed up small-batch decode on large models?",
+      "skill_answer": "Decode is memory-bandwidth bound; smaller weights cut HBM traffic per token, roughly 1.5-3x decode throughput with a matched kernel."
     },
     {
       "id": 3,
-      "question": "Where did GGUF quantization support move after leaving vLLM's in-tree flag list?",
-      "skill_answer": "Out-of-tree to the `vllm-gguf-plugin` package"
+      "question": "On Hopper, does W4A16 speed up compute-bound prefill?",
+      "skill_answer": "No: W4A16 is memory-only on Hopper; the matrix multiply still runs in FP16."
     },
     {
       "id": 4,
-      "question": "What replaced the `cpu_awq` quantization flag value in vLLM?",
-      "skill_answer": "Folded into `awq_marlin` (PR #43841)"
+      "question": "Which GPU architecture first makes W4A4 beat FP8 in compute-bound regimes?",
+      "skill_answer": "Blackwell, with native FP4 Tensor Cores."
     },
     {
       "id": 5,
-      "question": "In which vLLM version did `nvfp4` become a supported `--kv-cache-dtype` value?",
-      "skill_answer": "v0.21.0, via PR #40177"
+      "question": "Are quantized models equivalent to the BF16 original, and how should you validate them?",
+      "skill_answer": "No; always evaluate on actual traffic; code, math and agentic tasks degrade more."
     },
     {
       "id": 6,
-      "question": "What is the default FP8 KV-cache format in vLLM, E4M3 or E5M2?",
-      "skill_answer": "E4M3; E5M2 only for ROCm-specific setups"
+      "question": "Roughly what accuracy do stock NVFP4 checkpoints recover at 70B+ versus 7B-14B?",
+      "skill_answer": "About 99% at 70B+, about 95-98% at 7B-14B."
     },
     {
       "id": 7,
-      "question": "What PyTorch, Triton, and Transformers versions does vLLM v0.27.0 require?",
-      "skill_answer": "PyTorch 2.13.0, Triton 3.7.1, Transformers 5.14.1"
+      "question": "What weight format and KV-cache dtype are the default recommendation for H100/H200 in vLLM?",
+      "skill_answer": "FP8 weights (compressed-tensors or modelopt) with fp8_e4m3 KV cache."
     },
     {
       "id": 8,
-      "question": "Which vLLM version first accepted the online quantization shorthands (`fp8_per_tensor`, `fp8_per_block`)?",
-      "skill_answer": "v0.20.0, via PR #38138"
+      "question": "For best accuracy at 4-bit on H100/H200 in vLLM, which weight-only format is recommended?",
+      "skill_answer": "W4A16 INT4 via awq_marlin or gptq_marlin with per-group scales."
     },
     {
       "id": 9,
-      "question": "What is the minimum SM capability for `modelopt_fp4` native versus emulated execution?",
-      "skill_answer": "SM100 native, SM75 emulated"
+      "question": "Which weight format does vLLM recommend on B200/B300 and why?",
+      "skill_answer": "NVFP4 (modelopt_fp4 or compressed-tensors NVFP4), because Blackwell has native FP4 Tensor Cores, winning on memory and compute."
+    },
+    {
+      "id": 10,
+      "question": "What quantization format does GPT-OSS ship in?",
+      "skill_answer": "MXFP4."
+    },
+    {
+      "id": 11,
+      "question": "What quantization approach is validated on AMD MI300X/MI355X in vLLM?",
+      "skill_answer": "AMD Quark (W4A8 MXFP4/FP8), with FNUZ scale adjustment on MI300."
+    },
+    {
+      "id": 12,
+      "question": "Does vLLM quantize models itself, or does a separate tool produce the checkpoint?",
+      "skill_answer": "A separate tool (llm-compressor or NVIDIA ModelOpt) produces the checkpoint; vLLM loads it."
+    },
+    {
+      "id": 13,
+      "question": "Which tool outputs compressed-tensors format, and which outputs a format also usable by TRT-LLM?",
+      "skill_answer": "llm-compressor outputs compressed-tensors; NVIDIA ModelOpt outputs ModelOpt HF format, also consumable by TRT-LLM and SGLang."
+    },
+    {
+      "id": 14,
+      "question": "How do you make an FP8 checkpoint for Hopper without calibration data using llm-compressor?",
+      "skill_answer": "Use the FP8_DYNAMIC scheme (data-free)."
+    },
+    {
+      "id": 15,
+      "question": "For W4A16 AWQ or GPTQ with llm-compressor, which modifiers and roughly how many calibration samples?",
+      "skill_answer": "AWQModifier or GPTQModifier with a few hundred (256-512) calibration samples, e.g. ultrachat."
+    },
+    {
+      "id": 16,
+      "question": "Which --quantization value serves an llm-compressor checkpoint, and which serves a ModelOpt one?",
+      "skill_answer": "compressed-tensors for llm-compressor; modelopt or modelopt_fp4 for ModelOpt."
+    },
+    {
+      "id": 17,
+      "question": "How much does NVFP4 reduce all-to-all traffic versus BF16 in multi-node expert parallelism?",
+      "skill_answer": "About 4x."
     }
   ]
 }

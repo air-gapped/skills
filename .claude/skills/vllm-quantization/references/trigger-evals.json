@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Which --quantization value should I pass to vllm serve for an NVFP4 checkpoint produced by ModelOpt?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "We get garbage output after switching our Llama 70B deployment to FP8 on H100s in vLLM. What could cause this?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Should we run NVFP4 or FP8 weights for Qwen3 on B200 versus H200 with vLLM?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "How do I make a W4A16 checkpoint with llm-compressor that vLLM can load?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "I want to shrink the KV cache in vllm with fp8_e4m3 — does multi-turn chat get corrupted?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "vllm crashes with 'illegal memory access' in awq_marlin when I load this AWQ model on our GPUs, here's the traceback:\n  File \"vllm/model_executor/layers/quantization/awq_marlin.py\", line 312",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here's our serve_args for the GLM MoE deploy: --tensor-parallel-size 4 --quantization modelopt_fp4 --kv-cache-dtype fp8. The MoE layers seem to fall back to a slow kernel on the RTX Pro 6000 boxes. Why?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Which quant fits a 120B model on a single 80 GB GPU in vLLM?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "How do I size max-num-batched-tokens to cut TTFT in vLLM?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How much HBM does a B300 have and what's its TDP?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Configure LMCache CPU offload for vLLM on H200",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "What EAGLE-3 num_speculative_tokens should I use for Llama 3 in vLLM?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Install the NVIDIA open driver and fabricmanager on an Ubuntu 24.04 HGX B200 host",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Compress these PNG images losslessly for our website",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "What's the difference between quantile regression and linear regression?",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Tune DeepEP all-to-all and expert parallelism for DeepSeek on 8x H200",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  }
+]

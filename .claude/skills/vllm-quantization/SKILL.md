@@ -2,9 +2,9 @@
 name: vllm-quantization
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob
 description: |-
-  vLLM datacenter-GPU quantization — picking, configuring, troubleshooting NVFP4, FP8, MXFP4, MXFP8, AWQ, GPTQ, INT8, compressed-tensors, modelopt, quark on H100/H200/B200/B300/GB200/GB300; every `--quantization` flag value, KV-cache dtypes (fp8_e4m3, nvfp4, per-token-head, turboquant), MoE backend selection (CUTLASS, TRTLLM, FlashInfer, DeepGEMM, Marlin, Humming), producing checkpoints with llm-compressor and NVIDIA ModelOpt (NVFP4_DEFAULT_CFG, FP8_DEFAULT_CFG, W4A16, SmoothQuant+GPTQ), online quantization (`fp8_per_tensor`, `fp8_per_block`, `nvfp4_per_token`), training EAGLE-3/dflash drafters on BF16 targets before PTQ, version gates per vLLM release (v0.14 → v0.35).
+  Quantization for vLLM on datacenter GPUs: choosing a format per GPU and model, `--quantization` and `--kv-cache-dtype` values, MoE kernel backends, making checkpoints vLLM loads (llm-compressor, ModelOpt), online FP8/NVFP4, and per-release changes.
 when_to_use: |-
-  Trigger on `--quantization`, `--kv-cache-dtype`, W8A8, W4A4, torchao, bitsandbytes, gguf, Machete, `hf_quant_config.json`, `kv_cache_scheme`. Symptoms — "garbage after FP8", "NVFP4 NaN", "FP8 KV multi-turn corruption", "MoE kernel not dispatched on SM120", "illegal memory access awq_marlin", "online FP8 quality drop", "modelopt checkpoint won't load". Decisions — NVFP4 vs FP8 on H200 vs B200, quantizing EAGLE-3/dflash drafters, generating a checkpoint vLLM can load. Also implicit — "quantize {model}", "pick quant for {model}", "audit quantization", "deploy-memo quant", "which quant fits {GPU}", "spec-study quantization".
+  Use for NVFP4, FP8, MXFP4, AWQ, GPTQ, INT8, GGUF or bitsandbytes in vLLM, and for garbage, NaN or crashes after quantizing, FP8 KV corruption, or a quantized checkpoint that won't load.
 ---
 
 # vLLM quantization — operator skill
@@ -27,28 +27,12 @@ landed in v0.19 alone).
 
 ## When quantization wins, when it doesn't
 
-Quantization trades weight precision for memory + compute:
+- **KV-capacity bound**: `--kv-cache-dtype` fp8 gives 2× KV capacity, nvfp4 4×; measure `kv_cache_usage_perc`.
+- **Memory-bandwidth bound** (decode-heavy, 70B+ on < 8 GPUs): NVFP4 / FP8 / W4A16 weights give 1.5–3× decode throughput on a matched kernel.
+- **Multi-node EP / disaggregated serving**: NVFP4 cuts all-to-all 4× vs BF16; DeepSeek-R1 / V3.2 on GB200/GB300 gets most of its throughput from NVFP4 over the fabric (vLLM WideEP blog).
 
-- **KV-capacity bound** (long context, high concurrency) — FP8 or NVFP4 **KV
-  cache** gives a 2×/4× KV-capacity multiplier; weight format matters much
-  less than getting `--kv-cache-dtype` right. Measure `kv_cache_usage_perc`.
-- **Memory-bandwidth bound** (small batch, decode-heavy, 70B+ on < 8 GPUs) —
-  weight quantization (NVFP4 / FP8 / W4A16) reduces HBM traffic per token,
-  giving 1.5–3× decode throughput on a well-matched target+kernel.
-- **Compute bound** (prefill, large batch, small model) — quantization may
-  not help; Blackwell FP4 Tensor Cores are the first architecture where
-  W4A4 actually beats FP8 in compute-bound regimes. On Hopper, W4A16 is
-  memory-only — MMA still runs FP16.
-- **Multi-node EP / disaggregated serving** — NVFP4 reduces all-to-all by 4×
-  vs BF16. DeepSeek-R1 / V3.2 on GB200/GB300 gets most of its throughput
-  from NVFP4 over the fabric, not from per-GPU compute (see vLLM WideEP blog).
+Stock NVFP4 checkpoints recover ~99 % at 70B+ and ~95–98 % at 7B–14B (Red Hat / NVIDIA numbers); code, math and agentic workloads lose more. Eval on real traffic with `vllm-benchmarking` (vLLM's harness) or `aiperf` (any OpenAI-compatible endpoint).
 
-**Quantized models are not equivalent to the BF16 original.** Always eval on
-actual traffic. Stock NVFP4 checkpoints recover ~99 % at 70B+, ~95–98 % at
-7B–14B (Red Hat / NVIDIA numbers). Code / math / agentic workloads hit harder.
-For the eval itself use the `vllm-benchmarking` skill (vLLM's own harness,
-serving-side accuracy + latency) or `aiperf` (vendor-neutral, trace replay and
-accuracy benchmarks against any OpenAI-compatible endpoint).
 
 ## Format selection — pick once per hardware
 
@@ -139,21 +123,12 @@ Single dispatch: [`vllm/config/cache.py`](https://github.com/vllm-project/vllm/b
 
 ## Producing a checkpoint
 
-vLLM doesn't quantize — a separate tool does, then vLLM loads the result.
-Two production paths exist:
+**vLLM does not quantize offline checkpoints**: llm-compressor (compressed-tensors format, `references/llm-compressor.md`) or NVIDIA ModelOpt (ModelOpt HF format, also loads in TRT-LLM and SGLang; preferred for NVFP4 on Blackwell, `references/modelopt.md`) produces them. In-vLLM quantization is the online path below.
 
-1. **[llm-compressor](https://github.com/vllm-project/llm-compressor)** (vLLM-project) — outputs compressed-tensors format. Preferred for the open ecosystem. Covered in `references/llm-compressor.md`.
-2. **[NVIDIA ModelOpt](https://github.com/NVIDIA/Model-Optimizer)** — outputs ModelOpt HF format, also consumable by TRT-LLM and SGLang. Preferred for NVFP4 on Blackwell. Covered in `references/modelopt.md`.
-
-**Quick picker:**
-
-- **FP8 Hopper, no calibration wanted** → llm-compressor `FP8_DYNAMIC` (data-free, ~15 min for a 70B on H100).
-- **W4A16 INT4 (AWQ or GPTQ) with best accuracy** → llm-compressor, `AWQModifier` or `GPTQModifier` with 256–512 ultrachat samples.
 - **NVFP4 on Blackwell** → ModelOpt `NVFP4_DEFAULT_CFG` or llm-compressor `NVFP4A16` / `NVFP4` scheme (v0.10+; current release **0.15.0**, which needs Python 3.11+; the project ships parallel maintenance lines — see `references/llm-compressor.md`).
 - **MXFP4 MoE for GPT-OSS-style models** → use the vendor checkpoint as-is, or ModelOpt MXFP4.
 - **KV cache FP8 scales for MLA** → llm-compressor `kv_cache_scheme` block with `strategy: tensor` (per-tensor is stable; per-head is still the experimental path). vLLM ≤ v0.35.0 serves ModelOpt-stored KV scales on MLA layers at scale 1.0, and compressed-tensors ones load only where the model maps the names (Kimi-K2.5 / K2.6 from v0.35.0, #63097) — `references/kv-cache.md` landmine 12.
 
-Both tools output a HF directory vLLM serves with `--quantization compressed-tensors` (llm-compressor) or `--quantization modelopt` / `--quantization modelopt_fp4` (ModelOpt).
 
 ## Speculative decoding drafters
 
@@ -320,15 +295,4 @@ Before any upgrade, read every hop between the installed and target release in
 
 ## External references
 
-Load source, not paraphrase:
-
-- vLLM docs: [FP8 W8A8](https://docs.vllm.ai/en/latest/features/quantization/fp8/), [Quantized KV Cache](https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache/), [AMD Quark](https://docs.vllm.ai/en/stable/features/quantization/quark/).
-- vLLM recipes: [index](https://docs.vllm.ai/projects/recipes/en/latest/index.html).
-- llm-compressor docs: [index](https://docs.vllm.ai/projects/llm-compressor/en/latest/), [NVFP4 W4A4](https://docs.vllm.ai/projects/llm-compressor/en/latest/examples/quantization_w4a4_fp4/), [NVFP4 MoE example (Gemma 4)](https://docs.vllm.ai/projects/llm-compressor/en/latest/key-models/gemma4/nvfp4-moe-example/), [key-models index](https://docs.vllm.ai/projects/llm-compressor/en/latest/key-models/).
-- compressed-tensors spec: [`quant_scheme.py`](https://github.com/neuralmagic/compressed-tensors/blob/main/src/compressed_tensors/quantization/quant_scheme.py), [overview](https://deepwiki.com/neuralmagic/compressed-tensors/1-overview).
-- NVIDIA: [Introducing NVFP4](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/), [NVFP4 KV cache](https://developer.nvidia.com/blog/optimizing-inference-for-long-context-and-large-batch-sizes-with-nvfp4-kv-cache/), [MoE perf leaps on Blackwell](https://developer.nvidia.com/blog/delivering-massive-performance-leaps-for-mixture-of-experts-inference-on-nvidia-blackwell/).
-- Red Hat: [Accelerating LLMs with NVFP4](https://developers.redhat.com/articles/2026/02/04/accelerating-large-language-models-nvfp4-quantization), [LLM Compressor 0.9](https://developers.redhat.com/articles/2026/01/16/llm-compressor-090-attention-quantization-mxfp4-support-and-more), [vLLM FP8 foundational](https://developers.redhat.com/articles/2024/07/15/vllm-brings-fp8-inference-open-source-community).
-- vLLM blog: [GPT-OSS on Blackwell](https://blog.vllm.ai/2026/02/01/gpt-oss-optimizations.html), [DeepSeek-R1 WideEP on GB200](https://blog.vllm.ai/2026/02/03/dsr1-gb200-part1.html), [DeepSeek-V3.2 on GB300](https://blog.vllm.ai/2026/02/13/gb300-deepseek.html).
-- AMD: [FP8 with Quark for vLLM](https://rocm.docs.amd.com/projects/ai-developer-hub/en/latest/notebooks/gpu_dev_optimize/fp8_quantization_quark_vllm.html), [MXFP4 Llama3.3 with Quark](https://rocm.docs.amd.com/projects/ai-developer-hub/en/latest/notebooks/gpu_dev_optimize/mxfp4_quantization_quark_vllm.html).
-
-When in doubt, read the vLLM source — [`vllm/model_executor/layers/quantization/`](https://github.com/vllm-project/vllm/tree/main/vllm/model_executor/layers/quantization/) is the ground truth, and the quantization layer churns fast enough that cached knowledge rots inside a release cycle.
+Primary docs, specs and NVIDIA/AMD posts: `references/external-links.md`. Load source, not paraphrase.
