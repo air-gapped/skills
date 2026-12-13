@@ -1,30 +1,9 @@
 ---
 name: transformers-config-tokenizers-expert
-description: >-
-  Preflight reference for HuggingFace snapshots — what vLLM, sglang, and
-  transformers.generate see at runtime. Covers config-file precedence
-  (tokenizer.json, tokenizer_config.json, generation_config.json,
-  chat_template.jinja), transformers v5 tokenizer-class taxonomy
-  (TokenizersBackend, PythonBackend, MistralCommonBackend, TikTokenTokenizer),
-  special-token discovery (all_special_ids, added_tokens_decoder,
-  extra_special_tokens, backend_tokenizer.get_added_tokens_decoder),
-  chat-template Jinja contract (ImmutableSandboxedEnvironment, loopcontrols,
-  raise_exception, strftime_now, tojson, add_generation_prompt), and engine
-  knobs (skip_special_tokens, trust_request_chat_template,
-  chat_template_kwargs allowlist, adjust_request, incremental detokenizer,
-  EOS merge). Ships verified 2026 hall-of-shame for Kimi-K2.6, GLM-5.1,
-  Gemma-4, Qwen3, DeepSeek-V3, plus drop-in Python for resolving markers to
-  IDs, detecting turn-primer-as-EOS leaks, and cross-referencing
-  tokenizer.json vs tokenizer_config.json.
-when_to_use: >-
-  Use proactively on preflight questions about HuggingFace models at
-  runtime. Trigger on: loading a tokenizer, debugging vLLM/sglang
-  emitting turn-role markers, EOS drift between generation_config.json
-  and tokenizer_config.json, `apply_chat_template` dropping kwargs,
-  `AttributeError 'list' object has no attribute 'keys'` on
-  `extra_special_tokens`, turn primers leaking on stream, or
-  `Cannot use chat template functions`. Apply even when phrasing omits
-  these exact words.
+description: |-
+  Preflight a Hugging Face model snapshot for what vLLM, SGLang and transformers see at runtime: which config file wins (tokenizer.json, tokenizer_config.json, generation_config.json, chat_template.jinja), transformers v5 tokenizer classes (TokenizersBackend and others), special-token and EOS discovery, the chat-template Jinja contract, engine knobs (skip_special_tokens, chat_template_kwargs), known bad snapshots per model family, and scripts that resolve markers to IDs and cross-check files.
+when_to_use: |-
+  Use for loading a tokenizer, a model with no tokenizer.json, a pasted tokenizer_config.json, turn markers or primers leaking into output, EOS that differs between config files, `apply_chat_template` dropping kwargs, `extra_special_tokens` AttributeError, or `Cannot use chat template functions`.
 ---
 
 # Transformers config + tokenizers expert

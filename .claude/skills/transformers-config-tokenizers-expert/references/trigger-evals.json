@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Before I load this snapshot into vLLM, can you run the cross_ref_files check on it and tell me if eos_token_id in generation_config.json disagrees with tokenizer_config.json?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "What does tokenizer.backend_tokenizer.get_added_tokens_decoder() return versus all_special_ids? I need to know which tokens are really structural in this DeepSeek-V3 checkout.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "My GLM-5.1 stream keeps spitting out <|user|> and <|observation|> at the end of replies. Why does the model stop on those and how do I confirm it from the files?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I downloaded a Kimi model that has no tokenizer.json and AutoTokenizer asks for trust_remote_code. Which tokenizer class am I actually getting and is that safe?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Which file wins when generation_config.json and config.json both list an EOS id, for plain model.generate and for sglang?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Getting this loading a tokenizer saved by a newer release:\nAttributeError: 'list' object has no attribute 'keys'\n  File \"tokenization_utils_base.py\", line 1950, in _set_model_specific_special_tokens\n    self.SPECIAL_TOKENS_ATTRIBUTES ... extra_special_tokens.keys()\nWhat is going on?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Gemma-4 repo has chat_template.jinja next to the weights, but tokenizer.apply_chat_template raises 'Cannot use chat template functions because tokenizer.chat_template is not set'. Config dir listing: config.json, generation_config.json, tokenizer.json, tokenizer_config.json, chat_template.jinja",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here is my tokenizer_config.json: {\"tokenizer_class\": \"TokenizersBackend\", \"eos_token\": \"<|im_end|>\"} and the engine image has transformers 4.57. It throws KeyError: 'TokenizersBackend' on import. Fix?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "My chat template renders the system prompt twice on vLLM and --chat-template seems ignored. How do I see the exact prompt it renders?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Jinja2 filter that converts a list of dicts to YAML inside an Ansible .j2 template, and fix my {% set %} inside a for loop not persisting.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I run Shepherd Model Gateway in front of four vLLM replicas with the cache_aware policy and service discovery in Kubernetes?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "I want to run Claude Code headless in CI against my local vLLM endpoint and assert on tool calls in the stream-json transcript.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "reasoning_content comes back null from vLLM for my Qwen3 model even though the output has <think> blocks. Which --reasoning-parser should I use?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Python script's token budget keeps hitting the limit in the lexer: the 'tokenizer' for my SQL parser mis-splits quoted identifiers. How do I fix the regex tokens?",
+    "should_trigger": false,
+    "source": "decoy-keyword",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I convert a PyTorch checkpoint to GGUF and quantize it to Q4_K_M for llama.cpp?",
+    "should_trigger": false,
+    "source": "decoy-adjacent",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you explain the difference between a list and a tuple in Python and when to use each?",
+    "should_trigger": false,
+    "source": "decoy-generic",
+    "bucket": "negative"
+  }
+]
