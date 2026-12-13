@@ -176,7 +176,7 @@ not its compose mechanics.
 Build a thin image FROM the exact base tag, pinned per plugin:
 
 ```dockerfile
-FROM ghcr.io/netbox-community/netbox:v4.7.6
+FROM ghcr.io/netbox-community/netbox:v4.7.7
 # the image venv is created by `uv venv`: it has no pip; `uv` is on PATH and VIRTUAL_ENV is set
 RUN uv pip install \
       netbox-topology-views==<ver> \
@@ -191,7 +191,7 @@ it AND list the plugins:
 image:
   registry: harbor.example.com
   repository: netbox/netbox-plugins
-  tag: v4.7.6-plugins-1          # rev the suffix on every plugin/base change
+  tag: v4.7.7-plugins-1          # rev the suffix on every plugin/base change
 plugins:
   - netbox_topology_views        # the PYTHON module name, not the PyPI dist name
 pluginsConfig:
@@ -405,7 +405,7 @@ netbox-community/netbox-chart#661) is dated in four ways:
   an account-linking risk; see sso-hardening.md hardening rule 7.
 
 PKCE and JWT algorithms both need explicit opt-in on social-auth-core 4.8.7
-(NetBox 4.6) and 5.2.0 (NetBox 4.7.3–4.7.6) [source: requirements.txt @v4.7.6] — set
+(NetBox 4.6) and 5.2.0 (NetBox 4.7.3–4.7.7) [source: requirements.txt @v4.7.7] — set
 `SOCIAL_AUTH_OIDC_USE_PKCE: true` and, for an IdP signing with ES256/EdDSA,
 `SOCIAL_AUTH_OIDC_JWT_ALGORITHMS: ["RS256", "ES256"]`. Both defaults, the
 source lines behind them, and why "no PKCE support" and "PKCE out of the box"

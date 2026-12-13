@@ -99,7 +99,7 @@ Upgrade gates: `SKILL.md` §"Upgrading to 4.7".
 | 8.3.98–8.3.102 | 4.7.4 |
 | 8.3.103–8.3.115 | 4.7.5 |
 | 8.3.116–8.4.4 | 4.7.6 |
-| 8.4.5+ (latest 8.4.6) | 4.7.7 |
+| 8.4.5+ (latest 8.4.7) | 4.7.7 |
 
 8.3.66 → 8.3.96 in one hop works.
 Defects in early 4.7 [docs]:

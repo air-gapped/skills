@@ -1,6 +1,6 @@
 # Sources
 
-Freshened: 2026-12-07 — every row probed against v4.7.6 / chart 8.4.4 tags and the live docs. Partial pass 2026-12-09 (stamp kept): v4.7.7 release notes, chart index, branching, diode, mcp-server, pynetbox, ansible_modules, netbox-docker release lists.
+Freshened: 2026-12-13 — every row probed against v4.7.7 / chart 8.4.7 (appVersion v4.7.7; 8.4.5 is the first 4.7.7 chart, 8.4.4 the last 4.7.6) and the live docs. Of the NetBox source files cited `@v4.7.6`, only `requirements.txt` changed in v4.7.7 (Django 6.1.4, redis 8.2.0; social-auth-core 5.2.0 and social-auth-app-django 6.1.0 unchanged). Branching v1.2.5, diode 2.4.2 / plugin 1.19.2, mcp-server v1.5.1, pynetbox v7.9.0, ansible_modules 3.24.0 (4.0.0-rc.2 pre-release; #1634 still open), netbox-docker 5.1.2 unchanged; all docs URLs 200.
 
 Dated index of every external source backing this skill's claims.
 
