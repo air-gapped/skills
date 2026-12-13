@@ -1,6 +1,6 @@
 # External sources
 
-Freshened: 2026-12-08 — every row probed against vLLM v0.35.0 (2026-12-08) (exceptions: 7 rows, noted inline)
+Freshened: 2026-12-13 — every row probed against vLLM v0.35.0 (still latest; no v0.35.1); no claim changed (exceptions: 7 rows, noted inline; the container-run rows were not re-run). LMCache stable still v0.5.9 (v0.6.0rc1 pre-release 2026-12-07); NIXL v1.6.0 released 2026-12-11 but vLLM v0.35.0 `requirements/kv_connectors.txt` still pins `nixl == 1.5.2`; vLLM advisories of 2026-12-08 and 2026-12-11 are patched in v0.35.0; cited issue states unchanged (#70633 open, #72696 merged to main after v0.35.0).
 
 Load-bearing external references cited in this skill. The header stamp is the verification date of every row; dates inside a row say when that detail was first observed. Repository rows cite `<org>/<repo>` at a tag or commit.
 
