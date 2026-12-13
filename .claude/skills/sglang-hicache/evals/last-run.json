@@ -1,93 +1,107 @@
 {
-  "date": "2026-12-12",
-  "content_hash": "8bf70732a99b0038",
+  "date": "2026-12-13",
+  "content_hash": "8d3b2a57843c52de",
   "cases": [
-    "04-hybrid-path-changed-after-upgrade"
+    "00-vllm-to-sglang-hybrid-migration",
+    "01-production-storage-backend-selection",
+    "02-diagnose-hicache-perf-regression",
+    "03-build-dsa-l2-then-3fs-launch",
+    "04-hybrid-path-changed-after-upgrade",
+    "05-replica-fleet-hit-rate-collapse",
+    "06-write-and-prefetch-policy-for-p99-slo",
+    "07-hot-swap-l3-backend-under-live-traffic"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "04-hybrid-path-changed-after-upgrade": "sonnet"
+    "00-vllm-to-sglang-hybrid-migration": "haiku",
+    "01-production-storage-backend-selection": "haiku",
+    "02-diagnose-hicache-perf-regression": "haiku",
+    "03-build-dsa-l2-then-3fs-launch": "haiku",
+    "04-hybrid-path-changed-after-upgrade": "sonnet",
+    "05-replica-fleet-hit-rate-collapse": "sonnet",
+    "06-write-and-prefetch-policy-for-p99-slo": "sonnet",
+    "07-hot-swap-l3-backend-under-live-traffic": "sonnet"
   },
-  "with_skill": 0.8,
-  "without_skill": 0.7667,
+  "with_skill": 0.7934,
+  "without_skill": 0.3368,
   "without_from": "this run",
   "baselines": {
     "01-production-storage-backend-selection": {
       "score": 0.25,
-      "id": "af3254638181",
+      "id": "bf7cfb40f4de",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "04-hybrid-path-changed-after-upgrade": {
-      "score": 0.7667,
+      "score": 0.6111,
       "id": "15fb24e3e7ff",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-12"
+      "date": "2026-12-13"
     },
     "06-write-and-prefetch-policy-for-p99-slo": {
-      "score": 0.4444,
-      "id": "a44eea258392",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-08"
-    },
-    "00-vllm-to-sglang-hybrid-migration": {
       "score": 0.3333,
-      "id": "ce5fe0942ff2",
+      "id": "b5465a626bc9",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
+    },
+    "00-vllm-to-sglang-hybrid-migration": {
+      "score": 0.2222,
+      "id": "d3ce2fcab78a",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     },
     "02-diagnose-hicache-perf-regression": {
-      "score": 0.5556,
-      "id": "52988a767932",
+      "score": 0.5,
+      "id": "5f949cf50a93",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "03-build-dsa-l2-then-3fs-launch": {
-      "score": 0.3333,
-      "id": "6f91110c997b",
+      "score": 0.2778,
+      "id": "d9796ebf9dfc",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "05-replica-fleet-hit-rate-collapse": {
-      "score": 0.5556,
-      "id": "76bf72ea3a4e",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-08"
-    },
-    "07-hot-swap-l3-backend-under-live-traffic": {
-      "score": 0.5,
-      "id": "3b84de8dfdc1",
+      "score": 0.1667,
+      "id": "8de8bd54112c",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
+    },
+    "07-hot-swap-l3-backend-under-live-traffic": {
+      "score": 0.3333,
+      "id": "c96cc2708aa1",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }

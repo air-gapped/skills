@@ -1,0 +1,98 @@
+[
+  {
+    "query": "What does --hicache-write-policy write_through_selective do compared to write_back, and which should I use for a coding-agent workload?",
+    "should_trigger": true,
+    "source": "body: Flag surface",
+    "bucket": "explicit"
+  },
+  {
+    "query": "I get an invalid choice error for --hicache-storage-backend seaweedfs on my sglang image. Which release added it?",
+    "should_trigger": true,
+    "source": "body: Versions",
+    "bucket": "explicit"
+  },
+  {
+    "query": "My SGLang server keeps recomputing the same 60k-token system prompt after it falls out of GPU memory. Can I spill the cache into CPU RAM instead of dropping it?",
+    "should_trigger": true,
+    "source": "body: Why this matters",
+    "bucket": "implicit"
+  },
+  {
+    "query": "We run Gemma 4 with sliding window attention on sglang. Does the offloaded prefix cache work for it, and from which version?",
+    "should_trigger": true,
+    "source": "body: Versions (SWA HiCache)",
+    "bucket": "implicit"
+  },
+  {
+    "query": "After upgrading sglang my cleanup script that calls /clear_hicache_storage_backend returns 404. What replaced it?",
+    "should_trigger": true,
+    "source": "body: Upgrading past v0.5.15",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Launching with: python -m sglang.launch_server --model deepseek-ai/DeepSeek-R1 --tp 8 --enable-hierarchical-cache --hicache-ratio 2 --hicache-storage-backend mooncake --hicache-mem-layout layer_first. Startup log says it rewrote my layout and io backend. Why?",
+    "should_trigger": true,
+    "source": "body: auto-rewrite startup lines",
+    "bucket": "contextual"
+  },
+  {
+    "query": "ImportError: cannot import name 'HiRadixCache' from 'sglang.srt.mem_cache' -- my patch worked on 0.5.20 and breaks on the new image.",
+    "should_trigger": true,
+    "source": "body: Upgrading past v0.5.15",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Our security scanner flagged sglang 0.5.12 with CVE-2026-7301 and a pickle.loads on a ROUTER socket. We only serve text models with hicache enabled. Do we need to raise the floor?",
+    "should_trigger": true,
+    "source": "body: Security floor",
+    "bucket": "contextual"
+  },
+  {
+    "query": "My vLLM server offloads KV cache to CPU with --kv-offloading-size 80. How do I size it across TP=8?",
+    "should_trigger": false,
+    "source": "neighbour: vllm-caching",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I deploy LMCache as a daemonset so several vLLM pods on one node share a single cache over LMCacheMPConnector?",
+    "should_trigger": false,
+    "source": "neighbour: lmcache-mp",
+    "bucket": "negative"
+  },
+  {
+    "query": "NIXL_ERR_REMOTE_DISCONNECT when running nixlbench between two nodes over UCX. How do I debug the transfer agent metadata exchange?",
+    "should_trigger": false,
+    "source": "neighbour: nvidia-nixl",
+    "bucket": "negative"
+  },
+  {
+    "query": "Review my vLLM Kubernetes Deployment: the readiness probe kills the pod during the 12 minute cold boot and the cache dir is not on a volume.",
+    "should_trigger": false,
+    "source": "neighbour: vllm-deployment",
+    "bucket": "negative"
+  },
+  {
+    "query": "In llm-d, how do I configure the EPP scorers so prefix-cache-aware routing sends requests to the pod that already holds the prefix?",
+    "should_trigger": false,
+    "source": "neighbour: llm-d-best-practices",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Redis hash cache hit rate in the page_first_direct benchmark script is bad; hierarchical cache keys in my Django app expire too early. How do I tune the TTL?",
+    "should_trigger": false,
+    "source": "keyword-collision decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I set up Linux hugepages and pin NUMA memory for a PyTorch training job on an 8x H100 box?",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Python function that merges two sorted lists and add unit tests.",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

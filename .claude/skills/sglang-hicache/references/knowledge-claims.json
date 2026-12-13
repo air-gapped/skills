@@ -1,59 +1,116 @@
 {
   "skill": "sglang-hicache",
-  "extracted": "2026-08-19",
-  "extractor_model": "session-default",
-  "skill_md_sha": "53558fd97abd",
-  "extraction_cost_usd": 0.1665,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "846a6cbd081a",
   "claims": [
     {
       "id": 0,
-      "question": "Is SGLang's `--hicache-size` value per TP rank or the total across ranks?",
-      "skill_answer": "Per rank \u2014 `--hicache-size 30 --tp 8` allocates 240 GB total."
+      "question": "Why is long-context inference usually limited by KV cache rather than compute?",
+      "skill_answer": "Long-context inference is almost always KV-cache bound, not compute bound.",
+      "section": "Why this matters"
     },
     {
       "id": 1,
-      "question": "What is the default value of SGLang's `--hicache-ratio`?",
-      "skill_answer": "2.0"
+      "question": "How can a serving engine extend effective KV capacity beyond GPU memory?",
+      "skill_answer": "Through pinned host DRAM (L2) and an optional distributed L3 store, on top of GPU HBM (L1).",
+      "section": "Why this matters"
     },
     {
       "id": 2,
-      "question": "What is the default `--hicache-io-backend` in SGLang v0.5.15.post1?",
-      "skill_answer": "`kernel` (options: kernel, kernel_ascend, direct)."
+      "question": "Which kinds of workloads benefit most from a hierarchical KV cache?",
+      "skill_answer": "Long-context agentic workloads (coding agents, RAG, multi-turn chat) with strong prefix locality.",
+      "section": "Why this matters"
     },
     {
       "id": 3,
-      "question": "Which SGLang release added SWA (sliding-window attention) support to HiCache?",
-      "skill_answer": "v0.5.11, via PR #23391 merged 2026-05-06."
+      "question": "Why does a cache-aware router matter even when each worker has a tiered cache?",
+      "skill_answer": "A correctly tiered HiCache still thrashes if the router sprays requests round-robin; the router must send requests where their prefix is already cached.",
+      "section": "Why this matters"
     },
     {
       "id": 4,
-      "question": "What error do pre-v0.5.11 SGLang builds raise when HiCache is used with an SWA model?",
-      "skill_answer": "`ValueError: HiRadixCache only supports MHA, MLA, and NSA (DSA) models`."
+      "question": "What data structure lets a prefix cache address entries across GPU, CPU and storage tiers?",
+      "skill_answer": "One radix tree whose nodes carry extra host_value / hash_value fields for the lower tiers.",
+      "section": "Three-tier architecture, in one paragraph"
     },
     {
       "id": 5,
-      "question": "Which SGLang release made HiCache the default path for hybrid (SWA/Mamba) models, and via what mechanism?",
-      "skill_answer": "v0.5.13, via UnifiedTree by default (PR #27759)."
+      "question": "Why is host memory used for KV offload pinned (page-locked)?",
+      "skill_answer": "L2 is pinned CPU DRAM so GPU<->host copies can run asynchronously on dedicated CUDA streams.",
+      "section": "Three-tier architecture, in one paragraph"
     },
     {
       "id": 6,
-      "question": "What are the valid values of `--hicache-write-policy` in SGLang v0.5.15.post1, and which is the default?",
-      "skill_answer": "write_through (default), write_back, write_through_selective."
+      "question": "How do tensor-parallel ranks agree on how much prefix was hit in a lower tier?",
+      "skill_answer": "They synchronise hit length with an all_reduce(op=min) over a separate gloo process group.",
+      "section": "Three-tier architecture, in one paragraph"
     },
     {
       "id": 7,
-      "question": "What `--page-size` does SGLang recommend for HiCache with an L3 backend, and what is the CUDA default?",
-      "skill_answer": "Recommended 64; default is 1 on CUDA."
+      "question": "Which tier's eviction can free a page only if it is already replicated lower down?",
+      "skill_answer": "L2 only frees pages already replicated to L3; L3 eviction is delegated to the backend.",
+      "section": "Three-tier architecture, in one paragraph"
     },
     {
       "id": 8,
-      "question": "What happens if you combine `--hicache-mem-layout page_first` with `--hicache-io-backend direct` in SGLang?",
-      "skill_answer": "Layout is silently auto-rewritten to `page_first_direct` with only a boot WARNING."
+      "question": "If you only need a host-DRAM tier on a single node, do you need a distributed storage backend?",
+      "skill_answer": "No; omit the storage backend and just enable hierarchical cache with a host ratio such as 2. L1<->L2 alone is the 80% case.",
+      "section": "Decision tree — pick the L3 backend"
     },
     {
       "id": 9,
-      "question": "Is pipeline parallelism (`--pp-size > 1`) supported with SGLang HiCache?",
-      "skill_answer": "Yes from v0.5.19 (issue #22607 fixed by PR #27010); below v0.5.19 keep pp_size = 1. TP-only prefetch mismatch #30760 is unfixed."
+      "question": "Is a local file-based KV store suitable for production?",
+      "skill_answer": "No, file backend is for dev/CI/smoke tests only; do not use in production.",
+      "section": "Decision tree — pick the L3 backend"
+    },
+    {
+      "id": 10,
+      "question": "Why is a config file passed with @path instead of inline for complex backend settings?",
+      "skill_answer": "The flags do not fit on one line, so use a TOML file via --hicache-storage-backend-extra-config '@/path'.",
+      "section": "Decision tree — pick the L3 backend"
+    },
+    {
+      "id": 11,
+      "question": "What does the 'timeout' prefetch policy do versus best_effort and wait_complete?",
+      "skill_answer": "timeout waits up to a budget then degrades gracefully; best_effort returns the device hit without waiting; wait_complete blocks until L3 hits land (high TTFT variance).",
+      "section": "Baseline production config (the happy path)"
+    },
+    {
+      "id": 12,
+      "question": "Which prefetch policy is recommended for production SLOs?",
+      "skill_answer": "timeout.",
+      "section": "Baseline production config (the happy path)"
+    },
+    {
+      "id": 13,
+      "question": "What is a sensible recommended page size when using a KV cache with an external storage tier, and what is the tradeoff?",
+      "skill_answer": "64; bigger pages reduce metadata/I/O overhead but lower hit rate when prefixes do not align.",
+      "section": "Critical pitfalls"
+    },
+    {
+      "id": 14,
+      "question": "Is a host-cache size flag per GPU rank or total across ranks under tensor parallelism?",
+      "skill_answer": "Per rank: size 30 with TP 8 allocates 240 GB total.",
+      "section": "Critical pitfalls"
+    },
+    {
+      "id": 15,
+      "question": "Why must the host KV pool be larger than the device KV pool?",
+      "skill_answer": "Prefetch capacity is based on host size minus device size, so a ratio near 1 leaves little room and chokes multi-turn workloads; use ratio at least 2 in production.",
+      "section": "Critical pitfalls"
+    },
+    {
+      "id": 16,
+      "question": "Which write policy is the safe default for offloaded KV cache?",
+      "skill_answer": "write_through.",
+      "section": "Critical pitfalls"
+    },
+    {
+      "id": 17,
+      "question": "What should you ask when wiring any KV transport, given a recurring class of bugs?",
+      "skill_answer": "Which interface it binds (default 0.0.0.0) and whether it deserializes untrusted data (pickle on the wire).",
+      "section": "Security floor: v0.5.13"
     }
   ]
 }
