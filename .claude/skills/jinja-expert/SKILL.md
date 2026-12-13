@@ -1,30 +1,9 @@
 ---
 name: jinja-expert
-description: >-
-  Author, read, and debug Jinja2 templates across the three places Jinja
-  lives in 2026 — HuggingFace `chat_template.jinja` (rendered by
-  `apply_chat_template` for vLLM / sglang), Ansible playbooks + `.j2`
-  files, and Jinja-adjacent Kubernetes workflows (`values.yaml.j2`,
-  `kubernetes.core.k8s + template`, Helm post-renderers). Companion to
-  the `helm` skill — Helm charts are Go `text/template` + Sprig, not
-  Jinja, and this skill makes that disambiguation explicit.
-when_to_use: >-
-  Triggers on the phrases "chat template", "chat_template.jinja",
-  "j2 file", ".j2", "jinja filter", "jinja2 filter", "ansible template",
-  "ansible jinja", "ansible playbook template", "ansible .j2",
-  "values.yaml jinja", "jinja helm",
-  "jinja2-cli", "helm-jinja", "kubernetes jinja", or any request to
-  write / read / fix a Jinja template. Also triggers on symptoms —
-  `TemplateError`, `SecurityError`, `AnsibleUndefinedVariable`,
-  `add_generation_prompt` misbehavior, `tool_call.arguments` rendering
-  wrong, `{% set %}` not persisting outside a `{% for %}` loop (the
-  namespace/loop-scope trap), double-templating via `!unsafe` /
-  `{% raw %}`, whitespace drift shifting tokenization, content-format
-  bifurcation (`message.content` list vs string), `when:` conditional
-  delimiters, `hostvars`, `lookup('template', ...)`, `jinja2_native`
-  types, `ansible_managed`, custom filter plugins, `kubernetes.core.k8s`,
-  `kubernetes.core.helm` / legacy `community.kubernetes.helm`, "render a jinja template", "fix chat
-  template", and Helm questions that turn out to be Go/Jinja mix-ups.
+description: |-
+  Any Jinja or Jinja2 template question, even a short one: Hugging Face `chat_template.jinja` for vLLM or SGLang, Ansible playbooks, `when:` conditions and `.j2` templates, and Jinja around Kubernetes (`values.yaml.j2`, `kubernetes.core.k8s`, Helm post-renderers; Helm charts themselves are Go templates).
+when_to_use: |-
+  Use for writing, reading or fixing a template; a variable set inside a for loop lost after it (namespace scope); `add_generation_prompt` or `tool_call.arguments` rendering wrong; `message.content` as list vs string; `SecurityError`, `TemplateError` or `AnsibleUndefinedVariable`; ansible-core complaining about `when:` delimiters; generating per-host config from inventory; rendering values.yaml from a template before helm; or a Go vs Jinja mix-up.
 ---
 
 # Jinja Expert

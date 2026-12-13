@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Can you help me fix the add_generation_prompt handling in my chat_template.jinja? vLLM keeps appending the assistant header twice.",
+    "should_trigger": true,
+    "source": "body: chat-template failure category 3",
+    "bucket": "explicit"
+  },
+  {
+    "query": "My Ansible task uses `when: \"{{ foo }}\"` and ansible-core 2.19 complains. How should I write the conditional?",
+    "should_trigger": true,
+    "source": "body: Ansible rule 1 (when: bare expression)",
+    "bucket": "explicit"
+  },
+  {
+    "query": "In my Jinja template I set a flag inside a for loop but it's back to false after the loop ends. Why, and how do I get it to stick?",
+    "should_trigger": true,
+    "source": "body: loop-scope escape / namespace",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I want to generate a config file per host from a template with a loop over my inventory group, and some values must show up literally with the curly braces. How do I do that?",
+    "should_trigger": true,
+    "source": "body: Ansible dialect, raw/unsafe",
+    "bucket": "implicit"
+  },
+  {
+    "query": "We render values.yaml from a template file with environment-specific variables before running helm install. What's a clean way to do that outside Helm itself?",
+    "should_trigger": true,
+    "source": "body: Helm-adjacent Jinja",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Getting this when rendering my chat template:\njinja2.exceptions.SecurityError: access to attribute 'append' of 'list' object is unsafe\nHere's the line: {% set _ = ns.items.append(m) %}",
+    "should_trigger": true,
+    "source": "body: failure category 7 sandbox mutation",
+    "bucket": "contextual"
+  },
+  {
+    "query": "TASK [render nginx conf] fatal: [web1]: FAILED! => {\"msg\": \"AnsibleUndefinedVariable: 'dict object' has no attribute 'backend_port'\"}\nThe template is nginx.conf.j2, vars are in group_vars/web.yml. What's wrong?",
+    "should_trigger": true,
+    "source": "body: Ansible dialect undefined variable",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here's my template:\n{% if message.content is string %}{{ message.content }}{% else %}{{ message.content }}{% endif %}\nWhen a client sends content as a list of parts I get [{'type': 'text', ...}] printed in the prompt. Fix?",
+    "should_trigger": true,
+    "source": "body: failure category 1 content-format bifurcation",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Which tokenizer_config.json or chat_template.jinja does transformers load first when both exist in the model folder? I think mine is being ignored.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Why is my Qwen3 chat template ignoring enable_thinking when I pass chat_template_kwargs to vLLM, and how do I see the exact prompt rendered?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I write a Helm chart helper in _helpers.tpl that includes a name with nindent, and why does my values.schema.json not catch a typo?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Define a BAML function that extracts invoice fields into a typed class and returns it through baml_client in Python.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My model puts its thinking text into content instead of reasoning_content on vLLM. Which reasoning parser should I set?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Python script crashed after the jinx in the game engine; the player character 'Jinja' sprite fails to load from the assets folder. Which file formats does Pygame accept?",
+    "should_trigger": false,
+    "source": "decoy keyword collision",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I write a Go text/template with a range over a map to generate a Kubernetes ConfigMap in a standalone Go program?",
+    "should_trigger": false,
+    "source": "decoy adjacent domain",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you explain the difference between a list and a tuple in Python and when to use each?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
