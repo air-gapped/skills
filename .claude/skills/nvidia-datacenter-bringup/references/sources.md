@@ -1,6 +1,6 @@
 # Sources
 
-Freshened: 2026-10-27 (exceptions: 4 rows, noted inline) — every row probed; gpu-operator moved to v26.7.2, the CUDA repo to 615.71.10, and DOCA 3.2.3 now lives outside `latest-3.2-LTS/`.
+Freshened: 2026-12-13 (exceptions: the 10 dell.com support/KB pages that 403 curl, not re-read) — every other row probed; gpu-operator v26.7.3 (2026-11-17) is latest; CUDA repo pins reach 580.196.11 / 595.112.13 / 615.71.10 / 620.70.10, FM 620-1 transitional; DOCA latest-3.2-LTS still holds 3.2.3.
 
 Second partial pass 2026-12-09 (stamp not advanced): the nine Driver Install Guide pages (all rebuilt 2026-11-24) were re-read; new page `.../latest/optional-components.html` added below. Every non-Dell URL answers as before (the two `packages.ubuntu.com` rows 503, the `wiki.ubuntu.com` DKMS row 404). Dell rows other than `xrg43`, the XE8640 PDF and Dell `Release-notes.txt` still not re-probed (bot-blocked, need a browser).
 
