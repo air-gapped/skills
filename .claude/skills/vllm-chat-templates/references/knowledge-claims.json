@@ -1,59 +1,116 @@
 {
   "skill": "vllm-chat-templates",
-  "extracted": "2026-08-19",
-  "extractor_model": "session-default",
-  "skill_md_sha": "28864a53690a",
-  "extraction_cost_usd": 0.1616,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "2d925acba8df",
   "claims": [
     {
       "id": 0,
-      "question": "In vLLM, what is the chat template resolution precedence order?",
-      "skill_answer": "--chat-template flag \u2192 AutoProcessor (tools=None only) \u2192 tokenizer chat_template \u2192 bundled fallback"
+      "question": "In vLLM, when several sources could supply a chat template, which one wins if the --chat-template CLI flag is given?",
+      "skill_answer": "The --chat-template CLI flag is highest precedence; first hit wins.",
+      "section": "Template resolution precedence"
     },
     {
       "id": 1,
-      "question": "Which vLLM version is required for the fix that whitelists standard HF params like add_generation_prompt in chat_template_kwargs?",
-      "skill_answer": "vLLM \u2265 v0.11.1 (PR #27622)"
+      "question": "If a checkpoint's tokenizer defines no chat template and none is supplied, what happens when a chat request arrives in vLLM?",
+      "skill_answer": "A ChatTemplateResolutionError is raised because default chat templates are no longer allowed; you must provide one.",
+      "section": "Template resolution precedence"
     },
     {
       "id": 2,
-      "question": "How many tool_chat_template_*.jinja files ship in vLLM's examples/ directory at v0.35.0?",
-      "skill_answer": "27 files, unchanged v0.28.0–v0.35.0"
+      "question": "Why might a launch recipe with --chat-template examples/foo.jinja fail inside a container even though it works on a dev checkout?",
+      "skill_answer": "The relative path resolves against the process cwd; pip wheels ship no examples/ dir, so operators must ls the path inside the serving container.",
+      "section": "Template resolution precedence"
     },
     {
       "id": 3,
-      "question": "What is vLLM v0.27.0's runtime minimum transformers version?",
-      "skill_answer": "transformers >= 5.5.3"
+      "question": "If a chat template silently renders wrongly, how do you check what prompt vLLM actually built?",
+      "skill_answer": "Log the actual prompt (request logging at DEBUG level) and compare against the model card example.",
+      "section": "When nothing works"
     },
     {
       "id": 4,
-      "question": "On current vLLM, what is the response field name carrying extracted reasoning text?",
-      "skill_answer": "`reasoning` (not `reasoning_content`); requests still accept `reasoning_content`"
+      "question": "How can you tell whether a bad prompt comes from the template or from vLLM's kwarg forwarding?",
+      "skill_answer": "Load the same tokenizer in a Python REPL, call tokenizer.apply_chat_template(messages, add_generation_prompt=True) and compare; same bad output means the template is wrong.",
+      "section": "When nothing works"
     },
     {
       "id": 5,
-      "question": "How many model types are in vLLM v0.35.0's _MODEL_TYPE_TO_CHAT_TEMPLATE_FALLBACK, and onto how many .jinja files?",
-      "skill_answer": "17 model types over 11 bundled .jinja files"
+      "question": "How do you tell whether a missing tool call is the prompt's fault or the output parser's fault?",
+      "skill_answer": "Capture raw model output with no tool-call/reasoning parser; if the model emits the expected tags/JSON the prompt is fine and the parser is at fault, otherwise the template misrenders.",
+      "section": "Reasoning parser vs chat template"
     },
     {
       "id": 6,
-      "question": "What happens to unknown keys passed in chat_template_kwargs that aren't Jinja vars or HF params?",
-      "skill_answer": "Silently filtered out, no warning or error"
+      "question": "What does a chat template control versus what a reasoning parser controls?",
+      "skill_answer": "The template controls the prompt going in (where think tags go, how tool definitions render); the reasoning parser extracts think content from the output into the reasoning field.",
+      "section": "Reasoning parser vs chat template"
     },
     {
       "id": 7,
-      "question": "Which chat_template_kwargs keys are reserved and raise ValueError in vLLM?",
-      "skill_answer": "`chat_template` and `tokenize`"
+      "question": "With OpenAI-style tool_choice, what is the difference between 'auto' and 'required' for tool calling?",
+      "skill_answer": "auto is free-form generation plus regex parsing (schema-free, brittle); required/named uses a structured-outputs FSM giving schema-valid calls.",
+      "section": "Top 16 patterns"
     },
     {
       "id": 8,
-      "question": "Which tool-call parser and chat template does DeepSeek-V3.1 use in vLLM?",
-      "skill_answer": "`deepseek_v31` parser, tool_chat_template_deepseekv31.jinja, reasoning parser deepseek_r1"
+      "question": "Why does passing a file path to a Jinja chat template work better than passing its contents through the shell?",
+      "skill_answer": "Shell-interpolated contents double-convert \\n escape sequences and break template parsing; pass the file path, don't shell-escape.",
+      "section": "Top 16 patterns"
     },
     {
       "id": 9,
-      "question": "What is vLLM's internal multimodal placeholder token format in vllm/renderers/chat_utils/content_parser.py?",
-      "skill_answer": "`<##IMAGE##>`, `<##AUDIO##>`, `<##VIDEO##>`"
+      "question": "What goes wrong when a request's chat_template_kwargs contains a variable the template never references?",
+      "skill_answer": "Unknown kwargs are silently filtered: dropped with no warning and no error.",
+      "section": "What chat_template_kwargs accepts"
+    },
+    {
+      "id": 10,
+      "question": "How are chat_template_kwargs given in the server default and in the request merged when both set the same key?",
+      "skill_answer": "Server defaults (--default-chat-template-kwargs) are merged with request kwargs and the request wins.",
+      "section": "What chat_template_kwargs accepts"
+    },
+    {
+      "id": 11,
+      "question": "Why can chat_template_kwargs like add_generation_prompt and continue_final_message not both be true?",
+      "skill_answer": "continue_final_message is mutually exclusive with add_generation_prompt=True.",
+      "section": "What chat_template_kwargs accepts"
+    },
+    {
+      "id": 12,
+      "question": "When a chat request includes images but the template has no image placeholder, what does vLLM do with them?",
+      "skill_answer": "vLLM prepends the placeholders to the final prompt; some models tolerate this, others produce garbage.",
+      "section": "Multimodal template notes"
+    },
+    {
+      "id": 13,
+      "question": "What error occurs when a template has more image placeholders than actual image items in the request?",
+      "skill_answer": "ValueError: Found more '<image>' placeholders in input prompt than actual multimodal data items.",
+      "section": "Multimodal template notes"
+    },
+    {
+      "id": 14,
+      "question": "What is the effect of interleave_strings in multimodal chat rendering?",
+      "skill_answer": "interleave_strings=True enables in-order substitution of media; the default is to prepend all.",
+      "section": "Multimodal template notes"
+    },
+    {
+      "id": 15,
+      "question": "Why does tool-calling in a model with a processor template skip the processor template in vLLM?",
+      "skill_answer": "Intentional: when the request has tools, the AutoProcessor step is skipped and it falls through to the tokenizer template, because tool templates must be explicit.",
+      "section": "Template resolution precedence"
+    },
+    {
+      "id": 16,
+      "question": "Why can a client reading reasoning_content get null even though the reasoning parser works?",
+      "skill_answer": "The response field was renamed to reasoning; check message keys with jq before debugging parsers.",
+      "section": "Top 16 patterns"
+    },
+    {
+      "id": 17,
+      "question": "Why does a request's reasoning_effort have no effect on some templates?",
+      "skill_answer": "A template that declares neither reasoning_effort nor enable_thinking ignores the effort silently; it reaches the template only as a kwarg.",
+      "section": "Top 16 patterns"
     }
   ]
 }

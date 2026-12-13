@@ -1,66 +1,107 @@
 {
-  "date": "2026-12-12",
-  "content_hash": "ed2173eb07840e5e",
+  "date": "2026-12-13",
+  "content_hash": "3c5f3c91433c0b8a",
   "cases": [
-    "04-setting-extra-body-chat-template"
+    "00-just-redeployed-deepseek-r1-0528",
+    "01-serving-qwen3-coder-480b-a35b",
+    "02-running-mistral-small-3-1",
+    "03-m-deploying-gpt-oss-120b",
+    "04-setting-extra-body-chat-template",
+    "05-llama4-maverick-tgi-migration-smoke-test",
+    "06-gemma4-pad-tokens-under-load",
+    "07-merged-qwen3-vl-checkpoint-no-template"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "04-setting-extra-body-chat-template": "haiku"
+    "00-just-redeployed-deepseek-r1-0528": "haiku",
+    "01-serving-qwen3-coder-480b-a35b": "sonnet",
+    "02-running-mistral-small-3-1": "haiku",
+    "03-m-deploying-gpt-oss-120b": "haiku",
+    "04-setting-extra-body-chat-template": "sonnet",
+    "05-llama4-maverick-tgi-migration-smoke-test": "haiku",
+    "06-gemma4-pad-tokens-under-load": "haiku",
+    "07-merged-qwen3-vl-checkpoint-no-template": "sonnet"
   },
-  "with_skill": 0.8667,
-  "without_skill": 0.4333,
+  "with_skill": 0.8347,
+  "without_skill": 0.4736,
   "without_from": "this run",
   "baselines": {
     "02-running-mistral-small-3-1": {
-      "score": 0.6667,
-      "id": "026a1e889b6d",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-11-24"
-    },
-    "06-gemma4-pad-tokens-under-load": {
-      "score": 0.4444,
-      "id": "0258a7190126",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "07-merged-qwen3-vl-checkpoint-no-template": {
       "score": 0.6111,
-      "id": "80e915c8645f",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "00-just-redeployed-deepseek-r1-0528": {
-      "score": 0.3333,
-      "id": "62a95daeb41c",
-      "judge": "haiku",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "date": "2026-12-09"
-    },
-    "04-setting-extra-body-chat-template": {
-      "score": 0.4333,
-      "id": "2e84c5bcd33b",
+      "id": "7ff6810b7710",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-12"
+      "date": "2026-12-13"
+    },
+    "06-gemma4-pad-tokens-under-load": {
+      "score": 0.3333,
+      "id": "4cdb6e3aa99d",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "07-merged-qwen3-vl-checkpoint-no-template": {
+      "score": 0.3889,
+      "id": "574712fb13b0",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "00-just-redeployed-deepseek-r1-0528": {
+      "score": 0.4444,
+      "id": "84ee1b94e744",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "04-setting-extra-body-chat-template": {
+      "score": 0.4444,
+      "id": "fbd4114f1603",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "01-serving-qwen3-coder-480b-a35b": {
+      "score": 0.4,
+      "id": "43b7df987f7c",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "03-m-deploying-gpt-oss-120b": {
+      "score": 0.5,
+      "id": "990eea81cd2f",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "05-llama4-maverick-tgi-migration-smoke-test": {
+      "score": 0.6667,
+      "id": "ea663ea9946a",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }

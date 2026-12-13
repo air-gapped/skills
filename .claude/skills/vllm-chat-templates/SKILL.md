@@ -1,9 +1,9 @@
 ---
 name: vllm-chat-templates
 description: |-
-  vLLM chat-template (prompt-side Jinja) operator reference. Template resolution precedence (`--chat-template` → AutoProcessor → tokenizer default → bundled fallback), `chat_template_kwargs` allowlist silently dropping `add_generation_prompt`/`enable_thinking`/custom kwargs (PR 27622 fix), 27 shipped `tool_chat_template_*.jinja` files (v0.35.0), known template-layer bugs for Qwen3/Qwen3-Coder, DeepSeek-R1/V3/V3.1/V3.2/V4, GPT-OSS, Kimi-K2, Llama-4, Mistral (HF vs mistral mode), Gemma-3/4, Phi-4, GLM. Prompt side only — output parsing lives in sibling skills.
+  Chat templates on vLLM, the prompt side: which template vLLM resolves (`--chat-template`, processor, tokenizer, bundled fallback), `chat_template_kwargs` silently dropped, the shipped `tool_chat_template_*.jinja` files, and template bugs per model family (Qwen3, DeepSeek, gpt-oss, Kimi, Llama, Mistral, Gemma, GLM).
 when_to_use: |-
-  Trigger on "chat template broken", "chat template no effect", "--chat-template ignored", "jinja template error vllm", "apply_chat_template error", "ChatTemplateResolutionError", "tool_chat_template", "which tool_chat_template", "chat_template_kwargs not respected", "add_generation_prompt dropped", "enable_thinking ignored", "continue_final_message", "--chat-template-content-format auto", "tokenizer-mode mistral silent", "harmony format gpt-oss template", "template resolution order", "AutoProcessor chat template skipped when tools", "prompt doesn't match model card", "/v1/chat/completions vs /v1/responses template". TGI/SGLang/TensorRT-LLM-to-vLLM migration where Jinja differs. Also implicit — "audit chat template for {model}", "deploy-memo prompt format", "why does model emit wrong prompt", "jinja check". NOT for output parsing (→ `vllm-reasoning-parsers` / `vllm-tool-parsers`), NOT for KV caching (→ `vllm-caching`).
+  Use for a chat template that is broken, ignored or has no effect, `enable_thinking` or `add_generation_prompt` not applied, a system prompt doubled, seeing the exact prompt vLLM renders, multi-turn replies that break from the second turn, Jinja errors or HTTP 500 from template rendering, inline templates in Helm values, or moving a template from SGLang or TGI to vLLM. Output parsing is `vllm-reasoning-parsers` or `vllm-tool-parsers`.
 ---
 
 # vLLM chat templates — operator triage
@@ -145,11 +145,10 @@ Merging: server defaults (`--default-chat-template-kwargs`) ← request kwargs v
 
 ## Reasoning parser vs chat template (they're confused a lot)
 
-- **Chat template** (this skill) controls the *prompt* — where `<think>` tags go going *in* to the model, and how tool definitions get rendered.
 - **Reasoning parser** (`vllm-reasoning-parsers`) extracts `<think>` content from *output* into `reasoning` (`reasoning_content` before v0.16.0). On vLLM ≥ v0.7.3 no template prefill nulls `reasoning_content` (pattern #3); every current root cause lives in the parser skill.
 - **Tool-call parser** (`vllm-tool-parsers`) extracts `tool_calls[]` from *output*. Template-side causes of empty `tool_calls` are wrong tool template or `tool_choice="auto"` vs `"required"` (pattern #9); parser-selection and streaming state-machine debugging live in that skill.
 
-Raw-output capture (`--enable-log-requests` + no `--tool-call-parser`/`--reasoning-parser`) determines which layer is at fault: if the model emits the expected tags/JSON, the prompt is fine and the problem is parser-side; if not, the template is misrendering.
+Find the faulty layer from raw output: `--enable-log-requests` with no `--tool-call-parser`/`--reasoning-parser`.
 
 ## Multimodal template notes
 
