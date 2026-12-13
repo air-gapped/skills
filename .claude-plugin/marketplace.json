@@ -694,8 +694,8 @@
     {
       "name": "confluence-best-practices",
       "source": "./",
-      "description": "Advise on USING Confluence well, not operating it: make the structural call",
-      "version": "0.20261212.37",
+      "description": "Advise on using Confluence well: space vs page vs child page, organising spaces (by team, project or product), labels and search, page ownership and review dates against rot, retiring or archiving…",
+      "version": "0.20261213.38",
       "author": {
         "name": "Jörgen"
       },

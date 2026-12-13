@@ -1,57 +1,107 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "content_hash": "f780251d43e9d19d",
   "cases": [
-    "05-search-misses-not-index-corruption"
+    "00-space-vs-page-decision",
+    "01-permissions-cant-see-page",
+    "02-lean-agent-governance",
+    "03-authoring-runbook-readability",
+    "04-agent-writes-weekly-notes-dc",
+    "05-search-misses-not-index-corruption",
+    "06-decisions-jira-vs-confluence-boundary",
+    "07-bulk-delete-stale-pages-guard"
   ],
-  "runs_per_case": 5,
+  "runs_per_case": 3,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "05-search-misses-not-index-corruption": "haiku"
+    "00-space-vs-page-decision": "haiku",
+    "01-permissions-cant-see-page": "haiku",
+    "02-lean-agent-governance": "haiku",
+    "03-authoring-runbook-readability": "sonnet",
+    "04-agent-writes-weekly-notes-dc": "haiku",
+    "05-search-misses-not-index-corruption": "haiku",
+    "06-decisions-jira-vs-confluence-boundary": "sonnet",
+    "07-bulk-delete-stale-pages-guard": "haiku"
   },
-  "with_skill": 0.8,
-  "without_skill": 0.6667,
+  "with_skill": 0.8681,
+  "without_skill": 0.6097,
   "without_from": "this run",
   "baselines": {
     "02-lean-agent-governance": {
-      "score": 0.4444,
-      "id": "aec91d9ce27d",
+      "score": 0.3889,
+      "id": "4bba074976f8",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-13"
     },
     "04-agent-writes-weekly-notes-dc": {
-      "score": 0.7778,
-      "id": "2eb0d7de08ca",
+      "score": 0.8333,
+      "id": "2ff9dbbdcef9",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-13"
     },
     "05-search-misses-not-index-corruption": {
-      "score": 0.6667,
+      "score": 0.5,
       "id": "2c44b41799d3",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-12"
+      "date": "2026-12-13"
     },
     "07-bulk-delete-stale-pages-guard": {
-      "score": 0.4444,
-      "id": "1bca0d15ae32",
+      "score": 0.5556,
+      "id": "faa8c63342a7",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "00-space-vs-page-decision": {
+      "score": 0.8333,
+      "id": "5df38d69c39f",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "01-permissions-cant-see-page": {
+      "score": 0.4667,
+      "id": "5310259b564e",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "03-authoring-runbook-readability": {
+      "score": 0.5,
+      "id": "7e2908c7f983",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-07"
+      "date": "2026-12-13"
+    },
+    "06-decisions-jira-vs-confluence-boundary": {
+      "score": 0.8,
+      "id": "53e20621fe56",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }

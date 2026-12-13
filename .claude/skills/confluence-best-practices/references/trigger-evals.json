@@ -6,7 +6,7 @@
     "bucket": "implicit"
   },
   {
-    "query": "our wiki has become a total dumping ground \u2014 thousands of pages, half of it is out of date, and nobody can find anything. how do we get it back under control?",
+    "query": "our wiki has become a total dumping ground — thousands of pages, half of it is out of date, and nobody can find anything. how do we get it back under control?",
     "should_trigger": true,
     "source": "everyday",
     "bucket": "implicit"
@@ -30,7 +30,7 @@
     "bucket": "contextual"
   },
   {
-    "query": "what's the best way to organize confluence for a 200-person company \u2014 spaces by team, by project, or by function?",
+    "query": "what's the best way to organize confluence for a 200-person company — spaces by team, by project, or by function?",
     "should_trigger": true,
     "source": "description-mined",
     "bucket": "implicit"
@@ -78,7 +78,7 @@
     "bucket": "negative"
   },
   {
-    "query": "our jira automation rules are out of control and pinging people 11 times for one change \u2014 how do we rein them in?",
+    "query": "our jira automation rules are out of control and pinging people 11 times for one change — how do we rein them in?",
     "should_trigger": false,
     "source": "sibling (jira-best-practices)",
     "bucket": "negative"
@@ -118,5 +118,17 @@
     "should_trigger": false,
     "source": "generic",
     "bucket": "negative"
+  },
+  {
+    "query": "Confluence DC has no native page archive, right? What's the best workaround for retiring old pages — an archive space with move + labels?",
+    "should_trigger": true,
+    "source": "body: Cloud vs DC table / archiving",
+    "bucket": "explicit"
+  },
+  {
+    "query": "after creating pages through /rest/api/content, how should I verify them? I want to re-fetch with expand=ancestors,version,metadata.labels and check the parent and labels",
+    "should_trigger": true,
+    "source": "body: Done = every write read back",
+    "bucket": "explicit"
   }
 ]

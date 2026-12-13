@@ -1,59 +1,116 @@
 {
   "skill": "confluence-best-practices",
-  "extracted": "2026-08-19",
-  "extractor_model": "session-default",
-  "skill_md_sha": "d313cf334ef2",
-  "extraction_cost_usd": 0.154,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "323b60636078",
   "claims": [
     {
       "id": 0,
-      "question": "What content format do Confluence Data Center pages use for API writes?",
-      "skill_answer": "Storage format (XHTML-based), not ADF; ADF does not apply to Confluence DC."
+      "question": "Why is ADF not the write format for Confluence pages?",
+      "skill_answer": "Confluence content is written in storage format (XHTML-based) on both Cloud and DC; ADF is Jira-Cloud's format and does not apply to Confluence DC.",
+      "section": "Cloud vs Data Center — speak the right dialect (read this first)"
     },
     {
       "id": 1,
-      "question": "Which Confluence REST API versions are available on Data Center versus Cloud?",
-      "skill_answer": "DC: v1 only (/rest/api/content, start/limit); Cloud: v1 and v2 (/wiki/api/v2, cursor paging)."
+      "question": "Which REST API version families exist for Confluence Data Center vs Cloud?",
+      "skill_answer": "DC has REST v1 only (/rest/api/content, start/limit paging); Cloud has v1 and v2 (/wiki/api/v2, cursor paging).",
+      "section": "Cloud vs Data Center — speak the right dialect (read this first)"
     },
     {
       "id": 2,
-      "question": "Does Confluence Data Center support native page-level archiving?",
-      "skill_answer": "No \u2014 space-level only (CONFSERVER-31010); move pages to an archive space instead."
+      "question": "How can you tell whether an instance is Cloud or Data Center from its REST API?",
+      "skill_answer": "Check the REST base path: /wiki/api/v2/... works means Cloud; only /rest/api/content means DC.",
+      "section": "Cloud vs Data Center — speak the right dialect (read this first)"
     },
     {
       "id": 3,
-      "question": "What is the recommended maximum number of spaces on Confluence Data Center before performance degrades?",
-      "skill_answer": "Under 8,000 spaces optimal; 8\u201310k approaching limits; over 10k degraded."
+      "question": "When should content get its own Confluence space rather than a page in an existing one?",
+      "skill_answer": "Only when it has a distinct owning team/project, needs its own permission scheme and should stand alone in the Space Directory; a space is heavyweight, so a space per tiny project is the dominant clutter anti-pattern.",
+      "section": "Information architecture — space, page, or child? (by role, not by name)"
     },
     {
       "id": 4,
-      "question": "When does the Confluence Data Center 9.2 LTS line reach end of life?",
-      "skill_answer": "2026-12-10."
+      "question": "If you only want to hide a few pages from most people, should you create a space for them?",
+      "skill_answer": "No; use page restrictions, which are more granular than space permissions.",
+      "section": "Information architecture — space, page, or child? (by role, not by name)"
     },
     {
       "id": 5,
-      "question": "What are the current Confluence Data Center LTS lines and their Java requirement?",
-      "skill_answer": "10.2 (supported to 2027-12-02, Java 21 only) and 9.2."
+      "question": "What should you do when content belongs under several categories in a single-parent page tree?",
+      "skill_answer": "Label it; never duplicate it into two parents.",
+      "section": "Information architecture — space, page, or child? (by role, not by name)"
     },
     {
       "id": 6,
-      "question": "Which user identifier does the Confluence API use on Data Center versus Cloud?",
-      "skill_answer": "DC uses username/userKey; Cloud uses accountId."
+      "question": "How deep should a Confluence page tree be, and why?",
+      "skill_answer": "Cap depth at about 3, maybe 4 levels; deep trees cost performance and deep pages get neglected.",
+      "section": "Information architecture — space, page, or child? (by role, not by name)"
     },
     {
       "id": 7,
-      "question": "Do Confluence view restrictions and edit restrictions cascade to child pages?",
-      "skill_answer": "View restrictions cascade to children; edit restrictions do not."
+      "question": "Why should lookup logic use space keys, content IDs and label text rather than space names or page titles?",
+      "skill_answer": "Keys, IDs, label text and CQL field names survive a localized UI and per-user display language, while names and titles do not.",
+      "section": "Discover before advising (and stay language-safe)"
     },
     {
       "id": 8,
-      "question": "Can a Confluence page restriction grant view access to a user lacking space View permission?",
-      "skill_answer": "No \u2014 page restrictions only subtract; space permissions are additive."
+      "question": "How must a multi-word non-English label like 'Vertrieb Nord' be written as a Confluence label?",
+      "skill_answer": "Labels are forced lowercase with no spaces, so it becomes vertrieb-nord (only _ and - allowed).",
+      "section": "Discover before advising (and stay language-safe)"
     },
     {
       "id": 9,
-      "question": "What are the default limits of the Confluence Page Properties Report macro?",
-      "skill_answer": "3,000 pages and 60 labels, both tunable."
+      "question": "Why does a wiki rot over time even when nobody does anything wrong?",
+      "skill_answer": "Creation is free but retirement is a manual act, so content rots silently and the wiki only grows unless someone prunes.",
+      "section": "Lean content & lifecycle — fighting the \"graveyard\""
+    },
+    {
+      "id": 10,
+      "question": "What is the no-admin pattern for making page ownership and staleness visible?",
+      "skill_answer": "Put a Page Properties macro (Owner/Review-Date/Status) on content pages with a shared label, then a Page Properties Report index page keyed on that label.",
+      "section": "Lean content & lifecycle — fighting the \"graveyard\""
+    },
+    {
+      "id": 11,
+      "question": "How do you avoid copy-pasting shared content across many pages?",
+      "skill_answer": "Use transclusion: Excerpt + Excerpt Include for a snippet, or Include Page for a whole page, keeping one canonical source.",
+      "section": "Lean content & lifecycle — fighting the \"graveyard\""
+    },
+    {
+      "id": 12,
+      "question": "What is the guideline for the number of spaces on a DC instance?",
+      "skill_answer": "Fewer than 8,000 spaces is optimal; 8-10k approaching trouble and over 10k degraded, driven by permission checks.",
+      "section": "Lean content & lifecycle — fighting the \"graveyard\""
+    },
+    {
+      "id": 13,
+      "question": "Why is 'I can't find anything' usually not a search-engine problem?",
+      "skill_answer": "It is the content, not the engine: stale pages, thin metadata and generic titles pollute the corpus, so fix the corpus.",
+      "section": "Findability — search, labels, titles, navigation"
+    },
+    {
+      "id": 14,
+      "question": "Why must page titles be distinctive and consistently prefixed?",
+      "skill_answer": "Titles are unique within a space and are the cheapest findability lever; generic titles like 'Notes' collide and rank poorly.",
+      "section": "Findability — search, labels, titles, navigation"
+    },
+    {
+      "id": 15,
+      "question": "What should the heading structure of a Confluence page body look like?",
+      "skill_answer": "The page title is the H1, so body content starts at H2 then H3 without skipping levels; add a Table of Contents macro only on long pages.",
+      "section": "Authoring & readability — make pages people (and agents) can read"
+    },
+    {
+      "id": 16,
+      "question": "What does 'answer first' (BLUF / inverted pyramid) mean for a page?",
+      "skill_answer": "Open with a one-line summary (e.g. an Info panel), write topic-sentence-first paragraphs and chunk into short sections, since most readers scan.",
+      "section": "Authoring & readability — make pages people (and agents) can read"
+    },
+    {
+      "id": 17,
+      "question": "How do page restrictions interact with space permissions, and which direction do view restrictions cascade?",
+      "skill_answer": "Space permissions are additive while page restrictions only narrow, never grant; view restrictions cascade to child pages but edit restrictions do not, so an inherited ancestor view restriction is the top cause of a page not being visible.",
+      "section": "Permissions & governance, and the Jira boundary"
     }
   ]
 }
