@@ -1,9 +1,9 @@
 ---
 name: open-webui-valkey-websocket
 description: |-
-  Deploy Open WebUI multi-pod with WebSockets and Valkey/Redis Sentinel at 1000+ user scale on Kubernetes. Centerpiece is the structural Socket.IO+Redis frame-amplification bug (#23733) that crippled multi-pod streaming before v0.11.1, and the maintainer-endorsed mitigation (`CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE`). Covers all multi-pod env vars, the custom-model-icon perf history (base64-in-/api/models, fixed late 2025–Apr 2026), the official helm chart's gaps (bundled Redis is unsuitable for production; no HPA/PDB/probes/sticky sessions), and the catalog of known multi-pod issues with current status.
+  Run Open WebUI on several pods with WebSockets and Valkey or Redis Sentinel at 1000+ users on Kubernetes: the Socket.IO + Redis frame-amplification bug and its `CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE` mitigation, every multi-pod env var, the model-icon performance history, the Helm chart's gaps (bundled Redis, no HPA, PDB, probes or sticky sessions), and known multi-pod issues.
 when_to_use: |-
-  Trigger on "open-webui multi-pod", "open-webui replicas", "open-webui scaling", "open-webui websocket", "open-webui valkey", "open-webui redis", "WEBSOCKET_MANAGER", "WEBSOCKET_REDIS_URL", "ENABLE_WEBSOCKET_SUPPORT", "REDIS_KEY_PREFIX", "CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE", "open-webui 1000 users", "open-webui websocket disconnect", "open-webui model icon", "open-webui profile_image_url", "open-webui custom thumbnail", "issue 23733", "openwebui kubernetes", "openwebui helm", "open-webui rolling update", "openwebui sso avatar slow". Also trigger on symptom descriptions: "we had to disable multi-pod", "websocket caused performance problems", "had to drop replicas to 1", "thumbnail/icon caused slowness". NOT for Open WebUI's RAG/embedding/rerank pipeline (use `open-webui-embeddings`), tool/function development, or single-pod home-lab setups.
+  Use for Open WebUI replicas, scaling, websocket disconnects, `WEBSOCKET_MANAGER` or `WEBSOCKET_REDIS_URL`, Helm and rolling updates, slow model icons or SSO avatars, or "we had to drop to one replica". Not for RAG and embeddings (`open-webui-embeddings`), the admin API (`open-webui-api`) or single-pod setups.
 ---
 
 # Open WebUI multi-pod with Valkey Sentinel + WebSockets — operator reference

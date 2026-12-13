@@ -1,0 +1,98 @@
+[
+  {
+    "query": "What does CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE do and what value should I set for 100 concurrent streams on multiple replicas?",
+    "should_trigger": true,
+    "source": "body: chunk-size knob",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Do I need REDIS_SOCKET_KEEPALIVE and REDIS_HEALTH_CHECK_INTERVAL for open-webui behind a firewall with Valkey Sentinel?",
+    "should_trigger": true,
+    "source": "body: triage table keepalive row",
+    "bucket": "explicit"
+  },
+  {
+    "query": "We run chat on three pods and every few hours everyone gets kicked off and the chat just hangs until reconnect. Valkey sits behind a firewall. What should I look at?",
+    "should_trigger": true,
+    "source": "body: triage table keepalive row",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Streaming replies got really slow once we went from 1 to 4 replicas with websockets on, and bandwidth to our key-value store is huge. Why?",
+    "should_trigger": true,
+    "source": "body: #23733 amplification",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Can I just roll out the new Open WebUI version with a rolling update, or will the old pods break on the new database schema?",
+    "should_trigger": true,
+    "source": "body: version upgrades",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Getting this in the logs after turning on ACLs for Valkey: 'Redis denied publishing' and live chat updates stopped. WEBSOCKET_REDIS_ROOM_CHANNELS is at default on 0.12.x. What permissions does the user need?",
+    "should_trigger": true,
+    "source": "body: triage table ACL row",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Readiness probe on my open-webui pod with Sentinel fails: TypeError: 'coroutine' object is not callable in pubsub(). Running 0.9.1. Known bug?",
+    "should_trigger": true,
+    "source": "body: #23987",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Every request including /health freezes for around 8 seconds whenever the Sentinel master stops answering. Logs show nothing else. We are on 0.13.5 with REDIS_URL=redis+sentinel://... Is this a known problem?",
+    "should_trigger": true,
+    "source": "body: #35628",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I generate an API key and list all users in Open WebUI with a script?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Which embedding model and reranker should I use for Open WebUI RAG, and why is my query prefix being ignored?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "LiteLLM proxy on 3 pods: rate limits are not shared and I get 'No connection available' from Redis Sentinel. How do I fix it?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Migrating Bitnami Redis Sentinel to Valkey: loading the dump gives 'Can't handle RDB format version'. What now?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Create a LiteLLM virtual key with a max_budget via /key/generate and reset the budget monthly.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Socket.IO chat app in Node with a Redis adapter drops websocket connections behind nginx. How do I enable sticky sessions?",
+    "should_trigger": false,
+    "source": "decoy keyword collision",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I configure a Kubernetes HPA and PodDisruptionBudget for a stateless Grafana deployment with 3 replicas?",
+    "should_trigger": false,
+    "source": "decoy adjacent domain",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Python function that retries an HTTP request three times with exponential backoff.",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
