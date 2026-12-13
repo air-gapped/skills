@@ -1,0 +1,98 @@
+[
+  {
+    "query": "How do I write values.schema.json so helm install rejects a wrong type for replicaCount?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Should I use include or template for my labels helper in _helpers.tpl? nindent fails with template.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "my chart's Deployment needs to run on OpenShift but I hardcoded runAsUser 1001 and the pod gets rejected, what do I do",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "We publish our chart to ghcr and want to sign it so consumers can verify it. How?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I upgraded a third-party chart and carried my old values file over, but half my settings seem to do nothing now. How do I merge them properly?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "helm upgrade fails with:\nError: UPGRADE FAILED: cannot patch \"web\" with kind Deployment: Deployment.apps \"web\" is invalid: spec.selector: Invalid value: v1.LabelSelector{...}: field is immutable\nI added app.kubernetes.io/version to matchLabels last week.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "helm lint passes but the ingress annotation I set under ingres.annotations in my values.yaml never shows up in the rendered output. Here's the values:\ningres:\n  enabled: true\n  annotations:\n    nginx.ingress.kubernetes.io/proxy-body-size: 50m",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "I put my CRDs in crds/ and bumped the chart, but the new CRD fields aren't there after helm upgrade:\n$ kubectl get crd widgets.example.com -o yaml | grep newField\n(nothing)",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Our Mimir chart upgrade from 5.x to 6.x broke remote_write after the nginx to gateway rename. How do we sequence it?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Which GitLab required stops do I have to hit going from 17.5 to 18.2 on the official chart?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write an Ansible .j2 template that loops over hostvars and emits an /etc/hosts file; set inside the for loop isn't persisting.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "enable_thinking=False in chat_template_kwargs is ignored by vLLM and my system prompt is doubled in the rendered prompt.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How can I migrate our Bitnami Redis Sentinel deployment to Valkey without losing the RDB data?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "In my sailing sim, how do I animate the ship's helm wheel turning smoothly with the rudder angle in Unity?",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Kustomize overlay that patches replicas and adds a configMapGenerator for the prod environment.",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you review this function and suggest ways to make it cleaner?",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  }
+]

@@ -1,59 +1,116 @@
 {
   "skill": "helm",
-  "extracted": "2026-08-19",
-  "extractor_model": "session-default",
-  "skill_md_sha": "296e011c9407",
-  "extraction_cost_usd": 0.1091,
+  "extracted": "2026-12-13",
+  "extractor_model": "generic claims (sonnet, hand-reviewed)",
+  "skill_md_sha": "265208794ad5",
   "claims": [
     {
       "id": 0,
-      "question": "When was Helm 4.0.0 released?",
-      "skill_answer": "November 2025, at KubeCon"
+      "question": "Why should a Helm chart call named templates with include rather than the template action?",
+      "skill_answer": "template cannot be piped; include returns a string that works with nindent, quote, etc.",
+      "section": "Critical Gotchas"
     },
     {
       "id": 1,
-      "question": "What is the end-of-life date for Helm 3 security fixes?",
-      "skill_answer": "February 10, 2027 (v3.22.0, 2026-09-10, was the last minor and last bug-fix release; 3.22.x security patches continue until then)"
+      "question": "Why must named templates in a Helm chart be prefixed with the chart name?",
+      "skill_answer": "Template names are global, so unprefixed names collide with subcharts; use e.g. mychart.fullname.",
+      "section": "Critical Gotchas"
     },
     {
       "id": 2,
-      "question": "What apply mode is the default for new installations in Helm 4?",
-      "skill_answer": "Server-Side Apply"
+      "question": "Which labels are safe to use in a Deployment's matchLabels in a chart, and why not version labels?",
+      "skill_answer": "Only app.kubernetes.io/name and app.kubernetes.io/instance; matchLabels cannot be changed after creation, so version-based labels like helm.sh/chart or app.kubernetes.io/version cause upgrade failures.",
+      "section": "Critical Gotchas"
     },
     {
       "id": 3,
-      "question": "What did the Helm 4 CLI rename `--force` and `--atomic` to?",
-      "skill_answer": "`--force-replace` and `--rollback-on-failure`"
+      "question": "How do you fix a Helm upgrade failing with 'spec.selector ... field is immutable' while keeping pods serving, when the live selector must change?",
+      "skill_answer": "kubectl delete deploy <name> --cascade=orphan (pods keep serving), upgrade, then delete the old ReplicaSet once new pods are Ready; never --force-replace or plain delete.",
+      "section": "Critical Gotchas"
     },
     {
       "id": 4,
-      "question": "What mechanism replaces `--wait` readiness checks in Helm 4?",
-      "skill_answer": "kstatus, with helm.sh/readiness-success and helm.sh/readiness-failure annotations"
+      "question": "What naming convention and quoting practice should values.yaml keys and string values follow?",
+      "skill_answer": "camelCase with lowercase first letter; quote strings with {{ .Values.foo | quote }} to prevent YAML type coercion.",
+      "section": "Critical Gotchas"
     },
     {
       "id": 5,
-      "question": "Which Kubernetes version first supports `allocateLoadBalancerNodePorts`?",
-      "skill_answer": "Kubernetes 1.24+"
+      "question": "Why should values.yaml prefer maps over lists?",
+      "skill_answer": "Maps give better --set ergonomics.",
+      "section": "Critical Gotchas"
     },
     {
       "id": 6,
-      "question": "Which two labels belong in a Deployment's selector matchLabels?",
-      "skill_answer": "app.kubernetes.io/name and app.kubernetes.io/instance"
+      "question": "What happens to CRDs placed in a chart's crds/ directory on helm upgrade, and what is the recommended alternative?",
+      "skill_answer": "They are installed once but never upgraded or deleted; put CRDs in templates/ behind a crds.enabled flag (cert-manager's pattern), or ship a manual kubectl apply --server-side step or pre-upgrade hook Job.",
+      "section": "Critical Gotchas"
     },
     {
       "id": 7,
-      "question": "What happens to CRDs placed in a chart's `crds/` directory on helm upgrade?",
-      "skill_answer": "Nothing \u2014 they are installed once, never upgraded or deleted"
+      "question": "What restriction applies to Helm OCI chart tags relative to SemVer?",
+      "skill_answer": "Tags must match SemVer (no latest), and the SemVer '+' becomes '_' in OCI tags.",
+      "section": "Critical Gotchas"
     },
     {
       "id": 8,
-      "question": "In which OpenShift version was DeploymentConfig deprecated?",
-      "skill_answer": "OpenShift 4.14"
+      "question": "Why do charts that hardcode runAsUser break on OpenShift, and what is the fix?",
+      "skill_answer": "OpenShift assigns random UIDs per namespace, so hardcoded UIDs break under restricted-v2 SCC; omit runAsUser/runAsGroup/fsGroup (e.g. adaptSecurityContext: auto) and make writable paths work for arbitrary UIDs.",
+      "section": "Critical Gotchas"
     },
     {
       "id": 9,
-      "question": "When did Dependabot add Helm support, and what does it cover?",
-      "skill_answer": "April 2025; Chart.yaml dependencies, Chart.lock, and image tags in values files"
+      "question": "If an admin wants an anyuid SCC on a chart's workload, where should the grant happen?",
+      "skill_answer": "Outside the chart, by the admin: oc adm policy add-scc-to-user anyuid -z <sa>; a chart-shipped SCC binding needs cluster-scoped RBAC at install and relaxes the customer's security policy.",
+      "section": "Critical Gotchas"
+    },
+    {
+      "id": 10,
+      "question": "Which Kubernetes resource replaces OpenShift's DeploymentConfig?",
+      "skill_answer": "Standard apps/v1 Deployment; DeploymentConfig is deprecated.",
+      "section": "Critical Gotchas"
+    },
+    {
+      "id": 11,
+      "question": "Why should a chart default allocateLoadBalancerNodePorts to false for LoadBalancer Services?",
+      "skill_answer": "Kubernetes auto-assigns a NodePort (30000-32767) for LoadBalancer Services, which is almost never wanted since cloud LBs route traffic directly.",
+      "section": "Critical Gotchas"
+    },
+    {
+      "id": 12,
+      "question": "What is the purpose of a service.extraSpec passthrough map in a chart's values?",
+      "skill_answer": "It renders arbitrary fields into the Service spec via toYaml so admins aren't blocked when they need externalTrafficPolicy, internalTrafficPolicy, loadBalancerClass or future fields.",
+      "section": "Critical Gotchas"
+    },
+    {
+      "id": 13,
+      "question": "Why should every chart expose commonLabels and commonAnnotations values applied to all resources?",
+      "skill_answer": "They support cost allocation, team ownership, compliance and tooling that filters on labels/annotations (Prometheus, ArgoCD, Datadog).",
+      "section": "Critical Gotchas"
+    },
+    {
+      "id": 14,
+      "question": "Why does signing a chart with cosign fail after a successful helm push even though helm registry login was done?",
+      "skill_answer": "helm registry login authenticates only Helm's OCI client, not cosign; a separate cosign login step is needed.",
+      "section": "Critical Gotchas"
+    },
+    {
+      "id": 15,
+      "question": "What Helm 4 default changes how new installations are applied, and what happens to existing Helm 3 releases?",
+      "skill_answer": "Server-Side Apply is default for new installations; existing Helm 3 releases keep client-side apply on upgrade unless --server-side is passed.",
+      "section": "Critical Gotchas"
+    },
+    {
+      "id": 16,
+      "question": "What does the Chart.yaml field apiVersion v2 with type application declare for a new chart?",
+      "skill_answer": "Minimal Chart.yaml uses apiVersion: v2, type: application (Helm 3+ chart format), plus name, version, appVersion, kubeVersion constraint.",
+      "section": "Chart Scaffold"
+    },
+    {
+      "id": 17,
+      "question": "How do you verify with Helm that a chart's selector labels only contain name and instance, and that values.schema.json is closed?",
+      "skill_answer": "helm template t ./mychart | grep -A3 matchLabels shows only name and instance; helm template with --set bogusKey=1 must exit non-zero (closed schema).",
+      "section": "Done When"
     }
   ]
 }

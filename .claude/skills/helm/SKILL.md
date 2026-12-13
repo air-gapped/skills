@@ -1,21 +1,9 @@
 ---
 name: helm
-description: >-
-  This skill should be used for Helm chart work in either direction. Authoring:
-  creating charts, templates and _helpers.tpl, values.yaml patterns, Chart.yaml,
-  values.schema.json, helm-docs, library charts, chart CI/CD and signing. Consuming:
-  carrying a values file across chart versions with a three-way merge, and why a
-  chart accepted a key that never took effect. Covers Helm 4 (SSA, WASM, OCI digest),
-  OpenShift compatibility, CRD management, and production templates.
-when_to_use: >-
-  Triggers on Helm charts, _helpers.tpl, values.schema.json, helm-docs, library
-  charts, helm-unittest, chart-testing, kubeconform, OCI push, SCCs, Routes,
-  adaptSecurityContext, cosign signing, image digest pinning, SecurityContext, RBAC,
-  NetworkPolicy, ServiceMonitor templates, HPA, persistence, or resource presets.
-  Also on upgrading a chart you consume: porting or re-applying a values.yaml onto
-  a new chart version, three-way merge of values, `diff3`/`git merge-file` on a
-  values file, "my setting stopped applying after a chart bump", a misspelled
-  values key silently ignored, or `helm lint` passing on values that are wrong.
+description: |-
+  Any Helm question, authoring or consuming a chart, even a short one: templates and _helpers.tpl (`include` vs `template`, `nindent`), values.yaml and values.schema.json type checks, Chart.yaml, library charts, helm-docs, tests, CI, OCI push and signing, OpenShift SCCs and Routes, CRDs, Helm 4 changes, and carrying a values file across chart versions.
+when_to_use: |-
+  Use for writing, reviewing or debugging a chart; `helm upgrade` or `helm install` errors such as an immutable selector; CRDs in `crds/` not upgrading; a hardcoded runAsUser rejected on OpenShift; a misspelled values key that `helm lint` passes or a setting ignored after a chart bump. Prefer this skill over memory for Helm.
 ---
 
 # Helm Charts
@@ -84,29 +72,11 @@ Staying on Helm 3 is supported until then, not indefinitely. Helm 4 key changes:
 
 ### 2. Use `include`, Never `template`
 
-`template` cannot be piped. `include` returns a string that works with `nindent`,
-`quote`, etc. Every named template call should use `include`:
-
-```yaml
-# Wrong
-{{ template "mychart.labels" . }}
-
-# Right
-{{- include "mychart.labels" . | nindent 4 }}
-```
+`{{- include "mychart.labels" . | nindent 4 }}`; `template` cannot be piped.
 
 ### 3. Namespace Named Templates to Avoid Collisions
 
-ALL defined template names MUST be prefixed with the chart name. Global template
-namespace means unprefixed names collide with subcharts:
-
-```yaml
-# Wrong
-{{- define "fullname" -}}
-
-# Right
-{{- define "mychart.fullname" -}}
-```
+`define "mychart.fullname"`, never `define "fullname"`: names are global across subcharts.
 
 ### 4. Selector Labels Are Immutable
 
@@ -172,8 +142,7 @@ wants it, they grant it outside the chart: `oc adm policy add-scc-to-user anyuid
 
 ### 9. DeploymentConfig Is Dead
 
-Deprecated in OpenShift 4.14. Use standard `apps/v1 Deployment`. Never create
-new DeploymentConfigs.
+Deprecated in OpenShift 4.14. Use `apps/v1 Deployment`.
 
 ### 10. Default LoadBalancer Services to No NodePort, and Add extraSpec
 

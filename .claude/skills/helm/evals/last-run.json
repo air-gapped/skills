@@ -1,8 +1,15 @@
 {
   "date": "2026-12-13",
-  "content_hash": "e4eaa9b90e319835",
+  "content_hash": "649b5d10d63339d3",
   "cases": [
-    "06-stay-on-helm3-or-move-to-helm4"
+    "00-lb-service-template-with-passthrough",
+    "01-oci-push-then-cosign-sign-workflow",
+    "02-port-values-across-major-with-renamed-key",
+    "03-selector-immutable-after-helper-edit",
+    "04-crd-new-field-rejected-after-chart-upgrade",
+    "05-release-please-ignores-chart-extra-files",
+    "06-stay-on-helm3-or-move-to-helm4",
+    "07-openshift-hardcoded-uid-anyuid-request"
   ],
   "runs_per_case": 3,
   "model": "haiku",
@@ -11,23 +18,30 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "06-stay-on-helm3-or-move-to-helm4": "haiku"
+    "00-lb-service-template-with-passthrough": "sonnet",
+    "01-oci-push-then-cosign-sign-workflow": "haiku",
+    "02-port-values-across-major-with-renamed-key": "haiku",
+    "03-selector-immutable-after-helper-edit": "sonnet",
+    "04-crd-new-field-rejected-after-chart-upgrade": "haiku",
+    "05-release-please-ignores-chart-extra-files": "haiku",
+    "06-stay-on-helm3-or-move-to-helm4": "haiku",
+    "07-openshift-hardcoded-uid-anyuid-request": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.3333,
+  "with_skill": 0.9354,
+  "without_skill": 0.7375,
   "without_from": "this run",
   "baselines": {
     "00-lb-service-template-with-passthrough": {
-      "score": 0.76,
-      "id": "11ca7a6918e4",
-      "judge": "haiku",
+      "score": 1.0,
+      "id": "7a4e8f8fc5af",
+      "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-13"
     },
     "06-stay-on-helm3-or-move-to-helm4": {
-      "score": 0.3333,
+      "score": 0.4,
       "id": "0599a1100318",
       "judge": "haiku",
       "models": [
@@ -36,22 +50,58 @@
       "date": "2026-12-13"
     },
     "05-release-please-ignores-chart-extra-files": {
-      "score": 0.75,
-      "id": "0ef67e9d8c38",
+      "score": 0.5833,
+      "id": "3542127866e9",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
     },
     "03-selector-immutable-after-helper-edit": {
       "score": 0.9167,
-      "id": "a11ae602b6da",
+      "id": "a0dc68f7ff1e",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-13"
+    },
+    "01-oci-push-then-cosign-sign-workflow": {
+      "score": 0.8889,
+      "id": "69ee37d1f210",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "02-port-values-across-major-with-renamed-key": {
+      "score": 0.7778,
+      "id": "022a42d487ea",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "04-crd-new-field-rejected-after-chart-upgrade": {
+      "score": 0.7333,
+      "id": "6acc31117a0c",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
+    },
+    "07-openshift-hardcoded-uid-anyuid-request": {
+      "score": 0.6,
+      "id": "0cb2d72f1c16",
+      "judge": "haiku",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-13"
     }
   }
 }
