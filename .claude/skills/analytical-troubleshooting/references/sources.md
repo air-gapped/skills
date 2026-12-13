@@ -1,6 +1,6 @@
 # Sources
 
-Freshened: 2026-12-07 (exceptions: 2 rows, noted inline; partial re-probe 2026-12-09, stamp kept)
+Freshened: 2026-12-13 (exceptions: 4 rows answer 403 to curl and were not re-read: the Kepner-Tregoe PDF, the SAGE Schaafstal article, the Medium article, the Justia trademark page) — every other row probed, no claim changed; the skill names no product versions.
 
 Per-URL index behind `evidence.md` and the method content. Stable
 academic/doctrinal sources: expect `fresh` on re-probe. The header stamp is
