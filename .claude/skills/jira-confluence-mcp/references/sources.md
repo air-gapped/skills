@@ -1,6 +1,6 @@
 # Sources
 
-Freshened: 2026-10-27 — partial pass 2026-12-09 (stamp not advanced): every row probed except the in-container CA test, which was not re-run on the 0.24.9 image (container run blocked). Latest release is now v0.24.9 (2026-12-09).
+Freshened: 2026-12-13 — every row probed at v0.24.10 (latest; fastmcp 3.4.11 in its `uv.lock`) (exceptions: the in-container CA test stays blocked; Dockerfile and the 98-tool count carried from the 2026-12-12 fact sweep at v0.24.10).
 
 External claims in this skill, with source and tier. The `Freshened:` stamp above dates every row. Re-verify volatile facts (latest image tag/digest, the toolset default, env-var names) before relying on them.
 
@@ -9,6 +9,7 @@ Tiers: **A** = primary (project README / official docs site / repo files) · **B
 | Source | Tier | Supports |
 |---|---|---|
 | fastmcp advisories 2026-12-12 (`gh api repos/PrefectHQ/fastmcp/security-advisories/<id>`) | A | 2026-12-12: GHSA-8wrm-97hg-3347 (high, loopback `run()` accepts any Host/Origin, ≥3.4.3 <3.4.14), GHSA-j4mm-jcg5-fw93 (high, URI-template ReDoS, <3.4.14), GHSA-6gh9-rqmj-453h (medium, OpenAPI tools); all fixed 3.4.14 / 4.2.9. mcp-atlassian v0.24.10 `uv.lock` carries fastmcp 3.4.11. Reachability through mcp-atlassian's resources not assessed |
+| GHSA-97m6-p7v2-w9h7 (`gh api repos/PrefectHQ/fastmcp/security-advisories/GHSA-97m6-p7v2-w9h7`); mcp-atlassian `git grep -E "as_proxy|FastMCPProxy|create_proxy|ProxyClient|from_client" v0.24.10 -- src` | A | 2026-12-13: published 2026-12-12T23:18Z, high: authenticated proxies forwarded the client's `Authorization` header to HTTP/SSE backends; fixed fastmcp 3.4.15 / 4.2.8; stdio backends and unauthenticated proxies unaffected. No proxy construction in mcp-atlassian v0.24.10 `src/` |
 | mcp-atlassian v0.24.10 release (gh release view; skopeo) | A | 2026-12-12: published 2026-12-10T00:27Z, Latest; no new advisory; notes add `decode_text` on `jira_download_attachments`, `ATLASSIAN_OAUTH_ENABLE_CIMD`, double-SIGTERM stdio exit fix, OAuth refresh adopting rotated tokens, and the DC attachment login-page fix (#1937, #1634). Tool count 98 / 40 write and the unset-`TOOLSETS` behaviour unchanged from v0.24.9 (fact sweep). Image `ghcr.io/sooperset/mcp-atlassian:0.24.10` digest `sha256:e8e3f1be949f…` |
 | github.com/sooperset/mcp-atlassian (README) | A | MCP server for Jira+Confluence; **DC supported (Jira v8.14+, PAT)**; key tools; **98 tools** (was 72 at the 2026-06-07 pass) ; `uvx`/Docker quick start |
 | github.com/sooperset/mcp-atlassian `pyproject.toml` (tag v0.23.1; re-read at v0.24.9 2026-12-09: same `requires-python`, `atlassian-python-api>=4.0.0,<5.0.0`, `fastmcp>=3.4.7,<4.0.0`, `uv.lock` fastmcp 3.4.11) | A | `requires-python>=3.10`; 26 runtime deps (+ Windows-only `tzdata`); optional `wpad` extra = `pypac`; build backend `hatchling` + `uv-dynamic-versioning` (version from git tags); entry point `mcp-atlassian` |
