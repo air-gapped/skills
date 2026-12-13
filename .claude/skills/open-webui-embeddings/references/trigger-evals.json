@@ -1,0 +1,98 @@
+[
+  {
+    "query": "I set RAG_EXTERNAL_RERANKER_URL to my TEI server's /rerank endpoint and every search silently falls back to unranked results. What's going on?",
+    "should_trigger": true,
+    "source": "body: Wire shapes rerank / TEI 422",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Do I need to set RAG_EMBEDDING_QUERY_PREFIX and RAG_EMBEDDING_DOCUMENT_PREFIX for qwen3-embedding in Open WebUI, or does it add them itself?",
+    "should_trigger": true,
+    "source": "body: prefix-models",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Our knowledge base answers got worse after swapping BGE-M3 for a different embedder in Open WebUI. Same dimension, no errors. Why?",
+    "should_trigger": true,
+    "source": "body: prefix-free BGE-M3 migration",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Is a reranker even worth adding to my document chat setup? I run a small model and have a spare GPU.",
+    "should_trigger": true,
+    "source": "body: weak reranker worse than none",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Uploading a 300-page PDF to my knowledge base hammers my embedding server with hundreds of requests at once and it falls over. How do I throttle it?",
+    "should_trigger": true,
+    "source": "body: async fan-out, CONCURRENT_REQUESTS",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I'm on the slim Open WebUI image and when I save the embedding settings I get: 'Slim requires an external embedding engine (openai, ollama, azure_openai).' What do I set?",
+    "should_trigger": true,
+    "source": "body: slim image section",
+    "bucket": "contextual"
+  },
+  {
+    "query": "LiteLLM is fronting my embedding model and Open WebUI gets back: litellm.BadRequestError: 'encoding_format' null is not a valid value. Config: RAG_EMBEDDING_ENGINE=openai, RAG_OPENAI_API_BASE_URL=http://litellm:4000/v1",
+    "should_trigger": true,
+    "source": "body: per-backend cliffs LiteLLM encoding_format",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here is my compose snippet: RAG_EXTERNAL_RERANKER_URL=http://litellm:4000 and RAG_RERANKING_ENGINE=external. Rerank requests return 404 in the litellm log. Anything wrong with the URL?",
+    "should_trigger": true,
+    "source": "body: rerank URL not auto-appended",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I change Open WebUI's default permissions for a group through the REST API with access_grants?",
+    "should_trigger": false,
+    "source": "neighbour open-webui-api",
+    "bucket": "negative"
+  },
+  {
+    "query": "Open WebUI websockets keep disconnecting when I run 3 replicas behind an ingress with Valkey Sentinel. What env vars do I need?",
+    "should_trigger": false,
+    "source": "neighbour open-webui-valkey-websocket",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I serve Whisper large-v3 on vLLM for /v1/audio/transcriptions and which GPU does it fit?",
+    "should_trigger": false,
+    "source": "neighbour vllm-input-modalities",
+    "bucket": "negative"
+  },
+  {
+    "query": "My LiteLLM proxy on 4 pods doesn't enforce the tpm limit across pods even though Redis is configured. How do I fix it?",
+    "should_trigger": false,
+    "source": "neighbour litellm-valkey",
+    "bucket": "negative"
+  },
+  {
+    "query": "How does stream_options include_usage work on /v1/chat/completions, and does vLLM honour it in the final SSE chunk?",
+    "should_trigger": false,
+    "source": "neighbour chat-completions-api",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Postgres full-text search with tsvector ranks results badly; how do I tune the rerank weights with ts_rank_cd?",
+    "should_trigger": false,
+    "source": "decoy keyword collision",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I compute sentence embeddings in-process with sentence-transformers and store them in a FAISS index for a Python script?",
+    "should_trigger": false,
+    "source": "decoy adjacent domain",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write me a bash script that backs up my home directory to an external drive every night.",
+    "should_trigger": false,
+    "source": "decoy generic",
+    "bucket": "negative"
+  }
+]

@@ -1,9 +1,9 @@
 ---
 name: open-webui-embeddings
 description: |-
-  Choose and wire open-weights embedding + reranker models into Open WebUI's RAG pipeline, across TEI, vLLM, OpenRouter or LiteLLM. Covers model selection on current MTEB data (quality, zero-shot contamination, and a FLOPs-based throughput model, since no leaderboard publishes speed), the query/document prefix strings each model needs and the PREFIX_FIELD_NAME mode switch that silently eats them, the exact wire shapes Open WebUI sends (URL auto-append on embed but NOT rerank; strict Cohere rerank shape), per-backend cliffs (LiteLLM encoding_format=null, TEI 422s, vLLM registry gaps and pooling fallbacks, OpenRouter's rerank shape), and copy-paste config per model.
+  Choose and wire open-weights embedding and reranker models into Open WebUI's RAG pipeline through TEI, vLLM, OpenRouter or LiteLLM: model choice on current MTEB data with a throughput estimate, the query and document prefixes each model needs and the PREFIX_FIELD_NAME switch that eats them, the exact request shapes Open WebUI sends (embed URL auto-append, strict Cohere rerank shape), per-backend failures, and copy-paste config.
 when_to_use: |-
-  Trigger on "open-webui rag", "RAG_OPENAI_API_BASE_URL", "RAG_EXTERNAL_RERANKER_URL", "ExternalReranker", "Cohere rerank shape", "RAG_EMBEDDING_CONCURRENT_REQUESTS", "encoding_format null", "tei docker image hangs"; on model choice: "which embedding model for open-webui", "best reranker", "embeddinggemma", "qwen3-embedding", "qwen3-reranker", "bge-m3", "multilingual-e5", "nemotron embed", "MTEB leaderboard", "embedding throughput"; on prefixes: "RAG_EMBEDDING_QUERY_PREFIX", "RAG_EMBEDDING_PREFIX_FIELD_NAME", "query: passage: prefix", "rag quality dropped after model swap"; and on backends: "vllm embedding serve", "openrouter embeddings", "openrouter rerank". NOT for Open WebUI chat-completion routing, multimodal, or UI/auth; or in-process sentence-transformers embedding.
+  Use for Open WebUI RAG or document chat setup, which embedding model or reranker to use and whether a reranker is worth it, `RAG_*` embedding or reranker settings, the slim image needing an external embedder, prefixes, RAG quality dropping after a model swap, or TEI, vLLM, LiteLLM or OpenRouter embedding errors. Not for chat routing or UI and auth.
 ---
 
 # Open WebUI RAG — embedding + reranking models and backends
