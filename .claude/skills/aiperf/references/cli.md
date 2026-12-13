@@ -1,6 +1,6 @@
 # AIPerf CLI Reference
 
-Comprehensive reference for `aiperf` subcommands and `aiperf profile` flags. Aiperf v0.14.0 (stable). Trust `aiperf <subcommand> --help` if anything here disagrees.
+Comprehensive reference for `aiperf` subcommands and `aiperf profile` flags. Aiperf v0.15.0 (stable). Trust `aiperf <subcommand> --help` if anything here disagrees.
 
 ## Table of Contents
 
@@ -108,6 +108,8 @@ See `timing-modes.md` for the full compatibility matrix. Pick exactly one schedu
 | `--request-rate-ramp-duration <sec>` | Ramp from a proportional minimum to target. Errors with `--fixed-schedule` or `--user-centric-rate`. |
 | `--arrival-pattern` | `constant`, `poisson` (default with `--request-rate`), `gamma`, `concurrency_burst` (auto when no rate). |
 | `--arrival-smoothness <float>` | Gamma shape: `<1` bursty, `=1` Poisson, `>1` smooth. Only with `--arrival-pattern gamma`. |
+| `--continuation-dispatch` | v0.15.0+. `rate_slot` (default): later turns of a session take the next rate slot. `direct`: they fire after think time without consuming a session-arrival slot. Needs `constant`/`poisson`/`gamma` rate scheduling. |
+| `--agentic-replay-lifecycle` | v0.15.0+. `steady-state` (default) recycles traces; `finite` replays each root once. Agentic trace replay only. |
 | `--user-centric-rate <qps>` | Per-user QPS. Each user's turn-gap = `num_users / qps`. Requires `--num-users`, `--session-turns-mean ≥2`. |
 | `--num-users <int>` | Active concurrent users (user-centric mode only). |
 | `--request-count <int>` | Stop after N requests. Mutex with `--num-sessions`. With no stop flag: traces replay every record, benchmark suites (SPEED-Bench, `spec_al_*`, `spec_bench`) make one full pass (v0.14.0+), concurrency runs send `max(10, 2×concurrency)`, rate and user-centric runs send 10. |
@@ -207,7 +209,7 @@ Video:
 | `--num-dataset-entries <int>` | Unique prompts in the pool. **Default 100**, reused across requests; the same `--random-seed` regenerates the same pool. Set ≥ requests + warmup on prefix-caching servers or repeats are served from cache. |
 | `--conversation-turn-mean <int>` | Turns per conversation. Default 1. User-centric requires ≥2. |
 | `--conversation-turn-stddev <int>` | |
-| `--conversation-turn-delay-mean <ms>` | Inter-turn delay. |
+| `--conversation-turn-delay-mean <ms>` | Inter-turn delay (normal distribution; negative draws resampled). Back-to-back turns need mean **and** stddev 0: with stddev > 0, mean 0 still delays. |
 | `--conversation-turn-delay-stddev <ms>` | |
 | `--conversation-turn-delay-ratio <float>` | Multiplier on the mean. |
 

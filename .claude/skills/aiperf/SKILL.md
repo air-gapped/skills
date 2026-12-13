@@ -36,13 +36,14 @@ Use for defensible latency / throughput / goodput numbers against any OpenAI-com
 Behaviour changes that make results non-comparable across versions:
 
 - **v0.14.0 run-shape changes.** Benchmark-suite datasets (SPEED-Bench, `spec_al_*`, `spec_bench`) default to one full pass when no stop condition is given. Multi-turn conversations end after a turn truncated at the output-token cap (`--end-conversation-on-truncation`; default on for SPEED-Bench qualitative and `spec_al_mtbench`, off elsewhere; conflicts with `--extra-inputs ignore_eos:true`). Baselines of those datasets from v0.13.0 or earlier are not comparable.
+- **v0.15.0 output changes.** HF TGI endpoint output skips special tokens, so TGI output-token counts and per-token metrics differ from v0.14.0; AgentX cache-pressure bursts are capped to the streams live at t\*. Re-baseline TGI and AgentX runs.
 - **v0.14.0 packaging.** `crick` is optional: `AIPERF_METRICS_LIST_BACKEND=tdigest` needs `pip install "aiperf[tdigest]"`. `--export-level raw` also writes `outputs.json`; `--no-export-outputs-json` opts out.
 - **v0.11.0 warmup fix** — warmup no longer leaks prefix-cache reuse into profiling. Baselines from ≤v0.10.x with warmup on are not comparable; re-run them.
 - **v0.13.0 sends `X-Session-Affinity`** (the session's `X-Correlation-ID` value) on every request. A router that honours it pins a session's turns to one replica, so multi-turn results against such a router differ from v0.12.0. Disable: `AIPERF_HTTP_X_SESSION_AFFINITY_FROM_CORRELATION_ID=false`. Router-specific affinity is opt-in: `AIPERF_HTTP_X_DYNAMO_SESSION_ID_FROM_CORRELATION_ID=true` (Dynamo `--router-session-affinity-ttl-secs`), `AIPERF_HTTP_X_SMG_ROUTING_KEY_FROM_CORRELATION_ID=true` (SGLang Model Gateway manual routing).
 
 ## Versions
 
-- **Stable on PyPI:** v0.14.0 (2026-11-20): `pip install aiperf`. Nightly wheel: `aiperf-nightly`. Repo `main` (https://github.com/ai-dynamo/aiperf) is post-v0.14.0.
+- **Stable on PyPI:** v0.15.0 (2026-12-12): `pip install aiperf`. Nightly wheel: `aiperf-nightly`. Repo `main` (https://github.com/ai-dynamo/aiperf) is post-v0.15.0.
 - **Python:** ≥3.11, <3.14. v0.11.0 and earlier accept 3.10: pin `aiperf==0.11.0` on a runner stuck on 3.10. Linux, macOS and Windows (x86 and ARM) are supported; `uvloop` is used on Linux/macOS.
 - **Flags:** `aiperf profile --help` is the source of truth. When this skill or `docs/cli-options.md` disagrees with `--help` on a flag spelling, trust `--help`.
 
@@ -135,7 +136,7 @@ A comma-separated `--concurrency` (also `--request-rate`, `--isl`, `--osl`; `--s
 
 7. **Ignoring `--use-server-token-count` for OpenAI-compat servers.** When set, AIPerf reads token counts from the server's `usage` field instead of re-tokenizing client-side. Auto-enables `stream_options.include_usage` for streaming. This avoids client/server tokenizer drift entirely. Use this whenever the server is trustworthy. The `--tokenizer` flag is still required (for input-shape generation) but `tokenizer.encode()` is not called for metrics.
 
-8. **`--export-level raw` on a long run.** Writes every request/response payload to disk. Fine for 1k requests, catastrophic for 1M. Default is `records` (per-request metrics, no payloads); only escalate when actually debugging. Through v0.14.0 a raw export that takes more than ~20 s ends in exit 1 with `RequiredServiceReaped` although every request completed — the heartbeat watchdog reaps services during export; set `AIPERF_SERVICE_HEARTBEAT_MISSED_THRESHOLD=24`. Exit 0 does not prove the raw file is complete: a record processor force-killed at shutdown truncates it. Check `wc -l profile_export_raw.jsonl` against the request count before recomputing metrics from it.
+8. **`--export-level raw` on a long run.** Writes every request/response payload to disk. Fine for 1k requests, catastrophic for 1M. Default is `records` (per-request metrics, no payloads); only escalate when actually debugging. Through v0.15.0 a raw export that takes more than ~20 s ends in exit 1 with `RequiredServiceReaped` although every request completed — the heartbeat watchdog reaps services during export; set `AIPERF_SERVICE_HEARTBEAT_MISSED_THRESHOLD=24`. Exit 0 does not prove the raw file is complete: a record processor force-killed at shutdown truncates it. Check `wc -l profile_export_raw.jsonl` against the request count before recomputing metrics from it.
 
 9. **Async video generation polling.** `endpoint-type video_generation` polls `/v1/videos/{job_id}` until the job completes. Tune `AIPERF_HTTP_VIDEO_POLL_INTERVAL` (default 0.1 s) — faster polling burns server resources, slower polling inflates request latency. With `--download-video-content`, request latency includes the bytes download.
 
@@ -145,7 +146,7 @@ A comma-separated `--concurrency` (also `--request-rate`, `--isl`, `--osl`; `--s
 
 | Check | Evidence in `profile_export_aiperf.json` / the run |
 |---|---|
-| All requests ran | `request_count` equals the requested count (or sessions × turns); `error_request_count` is 0 or each error is explained. Exit 1 with only `RequiredServiceReaped` through v0.14.0 is pitfall 8, not a failed run |
+| All requests ran | `request_count` equals the requested count (or sessions × turns); `error_request_count` is 0 or each error is explained. Exit 1 with only `RequiredServiceReaped` through v0.15.0 is pitfall 8, not a failed run |
 | The workload is the intended one | mean `input_sequence_length` / `output_sequence_length` match `--isl`/`--osl`, or the trace's `analyze-trace` figures (pitfall 5) |
 | Cache state is known | pool ≥ requests, distinct seed per point and trial, server cache reset or restarted between configs (Methodology B) |
 | Reasoning split works (reasoning models) | `reasoning_token_count` > 0, TTFO ≠ TTFT (pitfall 2) |

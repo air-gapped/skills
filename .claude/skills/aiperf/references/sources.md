@@ -1,6 +1,6 @@
 # Sources
 
-Freshened: 2026-12-07 — every row probed at v0.14.0 (latest release; PyPI 0.14.0). Enum counts re-derived from `docs/cli-options.md` at the tag: 19 endpoint types, 14 custom dataset formats (21 `--custom-dataset-type` values with the SPEED-Bench ones), 80 public datasets (SPEED-Bench now public). Issue tracker swept from 2026-10-20. DeepWiki returned 429 to curl and WebFetch on 2026-12-07: unprobed, carried from 2026-10-20.
+Freshened: 2026-12-13 — every row probed at v0.15.0 (2026-12-12; latest) (exception: DeepWiki answered 429). v0.15.0 notes and `docs/cli-options.md` v0.14.0..v0.15.0 diff read: new `--continuation-dispatch`, `--agentic-replay-lifecycle`; turn-delay semantics clarified; TGI special tokens skipped (#1551); AgentX burst cap (#1692). Raw-export reaping bug #1467 and fix PR #1468 still open, no fix in v0.15.0.
 
 Per-row `Last verified:` dates for the external claims in this skill. `freshen` mode reads + updates this file. The header stamp is authoritative: every row above was probed on that date.
 
