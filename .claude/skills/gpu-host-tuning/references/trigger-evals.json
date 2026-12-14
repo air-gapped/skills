@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Run collect.sh --bench on this H200 box and tell me if the pinned H2D number is where it should be",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "what's the right tuned-adm profile to apply on our DGX nodes, and how do I make it persist across reboots?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Our inference server feels slow compared to the identical one next to it. Can you go through the machine and tell me what's misconfigured at the OS and BIOS level?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I want to know if CPU sleep states or the power governor are holding back my GPU server. How do I check and turn them off?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Before I touch anything on this server I want a before/after comparison of the settings so I can prove the retune helped.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor gives 'powersave' and cpuidle/state3 is enabled on this 8xH100 host. nvidia-smi -q shows Persistence Mode: Disabled. What do I flip first?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here is my GRUB_CMDLINE_LINUX: 'intel_iommu=on iommu=pt pci=realloc=off mitigations=off'. I copied it from a blog for my GB200 node. Is it safe?\n\nBIOS is at defaults.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Pinned host to device memcpy gives me 21 GB/s on a PCIe Gen5 x16 link, 1024 MB mean. lspci says LnkSta: Speed 16GT/s, Width x16. Where is the bottleneck?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "nvidia-smi shows only 6 of 8 GPUs and nvidia-fabricmanager fails to start with 'system not yet initialized' on my new B200 box. How do I install the right driver packages?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How much HBM does an H200 have, and will a 70B model at FP8 with 32k context fit on 4 of them?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I turn on vLLM CPU KV offload with LMCache and size --kv-offloading-size for 8 GPUs with TP=8?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "What --hicache-write-policy should I use in SGLang, and which L3 backend works with Mooncake?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My llm-d EPP crashes at startup with 'failed to create KV-events pool'. Here's my EndpointPickerConfig, what's wrong?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Python script's tuned governor is slow: how do I tune GC and the performance profile of a Django app under gunicorn?",
+    "should_trigger": false,
+    "source": "decoy-collision",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I tune the Linux kernel network stack and sysctl settings on a Kubernetes worker node running a Postgres database?",
+    "should_trigger": false,
+    "source": "decoy-adjacent",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you explain how a transformer's attention mechanism works?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

@@ -1,21 +1,9 @@
 ---
 name: gpu-host-tuning
-description: Audit AND tune Linux/GPU inference hosts — read-only host snapshot
-  (CPU power state, C-states, NUMA topology, PCIe link state, GPU settings,
-  kernel boot params, sysctl, ulimits, IRQ affinity, container runtime),
-  optional pinned-host↔GPU memcpy bench (torch + numactl), and per-lever
-  cheat-sheets to flip settings (governor, EPP, cpuidle, persistence, ECC,
-  hugepages, intel_iommu, NCCL env, tuned-adm profiles, per-chassis Dell BIOS
-  references plus Supermicro/HPE BIOS-preset and iLO power-mode pointers). Sits beneath any inference framework (vLLM, sglang,
-  TensorRT-LLM) — about the host, not the framework.
-when_to_use: Triggers on "tune the host", "audit this box", "snapshot
-  inference host", "characterize this server", "what's missing on bare-metal",
-  "host comparison", "PCIe ground truth", "pinned memcpy ceiling", "H2D
-  bandwidth bench", "tuned-adm profile", "C-state mask", "governor
-  performance", "BIOS tuning", "is the box tuned", "before/after retuning",
-  "GPU host bring-up", "cluster bring-up", "find missing config". Use to
-  surface configuration gaps that bottleneck LMCache CPU-tier throughput, KV
-  offload, NCCL bandwidth, prefix-cache rebuild.
+description: |-
+  Audit and tune Linux GPU inference hosts beneath any framework (vLLM, SGLang, TensorRT-LLM): a read-only snapshot of CPU power state, C-states, NUMA, PCIe link state, GPU settings, kernel boot parameters, sysctl, ulimits, IRQ affinity and container runtime; a pinned host-to-GPU memcpy bench; and per-lever fixes (governor, EPP, cpuidle, persistence mode, ECC, hugepages, IOMMU flags, NCCL env, tuned-adm profiles, Dell, Supermicro and HPE BIOS presets).
+when_to_use: |-
+  Use for checking whether a GPU server is tuned, comparing hosts, bring-up checks, reviewing GRUB kernel flags, a `powersave` governor or deep C-states, H2D bandwidth below the PCIe link's ceiling, or host gaps that slow KV offload, NCCL or prefix-cache rebuild.
 ---
 
 # gpu-host-tuning
