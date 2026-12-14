@@ -778,8 +778,8 @@
     {
       "name": "netbox-best-practices",
       "source": "./",
-      "description": "NetBox 4.2-4.7 deployment and upgrade knowledge the official netboxlabs/skills marketplace does not cover",
-      "version": "0.20261213.44",
+      "description": "NetBox deployment and upgrade knowledge the official netboxlabs skills lack: the netbox-community Helm chart on Kubernetes (external PostgreSQL and Valkey, release-name collisions, rendered-template…",
+      "version": "0.20261214.45",
       "author": {
         "name": "Jörgen"
       },

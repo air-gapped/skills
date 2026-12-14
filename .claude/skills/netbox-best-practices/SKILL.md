@@ -1,9 +1,9 @@
 ---
 name: netbox-best-practices
-description: >-
-  NetBox 4.2-4.7 deployment and upgrade knowledge the official netboxlabs/skills marketplace does not cover — deploying or upgrading NetBox on Kubernetes with the netbox-community helm chart (netbox-chart), external PostgreSQL/valkey wiring, API token bootstrap on 4.5+ (nbt_ v2 tokens), plugin installation in the official image, version-migration planning across 4.2-4.7, module type profiles, front/rear port (patch panel) API changes, OIDC/SSO group-to-role mapping, and NetBox with git as source of truth (one owner per object type, netbox-branching, two-way sync, YAML layout, GitLab CI with Ansible netbox.netbox, safe agent edits). Gap-filler only: for general NetBox data modeling, IPAM design, Diode, validation, or turning an auth backend on in the first place, prefer the official netbox-administration skill.
-when_to_use: >-
-  Trigger on "netbox helm", "netbox chart", "netbox kubernetes", "netbox upgrade", "netbox plugin install", "netbox api token bootstrap", "netbox 4.x breaking changes", "netbox oidc/sso group mapping", "netbox sso hardening", "netbox keycloak", OIDC via the helm chart (extraConfig wiring), or seeding/automation that must survive a NetBox version bump. Also on "netbox git", "netbox gitops", "netbox source of truth git", "netbox yaml repo", "export netbox to git", "netbox ansible ci", "netbox.netbox collection version", "netbox branching review", "agent edits netbox", "netbox mcp server", or "cables in yaml".
+description: |-
+  NetBox deployment and upgrade knowledge the official netboxlabs skills lack: the netbox-community Helm chart on Kubernetes (external PostgreSQL and Valkey, release-name collisions, rendered-template diffs), API token bootstrap with v2 `nbt_` tokens, plugins in the official image, migration planning across minor versions (breaking API and custom-field changes that crash sync scripts), module type profiles, front and rear port API changes, OIDC or SSO group-to-role mapping, and NetBox with git as source of truth (one owner per object type, netbox-branching, two-way sync, YAML layout, GitLab CI with the Ansible netbox.netbox collection, safe agent edits).
+when_to_use: |-
+  Use for any NetBox Helm, upgrade, plugin, token, SSO, git-sync or automation task, including a sync script or chart install that broke after a NetBox or chart bump. For general data modeling, IPAM design or Diode use the official netbox-administration skill.
 ---
 
 # NetBox Best Practices (helm, version deltas, SSO, git source of truth)

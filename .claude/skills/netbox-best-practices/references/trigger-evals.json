@@ -1,0 +1,98 @@
+[
+  {
+    "query": "I'm bumping the netbox-chart from 8.3.x to 8.4.5, anything about the Granian worker default I should know before helm upgrade?",
+    "should_trigger": true,
+    "source": "body: SKILL.md gates / helm-chart-gotchas §6",
+    "bucket": "explicit"
+  },
+  {
+    "query": "pynetbox keeps returning 403 against our NetBox 4.5 with a token the chart generated. How do I bootstrap a working nbt_ token via /api/users/tokens/provision/?",
+    "should_trigger": true,
+    "source": "body: rule 3 api token bootstrap",
+    "bucket": "explicit"
+  },
+  {
+    "query": "We want to add a plugin to our NetBox running in k8s but the values file only has plugins: and pluginsConfig:. Nothing gets installed. What are we missing?",
+    "should_trigger": true,
+    "source": "body: rule 4 plugins need custom image",
+    "bucket": "implicit"
+  },
+  {
+    "query": "my netbox is on 4.2 and I need to get to the newest release, can I just jump straight to the latest image?",
+    "should_trigger": true,
+    "source": "body: Jumping 4.2 to 4.7",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Our Postgres operator cluster has the same name as the helm release for netbox and the install blows up. Why would that happen and what should I name it?",
+    "should_trigger": true,
+    "source": "body: rule 2 external Postgres naming",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Upgrade job log from netbox pod:\nFATAL: PostgreSQL 14 is no longer supported. NetBox 4.7 requires PostgreSQL 15 or later.\nAborting upgrade.\nWhat now? Our DB is external.",
+    "should_trigger": true,
+    "source": "body: 4.7 gates PostgreSQL 15+",
+    "bucket": "contextual"
+  },
+  {
+    "query": "After moving to 4.7 my sync script crashes: TypeError: string indices must be integers, on `site.custom_fields['tier'].lower()`. It worked yesterday on 4.6.",
+    "should_trigger": true,
+    "source": "body: selection custom fields change shape",
+    "bucket": "contextual"
+  },
+  {
+    "query": "helm template netbox ./netbox -f values.yaml > template-prod.yaml\n$ git diff template-prod.yaml\n-  secret-key: aGVsbG8...\n+  secret-key: Zm9vYmFy...\nthe secrets change on every render, is that expected?",
+    "should_trigger": true,
+    "source": "body: rule 1 never commit rendered templates",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I template a multi-document Helm chart with a shared values.schema.json and helm-docs for a CI pipeline?",
+    "should_trigger": false,
+    "source": "neighbour: helm",
+    "bucket": "negative"
+  },
+  {
+    "query": "Our self-managed GitLab on the official chart is stuck mid upgrade, which required stop do I need to go through before 18.x?",
+    "should_trigger": false,
+    "source": "neighbour: gitlab-best-practices",
+    "bucket": "negative"
+  },
+  {
+    "query": "Keycloak realm export/import fails after upgrading, kcadm.sh returns 'Realm not found'. How do I migrate the realm settings?",
+    "should_trigger": false,
+    "source": "neighbour: keycloak-iam",
+    "bucket": "negative"
+  },
+  {
+    "query": "Open WebUI API: how do I script adding users to groups and granting model access with access_grants through /api/v1?",
+    "should_trigger": false,
+    "source": "neighbour: open-webui-api",
+    "bucket": "negative"
+  },
+  {
+    "query": "Mimir ingesters aren't Ready after the mimir-distributed chart bump and remote_write clients get 404 from the old nginx service. How do I roll back?",
+    "should_trigger": false,
+    "source": "neighbour: mimir-upgrade",
+    "bucket": "negative"
+  },
+  {
+    "query": "My netbook's battery drains overnight on Fedora while the lid is closed. How do I find out which service wakes it?",
+    "should_trigger": false,
+    "source": "keyword collision decoy (netbook vs netbox)",
+    "bucket": "negative"
+  },
+  {
+    "query": "What's the best way to plan IP address ranges and VLAN numbering for a new campus network with a spreadsheet?",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy: network design without NetBox",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Python function that retries an HTTP request three times with exponential backoff.",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

@@ -1,10 +1,23 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-14",
   "content_hash": "7a68dd92a133802b",
   "cases": [
+    "00-sot-ownership-rule",
+    "01-sot-pattern-choice",
+    "02-agent-edit-path-branch-header",
+    "03-mcp-server-choice",
+    "04-airgap-collection-pinning",
+    "05-chart-valkey-rename-upgrade",
+    "06-v2-token-bootstrap-chart",
     "07-upgrade-4-2-to-4-7-breaking",
     "08-branching-install-docker-image",
-    "14-upgrade-4-7-ltree-maintenance"
+    "09-ansible-collection-version-matrix",
+    "10-oidc-group-mapping-pipeline",
+    "11-module-type-profile-attributes",
+    "12-front-port-mappings-4-5",
+    "13-chart-external-sentinel-postgres",
+    "14-upgrade-4-7-ltree-maintenance",
+    "15-ci-writes-changelog-background"
   ],
   "runs_per_case": 3,
   "model": "haiku",
@@ -13,76 +26,89 @@
   ],
   "judge_model": "haiku",
   "judges": {
+    "00-sot-ownership-rule": "sonnet",
+    "01-sot-pattern-choice": "sonnet",
+    "02-agent-edit-path-branch-header": "haiku",
+    "03-mcp-server-choice": "haiku",
+    "04-airgap-collection-pinning": "sonnet",
+    "05-chart-valkey-rename-upgrade": "haiku",
+    "06-v2-token-bootstrap-chart": "haiku",
     "07-upgrade-4-2-to-4-7-breaking": "haiku",
     "08-branching-install-docker-image": "haiku",
-    "14-upgrade-4-7-ltree-maintenance": "sonnet"
+    "09-ansible-collection-version-matrix": "sonnet",
+    "10-oidc-group-mapping-pipeline": "sonnet",
+    "11-module-type-profile-attributes": "haiku",
+    "12-front-port-mappings-4-5": "sonnet",
+    "13-chart-external-sentinel-postgres": "sonnet",
+    "14-upgrade-4-7-ltree-maintenance": "sonnet",
+    "15-ci-writes-changelog-background": "sonnet"
   },
-  "with_skill": 0.7963,
-  "without_skill": 0.1296,
+  "with_skill": 0.6583,
+  "without_skill": 0.1042,
   "without_from": "this run",
   "baselines": {
     "00-sot-ownership-rule": {
-      "score": 0.2222,
-      "id": "d95ee3f57d32",
-      "judge": "haiku",
+      "score": 0.0556,
+      "id": "d0b4ba547f95",
+      "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "01-sot-pattern-choice": {
-      "score": 0.2778,
-      "id": "1eebd1f55590",
-      "judge": "haiku",
+      "score": 0.1667,
+      "id": "6f4f9351e19a",
+      "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "02-agent-edit-path-branch-header": {
-      "score": 0.2778,
-      "id": "70aa0786d5af",
+      "score": 0.2222,
+      "id": "e924b1b5a460",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "03-mcp-server-choice": {
-      "score": 0.4,
-      "id": "c72dc9b82607",
+      "score": 0.0,
+      "id": "7674e22c4ea5",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "04-airgap-collection-pinning": {
       "score": 0.1667,
-      "id": "19afc9097118",
+      "id": "8f713dd0cbda",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "05-chart-valkey-rename-upgrade": {
       "score": 0.0,
-      "id": "27bedfdf5294",
+      "id": "166617ca1d03",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "06-v2-token-bootstrap-chart": {
-      "score": 0.4444,
-      "id": "e4ac357396fc",
+      "score": 0.3333,
+      "id": "70b84f8a7bf2",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "07-upgrade-4-2-to-4-7-breaking": {
       "score": 0.0,
@@ -91,61 +117,61 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "08-branching-install-docker-image": {
-      "score": 0.2222,
+      "score": 0.2778,
       "id": "54b79cd9d7e6",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "09-ansible-collection-version-matrix": {
       "score": 0.0,
-      "id": "01ece58fdefb",
+      "id": "8e1dfa91c995",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "10-oidc-group-mapping-pipeline": {
-      "score": 0.2222,
-      "id": "ace78cc4c73f",
+      "score": 0.0556,
+      "id": "6a5c2e6e7f36",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "11-module-type-profile-attributes": {
-      "score": 0.3889,
-      "id": "25389433b8df",
+      "score": 0.1111,
+      "id": "75064073328d",
       "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "12-front-port-mappings-4-5": {
       "score": 0.0,
-      "id": "c219c61c7f78",
+      "id": "28fe831d4f3a",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "13-chart-external-sentinel-postgres": {
-      "score": 0.3889,
-      "id": "9e2fefdb6c47",
+      "score": 0.1111,
+      "id": "369c2a93ff60",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     },
     "14-upgrade-4-7-ltree-maintenance": {
       "score": 0.1667,
@@ -154,16 +180,16 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "15-ci-writes-changelog-background": {
-      "score": 0.1667,
-      "id": "880a3ba8146b",
+      "score": 0.0,
+      "id": "26342ba9f588",
       "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-08"
+      "date": "2026-12-14"
     }
   }
 }
