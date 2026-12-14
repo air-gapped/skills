@@ -1,29 +1,9 @@
 ---
 name: airgap-vetting
-description: >-
-  Vet an open-source product for air-gap readiness BEFORE adoption. Answers
-  eight questions — telemetry, does-opt-out-actually-work, proxy-in-disguise
-  over a hosted API, runtime downloads, custom-CA support, feature-level
-  content egress / offline degradation, day-two sustainment (feed mirroring,
-  staleness), and a 4-grade verdict (air-gap-native / possible-with-mirror /
-  proxy-in-disguise / no-go). Two-pass: static grep of source + container
-  image, then an optional dynamic harness (--network=none, egress deny+log,
-  mitmproxy CA injection, faketime).
-  Writes AIRGAP-VETTING.json + .md. Use for any "should we adopt X?" question
-  in a disconnected environment, not just when the user says "air gap".
-when_to_use: >-
-  Use when the user asks to vet, audit, or evaluate a tool for air-gapped,
-  offline, disconnected, or restricted-egress use: "does X work
-  offline", "can we run X air-gapped", "will X phone home", "does X send
-  telemetry", "is X really open source or a wrapper around their cloud",
-  "what does X download at runtime", "can X use our internal CA", "check X
-  before we adopt it", "is X self-hostable for real", "what breaks if X
-  can't reach the internet", "how do we keep X updated offline". Also on
-  symptoms: a tool hangs or crashes without internet, a security
-  review needs an egress inventory, or an adoption decision needs an
-  offline-readiness verdict. This is an adoption/offline-readiness vet — not
-  CI/CD pipeline hardening and not source-code vulnerability scanning.
-argument-hint: "<product|repo-path|image-ref> [--dynamic] [--repo PATH] [--image REF] [--stakes low|high]"
+description: |-
+  Vet any product for air-gapped or restricted-egress use before adopting it: telemetry and whether opt-out really works, a hosted API behind an "open source" or "self-hosted" label, runtime downloads, custom-CA support or pinned certs, which features leak content or degrade offline, day-two sustainment (feed mirroring, staleness), and a verdict (air-gap-native, possible-with-mirror, proxy-in-disguise, no-go). Static grep of source and image, then an optional dynamic harness (no network, egress deny and log, mitmproxy CA, faketime); writes AIRGAP-VETTING.json and .md.
+when_to_use: |-
+  Use for any "does X work offline", "does X phone home or send telemetry", "is X genuinely self-hostable", "can X use our internal CA", "what does X download", "what breaks without internet" or "should we adopt X" question for a disconnected site, even a short one, and for a tool that hangs offline or an egress inventory for a security review. Not for CI/CD hardening or code vulnerability scanning.
 ---
 
 # airgap-vetting

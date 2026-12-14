@@ -652,8 +652,8 @@
     {
       "name": "airgap-vetting",
       "source": "./",
-      "description": "Vet an open-source product for air-gap readiness BEFORE adoption",
-      "version": "0.20261209.24",
+      "description": "Vet any product for air-gapped or restricted-egress use before adopting it: telemetry and whether opt-out really works, a hosted API behind an \"open source\" or \"self-hosted\" label, runtime downloads,…",
+      "version": "0.20261214.25",
       "author": {
         "name": "Jörgen"
       },
