@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Which vLLM version added /v1/messages support, and does it honour the thinking param? I want to serve it to Claude Code.",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "How do I set model_info supported_endpoints /v1/messages in LiteLLM so it doesn't go through the chat completions bridge?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "my claude code keeps saying it can't reach my local model, what should ANTHROPIC_BASE_URL be, with or without /v1?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I run a model on a local server and want the Claude CLI to talk to it instead of Anthropic. Is that possible and what breaks?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "After a few turns with my self-hosted model, switching the conversation over to the real Anthropic API gives me an error about invalid thinking blocks. Why?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Getting this from my backend: 400 Unexpected value(s) `interleaved-thinking-2025-05-14` for the `anthropic-beta` header. Claude Code is the client. What do I change?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Claude Code against my vLLM fails on the very first turn: 'maximum context length is 32768 tokens ... requested 32000 output tokens + 18k input'. Config: ANTHROPIC_BASE_URL=http://gpu1:8000 max_model_len=40000",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "opencode.json has provider.anthropic baseURL http://gpu1:8000 and I get 404 on /messages. Here's the config: {\"provider\":{\"anthropic\":{\"options\":{\"baseURL\":\"http://gpu1:8000\"}}}}",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "My OpenAI SDK client against vLLM streams tool_call arguments in pieces and I can't assemble them. How do I join the deltas?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a pytest scenario that runs Claude Code headless in CI with an isolated config dir and asserts a Bash tool call happened.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I continue a conversation with previous_response_id on /v1/responses and what does server-side compaction do?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Run opencode headless against my local endpoint and dump the NDJSON transcript to debug a tool-calling failure.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Open WebUI API call with a valid API key returns 403 when I add a user to a group. How do I script group permissions?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Why does my git commit message keyword 'messages' trigger the pre-commit hook for the Django messages framework flash messages?",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "What is the current Claude Sonnet pricing per million tokens and which model id should I use with the official Python SDK?",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you help me write a Python script that renames files in a folder by date?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

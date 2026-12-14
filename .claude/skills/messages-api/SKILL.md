@@ -1,8 +1,9 @@
 ---
 name: messages-api
-description: Reference for the Anthropic Messages API (/v1/messages) as a third-party compatibility protocol — the 7 inference servers that implement it natively (vLLM, SGLang, llama.cpp, Ollama, mistral.rs, Llama Stack/OGX, Lemonade), gateways that adapt it (LiteLLM, Bifrost, Superagent Gateway), client behavior (Claude Code, opencode anthropic provider), Messages ↔ Chat Completions translation, the thinking-signature seam, stop_reason divergences, and streaming quirks. NOT for official Anthropic API usage (models, pricing, SDK) — that is the claude-api skill.
-when_to_use: Triggers on /v1/messages endpoint, count_tokens endpoint, Anthropic-compatible server or backend, serving the Messages API from vLLM/SGLang/llama.cpp/Ollama/mistral.rs, LiteLLM /v1/messages adapter or supported_endpoints passthrough, "point Claude Code at a local model", ANTHROPIC_BASE_URL redirection, opencode anthropic provider, Messages to Chat Completions translation, stop_reason mapping, content blocks, thinking blocks or signatures on third-party backends, anthropic-beta header handling, or Anthropic-protocol gateways (Bifrost, Superagent Gateway). NOT for official Anthropic API questions (pricing, model ids, SDK usage) — use claude-api.
-argument-hint: "[topic: backends, gateways, translation, clients]"
+description: |-
+  The Anthropic Messages API (`/v1/messages`) as a compatibility protocol: inference servers that serve it natively (vLLM, SGLang, llama.cpp, Ollama, mistral.rs, Llama Stack, Lemonade), gateways that adapt it (LiteLLM, Bifrost and others), how clients such as Claude Code and opencode's anthropic provider call it, Messages to Chat Completions translation, the thinking-signature seam, stop_reason differences, count_tokens and streaming quirks.
+when_to_use: |-
+  Use for pointing Claude Code or opencode at a local or self-hosted model (ANTHROPIC_BASE_URL, provider baseURL), a 404 on /messages, a context-length error on the first turn, content or thinking blocks on a third-party backend, `anthropic-beta` headers, or LiteLLM's /v1/messages adapter. Not for the official Anthropic API, pricing or SDK (`claude-api`).
 ---
 
 # Messages API Compatibility Reference
