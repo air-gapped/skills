@@ -1,21 +1,9 @@
 ---
 name: opencode-ci-harness
-description: >-
-  Run opencode (v2) CLI as a headless, fully-isolated test harness against
-  any OpenAI-, Responses- or Messages-compatible endpoint (local inference
-  engine or remote API), or against any provider credential already stored
-  in an opencode profile (API key or login). Drives multi-step tool-calling
-  scenarios, dumps NDJSON transcripts, and diagnoses model + chat-template +
-  tool-parser failures without touching the caller's opencode profile (no
-  MCP servers, no plugins, no project config, no shared background service).
-when_to_use: >-
-  When the user says "test this model with opencode", "run a scenario",
-  "repro this tool-calling bug", "CI-test the parser", "run opencode
-  headless", "bench the template against real agent behavior", "check
-  why the model fails at multi-step tool use", or "smoke-test an opencode
-  provider". ALSO when iterating on a chat_template / tool-parser pair
-  and needing a real agent loop beyond single-turn fixtures. NOT for
-  interactive human use — use `opencode` directly for that.
+description: |-
+  Run opencode headless as an isolated test harness (`isolated-run.sh`) against any Chat Completions, Responses or Messages endpoint (a local inference engine or a remote API), or a provider credential stored in an opencode profile, without touching the caller's profile (no MCP servers, plugins, project config or shared background service). Drives multi-step tool-calling scenarios, dumps NDJSON transcripts, and diagnoses model, chat-template and tool-parser failures.
+when_to_use: |-
+  Use for any question about testing a model, endpoint or template through a real agent loop, even a short one: running one prompt over all three protocols on an engine, whether a new model can chain several tool calls, parallel tool calls breaking after a template or parser change, a transcript's tool errors, a context-length 400 on every request, or a harness run refused over credentials. Not for interactive opencode use, editor plugins or keybindings.
 ---
 
 # opencode-ci-harness

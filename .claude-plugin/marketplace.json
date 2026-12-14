@@ -792,8 +792,8 @@
     {
       "name": "opencode-ci-harness",
       "source": "./",
-      "description": "Run opencode (v2) CLI as a headless, fully-isolated test harness against any OpenAI-, Responses- or Messages-compatible endpoint (local inference engine or remote API), or against any provider…",
-      "version": "0.20261209.24",
+      "description": "Run opencode headless as an isolated test harness (`isolated-run.sh`) against any Chat Completions, Responses or Messages endpoint (a local inference engine or a remote API), or a provider credential…",
+      "version": "0.20261214.25",
       "author": {
         "name": "Jörgen"
       },

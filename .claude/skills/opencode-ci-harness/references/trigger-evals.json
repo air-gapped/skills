@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Run opencode headless with isolated-run.sh against my vLLM endpoint at http://10.0.0.5:8000/v1 and dump the NDJSON transcript for the tier 2 scenario.",
+    "should_trigger": true,
+    "source": "body: Run against an endpoint",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Use --standalone and --context 16000 when running opencode in CI so it doesn't pick up my background service.",
+    "should_trigger": true,
+    "source": "body: Rules, Context budget",
+    "bucket": "explicit"
+  },
+  {
+    "query": "I want to see if my new Qwen model can do several tool calls in a row, like read one file, decide, then read another. Can you script a real agent loop against it?",
+    "should_trigger": true,
+    "source": "body: Scenario tiers",
+    "bucket": "implicit"
+  },
+  {
+    "query": "My chat template change seems to break parallel tool calls but single calls are fine. How do I test that with an actual coding agent instead of curl fixtures?",
+    "should_trigger": true,
+    "source": "body: Scenario tiers tier 1",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Can I run the same prompt through chat completions, responses and messages on my engine and compare which one fails?",
+    "should_trigger": true,
+    "source": "body: Engine API selection",
+    "bucket": "implicit"
+  },
+  {
+    "query": "The run printed this on every request: HTTP 400 'max_completion_tokens 32000 is larger than the context length 8192'. Served window is 8192 and I'm using the isolated runner. What now?",
+    "should_trigger": true,
+    "source": "body: Context budget",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here's my t.ndjson tail: {\"type\":\"tool_use\",\"part\":{\"tool\":\"bash\",\"state\":{\"status\":\"error\",\"error\":\"No tool named \\\"bash\\\"\"}}} - why does the call fail?",
+    "should_trigger": true,
+    "source": "body: NDJSON events",
+    "bucket": "contextual"
+  },
+  {
+    "query": "isolated-run.sh exited 3 with REFUSED: credential access token expires in 4 minutes. I passed --credential INTEGRATION. What should I do?",
+    "should_trigger": true,
+    "source": "body: Run with a stored credential",
+    "bucket": "contextual"
+  },
+  {
+    "query": "My tool calls come back as plain text with --tool-call-parser hermes on vLLM, which parser should I use for Qwen3?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Run Claude Code headlessly in CI with stream-json output against my gateway and assert on the tool calls.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "What does the thinking signature in a /v1/messages response mean when LiteLLM adapts it to a third-party backend?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My OpenAI SDK client gets tool-call arguments in pieces while streaming from a local server; how do I assemble the deltas?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I chain turns with previous_response_id instead of resending the whole history?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Python test harness runs headless Chrome and the scenario runner hangs at the login step; how do I debug it?",
+    "should_trigger": false,
+    "source": "decoy: keyword collision (harness, scenario, headless)",
+    "bucket": "negative"
+  },
+  {
+    "query": "Set up the OpenCode Zen plugin in my editor so I can chat with it interactively and tweak the keybindings.",
+    "should_trigger": false,
+    "source": "decoy: adjacent domain (interactive opencode use)",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Python function that retries an HTTP request with exponential backoff.",
+    "should_trigger": false,
+    "source": "decoy: generic",
+    "bucket": "negative"
+  }
+]
