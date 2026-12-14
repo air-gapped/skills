@@ -1,27 +1,9 @@
 ---
 name: ceph-s3
-description: >-
-  Run Ceph RGW as an S3 endpoint under Rook (CephObjectStore,
-  CephObjectStoreUser, ObjectBucketClaim, COSI, CephBucketTopic, multisite
-  realms/zones). Core knowledge: the 19.2.6 / 20.2.4 RGW security fixes and
-  their fallout (SigV4 hardening rejecting presigned PUTs and RGW's own
-  multisite forwarding; rgw_sigv4_insecure + rgw_s3_client_max_sig_ver),
-  AWS SDK default checksums vs RGW (CRC64NVME only in Tentacle), bucket
-  index sharding and large-omap warnings, Tentacle's two-phase reshard, RGW
-  accounts (CephObjectStoreAccount, experimental), and Tentacle S3 behaviour
-  changes (LastModified truncation, tenant IAM deprecation).
-when_to_use: >-
-  Use for RGW / S3-on-Ceph work: "radosgw", "RGW", "ceph s3", "CephObjectStore",
-  "CephObjectStoreUser", "ObjectBucketClaim", "OBC", "COSI", "bucket
-  notifications", "CephBucketTopic", "rgw multisite", "zonegroup", "realm",
-  "sync status", "403 AccessDenied after upgrade", "SignatureDoesNotMatch",
-  "presigned URL fails", "restic ceph s3 broken", "aws sdk checksum error",
-  "x-amz-checksum", "CRC64NVME", "InvalidRequest", "bucket index shards",
-  "large omap objects", "reshard", "radosgw-admin", "lifecycle not running",
-  "rgw accounts", "IAM on ceph". NOT for generic S3 API usage against
-  AWS itself; cluster-wide upgrades and CephX rotation are
-  rook-ceph-best-practices; RADOS-level health is ceph-troubleshooting.
-argument-hint: "[security|compat|sharding|multisite|rook] (optional focus area)"
+description: |-
+  Run Ceph RGW as an S3 endpoint under Rook (CephObjectStore, CephObjectStoreUser, ObjectBucketClaim vs COSI, CephBucketTopic, multisite realms and zones): the RGW security fixes and their fallout (SigV4 hardening rejecting presigned PUTs and multisite forwarding, `rgw_sigv4_insecure`, `rgw_s3_client_max_sig_ver`), AWS SDK default checksums vs RGW (CRC64NVME), bucket index sharding and large-omap warnings, two-phase reshard, RGW accounts, and newer S3 behaviour changes.
+when_to_use: |-
+  Use for any radosgw or S3-on-Ceph task: reviewing an ObjectBucketClaim or bucket StorageClass, 403 AccessDenied or SignatureDoesNotMatch after an upgrade, presigned URLs failing, restic or AWS SDK checksum errors, bucket notifications, multisite sync status, reshard, lifecycle not running, radosgw-admin, or IAM on Ceph. Not for S3 against AWS itself; upgrades and CephX are `rook-ceph-best-practices`; RADOS health is `ceph-troubleshooting`.
 ---
 
 # ceph-s3

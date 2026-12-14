@@ -1,106 +1,118 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-14",
   "content_hash": "9c76b24a38c74f61",
   "cases": [
     "00-restic-presigned-broke",
+    "01-multisite-403-after-upgrade",
+    "02-aws-sdk-checksum-squid",
+    "03-large-omap-index",
+    "04-lifecycle-not-running",
     "05-rgw-accounts-rook",
-    "06-reshard-stale-multisite"
+    "06-reshard-stale-multisite",
+    "07-tentacle-lastmodified",
+    "08-bypass-gc-copyobject"
   ],
   "runs_per_case": 3,
-  "model": "sonnet",
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
-    "00-restic-presigned-broke": "sonnet",
-    "05-rgw-accounts-rook": "sonnet",
-    "06-reshard-stale-multisite": "sonnet"
+    "00-restic-presigned-broke": "haiku",
+    "01-multisite-403-after-upgrade": "sonnet",
+    "02-aws-sdk-checksum-squid": "haiku",
+    "03-large-omap-index": "haiku",
+    "04-lifecycle-not-running": "haiku",
+    "05-rgw-accounts-rook": "haiku",
+    "06-reshard-stale-multisite": "haiku",
+    "07-tentacle-lastmodified": "haiku",
+    "08-bypass-gc-copyobject": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.3519,
+  "with_skill": 0.9753,
+  "without_skill": 0.4198,
   "without_from": "this run",
   "baselines": {
     "00-restic-presigned-broke": {
       "score": 0.0,
-      "id": "450856e8bdd1",
-      "judge": "sonnet",
+      "id": "260ac8b62b94",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "01-multisite-403-after-upgrade": {
       "score": 0.0,
-      "id": "06a4fca53ae1",
-      "judge": "haiku",
+      "id": "93f539575e74",
+      "judge": "sonnet",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "02-aws-sdk-checksum-squid": {
-      "score": 0.6667,
-      "id": "a1dffbe277ce",
-      "judge": "sonnet",
+      "score": 0.5556,
+      "id": "f0936da91cac",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "03-large-omap-index": {
-      "score": 0.8667,
-      "id": "27c24c6111b0",
-      "judge": "sonnet",
+      "score": 0.5556,
+      "id": "bb95ded3e1b2",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "04-lifecycle-not-running": {
       "score": 1.0,
-      "id": "545c2c253fbd",
-      "judge": "sonnet",
+      "id": "cef7d117eb79",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "05-rgw-accounts-rook": {
-      "score": 0.2222,
-      "id": "c2c6bfcc9db7",
-      "judge": "sonnet",
+      "score": 0.3333,
+      "id": "0d73d20f9f4d",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "06-reshard-stale-multisite": {
-      "score": 0.8333,
-      "id": "25f937ea57bd",
-      "judge": "sonnet",
+      "score": 0.5,
+      "id": "02e1a04b313c",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "07-tentacle-lastmodified": {
-      "score": 0.5,
-      "id": "2cce8767746f",
-      "judge": "sonnet",
+      "score": 0.3333,
+      "id": "59f7b6a62f22",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "08-bypass-gc-copyobject": {
-      "score": 0.3333,
-      "id": "aa8670a2e561",
-      "judge": "sonnet",
+      "score": 0.5,
+      "id": "9ff3ad7c7ca5",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     }
   }
 }
