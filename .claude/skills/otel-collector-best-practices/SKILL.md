@@ -8,28 +8,23 @@ when_to_use: |-
 
 # OpenTelemetry Collector — current practice
 
-The collector releases every two weeks with no LTS, and in 2026 it renamed
-~70 components and changed several defaults. A config that looks right from
-memory is often written for a collector that no longer exists. This skill
-carries what changed, the defaults that silently lose or duplicate data, and
-a working order for writing and verifying a config.
+In 2026 the collector renamed ~70 components and changed several defaults; a
+config written from memory often targets a collector that no longer exists.
 
 Facts here were checked against collector v0.167.0 (contrib v0.166.0,
 2026-11-24) and Helm chart 0.184.3 (2026-12-04). For anything version-bound, check the installed
-version first and the release notes of every hop since; see
-`references/sources.md` for where each fact came from.
+version first and the release notes of every hop since (`references/sources.md`).
 
 ## Workflow: writing or changing a collector config
 
-Work through these in order. Each step names the trap it prevents.
+Work through these in order.
 
 1. **Pin the version and distribution.** Read the image tag or
    `otelcol --version`. Pick the distribution deliberately: `otelcol-k8s`
-   is the default for Kubernetes but lacks `prometheus_remote_write`,
+   lacks `prometheus_remote_write`,
    `kafka` and `syslog` exporters; `otelcol-contrib` has ~250 components;
    a custom `ocb` build is the production recommendation. Confirm every
-   component you use is in it (`otelcol components`), or the collector
-   refuses to start.
+   component is in it (`otelcol components`).
 2. **Use the component names of that version.** Since v0.144–v0.162 the
    canonical names are snake_case (`file_log`, `otlp_http`, `otlp_grpc`,
    `k8s_attributes`, `k8s_objects`, `host_metrics`, `kubelet_stats`,
@@ -64,18 +59,18 @@ Work through these in order. Each step names the trap it prevents.
    `otelcol_receiver_refused_*`, sent rate dropping to zero, and
    `otelcol_exporter_enqueue_failed_*` — the last one never fires when
    `block_on_overflow: true`, so it cannot be the only alert.
-8. **Validate in the real binary.** `otelcol validate --config=…` with the
-   same image tag you will deploy, and with the env vars the config expands
-   (`MY_POD_IP`, `K8S_NODE_NAME`…) set.9. **Verify the data after deploy**, not just pod health: compare per-minute
+8. **Validate in the real binary:** `otelcol validate --config=…` with the
+   deploy image tag and the env vars the config expands (`MY_POD_IP`,
+   `K8S_NODE_NAME`…) set.
+9. **Verify the data after deploy**, not just pod health: compare per-minute
    row counts against the pipeline it replaces, send one oversized line
    (> 16 KiB, > 32 KiB) and check it arrives whole, read the receiver's
-   startup log for the command or settings it actually used.
+   startup log for the settings it actually used.
 
 ## Traps that lose or duplicate data silently
 
 | Trap | What happens | Fix |
 |---|---|---|
-| Exporter `sending_queue` defaults | 1000 *batches*, drop when full: minutes of backend downtime loses data | `sizer: bytes`, byte `queue_size`, `block_on_overflow: true`, persistent storage |
 | `transform` / `filter` / `routing` `error_mode` | default is `ignore` (since v0.157): a failing statement is skipped and logged, data passes **unchanged** | check collector logs after any OTTL change; use `propagate` only to drop on error deliberately |
 | journald receiver `priority` | defaults to `info`: debug entries never leave the host | `priority: debug` if you need them |
 | journald receiver fields | without `convert_to_semantic_conventions: true` (v0.162+) MESSAGE is not the body and PRIORITY is not severity | set it; then check stream/label cardinality (it creates `process.pid` as a resource attribute) |
@@ -85,10 +80,8 @@ Work through these in order. Each step names the trap it prevents.
 | `file_log` without `storage` | offsets in memory: a restart re-reads or skips (`start_at: end` default) | `storage: file_storage` on a hostPath |
 | Same Prometheus scrape config on several replicas | duplicate/out-of-order samples | shard, or Target Allocator |
 | Tail sampling / span metrics / service graph behind a plain load balancer | partial traces, wrong aggregates | `load_balancing` exporter tier (traceID / service key) in front |
-| `k8s_attributes` after `batch` | `connection` pod association fails | `k8s_attributes` before batching |
 | `syslog` receiver body | the body keeps the raw line with the syslog header; the text is in `attributes.message` | `transform`: `set(log.body, log.attributes["message"])`, then delete the attribute (`references/processing.md`) |
 | Removing a Helm chart default by deleting the key | the chart default stays | set the key to `null` |
-| A component before `memory_limiter` that cannot retry | its data is lost when the limiter refuses | `memory_limiter` first |
 
 ## Where to look next
 

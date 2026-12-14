@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "content_hash": "cfbb63faacc22cf4",
+  "content_hash": "d67cdea23222e8f6",
   "cases": [
     "01-fluentbit-to-collector-k8s-logs",
     "02-review-collector-config-0161",
@@ -19,8 +19,8 @@
     "03-journald-to-victorialogs-fields": "haiku",
     "04-upgrade-contrib-0140-airgapped": "haiku"
   },
-  "with_skill": 0.9162,
-  "without_skill": 0.5125,
+  "with_skill": 0.9171,
+  "without_skill": 0.5542,
   "without_from": "this run",
   "baselines": {
     "01-fluentbit-to-collector-k8s-logs": {
@@ -33,7 +33,7 @@
       "date": "2026-12-14"
     },
     "02-review-collector-config-0161": {
-      "score": 0.4167,
+      "score": 0.5833,
       "id": "b6dcd3562d74",
       "judge": "haiku",
       "models": [

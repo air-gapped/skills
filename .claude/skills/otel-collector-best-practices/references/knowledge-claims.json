@@ -1,0 +1,212 @@
+{
+  "skill": "otel-collector-best-practices",
+  "extracted": "2026-12-14",
+  "extractor_model": "session-default",
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "114e2c7051c5",
+  "extraction_cost_usd": 0.1171,
+  "claims": [
+    {
+      "id": 0,
+      "question": "Since which OpenTelemetry Collector version do server components default to binding on localhost?",
+      "skill_answer": "v0.110.0"
+    },
+    {
+      "id": 1,
+      "question": "In which collector version was the localhost-default feature gate first added as opt-in?",
+      "skill_answer": "v0.104"
+    },
+    {
+      "id": 2,
+      "question": "Since which collector version is the batch processor deprecated?",
+      "skill_answer": "v0.167"
+    },
+    {
+      "id": 3,
+      "question": "In which collector version is removal of the batch processor planned?",
+      "skill_answer": "v0.177"
+    },
+    {
+      "id": 4,
+      "question": "What replaces the batch processor for batching in the OpenTelemetry Collector?",
+      "skill_answer": "Exporter-side sending_queue.batch"
+    },
+    {
+      "id": 5,
+      "question": "What is the default queue_size of an OpenTelemetry Collector exporter sending_queue?",
+      "skill_answer": "1000"
+    },
+    {
+      "id": 6,
+      "question": "In what unit is the default exporter sending_queue queue_size counted?",
+      "skill_answer": "Requests (batches)"
+    },
+    {
+      "id": 7,
+      "question": "What is the default value of block_on_overflow in the exporter sending_queue?",
+      "skill_answer": "false"
+    },
+    {
+      "id": 8,
+      "question": "What happens to new data when an exporter sending_queue is full with default settings?",
+      "skill_answer": "It is dropped"
+    },
+    {
+      "id": 9,
+      "question": "What is the maximum number of records in a default collector batch?",
+      "skill_answer": "8192"
+    },
+    {
+      "id": 10,
+      "question": "What value of retry_on_failure.max_elapsed_time makes exporter retries unlimited for durable pipelines?",
+      "skill_answer": "0"
+    },
+    {
+      "id": 11,
+      "question": "Which sending_queue sizer setting sizes the queue in bytes?",
+      "skill_answer": "sizer: bytes"
+    },
+    {
+      "id": 12,
+      "question": "What is the default error_mode of the transform, filter and routing components?",
+      "skill_answer": "ignore"
+    },
+    {
+      "id": 13,
+      "question": "Since which collector version is error_mode defaulting to ignore for transform/filter/routing?",
+      "skill_answer": "v0.157"
+    },
+    {
+      "id": 14,
+      "question": "Which error_mode value makes OTTL statement failures drop data instead of passing it unchanged?",
+      "skill_answer": "propagate"
+    },
+    {
+      "id": 15,
+      "question": "What is the default priority filter of the collector journald receiver?",
+      "skill_answer": "info"
+    },
+    {
+      "id": 16,
+      "question": "Which journald receiver option makes MESSAGE the log body and PRIORITY the severity?",
+      "skill_answer": "convert_to_semantic_conventions: true"
+    },
+    {
+      "id": 17,
+      "question": "From which collector version is the journald receiver option convert_to_semantic_conventions available?",
+      "skill_answer": "v0.162"
+    },
+    {
+      "id": 18,
+      "question": "Which resource attribute does journald convert_to_semantic_conventions create that can raise cardinality?",
+      "skill_answer": "process.pid"
+    },
+    {
+      "id": 19,
+      "question": "What is the default start_at setting of the file_log receiver?",
+      "skill_answer": "end"
+    },
+    {
+      "id": 20,
+      "question": "What is the snake_case canonical name of the filelog receiver after the renames?",
+      "skill_answer": "file_log"
+    },
+    {
+      "id": 21,
+      "question": "What is the snake_case canonical name of the k8sattributes processor?",
+      "skill_answer": "k8s_attributes"
+    },
+    {
+      "id": 22,
+      "question": "What is the snake_case canonical name of the otlphttp exporter?",
+      "skill_answer": "otlp_http"
+    },
+    {
+      "id": 23,
+      "question": "What is the snake_case canonical name of the loadbalancing exporter?",
+      "skill_answer": "load_balancing"
+    },
+    {
+      "id": 24,
+      "question": "What is the snake_case canonical name of the spanmetrics connector?",
+      "skill_answer": "span_metrics"
+    },
+    {
+      "id": 25,
+      "question": "What is the snake_case canonical name of the resourcedetection processor?",
+      "skill_answer": "resource_detection"
+    },
+    {
+      "id": 26,
+      "question": "What happens when an old non-snake_case component name is used on a collector after the renames?",
+      "skill_answer": "It works as a deprecated alias and logs a warning"
+    },
+    {
+      "id": 27,
+      "question": "Which collector extension prevents k8s_cluster, k8s_objects and k8s_events from duplicating data per replica?",
+      "skill_answer": "k8s_leader_elector"
+    },
+    {
+      "id": 28,
+      "question": "Which exporters does the otelcol-k8s distribution lack?",
+      "skill_answer": "prometheus_remote_write, kafka and syslog"
+    },
+    {
+      "id": 29,
+      "question": "Roughly how many components does the otelcol-contrib distribution include?",
+      "skill_answer": "About 250"
+    },
+    {
+      "id": 30,
+      "question": "Which tool builds a custom OpenTelemetry Collector distribution?",
+      "skill_answer": "ocb (OpenTelemetry Collector Builder)"
+    },
+    {
+      "id": 31,
+      "question": "Which command lists the components included in a collector binary?",
+      "skill_answer": "otelcol components"
+    },
+    {
+      "id": 32,
+      "question": "Which command checks a collector config file without running it?",
+      "skill_answer": "otelcol validate --config=\u2026"
+    },
+    {
+      "id": 33,
+      "question": "On which port does the collector expose its own internal metrics by default?",
+      "skill_answer": "8888"
+    },
+    {
+      "id": 34,
+      "question": "Which collector self-metric never fires when block_on_overflow is true?",
+      "skill_answer": "otelcol_exporter_enqueue_failed_*"
+    },
+    {
+      "id": 35,
+      "question": "What does the opentelemetry-collector Helm chart kubernetesEvents preset render in DaemonSet mode?",
+      "skill_answer": "No receiver; no events are collected"
+    },
+    {
+      "id": 36,
+      "question": "How do you remove a default value in opentelemetry-collector Helm chart values?",
+      "skill_answer": "Set the key to null"
+    },
+    {
+      "id": 37,
+      "question": "In the collector syslog receiver, where is the message text stored instead of the body?",
+      "skill_answer": "attributes.message"
+    },
+    {
+      "id": 38,
+      "question": "Which exporter routes spans by traceID in front of tail sampling collectors?",
+      "skill_answer": "load_balancing exporter"
+    },
+    {
+      "id": 39,
+      "question": "Which processor must come first in a collector pipeline?",
+      "skill_answer": "memory_limiter"
+    }
+  ]
+}
