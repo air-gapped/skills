@@ -1,0 +1,98 @@
+[
+  {
+    "query": "What does /v1/chat/completions do with tool_choice when Ollama is the backend? I forced a specific function and it never gets called.",
+    "should_trigger": true,
+    "source": "body: silent-drop vs hard-400",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Does vLLM rename reasoning_content to reasoning on incoming messages, and which field should my client read?",
+    "should_trigger": true,
+    "source": "body: reasoning-field schism",
+    "bucket": "explicit"
+  },
+  {
+    "query": "My app talks to a local model server using the OpenAI SDK. The tool call arguments come back in pieces over the stream and I need to put them together. How do I do that without breaking on the first chunk?",
+    "should_trigger": true,
+    "source": "body: tool-call streaming split",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I asked the model for JSON that matches my schema but my array at the top level gets rejected by the local server. Why?",
+    "should_trigger": true,
+    "source": "body: json_object vs json mode",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Setting a seed gives me different answers each run on my self-hosted server. Is seed even supposed to work?",
+    "should_trigger": true,
+    "source": "body: seed is a lottery",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Getting this from my proxy: litellm.UnsupportedParamsError: groq does not support parameters: ['logit_bias']. Status 400 invalid_request_error. How do I make it stop failing?",
+    "should_trigger": true,
+    "source": "body: LiteLLM drop_params",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here's my stream log:\ndata: {\"choices\":[{\"delta\":{\"content\":\"Hi\"},\"finish_reason\":null}]}\n...\ndata: {\"choices\":[{\"delta\":{},\"finish_reason\":\"abort\"}]}\nMy loop only handles stop/length/tool_calls and hangs on this. What is 'abort'?",
+    "should_trigger": true,
+    "source": "body: finish_reason not closed enum",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Traceback: openai.BadRequestError: 400 - messages with tool calls must include reasoning_content for thinking models (api.deepseek.com). My agent loop strips the thinking from history. What should I send back?",
+    "should_trigger": true,
+    "source": "body: reasoning passed back in tool loops",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I call the /v1/messages endpoint with count_tokens against a local vLLM so Claude Code works with it?",
+    "should_trigger": false,
+    "source": "neighbour messages-api",
+    "bucket": "negative"
+  },
+  {
+    "query": "Explain previous_response_id and how conversation state is chained on /v1/responses with compaction.",
+    "should_trigger": false,
+    "source": "neighbour responses-api",
+    "bucket": "negative"
+  },
+  {
+    "query": "Qwen3 on vLLM returns the tool call as plain text inside content. Which --tool-call-parser flag should I set with --enable-auto-tool-choice?",
+    "should_trigger": false,
+    "source": "neighbour vllm-tool-parsers",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write an opencode headless scenario that runs a multi-step tool-calling test against my endpoint and dumps NDJSON transcripts.",
+    "should_trigger": false,
+    "source": "neighbour opencode-ci-harness",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I run claude -p in CI with isolated credentials and assert on the stream-json tool calls?",
+    "should_trigger": false,
+    "source": "neighbour claude-code-ci-harness",
+    "bucket": "negative"
+  },
+  {
+    "query": "The autocomplete completions dropdown in my React component fires twice per keystroke. How do I debounce the suggestion list?",
+    "should_trigger": false,
+    "source": "decoy keyword collision",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I configure a Postgres connection pool with pgbouncer for a REST API handling POST requests?",
+    "should_trigger": false,
+    "source": "decoy adjacent domain",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you help me write a shell script that renames all files in a folder to lowercase?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

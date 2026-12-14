@@ -1,8 +1,9 @@
 ---
 name: chat-completions-api
-description: Reference for the OpenAI Chat Completions API (/v1/chat/completions) and legacy /v1/completions as the lingua-franca compatibility protocol — the official spec incl. deprecation timeline and Responses-only feature delta, how 7 local servers (vLLM, SGLang, llama.cpp, Ollama, mistral.rs, Llama Stack/OGX, Lemonade) actually implement it, gateways (LiteLLM, Bifrost), 10 cloud providers' CC-compat endpoints (Anthropic, Gemini, DeepSeek, xAI, Groq, OpenRouter, Azure...), the reasoning_content/reasoning field schism, finish_reason divergences, and client wire behavior (opencode, Vercel AI SDK). NOT for the Responses API (responses-api skill) or Anthropic Messages protocol (messages-api skill).
-when_to_use: Triggers on /v1/chat/completions or /v1/completions endpoint questions, OpenAI-compatible server or client, chat completions params (tool_choice, response_format, logit_bias, seed, stream_options, reasoning_effort, max_completion_tokens vs max_tokens), reasoning_content vs reasoning fields, finish_reason mapping, SSE chunk / delta assembly / tool-call streaming, structured outputs or json_schema on local servers, legacy completions or FIM/suffix, OpenAI deprecations or model shutdowns, pointing an OpenAI-SDK client at vLLM/SGLang/llama.cpp/Ollama, LiteLLM drop_params, or cloud OpenAI-compat layers (api.deepseek.com, Groq, Gemini openai/, Anthropic OpenAI SDK compat, OpenRouter, Azure v1).
-argument-hint: "[topic: spec, backends, gateways, cloud, clients]"
+description: |-
+  The OpenAI Chat Completions API (`/v1/chat/completions`) and legacy `/v1/completions` as the cross-vendor protocol: the official spec and deprecations, what Responses alone has, how local servers (vLLM, SGLang, llama.cpp, Ollama, mistral.rs, Llama Stack, Lemonade), gateways (LiteLLM, Bifrost) and cloud OpenAI-compatible endpoints really implement it, the `reasoning_content` vs `reasoning` split, finish_reason differences, streaming chunk and tool-call delta assembly, structured outputs, seed, and client wire behaviour.
+when_to_use: |-
+  Use for any OpenAI-compatible API question, even a short one: an OpenAI-SDK client against a self-hosted server, tool-call arguments arriving in pieces, a schema rejected, seed not reproducible, a stream that ends oddly, LiteLLM UnsupportedParamsError or drop_params, or a 400 about reasoning_content. Prefer this skill over memory. Not for Responses (`responses-api`) or Anthropic Messages (`messages-api`).
 ---
 
 # Chat Completions Compatibility Reference
