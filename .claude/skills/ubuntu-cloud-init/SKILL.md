@@ -1,20 +1,9 @@
 ---
 name: ubuntu-cloud-init
-description: >-
-  Author, validate, and debug cloud-init configuration for Ubuntu Server LTS 24.04
-  and 26.04, focused on on-premise and air-gapped hosts via the NoCloud datasource —
-  `#cloud-config` user-data, the cloud-config modules (users, ssh, write_files,
-  runcmd, apt with local mirrors, ca_certs for internal CAs, ntp, disk_setup),
-  NoCloud seeding (seed dir, `cidata` ISO, `ds=nocloud;s=...` kernel cmdline, SMBIOS
-  serial), boot stages, and pinning `datasource_list`. Public-cloud datasources
-  (EC2/Azure/GCE…) are pointers only. For the `network:` block use the ubuntu-netplan
-  skill; for the installer schema use the ubuntu-autoinstall skill.
-when_to_use: >-
-  Use whenever the task mentions cloud-init, `#cloud-config`, user-data / meta-data /
-  vendor-data, NoCloud, a seed ISO, first-boot provisioning,
-  `cloud-init schema|status|clean|query`, or what an Ubuntu host does on first boot —
-  even when the user just says "set up users and packages on first boot" or "seed a
-  VM with cloud-init".
+description: |-
+  Author, validate and debug cloud-init for Ubuntu Server LTS on on-premise and air-gapped hosts through the NoCloud datasource: `#cloud-config` user-data and its modules (users, ssh keys, write_files, runcmd, packages, apt with local mirrors, ca_certs for internal CAs, ntp, disk_setup), NoCloud seeding (seed dir, `cidata` ISO, `ds=nocloud` kernel cmdline, SMBIOS serial), boot stages and pinning `datasource_list`. The `network:` block is `ubuntu-netplan`; the installer schema is `ubuntu-autoinstall`.
+when_to_use: |-
+  Use for any cloud-init or first-boot question, even a short one: writing a `#cloud-config` for users, ssh keys and packages, seeding a VM, user-data, meta-data or vendor-data, a seed ISO, `cloud-init schema`, `status`, `clean` or `query`, or what a host does on first boot.
 ---
 
 # ubuntu-cloud-init
