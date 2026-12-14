@@ -1,29 +1,9 @@
 ---
 name: ceph-performance
-description: >-
-  Tune and benchmark a healthy Ceph cluster, with Rook-on-Kubernetes
-  specifics: mClock profiles and the NVMe capacity-fallback trap
-  (osd_mclock_max_capacity_iops), osd_memory_target from pod requests,
-  BlueStore allocation and cache defaults, PG autoscaler targets
-  (mon_target_pg_per_osd, bulk, target_size_ratio), public/cluster network
-  and Multus choices, msgr2 modes, Tentacle Fast EC (allow_ec_optimizations,
-  stripe_unit), krbd vs rbd-nbd in ceph-csi, librbd cache, and benchmark
-  method (rados bench, rbd bench, fio). Squid 19.2, Tentacle 20.2 and
-  Umbrella 21.2.
-when_to_use: >-
-  Use when making a working Ceph cluster faster or sizing one: "ceph
-  performance", "tune ceph", "mclock profile", "osd_mclock_max_capacity_iops",
-  "NVMe OSD slow", "IOPS lower than expected", "osd_memory_target", "OSD
-  memory sizing rook", "bluestore_min_alloc_size", "pg autoscaler",
-  "mon_target_pg_per_osd", "how many PGs", "bulk pool", "cluster network",
-  "public network", "multus ceph", "host network rook", "msgr2 secure mode
-  overhead", "erasure coding performance", "allow_ec_optimizations", "fast
-  EC", "stripe_unit", "crimson", "seastore", "krbd vs rbd-nbd", "rbd cache",
-  "rados bench", "fio rbd", "benchmark ceph". NOT for a degraded or
-  erroring cluster (slow recovery, slow ops, full OSDs) — that is
-  ceph-troubleshooting; upgrades are rook-ceph-best-practices; RGW/S3
-  behaviour is ceph-s3.
-argument-hint: "[mclock|memory|pg|network|ec|client|bench] (optional focus area)"
+description: |-
+  Tune and benchmark a healthy Ceph cluster, Rook-on-Kubernetes included: mClock profiles and the NVMe capacity-fallback trap (`osd_mclock_max_capacity_iops`), `osd_memory_target` from OSD pod requests and limits, BlueStore allocation and cache, PG autoscaler targets (`mon_target_pg_per_osd`, bulk, `target_size_ratio`), whether a separate cluster network, Multus or host networking is worth it, msgr2 modes, fast erasure coding (`allow_ec_optimizations`, `stripe_unit`), Crimson, krbd vs rbd-nbd in ceph-csi, librbd cache settings (`rbd_cache_policy`), and benchmark method (rados bench, rbd bench, fio).
+when_to_use: |-
+  Use for any Ceph tuning or sizing question, even a short one: IOPS lower than expected, OSD memory from a CephCluster resources section, how many PGs, network layout, RBD volume settings for a database PVC, EC performance or benchmarking. Not for a degraded cluster (`ceph-troubleshooting`), upgrades (`rook-ceph-best-practices`) or RGW and S3 (`ceph-s3`).
 ---
 
 # ceph-performance

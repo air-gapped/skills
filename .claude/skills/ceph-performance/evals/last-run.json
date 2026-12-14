@@ -1,106 +1,118 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-14",
   "content_hash": "e454ced2fac06f8f",
   "cases": [
     "00-nvme-iops-low",
+    "01-separate-cluster-network",
+    "02-fast-ec-existing-pool",
+    "03-min-alloc-size-hdd",
+    "04-osd-memory-request-sizing",
     "05-pg-autoscaler-target",
+    "06-rbd-cache-krbd",
+    "07-crimson-production",
     "08-rados-bench-method"
   ],
   "runs_per_case": 3,
-  "model": "sonnet",
+  "model": "haiku",
   "models_resolved": [
-    "claude-sonnet-5-5"
+    "claude-haiku-5-5"
   ],
-  "judge_model": "sonnet",
+  "judge_model": "haiku",
   "judges": {
-    "00-nvme-iops-low": "sonnet",
-    "05-pg-autoscaler-target": "sonnet",
-    "08-rados-bench-method": "sonnet"
+    "00-nvme-iops-low": "haiku",
+    "01-separate-cluster-network": "haiku",
+    "02-fast-ec-existing-pool": "haiku",
+    "03-min-alloc-size-hdd": "haiku",
+    "04-osd-memory-request-sizing": "haiku",
+    "05-pg-autoscaler-target": "haiku",
+    "06-rbd-cache-krbd": "haiku",
+    "07-crimson-production": "haiku",
+    "08-rados-bench-method": "haiku"
   },
-  "with_skill": 1.0,
-  "without_skill": 0.9259,
+  "with_skill": 0.8981,
+  "without_skill": 0.5062,
   "without_from": "this run",
   "baselines": {
     "02-fast-ec-existing-pool": {
-      "score": 0.5,
-      "id": "77a611fb7e4e",
-      "judge": "sonnet",
+      "score": 0.25,
+      "id": "b6a2019b83d9",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "05-pg-autoscaler-target": {
-      "score": 1.0,
-      "id": "a9e44b1fbb90",
-      "judge": "sonnet",
+      "score": 0.5556,
+      "id": "cf2d02c6e166",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "00-nvme-iops-low": {
-      "score": 0.7778,
-      "id": "0d187594b755",
-      "judge": "sonnet",
+      "score": 0.3333,
+      "id": "2758ab8f92f0",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "01-separate-cluster-network": {
       "score": 0.4444,
-      "id": "afe4b37aec8e",
-      "judge": "sonnet",
+      "id": "31cc935fb38c",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "03-min-alloc-size-hdd": {
-      "score": 0.7778,
-      "id": "d69108df5348",
-      "judge": "sonnet",
+      "score": 1.0,
+      "id": "c0584dad858b",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "04-osd-memory-request-sizing": {
-      "score": 0.5556,
-      "id": "9c232d9950b9",
-      "judge": "sonnet",
+      "score": 0.3333,
+      "id": "18391d7c9fe0",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "06-rbd-cache-krbd": {
-      "score": 0.6667,
-      "id": "6534442145c0",
-      "judge": "sonnet",
+      "score": 0.5556,
+      "id": "bc8d3743fdf2",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "07-crimson-production": {
-      "score": 1.0,
-      "id": "93ec829f451c",
-      "judge": "sonnet",
+      "score": 0.1667,
+      "id": "070bd6104ab5",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     },
     "08-rados-bench-method": {
-      "score": 1.0,
-      "id": "d7944d5b3f48",
-      "judge": "sonnet",
+      "score": 0.9167,
+      "id": "4c4c725e58d4",
+      "judge": "haiku",
       "models": [
-        "claude-sonnet-5-5"
+        "claude-haiku-5-5"
       ],
-      "date": "2026-12-09"
+      "date": "2026-12-14"
     }
   }
 }
