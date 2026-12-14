@@ -1,0 +1,98 @@
+[
+  {
+    "query": "What's the HBM capacity and TDP of an HGX B300 versus the DGX GB300 bin? Our XE9780 spec sheet says 288 GB and I don't trust it.",
+    "should_trigger": true,
+    "source": "body: operator mistake 1 (B300 bins)",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Is it true that FlashInfer 0.6.7 hangs TRTLLM attention on SM103? We pin FlashInfer separately from vLLM.",
+    "should_trigger": true,
+    "source": "body: operator mistake 5 (SM103 hang)",
+    "bucket": "explicit"
+  },
+  {
+    "query": "we're deciding between buying H200 boxes now or waiting for the next gen. mostly long-context decode on a 70B model, which one makes more sense?",
+    "should_trigger": true,
+    "source": "body: roofline/decode, Rubin timing",
+    "bucket": "implicit"
+  },
+  {
+    "query": "how much does a full rack of the liquid cooled Nvidia 72-GPU systems pull, and can we get away with rear door coolers in our current hall?",
+    "should_trigger": true,
+    "source": "body: mistake 3 (GB300 NVL72 DLC)",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Can 8 GPUs with 141 GB each hold a 400B model in FP8 and still leave room for 32 concurrent 64k requests? How do I work that out?",
+    "should_trigger": true,
+    "source": "body: sizing section (weights, KV budget)",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Here's the startup log:\nAvailable KV cache memory: 58.3 GiB\nGPU KV cache size: 412,000 tokens\nMaximum concurrency for 131072 tokens per request: 3.14x\nOn 8x B300 with TP8. Is this what I should expect from the datasheet numbers?",
+    "should_trigger": true,
+    "source": "body: sizing step 5 (validate on real server)",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Our NVFP4 model on 4x B200 with tensor parallel prints '!!!!!!!!' forever after the first token. vllm 0.24, Qwen-style RMSNorm. Command: vllm serve nvidia/Qwen3-FP4 -tp 4",
+    "should_trigger": true,
+    "source": "body: Blackwell minimum-version table",
+    "bucket": "contextual"
+  },
+  {
+    "query": "I got a quote listing 'Dell PowerEdge XE9680L' with B200s, liquid cooled. Someone said that's the liquid version of the XE9680 H100 box. Is it? Quote line: XE9680L 4U 8x B200 DLC",
+    "should_trigger": true,
+    "source": "body: mistake 4 (Dell XE naming)",
+    "bucket": "contextual"
+  },
+  {
+    "query": "fabricmanager won't start on our new B300 HGX host after installing the driver, nvidia-smi shows no GPUs, cudaErrorSystemNotReady",
+    "should_trigger": false,
+    "source": "neighbour: nvidia-datacenter-bringup",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I enable CPU offload of the KV cache in vLLM with --kv-offloading-size, and is the size per GPU or total across TP?",
+    "should_trigger": false,
+    "source": "neighbour: vllm-caching",
+    "bucket": "negative"
+  },
+  {
+    "query": "My AWQ checkpoint loads in vLLM but outputs NaN after I add --kv-cache-dtype fp8. Which quantization flag should I use?",
+    "should_trigger": false,
+    "source": "neighbour: vllm-quantization",
+    "bucket": "negative"
+  },
+  {
+    "query": "Audit this inference host: CPU governor, C-states, PCIe link width and NUMA layout before we start running benchmarks",
+    "should_trigger": false,
+    "source": "neighbour: gpu-host-tuning",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I enable --enable-hierarchical-cache in SGLang and size the host DRAM tier for HiCache?",
+    "should_trigger": false,
+    "source": "neighbour: sglang-hicache",
+    "bucket": "negative"
+  },
+  {
+    "query": "What's the best way to cool a gaming PC with an RTX 4090, the GPU hits 85 C and the case fans are loud?",
+    "should_trigger": false,
+    "source": "decoy: keyword collision (GPU TDP/cooling, consumer)",
+    "bucket": "negative"
+  },
+  {
+    "query": "What's the HBM-style memory bandwidth of an AMD MI300X and how does it compare to an MI325X for LLM inference?",
+    "should_trigger": false,
+    "source": "decoy: adjacent domain (AMD hardware)",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you write me a Python function that parses a CSV and returns the rows as a list of dicts?",
+    "should_trigger": false,
+    "source": "decoy: generic",
+    "bucket": "negative"
+  }
+]
