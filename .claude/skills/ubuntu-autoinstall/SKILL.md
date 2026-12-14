@@ -1,20 +1,9 @@
 ---
 name: ubuntu-autoinstall
-description: >-
-  Author, validate, and debug Ubuntu Server autoinstall configuration (the Subiquity
-  installer's `autoinstall:` schema, version 1) for Ubuntu Server LTS 24.04 and 26.04,
-  focused on unattended on-premise and air-gapped installs — identity, storage
-  (LVM/direct/ZFS/encryption/RAID), apt mirror-selection + proxy + offline fallback,
-  ssh, packages, kernel, late-commands/early-commands, and zero-touch delivery via a
-  NoCloud seed. The `network:` block is netplan v2 (use the ubuntu-netplan skill); the
-  `user-data:` block is cloud-config for the installed system (use the
-  ubuntu-cloud-init skill).
-when_to_use: >-
-  Use whenever the task mentions autoinstall, Subiquity, unattended/zero-touch Ubuntu
-  Server installation, an `autoinstall.yaml` / `user-data` install seed (on ISO/USB, an
-  HTTP seed, or a `#cloud-config` carrying the `autoinstall:` key), a custom install
-  ISO, a local install mirror, or validating an autoinstall file — even when the user
-  just says "automate an Ubuntu Server install" or "PXE/USB install a server".
+description: |-
+  Author, validate and debug Ubuntu Server autoinstall (the Subiquity `autoinstall:` schema) for current LTS releases, aimed at unattended on-premise and air-gapped installs: identity, storage (LVM, direct, ZFS, encryption, RAID), apt mirrors, proxy and offline fallback, ssh, packages, kernel, early and late commands, and zero-touch delivery by NoCloud seed. The `network:` block is netplan (`ubuntu-netplan`); the `user-data:` block is cloud-config (`ubuntu-cloud-init`).
+when_to_use: |-
+  Use for autoinstall, Subiquity, an unattended or PXE/USB Ubuntu Server install, an autoinstall or `user-data` seed, a custom install ISO, a local install mirror, or validating an autoinstall file.
 ---
 
 # ubuntu-autoinstall
