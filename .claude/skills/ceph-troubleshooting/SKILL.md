@@ -20,16 +20,13 @@ default written here.
    toolbox fails with `handle_auth_bad_method` / errno 13 right after a
    Ceph upgrade, it is a key rotation, not an outage — see
    rook-ceph-best-practices.
-3. `AUTH_INSECURE_*` codes on 19.2.6+ / 20.2.4+ belong to the CVE-2025-30156
-   rotation (rook-ceph-best-practices), not to this skill.
 
 ## Recovery and backfill are slow — mClock
 
 `osd_op_queue` defaults to `mclock_scheduler` on Quincy through Tentacle.
 Under mClock, `osd_max_backfills` and `osd_recovery_max_active*` are
 **locked**: `ceph config set` reports success and the value is reverted to
-the profile's built-in. This is the usual "raised backfills, nothing
-changed" report.
+the profile's built-in.
 
 | Goal | Do |
 |---|---|
@@ -38,8 +35,7 @@ changed" report.
 | Check what is really in force | `ceph config show osd.N osd_max_backfills` (not `ceph config get`) |
 
 Default profile: `balanced` from 17.2.7 on (17.2.0–17.2.6 shipped
-`high_client_ops`). Undo both settings when recovery finishes; leaving
-`high_recovery_ops` on starves clients.
+`high_client_ops`). Undo both settings when recovery finishes.
 
 Recovery slow on fast NVMe even with `high_recovery_ops`: check for the
 mClock capacity fallback (`osd_mclock_max_capacity_iops_ssd` = 21500) —
@@ -52,9 +48,8 @@ unthrottled high-priority queue. Interim fix:
 
 ## Capacity
 
-Defaults nearfull 0.85 (warning) / backfillfull 0.90 (no backfill *into*
-that OSD) / full 0.95 (cluster stops client writes) / failsafe 0.97 (the OSD
-refuses writes regardless); keep them in that order.
+Defaults nearfull 0.85 / backfillfull 0.90 (no backfill *into*
+that OSD) / full 0.95 / failsafe 0.97; keep them in that order.
 `backfill_toofull` means the *target* OSD is past backfillfull: reweight or
 add capacity; raise a ratio (`ceph osd set-full-ratio` /
 `set-backfillfull-ratio`) only by 0.01–0.02, briefly, and set it back.
@@ -78,19 +73,16 @@ add capacity; raise a ratio (`ceph osd set-full-ratio` /
   `bluestore_slow_ops_warn_threshold` (1); exists from 18.2.5 on. Points at
   the device or its DB/WAL, not the network: check
   `ceph daemon osd.N dump_historic_ops`, device health, and BlueFS spillover.
-- A warning that clears within 24 h of a one-off stall is this lifetime
-  window, not a recurring problem.
 
 ## OSD OOM kills under Rook
 
 Rook injects `POD_MEMORY_REQUEST` / `POD_MEMORY_LIMIT`; Ceph sets
 `osd_memory_target` to the **request**, capped at **limit** ×
-`osd_memory_target_cgroup_limit_ratio` (0.8) when a limit is set — a request
-equal to the limit yields 0.8 × limit; a limit alone yields 0.8 × limit.
+`osd_memory_target_cgroup_limit_ratio` (0.8) when a limit is set; a limit alone yields 0.8 × limit.
 With neither set, the target is not tied to the pod and OSDs get OOM-killed on busy
 nodes. Always set `spec.resources.osd.requests.memory` and a limit of at
 least request ÷ 0.8 in the CephCluster; verify with
-`ceph config show osd.N osd_memory_target`. Ceph's default is 4 GiB.
+`ceph config show osd.N osd_memory_target`.
 
 ## Mon quorum lost (Rook)
 
@@ -181,5 +173,3 @@ read `references/field-reports.md`.
 - `references/field-reports.md` — unresolved operator reports, when a symptom
   matches one.
 - `references/sources.md` — every source with its verification stamp.
-- Sibling skills: `rook-ceph-best-practices` (upgrades, key rotation),
-  `ceph-performance`, `ceph-s3`.

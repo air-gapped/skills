@@ -1,162 +1,212 @@
 {
   "skill": "ceph-troubleshooting",
-  "extracted": "2026-09-23",
+  "extracted": "2026-12-14",
   "extractor_model": "session-default",
   "extractor_model_resolved": [
-    "claude-opus-5-5[1m]"
+    "claude-opus-5-5"
   ],
-  "skill_md_sha": "84540a45462f",
-  "extraction_cost_usd": 0.2164,
+  "skill_md_sha": "93657ea6fe8f",
+  "extraction_cost_usd": 0.136,
   "claims": [
     {
       "id": 0,
-      "question": "What is the default value of osd_op_queue in Ceph Quincy through Tentacle?",
+      "question": "What is the default osd_op_queue scheduler in Ceph from Quincy through Tentacle?",
       "skill_answer": "mclock_scheduler"
     },
     {
       "id": 1,
-      "question": "What is the default osd_mclock_profile in Ceph 17.2 through 20.2?",
-      "skill_answer": "balanced (not high_client_ops)"
+      "question": "Under the mClock scheduler, what happens when you set osd_max_backfills with ceph config set?",
+      "skill_answer": "It reports success but the value is reverted to the profile's built-in (locked)."
     },
     {
       "id": 2,
-      "question": "Which Ceph option must be set true to allow changing osd_max_backfills under the mClock scheduler?",
-      "skill_answer": "osd_mclock_override_recovery_settings"
-    },
-    {
-      "id": 3,
-      "question": "Under mClock, what happens when you run ceph config set for osd_max_backfills without the override?",
-      "skill_answer": "Reports success but value reverts to the profile's built-in value"
-    },
-    {
-      "id": 4,
-      "question": "Which mClock profile prioritizes recovery over client I/O in Ceph?",
+      "question": "Which mClock profile should be set on OSDs to speed up recovery at the cost of client latency?",
       "skill_answer": "high_recovery_ops"
     },
     {
+      "id": 3,
+      "question": "Which Ceph option allows changing osd_max_backfills and osd_recovery_max_active under mClock?",
+      "skill_answer": "osd_mclock_override_recovery_settings set to true"
+    },
+    {
+      "id": 4,
+      "question": "From which Ceph version does osd_mclock_override_recovery_settings exist?",
+      "skill_answer": "17.2.6"
+    },
+    {
       "id": 5,
-      "question": "Above what measured IOPS does Ceph mClock distrust an SSD OSD's capacity measurement?",
-      "skill_answer": "80 000 IOPS"
+      "question": "What is the default mClock profile from Ceph 17.2.7 onward?",
+      "skill_answer": "balanced"
     },
     {
       "id": 6,
-      "question": "Above what measured IOPS does Ceph mClock distrust an HDD OSD's capacity measurement?",
-      "skill_answer": "500 IOPS"
+      "question": "What default mClock profile did Ceph 17.2.0 through 17.2.6 ship?",
+      "skill_answer": "high_client_ops"
     },
     {
       "id": 7,
-      "question": "What is the default value of osd_mclock_max_capacity_iops_ssd in Ceph?",
-      "skill_answer": "21 500"
+      "question": "Which command shows the value of osd_max_backfills actually in force on a given OSD?",
+      "skill_answer": "ceph config show osd.N osd_max_backfills"
     },
     {
       "id": 8,
-      "question": "What is the default mon_osd_nearfull_ratio in Ceph?",
-      "skill_answer": "0.85"
+      "question": "What is the mClock fallback value of osd_mclock_max_capacity_iops_ssd?",
+      "skill_answer": "21500"
     },
     {
       "id": 9,
-      "question": "What is the default mon_osd_backfillfull_ratio in Ceph?",
-      "skill_answer": "0.90"
+      "question": "On Squid/Tentacle large EC clusters with slow ops during recovery, what osd_op_queue value is the interim fix?",
+      "skill_answer": "wpq, then restart each OSD"
     },
     {
       "id": 10,
-      "question": "What is the default mon_osd_full_ratio in Ceph?",
-      "skill_answer": "0.95"
+      "question": "Why do EC recovery sub-reads cause slow ops under mClock on Squid/Tentacle?",
+      "skill_answer": "They go through the unthrottled high-priority queue."
     },
     {
       "id": 11,
-      "question": "What is the default osd_failsafe_full_ratio in Ceph?",
-      "skill_answer": "0.97"
+      "question": "What is Ceph's default nearfull ratio?",
+      "skill_answer": "0.85"
     },
     {
       "id": 12,
+      "question": "What is Ceph's default backfillfull ratio?",
+      "skill_answer": "0.90"
+    },
+    {
+      "id": 13,
+      "question": "What is Ceph's default full ratio?",
+      "skill_answer": "0.95"
+    },
+    {
+      "id": 14,
+      "question": "What is Ceph's default OSD failsafe full ratio?",
+      "skill_answer": "0.97"
+    },
+    {
+      "id": 15,
+      "question": "What does the PG state backfill_toofull indicate?",
+      "skill_answer": "The target OSD is past the backfillfull ratio."
+    },
+    {
+      "id": 16,
       "question": "What is the default value of osd_scrub_auto_repair in Ceph?",
       "skill_answer": "false"
     },
     {
-      "id": 13,
-      "question": "Which mark_unfound_lost mode is unavailable for Ceph erasure-coded pools?",
-      "skill_answer": "revert"
-    },
-    {
-      "id": 14,
-      "question": "What is the default osd_op_complaint_time that triggers Ceph SLOW_OPS?",
-      "skill_answer": "30 seconds"
-    },
-    {
-      "id": 15,
-      "question": "What is the default bluestore_slow_ops_warn_lifetime in Ceph?",
-      "skill_answer": "86 400 seconds (24 hours)"
-    },
-    {
-      "id": 16,
-      "question": "What is the default bluestore_slow_ops_warn_threshold in Ceph?",
-      "skill_answer": "1"
-    },
-    {
       "id": 17,
-      "question": "Which ceph/ceph PR backported BLUESTORE_SLOW_OP_ALERT to Reef?",
-      "skill_answer": "ceph/ceph#59466 (2024-11-28)"
+      "question": "Which command lists the inconsistent objects in a PG?",
+      "skill_answer": "rados list-inconsistent-obj <pgid> --format=json-pretty"
     },
     {
       "id": 18,
-      "question": "What is the default osd_memory_target_cgroup_limit_ratio used by Rook to derive osd_memory_target from a pod limit?",
-      "skill_answer": "0.8"
+      "question": "Which mark_unfound_lost option is unavailable for erasure-coded pools?",
+      "skill_answer": "revert"
     },
     {
       "id": 19,
-      "question": "When a Rook OSD pod has a memory request, what does Ceph set osd_memory_target to?",
-      "skill_answer": "The request, capped at limit x osd_memory_target_cgroup_limit_ratio (0.8) when a limit is set"
+      "question": "What is the default osd_op_complaint_time that triggers SLOW_OPS?",
+      "skill_answer": "30 seconds"
     },
     {
       "id": 20,
+      "question": "From which Ceph version does the BLUESTORE_SLOW_OP_ALERT health check exist?",
+      "skill_answer": "18.2.5"
+    },
+    {
+      "id": 21,
+      "question": "What is the default bluestore_slow_ops_warn_lifetime?",
+      "skill_answer": "86400 seconds"
+    },
+    {
+      "id": 22,
+      "question": "What is the default bluestore_slow_ops_warn_threshold?",
+      "skill_answer": "1"
+    },
+    {
+      "id": 23,
+      "question": "Which environment variables does Rook inject into OSD pods for memory sizing?",
+      "skill_answer": "POD_MEMORY_REQUEST and POD_MEMORY_LIMIT"
+    },
+    {
+      "id": 24,
+      "question": "What is the default osd_memory_target_cgroup_limit_ratio?",
+      "skill_answer": "0.8"
+    },
+    {
+      "id": 25,
+      "question": "Under Rook, what does Ceph set osd_memory_target to when only a memory limit is set?",
+      "skill_answer": "0.8 \u00d7 the limit"
+    },
+    {
+      "id": 26,
       "question": "What is Ceph's default osd_memory_target?",
       "skill_answer": "4 GiB"
     },
     {
-      "id": 21,
-      "question": "What confirmation string does kubectl rook-ceph mons restore-quorum require before editing the monmap?",
-      "skill_answer": "yes-really-restore"
-    },
-    {
-      "id": 22,
-      "question": "What is the latest kubectl-rook-ceph plugin version as of September 2026?",
-      "skill_answer": "v0.9.6 (2026-03-31)"
-    },
-    {
-      "id": 23,
-      "question": "Which CVE drives the Ceph AES256K key rotation and AUTH_INSECURE_* health codes on 19.2.6+/20.2.4+?",
-      "skill_answer": "CVE-2025-30156"
-    },
-    {
-      "id": 24,
-      "question": "A new Rook mon quorum never forms because kubelet kills healthy mons on probe timeouts. What container setting causes the ceph CLI to hang?",
-      "skill_answer": "An unbounded open-files (nofile) limit; cap it, e.g. Docker default-ulimits 1048576"
-    },
-    {
-      "id": 25,
-      "question": "Which command inside a mon container checks for the open-files limit that hangs the ceph CLI?",
-      "skill_answer": "ulimit -n"
-    },
-    {
-      "id": 26,
-      "question": "Which kubectl-rook-ceph subcommand removes OSDs?",
-      "skill_answer": "kubectl rook-ceph rook purge-osd <ID>[,<ID>] [--force]"
-    },
-    {
       "id": 27,
-      "question": "Which Ceph Reef releases should not be run due to BlueStore corruption?",
-      "skill_answer": "18.2.5 and 18.2.6"
+      "question": "Which kubectl-rook-ceph command restores mon quorum from a healthy mon?",
+      "skill_answer": "kubectl rook-ceph mons restore-quorum <healthy-mon>"
     },
     {
       "id": 28,
-      "question": "On Ceph Tentacle 20.2.0, enabling which EC pool flag on a pool with ec_overwrites crash-looped OSDs?",
-      "skill_answer": "allow_ec_optimizations (crash at interval_set.h:365)"
+      "question": "What confirmation string does kubectl rook-ceph mons restore-quorum ask for?",
+      "skill_answer": "yes-really-restore"
     },
     {
       "id": 29,
-      "question": "Which Rook CR automates blocklisting a dead node's client for RBD volumes?",
-      "skill_answer": "NetworkFence"
+      "question": "On Ceph 20.2.4, what failure followed re-creating a mon store to force quorum?",
+      "skill_answer": "OSDs crashing in PGLog::merge_log with hundreds of unfound objects"
+    },
+    {
+      "id": 30,
+      "question": "What open-files limit does Docker 27 on Ubuntu 26.04 give containers, which makes ceph CLI hang?",
+      "skill_answer": "2147483584 (unbounded)"
+    },
+    {
+      "id": 31,
+      "question": "Which kubectl-rook-ceph command purges OSDs?",
+      "skill_answer": "kubectl rook-ceph rook purge-osd <ID>[,<ID>\u2026] [--force]"
+    },
+    {
+      "id": 32,
+      "question": "From which Rook version can a failed host-based OSD disk be replaced via the osd.rook.io/replace annotation?",
+      "skill_answer": "Rook 1.21"
+    },
+    {
+      "id": 33,
+      "question": "What annotation value triggers Rook OSD replacement for OSD <ID>?",
+      "skill_answer": "osd.rook.io/replace=yes-really-replace-osd-<ID>"
+    },
+    {
+      "id": 34,
+      "question": "Which annotation signals that a Rook OSD disk can now be physically swapped?",
+      "skill_answer": "osd.rook.io/replace-ready-for-swap"
+    },
+    {
+      "id": 35,
+      "question": "From which Rook version are RBD devices filtered from LVM scans for host-based OSDs?",
+      "skill_answer": "Rook 1.21.2"
+    },
+    {
+      "id": 36,
+      "question": "Which taint triggers CSI-Addons network fencing of a dead Kubernetes node?",
+      "skill_answer": "node.kubernetes.io/out-of-service=nodeshutdown (NoExecute and NoSchedule)"
+    },
+    {
+      "id": 37,
+      "question": "In which kubectl-rook-ceph plugin version were exec, logs and health commands added?",
+      "skill_answer": "0.10.0"
+    },
+    {
+      "id": 38,
+      "question": "Which Ceph Reef point releases must never be run due to BlueStore corruption?",
+      "skill_answer": "18.2.5 and 18.2.6"
+    },
+    {
+      "id": 39,
+      "question": "What config setting works around the MgrMapCache memory leak in Ceph 21.2.0?",
+      "skill_answer": "ceph config set mgr mgr_map_cache_enabled false, then ceph mgr fail"
     }
   ]
 }

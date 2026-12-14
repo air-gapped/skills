@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-13",
-  "content_hash": "fc287edbdc84a9ec",
+  "date": "2026-12-14",
+  "content_hash": "87c838330f173a34",
   "cases": [
     "00-backfills-setting-ignored",
     "01-default-mclock-profile",
@@ -29,27 +29,27 @@
     "07-bluestore-slow-op-alert": "haiku",
     "08-incomplete-pg-ec": "haiku"
   },
-  "with_skill": 0.9907,
-  "without_skill": 0.7407,
+  "with_skill": 1.0,
+  "without_skill": 0.8056,
   "without_from": "this run",
   "baselines": {
     "05-remove-failed-osd-host-cluster": {
-      "score": 0.3333,
+      "score": 0.5,
       "id": "909e0eb9bdce",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "06-pvc-stuck-after-node-loss": {
-      "score": 0.9167,
+      "score": 0.8333,
       "id": "17e4e344b2ba",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "04-mon-quorum-lost-rook": {
       "score": 0.6667,
@@ -58,34 +58,34 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "07-bluestore-slow-op-alert": {
-      "score": 0.5556,
+      "score": 0.6667,
       "id": "4273d7860c1c",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "03-osd-oomkilled-rook": {
-      "score": 0.4444,
+      "score": 0.6667,
       "id": "f312d362d950",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "00-backfills-setting-ignored": {
-      "score": 0.8333,
+      "score": 1.0,
       "id": "d15d0081fd17",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "01-default-mclock-profile": {
       "score": 1.0,
@@ -94,7 +94,7 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "02-backfill-toofull": {
       "score": 0.9167,
@@ -103,7 +103,7 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "08-incomplete-pg-ec": {
       "score": 1.0,
@@ -112,7 +112,7 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     }
   }
 }
