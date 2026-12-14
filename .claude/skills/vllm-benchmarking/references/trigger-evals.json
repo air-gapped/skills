@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Give me the exact `vllm bench serve` command to prove our P99 TTFT is under 500 ms at 32 concurrent users, with a JSON output I can attach to the ticket.",
+    "should_trigger": true,
+    "source": "body: Methodology A",
+    "bucket": "explicit"
+  },
+  {
+    "query": "What's the difference between --request-rate and --max-concurrency in vllm bench serve? I set --request-rate inf and the numbers look weird.",
+    "should_trigger": true,
+    "source": "body: Critical pitfalls 4",
+    "bucket": "explicit"
+  },
+  {
+    "query": "I changed our scheduler settings on the Qwen deployment and want to know if it's actually faster. How do I compare the old and new config fairly?",
+    "should_trigger": true,
+    "source": "body: Methodology B",
+    "bucket": "implicit"
+  },
+  {
+    "query": "our chat endpoint feels slow under load but I have no numbers. How do I load test it with traffic that looks like what users really send?",
+    "should_trigger": true,
+    "source": "body: Methodology A, pitfall 3",
+    "bucket": "implicit"
+  },
+  {
+    "query": "The cluster has no internet. How do I run the sharegpt benchmark against our vLLM pod when the dataset and tokenizer can't be downloaded?",
+    "should_trigger": true,
+    "source": "body: air-gapped operation",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I ran this and the token counts look way too high:\n\nvllm bench serve --backend openai-chat --model /models/llama --dataset-name custom --dataset-path prompts.jsonl --num-prompts 500\n\nInput tokens per request is about 2x what I expect. Why?",
+    "should_trigger": true,
+    "source": "body: pitfall 10 chat template applied twice",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here's my sweep output:\nrate 4: P99 TTFT 310ms, rate 8: 420ms, rate 16: 2900ms, rate 32: 9100ms\nthroughput keeps rising to 31 req/s. Which rate should I call our operating point?",
+    "should_trigger": true,
+    "source": "body: Methodology B knee",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Traceback (most recent call last):\n  File \"bench.py\", line 88, in <module>\nOSError: We couldn't connect to 'https://huggingface.co' to load this file, couldn't find it in the cached files\n\nThis is from `vllm bench serve --tokenizer meta-llama/Llama-3.1-8B` on an air-gapped box with a pre-seeded cache. What env vars do I set?",
+    "should_trigger": true,
+    "source": "body: air-gapped, tokenizer",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Benchmark our OpenAI-compatible endpoint with NVIDIA's profile tool, using trace replay of a mooncake trace file and goodput SLOs.",
+    "should_trigger": false,
+    "source": "neighbour aiperf",
+    "bucket": "negative"
+  },
+  {
+    "query": "Decode is slow on our MoE model and ITL spikes when batch size fluctuates. Which flags should I change: --max-num-batched-tokens, CUDA graph mode or expert parallelism?",
+    "should_trigger": false,
+    "source": "neighbour vllm-performance-tuning",
+    "bucket": "negative"
+  },
+  {
+    "query": "What's the order of precedence if I set the same option in the vllm YAML --config file, on the CLI and as a VLLM_* env var?",
+    "should_trigger": false,
+    "source": "neighbour vllm-configuration",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a Grafana alert on vllm:num_requests_waiting and kv_cache_usage_perc so we get paged when the queue backs up.",
+    "should_trigger": false,
+    "source": "neighbour vllm-observability",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I benchmark my Ceph cluster? I want rados bench and fio numbers for an RBD pool on NVMe OSDs.",
+    "should_trigger": false,
+    "source": "neighbour ceph-performance",
+    "bucket": "negative"
+  },
+  {
+    "query": "My React page jank is bad. How do I benchmark render time with a bench harness and compare two builds of the component?",
+    "should_trigger": false,
+    "source": "keyword-collision decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Benchmark llama.cpp server throughput and latency on my Mac using a load generator against its OpenAI endpoint.",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you explain what p99 latency means and why it matters more than the average?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
