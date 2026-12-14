@@ -2,9 +2,9 @@
 name: vllm-observability
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob
 description: |-
-  Observe production vLLM from the data it already emits — the V1 `/metrics` Prometheus surface, SLO alerts on TTFT/ITL/queue/KV/preemption/aborts/corrupted logits, the shipped Grafana dashboards, OTLP tracing (`--otlp-traces-endpoint`, `--collect-detailed-traces`), DCGM pairing (`SM_OCCUPANCY`, not `GPU_UTIL`), metric renames across upgrades, and triage of slow-TTFT or preemption storms from /metrics alone. Use when building, auditing or fixing vLLM dashboards and alerts, wiring vLLM tracing, or diagnosing a vLLM latency incident from metrics.
+  Observe vLLM in operation from what it already emits: the V1 `/metrics` Prometheus surface, SLO alerts on TTFT, ITL, queue time, KV usage, preemptions and aborts, PromQL for vLLM histograms, the shipped Grafana dashboards, OTLP tracing (`--otlp-traces-endpoint`, `--collect-detailed-traces`), DCGM pairing (`SM_OCCUPANCY`, not `GPU_UTIL`), metric renames across upgrades, autoscaling signals, and triaging slow TTFT or preemption storms from /metrics alone.
 when_to_use: |-
-  Trigger on "vllm metrics", "vllm observability", "vllm prometheus", "vllm grafana", "/metrics vllm", "vllm SLO", "TTFT alert", "ITL alert", "kv_cache_usage_perc", "gpu_cache_usage_perc", "num_requests_waiting", "request_queue_time_seconds", "prefix_cache_hits", "num_preemptions", "spec_decode metrics", "admission_rejections", "--otlp-traces-endpoint", "--collect-detailed-traces", "vllm tracing", "DCGM vllm", "SM_OCCUPANCY", "vllm KEDA", "vllm incident triage", "vllm goodput", "PromQL vllm", "dashboard empty after vllm upgrade". Also implicit when a vLLM deployment is in context — "why is TTFT high", "what should I alert on", "why are preemptions", "vllm is slow", "audit observability", "deploy-memo SLO". Not for load-testing (vllm-benchmarking) or knob tuning (vllm-performance-tuning).
+  Use for any vLLM metrics, alert, dashboard or tracing question, even a short one: an alert or `histogram_quantile` giving NaN, users saying it feels slow at peak with requests queuing, a KEDA trigger on `vllm:num_requests_waiting`, a dashboard empty after an upgrade, or a tracing flag failing at startup. Not for load testing (`vllm-benchmarking`) or knob tuning (`vllm-performance-tuning`).
 ---
 
 # vLLM observability

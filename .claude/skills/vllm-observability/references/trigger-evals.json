@@ -1,0 +1,98 @@
+[
+  {
+    "query": "What does --collect-detailed-traces actually do on V1? I have it set to 'model worker' in our manifest and want to know if I can drop it.",
+    "should_trigger": true,
+    "source": "body: Tracing",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Our dashboard still queries vllm:gpu_cache_usage_perc and it's empty since we upgraded. What's the replacement metric?",
+    "should_trigger": true,
+    "source": "body: pitfall 3",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Our chat users complain it feels sluggish at peak hours. Requests seem to sit around before anything streams back. How do I tell whether we just need more replicas or something is wrong inside the model server?",
+    "should_trigger": true,
+    "source": "body: core diagnostic rule",
+    "bucket": "implicit"
+  },
+  {
+    "query": "what should I page on for our vllm endpoint? we only have a couple of hours of on-call budget for this and I don't want noisy alerts",
+    "should_trigger": true,
+    "source": "body: top signals",
+    "bucket": "implicit"
+  },
+  {
+    "query": "GPU utilization shows 97% on the dcgm dashboard but users say requests are hanging. is the gpu actually busy?",
+    "should_trigger": true,
+    "source": "body: pitfall 8",
+    "bucket": "implicit"
+  },
+  {
+    "query": "I pasted our KEDA ScaledObject below. Trigger is `sum(vllm:num_requests_waiting) ` with threshold: 1 and cooldownPeriod 60. Replicas keep flapping up and down every few minutes, why?\n\ntriggers:\n- type: prometheus\n  metadata:\n    query: sum(vllm:num_requests_waiting)\n    threshold: '1'",
+    "should_trigger": true,
+    "source": "body: pitfall 7",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Alert rule I wrote is giving NaN half the time:\n\nhistogram_quantile(0.99, rate(vllm:time_to_first_token_seconds_bucket[5m]))\n\nand the values differ per pod. What's wrong with it?",
+    "should_trigger": true,
+    "source": "body: pitfall 2",
+    "bucket": "contextual"
+  },
+  {
+    "query": "vllm serve failed on startup with this after I added tracing flags: error: argument --collect-detailed-traces: invalid choice: 'model,worker'. Command was: vllm serve $MODEL --otlp-traces-endpoint=grpc://otel-collector:4317 --collect-detailed-traces model,worker",
+    "should_trigger": true,
+    "source": "body: Tracing",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Run a vllm bench serve sweep against our endpoint and tell me the request rate where P99 TTFT crosses 2 seconds.",
+    "should_trigger": false,
+    "source": "neighbour: vllm-benchmarking",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a PromQL query for the 95th percentile of http request duration per service, and fix my Grafana panel variable that returns no values.",
+    "should_trigger": false,
+    "source": "neighbour: prometheus-mimir-grafana",
+    "bucket": "negative"
+  },
+  {
+    "query": "Throughput on our H100 vLLM is lower than expected. Which values should I use for --max-num-batched-tokens and --max-num-seqs?",
+    "should_trigger": false,
+    "source": "neighbour: vllm-performance-tuning",
+    "bucket": "negative"
+  },
+  {
+    "query": "Convert my vllm serve command with all its flags into a YAML --config file and tell me which env vars override it.",
+    "should_trigger": false,
+    "source": "neighbour: vllm-configuration",
+    "bucket": "negative"
+  },
+  {
+    "query": "Configure the llm-d EndpointPickerConfig so the router uses precise prefix-cache scoring with KV events.",
+    "should_trigger": false,
+    "source": "neighbour: llm-d-best-practices",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Rust service logs a metrics endpoint at /metrics but the 'prefix cache' in my own LRU crate is evicting too early. How do I size it?",
+    "should_trigger": false,
+    "source": "decoy: keyword collision",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I set up Datadog APM tracing and monitors for a Flask app on ECS?",
+    "should_trigger": false,
+    "source": "decoy: adjacent domain",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you explain the difference between a Python list and a tuple?",
+    "should_trigger": false,
+    "source": "decoy: generic",
+    "bucket": "negative"
+  }
+]
