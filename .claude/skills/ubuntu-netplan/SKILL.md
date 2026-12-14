@@ -1,19 +1,9 @@
 ---
 name: ubuntu-netplan
-description: >-
-  Author, validate, and debug netplan network configuration (`/etc/netplan/*.yaml`)
-  for Ubuntu Server LTS 24.04 and 26.04, focused on on-premise and air-gapped hosts —
-  static addressing, bonds, bridges, VLANs, VRFs, routing/policy-routing, DNS,
-  interface matching/renaming, and the systemd-networkd renderer (NetworkManager and
-  desktop covered briefly). Also the shared `network:` substrate for the
-  ubuntu-autoinstall and ubuntu-cloud-init skills, which both use netplan v2.
-when_to_use: >-
-  Use whenever the task touches netplan or `/etc/netplan`, the
-  `netplan generate|apply|try|get|set|status` commands, configuring a server's
-  IP / gateway / DNS / bond / bridge / VLAN / MTU, diagnosing "no connectivity after
-  netplan apply" or boot hangs on a NIC, pinning predictable interface names, or the
-  `network:` block of an Ubuntu autoinstall or cloud-init config — even when the user
-  only says "set a static IP", "bond two NICs", or "fix my Ubuntu networking".
+description: |-
+  Author, validate and debug netplan (`/etc/netplan/*.yaml`) for Ubuntu Server LTS on on-premise and air-gapped hosts: static addressing, bonds, bridges, VLANs, VRFs, routing and policy routing, DNS, interface matching and renaming, the systemd-networkd renderer (NetworkManager briefly), and the `network:` block shared with autoinstall and cloud-init.
+when_to_use: |-
+  Use for netplan, `/etc/netplan`, `netplan generate`, `apply`, `try`, `get`, `set` or `status`, a server's IP, gateway, DNS, bond, bridge, VLAN or MTU, no connectivity after `netplan apply`, a boot hang waiting on a NIC, pinning interface names, or "set a static IP".
 ---
 
 # ubuntu-netplan
