@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-13",
-  "content_hash": "8d3b2a57843c52de",
+  "date": "2026-12-14",
+  "content_hash": "4592391ca944b662",
   "cases": [
     "00-vllm-to-sglang-hybrid-migration",
     "01-production-storage-backend-selection",
@@ -18,90 +18,90 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-vllm-to-sglang-hybrid-migration": "haiku",
-    "01-production-storage-backend-selection": "haiku",
+    "00-vllm-to-sglang-hybrid-migration": "sonnet",
+    "01-production-storage-backend-selection": "sonnet",
     "02-diagnose-hicache-perf-regression": "haiku",
     "03-build-dsa-l2-then-3fs-launch": "haiku",
     "04-hybrid-path-changed-after-upgrade": "sonnet",
     "05-replica-fleet-hit-rate-collapse": "sonnet",
-    "06-write-and-prefetch-policy-for-p99-slo": "sonnet",
-    "07-hot-swap-l3-backend-under-live-traffic": "sonnet"
+    "06-write-and-prefetch-policy-for-p99-slo": "haiku",
+    "07-hot-swap-l3-backend-under-live-traffic": "haiku"
   },
-  "with_skill": 0.7934,
-  "without_skill": 0.3368,
+  "with_skill": 0.7708,
+  "without_skill": 0.4358,
   "without_from": "this run",
   "baselines": {
     "01-production-storage-backend-selection": {
-      "score": 0.25,
-      "id": "bf7cfb40f4de",
-      "judge": "haiku",
+      "score": 0.2083,
+      "id": "d1a88fe8b0ad",
+      "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "04-hybrid-path-changed-after-upgrade": {
-      "score": 0.6111,
+      "score": 0.6667,
       "id": "15fb24e3e7ff",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "06-write-and-prefetch-policy-for-p99-slo": {
-      "score": 0.3333,
-      "id": "b5465a626bc9",
-      "judge": "sonnet",
-      "models": [
-        "claude-haiku-5-5"
-      ],
-      "date": "2026-12-13"
-    },
-    "00-vllm-to-sglang-hybrid-migration": {
-      "score": 0.2222,
-      "id": "d3ce2fcab78a",
+      "score": 0.3889,
+      "id": "d556c0e70be7",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
+    },
+    "00-vllm-to-sglang-hybrid-migration": {
+      "score": 0.3889,
+      "id": "ce5fe0942ff2",
+      "judge": "sonnet",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "date": "2026-12-14"
     },
     "02-diagnose-hicache-perf-regression": {
-      "score": 0.5,
+      "score": 0.3889,
       "id": "5f949cf50a93",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "03-build-dsa-l2-then-3fs-launch": {
-      "score": 0.2778,
+      "score": 0.3333,
       "id": "d9796ebf9dfc",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "05-replica-fleet-hit-rate-collapse": {
-      "score": 0.1667,
+      "score": 0.7222,
       "id": "8de8bd54112c",
       "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     },
     "07-hot-swap-l3-backend-under-live-traffic": {
-      "score": 0.3333,
-      "id": "c96cc2708aa1",
-      "judge": "sonnet",
+      "score": 0.3889,
+      "id": "004451c1a88d",
+      "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-14"
     }
   }
 }

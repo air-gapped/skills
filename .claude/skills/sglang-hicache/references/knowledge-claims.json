@@ -1,116 +1,212 @@
 {
   "skill": "sglang-hicache",
-  "extracted": "2026-12-13",
-  "extractor_model": "generic claims (sonnet, hand-reviewed)",
-  "skill_md_sha": "846a6cbd081a",
+  "extracted": "2026-12-14",
+  "extractor_model": "session-default",
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "d813d8c34fc8",
+  "extraction_cost_usd": 0.3271,
   "claims": [
     {
       "id": 0,
-      "question": "Why is long-context inference usually limited by KV cache rather than compute?",
-      "skill_answer": "Long-context inference is almost always KV-cache bound, not compute bound.",
-      "section": "Why this matters"
+      "question": "What is the latest stable SGLang release as of December 2026?",
+      "skill_answer": "v1.0.0, released 2026-12-04"
     },
     {
       "id": 1,
-      "question": "How can a serving engine extend effective KV capacity beyond GPU memory?",
-      "skill_answer": "Through pinned host DRAM (L2) and an optional distributed L3 store, on top of GPU HBM (L1).",
-      "section": "Why this matters"
+      "question": "What is the last release of the SGLang 0.5 line?",
+      "skill_answer": "v0.5.23 (2026-11-02)"
     },
     {
       "id": 2,
-      "question": "Which kinds of workloads benefit most from a hierarchical KV cache?",
-      "skill_answer": "Long-context agentic workloads (coding agents, RAG, multi-turn chat) with strong prefix locality.",
-      "section": "Why this matters"
+      "question": "In which SGLang version did HiCache become the default for hybrid SWA/Mamba models via UnifiedTree?",
+      "skill_answer": "v0.5.14 (PR #27759)"
     },
     {
       "id": 3,
-      "question": "Why does a cache-aware router matter even when each worker has a tiered cache?",
-      "skill_answer": "A correctly tiered HiCache still thrashes if the router sprays requests round-robin; the router must send requests where their prefix is already cached.",
-      "section": "Why this matters"
+      "question": "In which SGLang version did SWA HiCache support land?",
+      "skill_answer": "v0.5.12 (PR #23391)"
     },
     {
       "id": 4,
-      "question": "What data structure lets a prefix cache address entries across GPU, CPU and storage tiers?",
-      "skill_answer": "One radix tree whose nodes carry extra host_value / hash_value fields for the lower tiers.",
-      "section": "Three-tier architecture, in one paragraph"
+      "question": "In which SGLang version did Mooncake and 3FS L3 gain Mamba/DSA hybrid support?",
+      "skill_answer": "v0.5.11"
     },
     {
       "id": 5,
-      "question": "Why is host memory used for KV offload pinned (page-locked)?",
-      "skill_answer": "L2 is pinned CPU DRAM so GPU<->host copies can run asynchronously on dedicated CUDA streams.",
-      "section": "Three-tier architecture, in one paragraph"
+      "question": "What CUDA version does the lmsysorg/sglang:v1.0.0 image use?",
+      "skill_answer": "CUDA 13.0.3"
     },
     {
       "id": 6,
-      "question": "How do tensor-parallel ranks agree on how much prefix was hit in a lower tier?",
-      "skill_answer": "They synchronise hit length with an all_reduce(op=min) over a separate gloo process group.",
-      "section": "Three-tier architecture, in one paragraph"
+      "question": "Which mooncake-transfer-engine version is bundled in lmsysorg/sglang:v1.0.0?",
+      "skill_answer": "0.3.14"
     },
     {
       "id": 7,
-      "question": "Which tier's eviction can free a page only if it is already replicated lower down?",
-      "skill_answer": "L2 only frees pages already replicated to L3; L3 eviction is delegated to the backend.",
-      "section": "Three-tier architecture, in one paragraph"
+      "question": "What is the default value of SGLang's --hicache-write-policy?",
+      "skill_answer": "write_through"
     },
     {
       "id": 8,
-      "question": "If you only need a host-DRAM tier on a single node, do you need a distributed storage backend?",
-      "skill_answer": "No; omit the storage backend and just enable hierarchical cache with a host ratio such as 2. L1<->L2 alone is the 80% case.",
-      "section": "Decision tree — pick the L3 backend"
+      "question": "What is the default value of SGLang's --hicache-io-backend?",
+      "skill_answer": "kernel"
     },
     {
       "id": 9,
-      "question": "Is a local file-based KV store suitable for production?",
-      "skill_answer": "No, file backend is for dev/CI/smoke tests only; do not use in production.",
-      "section": "Decision tree — pick the L3 backend"
+      "question": "What is the default value of SGLang's --hicache-mem-layout?",
+      "skill_answer": "page_first"
     },
     {
       "id": 10,
-      "question": "Why is a config file passed with @path instead of inline for complex backend settings?",
-      "skill_answer": "The flags do not fit on one line, so use a TOML file via --hicache-storage-backend-extra-config '@/path'.",
-      "section": "Decision tree — pick the L3 backend"
+      "question": "How many values does --hicache-storage-backend accept in SGLang v1.0.0?",
+      "skill_answer": "Fifteen"
     },
     {
       "id": 11,
-      "question": "What does the 'timeout' prefetch policy do versus best_effort and wait_complete?",
-      "skill_answer": "timeout waits up to a budget then degrades gracefully; best_effort returns the device hit without waiting; wait_complete blocks until L3 hits land (high TTFT variance).",
-      "section": "Baseline production config (the happy path)"
+      "question": "In which SGLang version did the seaweedfs HiCache storage backend arrive?",
+      "skill_answer": "v0.5.22"
     },
     {
       "id": 12,
-      "question": "Which prefetch policy is recommended for production SLOs?",
-      "skill_answer": "timeout.",
-      "section": "Baseline production config (the happy path)"
+      "question": "From which SGLang version is --enable-hicache an alias of --enable-hierarchical-cache?",
+      "skill_answer": "v0.5.23"
     },
     {
       "id": 13,
-      "question": "What is a sensible recommended page size when using a KV cache with an external storage tier, and what is the tradeoff?",
-      "skill_answer": "64; bigger pages reduce metadata/I/O overhead but lower hit rate when prefixes do not align.",
-      "section": "Critical pitfalls"
+      "question": "What does --hicache-ratio resolve to when unset in SGLang?",
+      "skill_answer": "2.0 (1.2 under --hicache-host-memory-mode buffer_only)"
     },
     {
       "id": 14,
-      "question": "Is a host-cache size flag per GPU rank or total across ranks under tensor parallelism?",
-      "skill_answer": "Per rank: size 30 with TP 8 allocates 240 GB total.",
-      "section": "Critical pitfalls"
+      "question": "What is the minimum SGLang version that clears CVE-2026-7301, CVE-2026-7302 and CVE-2026-7304?",
+      "skill_answer": "v0.5.13"
     },
     {
       "id": 15,
-      "question": "Why must the host KV pool be larger than the device KV pool?",
-      "skill_answer": "Prefetch capacity is based on host size minus device size, so a ratio near 1 leaves little room and chokes multi-turn workloads; use ratio at least 2 in production.",
-      "section": "Critical pitfalls"
+      "question": "Which SGLang flag must be enabled for CVE-2026-7304's dill.loads RCE to apply?",
+      "skill_answer": "--enable-custom-logit-processor"
     },
     {
       "id": 16,
-      "question": "Which write policy is the safe default for offloaded KV cache?",
-      "skill_answer": "write_through.",
-      "section": "Critical pitfalls"
+      "question": "What HTTP endpoint replaced /clear_hicache_storage_backend in SGLang v0.5.21?",
+      "skill_answer": "POST /hicache/storage-backend/clear"
     },
     {
       "id": 17,
-      "question": "What should you ask when wiring any KV transport, given a recurring class of bugs?",
-      "skill_answer": "Which interface it binds (default 0.0.0.0) and whether it deserializes untrusted data (pickle on the wire).",
-      "section": "Security floor: v0.5.13"
+      "question": "Which radix cache class replaces HiRadixCache, MambaRadixCache and SWARadixCache in SGLang v0.5.21+?",
+      "skill_answer": "UnifiedRadixCache"
+    },
+    {
+      "id": 18,
+      "question": "Which environment variable switches SGLang's unified radix tree core from Rust back to Python?",
+      "skill_answer": "SGLANG_UNIFIED_RADIX_TREE_CORE_BACKEND=python"
+    },
+    {
+      "id": 19,
+      "question": "What minimum Python version does SGLang v0.5.22 require?",
+      "skill_answer": "Python 3.11"
+    },
+    {
+      "id": 20,
+      "question": "What replaces --enable-dp-attention in SGLang v1.0.0?",
+      "skill_answer": "--attn-dp-size N"
+    },
+    {
+      "id": 21,
+      "question": "In SGLang v1.0.0, what is needed to call GET/PUT/DELETE /hicache/storage-backend without a 403?",
+      "skill_answer": "--admin-api-key (or SGLANG_ADMIN_API_KEY) as bearer token"
+    },
+    {
+      "id": 22,
+      "question": "What is the default --hybrid-cache-checkpoints-level for Mamba models in SGLang v1.0.0?",
+      "skill_answer": "2 (pass 3 for old every-chunk checkpoints)"
+    },
+    {
+      "id": 23,
+      "question": "What is the new name of SGLang's --enable-deepep-waterfill flag since v0.5.16?",
+      "skill_answer": "--enable-waterfill"
+    },
+    {
+      "id": 24,
+      "question": "What is the new name of SGLang's --optimistic-prefill-retries flag since v0.5.16?",
+      "skill_answer": "--optimistic-prefill-attempts"
+    },
+    {
+      "id": 25,
+      "question": "From which SGLang version is the unified radix tree the default for full-attention-only models too?",
+      "skill_answer": "v0.5.19"
+    },
+    {
+      "id": 26,
+      "question": "Which SGLang release relocated compiled-kernel caches under SGLANG_CACHE_DIR?",
+      "skill_answer": "v0.5.18"
+    },
+    {
+      "id": 27,
+      "question": "Is SGLang's --hicache-size per rank or total across ranks?",
+      "skill_answer": "Per rank"
+    },
+    {
+      "id": 28,
+      "question": "What fraction of host memory does SGLang v0.5.21+ auto-size the HiCache pool to when ratio and size are unset?",
+      "skill_answer": "0.8 (--hicache-host-memory-fraction)"
+    },
+    {
+      "id": 29,
+      "question": "What does SGLang force the IO backend to when --hicache-mem-layout is page_first_direct with kernel IO?",
+      "skill_answer": "direct"
+    },
+    {
+      "id": 30,
+      "question": "What HiCache memory layout and IO backend does --hicache-storage-key-scheme unified force?",
+      "skill_answer": "Layout page_unified, IO kernel"
+    },
+    {
+      "id": 31,
+      "question": "What error do SGLang builds before v0.5.12 raise when HiCache is used with an SWA model?",
+      "skill_answer": "ValueError: HiRadixCache only supports MHA, MLA, and NSA (DSA) models"
+    },
+    {
+      "id": 32,
+      "question": "Which two architectures have an SGLang hybrid-SWA guard keyed on hierarchical cache?",
+      "skill_answer": "Step3p5ForCausalLM and Step3p7ForConditionalGeneration"
+    },
+    {
+      "id": 33,
+      "question": "Which PR fixed the SGLang pipeline-parallel + HiCache L3 inconsistency (#22607), and in which release?",
+      "skill_answer": "PR #27010, released in v0.5.19"
+    },
+    {
+      "id": 34,
+      "question": "Which environment variable makes SGLang's scheduler detect divergence among TP ranks?",
+      "skill_answer": "SGLANG_ENABLE_RANK_CONSENSUS_CHECKER=1"
+    },
+    {
+      "id": 35,
+      "question": "Which SGLang version range shows the Mooncake L3 TTFT regression of issue #16797?",
+      "skill_answer": "From 0.5.5 to 0.5.6 and later"
+    },
+    {
+      "id": 36,
+      "question": "Which SGLang HiCache prefetch policy do the official docs recommend for production SLOs?",
+      "skill_answer": "timeout"
+    },
+    {
+      "id": 37,
+      "question": "What HTTP status do SGLang's PUT/DELETE /hicache/storage-backend return when requests are in flight?",
+      "skill_answer": "HTTP 400"
+    },
+    {
+      "id": 38,
+      "question": "What page_size does SGLang force for non-MLA models on SM100 with the fa4 attention backend?",
+      "skill_answer": "128"
+    },
+    {
+      "id": 39,
+      "question": "What auto-priority order does SGLang's NIXL HiCache backend use across plugins?",
+      "skill_answer": "3FS > POSIX > GDS_MT > GDS > OBJ"
     }
   ]
 }

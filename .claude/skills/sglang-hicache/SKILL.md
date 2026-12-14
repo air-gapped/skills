@@ -9,13 +9,9 @@ when_to_use: |-
 
 # SGLang HiCache — hierarchical KV cache
 
-Target audience: operators running SGLang on H100/H200/H20/B200-class datacenter GPUs in production, especially long-context agentic workloads (coding agents, RAG, multi-turn chat) with strong prefix locality.
+HiCache extends effective KV capacity beyond HBM through pinned host DRAM (L2) and an optional distributed L3 (Mooncake / 3FS / NIXL / AIBrix / EIC / SiMM / file).
 
-## Why this matters
-
-HiCache extends effective KV capacity beyond HBM through pinned host DRAM (L2) and an optional distributed L3 (Mooncake / 3FS / NIXL / AIBrix / EIC / SiMM / file). Reported gains: TTFT –56% / throughput ×2 (Novita Qwen3-Coder-480B + 3FS), TTFT –84% on cache hits (Ant Group DeepSeek-R1-671B + Mooncake) — see [LMSYS blog 2025-09-10](https://www.lmsys.org/blog/2025-09-10-sglang-hicache/). LMSYS's headline "up to 6× / up to 80%" is uncited — trust the deployment-specific numbers.
-
-**Why this skill exists alongside `vllm-caching`:** the two stacks are at parity on hybrid-attention models, so choose on topology and L3 ecosystem, not on a capability gap. Do not tell an operator that vLLM cannot cache 2026 hybrids — vLLM's native offload gained HMA support in v0.21.0 and HMA became the default for `SupportsHMA` connectors in v0.23.0, and LMCache MP added hybrid support in its 0.5 line. SGLang HiCache reached hybrid support first (v0.5.11 Mooncake and 3FS Mamba/DSA, v0.5.12 SWA, default-on via UnifiedTree in v0.5.14) and still has the broader menu of distributed L3 backends. Where vLLM's in-process `LMCacheConnectorV1` remains genuinely blocked (LMCache #3106), that is one connector, not the stack. For the arch × backend × release matrix and the "should we migrate?" decision tree, see `references/hybrid-models.md`.
+**HiCache vs `vllm-caching`:** parity on hybrid-attention models, so choose on topology and L3 ecosystem, not on a capability gap. Do not tell an operator that vLLM cannot cache 2026 hybrids — vLLM's native offload gained HMA support in v0.21.0, HMA became the default for `SupportsHMA` connectors in v0.23.0, and LMCache MP added hybrid support in its 0.5 line. SGLang HiCache reached hybrid support first (v0.5.11 Mooncake and 3FS Mamba/DSA, v0.5.12 SWA, default-on via UnifiedTree in v0.5.14) and has the broader menu of distributed L3 backends. Only vLLM's in-process `LMCacheConnectorV1` remains blocked (LMCache #3106). Arch × backend × release matrix and migration decision tree: `references/hybrid-models.md`.
 
 > **NIXL deep-dive** — the NIXL transfer library (UCX / GDS / Mooncake / S3-OBJ plugins, agent API, telemetry) lives in the dedicated **`nvidia-nixl`** skill. This skill covers SGLang-side wiring of `--hicache-storage-backend nixl` only.
 
@@ -27,7 +23,7 @@ HiCache extends effective KV capacity beyond HBM through pinned host DRAM (L2) a
 - **v0.5.11 shipped the L3 hybrid milestones**: Mooncake Mamba/DSA (PR #21259), 3FS Mamba/DSA (PR #23241). **v0.5.12** added SWA HiCache (PR [#23391](https://github.com/sgl-project/sglang/pull/23391), merged 2026-05-06, day-0 Gemma 4).
 - **v0.5.14 made HiCache the default for hybrid models**: `HybridModel` (SWA/Mamba) launches HiCache via **UnifiedTree** by default (PR [#27759](https://github.com/sgl-project/sglang/pull/27759), merged 2026-06-11), so hierarchical offload reaches sliding-window and Mamba hybrids out of the box rather than through arch-specific opt-in. v0.5.13 had already added decode-side HiCache for incremental KV transfer (#26227) and made Spec V2 the default speculative-decoding path (Spec V1 deprecated).
 - **Image**: `lmsysorg/sglang:v1.0.0` (CUDA 13.0.3; bundles `mooncake-transfer-engine` 0.3.14 and `nixl-cu13` — `nixl-cu12` is no longer bundled; install `aibrix-kvcache`, `lmcache`, `simm` etc. as needed for that backend). Replacing an older pin: read § Upgrading past v0.5.15 first. Confirm any tag's bundle with `scripts/inspect-sglang-image.sh <tag>` (manifest and config only, no layer pull).
-- **Source of truth for flags**: `python -m sglang.launch_server --help`. If this skill disagrees with `--help` on a flag spelling, trust `--help` and freshen the skill. Flags derive from dataclass field names; grep a field name, never a line number.
+- **Source of truth for flags**: `python -m sglang.launch_server --help`. If this skill disagrees with `--help` on a flag spelling, trust `--help` and freshen the skill. Grep a field name, never a line number.
 - **Flag surface**: `--hicache-write-policy` takes `write_through` (default), `write_back`, **`write_through_selective`**. `--hicache-io-backend` defaults to **`kernel`** and adds `kernel_ascend` alongside `direct`. `--hicache-mem-layout` defaults to `page_first` and adds **`page_first_kv_split`** and **`page_head`** to the old three; v1.0.0 adds `layer_first_kv_split` and `page_unified`. `--hicache-storage-backend` at **v1.0.0** accepts fifteen values — `file`, `fast_file`, `sim`, `mooncake`, `npu_memcache`, `hf3fs`, `nixl`, `aibrix`, `dynamic`, `eic`, `simm`, `mori`, `shm`, `tensorcast`, `seaweedfs`. `npu_memcache` arrived in v0.5.20, `tensorcast` in v0.5.21, `seaweedfs` in v0.5.22, `fast_file` in v1.0.0 — an older build rejects them as an invalid choice. `--enable-hicache` is an alias of `--enable-hierarchical-cache` from v0.5.23. v1.0.0 adds `--hicache-storage-key-scheme {rank-suffix,unified}` (`unified` is file-backend only, pins layout `page_unified` and IO `kernel`, and takes `--hicache-storage-head-partition` / `--hicache-storage-layer-partition` so one L3 serves different TP/PP topologies). `--hicache-ratio` unset resolves to 2.0 (1.2 under `--hicache-host-memory-mode buffer_only`), `--hicache-size` to 0 (ratio wins unless size is set).
 
 ## Security floor: v0.5.13
@@ -45,15 +41,9 @@ feed, when checking an sglang build.
 | **CVE-2026-7304** (GHSA-36m8-w8qf-g76p) | `>= 0.4.1.post7`: with `--enable-custom-logit-processor` on, objects go through `dill.loads()` unvalidated — **unauthenticated RCE**. Check for that flag before ruling a server out |
 
 **All three are scoped to the multimodal generation runtime** (7304 only with
-its flag on), so a text-only deployment is not exposed to any of them — do not raise a fleet-wide floor on this
-without checking what each server actually serves.
+its flag on): a text-only deployment is not exposed, so do not raise a fleet-wide floor without checking what each server serves.
 
-**Do not confuse that ROUTER socket with HiCache's ZMQ.** They are different
-sockets in different subsystems; the advisory is about the multimodal scheduler,
-not about anything `--hicache-*` configures. **A default `0.0.0.0` bind plus
-pickle on the wire recurs in this class of software** (CVE-2025-32444 and
-CVE-2025-47277 in vLLM's KV-transfer pipes): when wiring any KV transport, ask
-which interface it binds and whether it deserializes.
+**The ROUTER socket is not HiCache's ZMQ**; nothing `--hicache-*` configures is affected. A default `0.0.0.0` bind plus pickle on the wire recurs (CVE-2025-32444 and CVE-2025-47277 in vLLM's KV-transfer pipes): when wiring any KV transport, ask which interface it binds and whether it deserializes.
 
 ## Upgrading past v0.5.15 (latest stable v1.0.0)
 
@@ -117,13 +107,13 @@ out-of-window SWA slot freeing
 
 ## Three-tier architecture, in one paragraph
 
-L1 = GPU HBM, per-rank, owned by the engine. L2 = pinned CPU DRAM, per-rank (`MHATokenToKVPoolHost` / `MLATokenToKVPoolHost`), sized by `--hicache-ratio` or `--hicache-size`. L3 = an optional distributed pluggable backend (`HiCacheStorage` ABC, see backend table below). All three are addressed through one radix tree whose nodes carry extra `host_value` / `hash_value` fields: `UnifiedRadixCache` (`mem_cache/unified_radix_cache.py`) on v0.5.21+; `HiRadixCache` on older builds (plus `HiMambaRadixCache` through v0.5.17). A `HiCacheController` runs two CUDA streams (`write_stream`, `load_stream`) for L1↔L2 transfers and two daemon threads (prefetch, backup) for L2↔L3. TP ranks synchronise hit length via `all_reduce(op=min)` over a separate `gloo` `prefetch_tp_group`. Eviction: L1 follows `--radix-eviction-policy` (LRU); L2 only frees pages already replicated to L3; L3 eviction is delegated to the L3 backend (e.g. Mooncake's `eviction_high_watermark_ratio`). For full call paths, classes, and per-tier policies, see `references/architecture.md`.
+L1 = GPU HBM, per-rank. L2 = pinned CPU DRAM, per-rank, sized by `--hicache-ratio` or `--hicache-size`. L3 = optional distributed pluggable backend (`HiCacheStorage`). All three are addressed through one radix tree whose nodes carry extra `host_value` / `hash_value` fields: `UnifiedRadixCache` (`mem_cache/unified_radix_cache.py`) on v0.5.21+; `HiRadixCache` on older builds (plus `HiMambaRadixCache` through v0.5.17). A `HiCacheController` runs two CUDA streams for L1↔L2 and two daemon threads (prefetch, backup) for L2↔L3; TP ranks synchronise hit length via `all_reduce(op=min)` over a `gloo` `prefetch_tp_group`. Eviction: L1 follows `--radix-eviction-policy` (LRU); L2 only frees pages already replicated to L3; L3 eviction belongs to the backend. For full call paths, classes, and per-tier policies, see `references/architecture.md`.
 
 ## Decision tree — pick the L3 backend
 
 Ask in order:
 
-1. **Single node, host-DRAM tier only, no L3 needed?** → omit `--hicache-storage-backend`. Just `--enable-hierarchical-cache --hicache-ratio 2`. The L1↔L2 pipeline alone is the 80% case and doesn't need any extra service.
+1. **Single node, host-DRAM tier only, no L3 needed?** → omit `--hicache-storage-backend`. Just `--enable-hierarchical-cache --hicache-ratio 2`.
 2. **Cluster with RDMA fabric and a managed Mooncake deployment?** → `mooncake`. The most-tested L3 in 2026, and the first with hybrid-Mamba support (PR [#21259](https://github.com/sgl-project/sglang/pull/21259); 3FS's #23241 followed, both first in v0.5.11). Requires Mooncake master + (optional) metadata server.
 3. **Cluster with the DeepSeek 3FS operator already deployed?** → `hf3fs`. Best-tested with DeepSeek-R1 on H20-3e (LMSYS benchmark). Hybrid Mamba/DSA support shipped in v0.5.11 (PR #23241).
 4. **NVIDIA Dynamo / GB200 / KVBM stack?** → `nixl`. Wraps 3FS / GDS / POSIX / OBJ; auto-priority `3FS > POSIX > GDS_MT > GDS > OBJ`. Use a `@config.toml` file via `--hicache-storage-backend-extra-config` — flags don't fit on one line.
@@ -135,7 +125,7 @@ For per-backend env vars, install steps, and config recipes, see `references/sto
 
 ## Baseline production config (the happy path)
 
-The recipe in `docs/advanced_features/hicache_best_practices.md` converges across HF3FS and Mooncake examples:
+Per `docs/advanced_features/hicache_best_practices.md`:
 
 ```bash
 python -m sglang.launch_server \
@@ -160,7 +150,7 @@ For PD-disaggregation add `--disaggregation-decode-enable-offload-kvcache` (only
 
 ## Critical pitfalls
 
-1. **`--hicache-size` is per rank, not total.** `--hicache-size 30 --tp 8` allocates 240 GB total across ranks, not 30 GB. The opposite of vLLM's `--cpu-offload-gb` (per-GPU) and `--kv-offloading-size` (total). Operators repeatedly OOM their hosts on this. Same convention as SGLang's other `--*-size` flags. On v0.5.21+, leaving both `--hicache-ratio` and `--hicache-size` unset auto-shrinks the pool to `--hicache-host-memory-fraction` (0.8) of host/cgroup memory; passing either one — as every recipe here does — turns that guard off, so size by hand.
+1. **`--hicache-size` is per rank, not total.** `--hicache-size 30 --tp 8` allocates 240 GB total across ranks, not 30 GB. The opposite of vLLM's `--cpu-offload-gb` (per-GPU) and `--kv-offloading-size` (total). On v0.5.21+, leaving both `--hicache-ratio` and `--hicache-size` unset auto-shrinks the pool to `--hicache-host-memory-fraction` (0.8) of host/cgroup memory; passing either one — as every recipe here does — turns that guard off, so size by hand.
 
 2. **`--hicache-ratio` must be > 1.** Host pool must exceed device pool. The L2 capacity used for prefetch is `0.8 * (mem_pool_host.size − mem_pool_device.size)`, so `--hicache-ratio 1.2` leaves only ~16% of L1 for prefetched-but-not-yet-used pages — enough for spec-decode tests but chokes under multi-turn workloads. Production deployments use ratio ≥ 2.
 
@@ -176,7 +166,7 @@ For PD-disaggregation add `--disaggregation-decode-enable-offload-kvcache` (only
    If benchmark numbers don't match the recipe, **scan the boot-time WARNING log** for the substitution — no error, just a log line. Verify with `journalctl -u sglang | grep -iE 'switching to|replacing --hicache|resolves --hicache'` (or `docker logs <id> 2>&1 | grep ...`); the effective values are the `hicache_mem_layout=` / `hicache_io_backend=` fields of the `server_args=` line logged at startup.
 
 4. **Hybrid-attention model support is version-gated, and the gate moved twice.** As of v0.5.14+ hybrids are the *default* path, not an opt-in:
-   - **v0.5.14 (#27759)**: `HybridModel` (SWA/Mamba) launches HiCache through **UnifiedTree by default**. This supersedes the per-arch opt-in story below and is the single most important version line for hybrid deploys — a config tuned on v0.5.11–v0.5.13 may take a different code path after upgrade, so re-benchmark rather than assuming continuity.
+   - **v0.5.14 (#27759)**: `HybridModel` (SWA/Mamba) launches HiCache through **UnifiedTree by default**. A config tuned on v0.5.11–v0.5.13 may take a different code path after upgrade: re-benchmark.
    - **Mamba / SSM** (Qwen3-Next, Qwen3.5, MiniMax-M2 family): ✓ on Mooncake L3 (#21259, v0.5.11) and 3FS (#23241, v0.5.11).
    - **DSA** (DeepSeek-V3.2): ✓ on Mooncake and 3FS (v0.5.11).
    - **SWA** (Gemma 3-4, Mistral-class): ✓ as of v0.5.12 — PR [#23391](https://github.com/sgl-project/sglang/pull/23391) merged 2026-05-06 (day-0 Gemma 4), closing #23659. Pre-v0.5.12 raises `ValueError: HiRadixCache only supports MHA, MLA, and NSA (DSA) models` — upgrade to ≥ v0.5.12.
