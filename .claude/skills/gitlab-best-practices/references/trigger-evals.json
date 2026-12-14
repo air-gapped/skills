@@ -1,0 +1,98 @@
+[
+  {
+    "query": "What are the required stops for upgrading GitLab from 18.5 to 19.x, and where do I read upgrade_path.yml?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "My gitlab helm render fails with 'external PostgreSQL became required' after bumping to chart 10. What changed?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "We run GitLab on Kubernetes and want to go from 18.2 to the newest version. Can we just jump straight there, and what do we need to do with the database first?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "How do I make our self-hosted GitLab highly available? Is running several Gitaly pods enough or do we lose repos if one node dies?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "After our GitLab upgrade finished everything shows green but background migrations never ran and I never get any errors. Where do I even look?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Upgrade died halfway with this:\nPG::UndefinedTable: ERROR: relation \"ai_events_counts\" does not exist\nWe are going to 19.6 via helm upgrade. Rollback with helm?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Sidekiq logs are full of `deduplicated: dropped` and the sidekiq pods keep rescaling and getting SIGKILLed:\n{\"severity\":\"INFO\",\"class\":\"Database::BatchedBackgroundMigration\",\"job_status\":\"deduplicated: dropped\"}\nwhat is going on?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Restored a backup with backup-utility into a fresh cluster and now logins and CI variables are broken. values.yaml has global.appConfig.object_store set. What did I forget?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "How do I tune the Zalando postgres-operator so a Spilo bump doesn't roll all my Postgres pods at once?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a values.yaml.schema.json for my Helm chart so a misspelled key gets rejected by helm lint.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Plan a Mimir upgrade from chart 5.5 to 6.0 and keep ingesters healthy; remote_write breaks after the gateway rename.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My logging-operator Flow shows ACTIVE=false and pod logs aren't reaching Loki, how do I debug the rendered fluentd config?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Migrate our Bitnami Redis Sentinel to Valkey; I get 'Can't handle RDB format version' on the replica.",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Our GitHub-style git branch workflow is messy; how do I rebase a gitlab merge request branch onto main without losing commits?",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write a .gitlab-ci.yml with build, test and deploy stages that caches node_modules and uses rules: instead of only/except.",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How should I structure a Kubernetes upgrade runbook so a tired on-call engineer can follow it?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

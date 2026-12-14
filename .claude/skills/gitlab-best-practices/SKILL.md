@@ -1,28 +1,9 @@
 ---
 name: gitlab-best-practices
-description: >-
-  Operate self-managed GitLab on the official Helm chart — multi-hop upgrade
-  campaigns across required stops, the chart-10 wall (bundled PostgreSQL,
-  Redis and MinIO removed and now mandatory), PostgreSQL 17 being the only
-  major both GitLab 18.x and 19.x accept, default flips invisible to a values
-  diff, air-gapped image sets the chart will not reveal, backup/restore with
-  external dependencies and the secrets that are deliberately not in the
-  backup, Sidekiq migration-loss and HPA-flap traps, and what high
-  availability the chart actually provides (standalone Gitaly on Kubernetes is
-  a documented single point of failure; Praefect on Kubernetes is beta).
-when_to_use: >-
-  Use for any self-managed GitLab task: "upgrade GitLab", "GitLab required
-  stops", "upgrade_path.yml", "GitLab 19", "chart 10", "gitlab helm values",
-  "GitLab air-gap image list", "gitlab-rails-secret", "backup-utility",
-  "restore GitLab", "GitLab HA", "Gitaly Cluster", "Praefect", "GitLab Duo
-  self-hosted", "GitLab zero-downtime upgrade". Symptoms: background
-  migrations stuck or finalizing forever, `PG::UndefinedTable` mid-upgrade,
-  `deduplicated: dropped` in Sidekiq logs, Sidekiq pods rescaling constantly
-  or jobs SIGKILLed, Ingress objects vanishing after a chart bump, a default
-  render failing with "external PostgreSQL became required", `helm upgrade`
-  timing out on a migration. NOT for GitLab CI pipeline authoring, and NOT for
-  Zalando postgres-operator mechanics (use postgres-operator-best-practices).
-argument-hint: "[upgrade|ha|air-gap|backup|duo] (optional focus area)"
+description: |-
+  Operate self-managed GitLab on the official Helm chart: multi-hop upgrades across required stops (`upgrade_path.yml`), the chart major that removed bundled PostgreSQL, Redis and MinIO, the one PostgreSQL major both current GitLab majors accept, default flips a values diff hides, air-gapped image lists, backup and restore with external dependencies and the secrets the backup leaves out, Sidekiq migration-loss and HPA-flap traps, and the HA the chart really gives (standalone Gitaly is a single point of failure, Praefect on Kubernetes is beta).
+when_to_use: |-
+  Use for any self-managed GitLab upgrade, Helm values, air-gap, backup-utility, restore, `gitlab-rails-secret`, HA, Gitaly Cluster or Duo self-hosted task, and for background migrations stuck, `PG::UndefinedTable` mid-upgrade, `deduplicated: dropped` in Sidekiq, Sidekiq pods flapping, Ingresses vanishing after a chart bump, or "external PostgreSQL became required". Not for CI pipeline authoring or Zalando postgres-operator mechanics.
 ---
 
 # gitlab-best-practices

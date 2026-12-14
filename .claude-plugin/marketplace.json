@@ -708,8 +708,8 @@
     {
       "name": "gitlab-best-practices",
       "source": "./",
-      "description": "Operate self-managed GitLab on the official Helm chart",
-      "version": "0.20261210.28",
+      "description": "Operate self-managed GitLab on the official Helm chart: multi-hop upgrades across required stops (`upgrade_path.yml`), the chart major that removed bundled PostgreSQL, Redis and MinIO, the one…",
+      "version": "0.20261214.29",
       "author": {
         "name": "Jörgen"
       },
