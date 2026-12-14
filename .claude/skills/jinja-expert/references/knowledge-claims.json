@@ -1,112 +1,202 @@
 {
   "skill": "jinja-expert",
-  "extracted": "2026-12-11",
+  "extracted": "2026-12-14",
   "extractor_model": "session-default",
   "extractor_model_resolved": [
     "claude-opus-5-5"
   ],
-  "skill_md_sha": "85fb6fca46fd",
-  "extraction_cost_usd": 0.1137,
+  "skill_md_sha": "40571d0afd7a",
+  "extraction_cost_usd": 0.1297,
   "claims": [
     {
       "id": 0,
-      "question": "Which Jinja environment class does HuggingFace apply_chat_template use to render chat templates?",
+      "question": "What Jinja environment class does Hugging Face transformers use to render chat templates?",
       "skill_answer": "ImmutableSandboxedEnvironment"
     },
     {
       "id": 1,
-      "question": "What trim_blocks and lstrip_blocks settings does transformers use when rendering chat templates?",
-      "skill_answer": "trim_blocks=True and lstrip_blocks=True"
+      "question": "What values do trim_blocks and lstrip_blocks have in the transformers chat-template Jinja environment?",
+      "skill_answer": "Both True"
     },
     {
       "id": 2,
-      "question": "Which Jinja extension does transformers load into the chat-template environment?",
+      "question": "Which Jinja extension is loaded in the transformers chat-template environment?",
       "skill_answer": "loopcontrols"
     },
     {
       "id": 3,
-      "question": "How is the tojson filter configured in the transformers chat-template environment?",
-      "skill_answer": "Forced to ensure_ascii=False"
+      "question": "What ensure_ascii setting does the tojson filter use in the transformers chat-template environment?",
+      "skill_answer": "ensure_ascii=False"
     },
     {
       "id": 4,
-      "question": "Which extra globals does transformers add to the chat-template environment?",
+      "question": "Which two extra globals does transformers inject into the chat-template environment?",
       "skill_answer": "raise_exception and strftime_now"
     },
     {
       "id": 5,
-      "question": "What exception do .append, .pop or .update calls raise inside a HuggingFace chat template?",
+      "question": "What exception is raised when a Hugging Face chat template calls .append, .pop or .update on a list or dict?",
       "skill_answer": "SecurityError"
     },
     {
       "id": 6,
-      "question": "Is the jinja2 ext.do extension available in HuggingFace chat templates?",
-      "skill_answer": "No; ext.do, ext.i18n and ext.debug are not loaded"
+      "question": "Is the Jinja ext.do extension loaded in the transformers chat-template environment?",
+      "skill_answer": "No"
     },
     {
       "id": 7,
-      "question": "Does transformers apply_chat_template inject a date_string variable into chat templates?",
-      "skill_answer": "No; templates must default it, e.g. with strftime_now"
+      "question": "Are the Jinja ext.i18n and ext.debug extensions loaded in the transformers chat-template environment?",
+      "skill_answer": "No"
     },
     {
       "id": 8,
-      "question": "Which model families do vLLM and sglang serve through a Python encoder instead of a Jinja chat template?",
-      "skill_answer": "DeepSeek-V3.2/V4 and Mistral tokenizer mode"
+      "question": "Is date_string automatically injected as a variable when transformers renders a chat template?",
+      "skill_answer": "No; templates must default it, e.g. via strftime_now"
     },
     {
       "id": 9,
-      "question": "Which Jinja construct lets a variable set inside a for loop persist after the loop?",
-      "skill_answer": "namespace(), e.g. {% set ns.flag = true %}"
+      "question": "Which main variables are in scope when apply_chat_template renders a template?",
+      "skill_answer": "messages, tools, documents, add_generation_prompt, special_tokens_map entries, chat_template_kwargs"
     },
     {
       "id": 10,
-      "question": "Why should a chat template not read add_generation_prompt through **kwargs when served by vLLM?",
-      "skill_answer": "vLLM's AST detection cannot see the flag"
+      "question": "How do vLLM and SGLang render Hugging Face chat templates for most models?",
+      "skill_answer": "They delegate to tokenizer.apply_chat_template"
     },
     {
       "id": 11,
-      "question": "What causes a double BOS token with a chat template that emits {{ bos_token }}?",
-      "skill_answer": "Tokenizer also adds BOS when add_bos_token=True"
+      "question": "Which model families do vLLM/SGLang serve through a Python encoder instead of a Jinja chat template?",
+      "skill_answer": "DeepSeek-V3.2/V4 and Mistral tokenizer mode"
     },
     {
       "id": 12,
-      "question": "From which ansible-core version must when: conditionals evaluate to a real boolean rather than a string?",
-      "skill_answer": "ansible-core 2.19"
+      "question": "In Jinja, does a variable assigned with set inside a for loop keep its value after the loop?",
+      "skill_answer": "No; use namespace()"
     },
     {
       "id": 13,
-      "question": "Since ansible-core 2.19, does {{ }} inside a registered module result get templated?",
-      "skill_answer": "No; only trusted strings render, it stays literal silently"
+      "question": "What Jinja construct lets a value set inside a for loop persist after the loop?",
+      "skill_answer": "namespace(), e.g. {% set ns.flag = true %}"
     },
     {
       "id": 14,
-      "question": "Does the Ansible !unsafe tag still allow lookups in the tagged value?",
-      "skill_answer": "No; it disables all templating, including lookups"
+      "question": "Why should a chat template not read add_generation_prompt via **kwargs for vLLM?",
+      "skill_answer": "vLLM's AST detection can't see the flag"
     },
     {
       "id": 15,
-      "question": "What Ansible filter idiom removes a task parameter entirely when the variable is undefined?",
-      "skill_answer": "| default(omit)"
+      "question": "In OpenAI-style tool calls passed to chat templates, what types can tool_call.function.arguments be?",
+      "skill_answer": "Either a JSON string or a dict"
     },
     {
       "id": 16,
-      "question": "How many levels does Ansible's variable precedence system have?",
-      "skill_answer": "22"
+      "question": "Is tool_call.id guaranteed to be present in chat-template tool calls?",
+      "skill_answer": "No, it is optional"
     },
     {
       "id": 17,
+      "question": "What problem results when add_bos_token=True and the template also emits {{ bos_token }}?",
+      "skill_answer": "Double BOS token"
+    },
+    {
+      "id": 18,
+      "question": "What Jinja test chain distinguishes a list of content parts from a string?",
+      "skill_answer": "is sequence and is not string"
+    },
+    {
+      "id": 19,
+      "question": "What happens if a chat template assumes message content is a string but receives a list of parts?",
+      "skill_answer": "Python repr of the list lands in the prompt"
+    },
+    {
+      "id": 20,
+      "question": "In Ansible, should a when: condition be written with {{ }} delimiters?",
+      "skill_answer": "No; bare expression, e.g. when: foo"
+    },
+    {
+      "id": 21,
+      "question": "Besides when:, which Ansible task keywords take bare Jinja expressions?",
+      "skill_answer": "failed_when, changed_when, until"
+    },
+    {
+      "id": 22,
+      "question": "From which ansible-core version must a when: condition evaluate to a real boolean?",
+      "skill_answer": "2.19"
+    },
+    {
+      "id": 23,
+      "question": "On ansible-core 2.19+, what happens with when: some_string?",
+      "skill_answer": "It errors; use some_string | bool or | length > 0"
+    },
+    {
+      "id": 24,
+      "question": "Does Ansible's !unsafe tag also disable lookups in the tagged value?",
+      "skill_answer": "Yes; it disables all templating for the whole value"
+    },
+    {
+      "id": 25,
+      "question": "How do you emit a literal {{ in an Ansible-templated string without !unsafe?",
+      "skill_answer": "{{ '{{' }} or a {% raw %} block"
+    },
+    {
+      "id": 26,
+      "question": "On ansible-core 2.19+, does {{ }} inside a registered module result get templated?",
+      "skill_answer": "No; only trusted strings render, it stays literal"
+    },
+    {
+      "id": 27,
+      "question": "What does | default(omit) do to an Ansible task parameter?",
+      "skill_answer": "Removes the parameter entirely"
+    },
+    {
+      "id": 28,
+      "question": "How many levels of variable precedence does Ansible have?",
+      "skill_answer": "22"
+    },
+    {
+      "id": 29,
       "question": "What template engine do Helm charts use?",
       "skill_answer": "Go text/template plus Sprig, not Jinja"
     },
     {
-      "id": 18,
-      "question": "Which Ansible module installs a Helm chart in the current collection namespace, replacing community.kubernetes.helm?",
+      "id": 30,
+      "question": "What is the Helm/Sprig equivalent of Jinja's undefined-check filter mandatory?",
+      "skill_answer": "required"
+    },
+    {
+      "id": 31,
+      "question": "Which Ansible module installs a Helm chart from rendered values?",
       "skill_answer": "kubernetes.core.helm"
     },
     {
-      "id": 19,
+      "id": 32,
+      "question": "Which Ansible module applies raw Kubernetes manifests from a Jinja template via template:?",
+      "skill_answer": "kubernetes.core.k8s"
+    },
+    {
+      "id": 33,
       "question": "Which Kubernetes GitOps tool is Jinja-native rather than Go-template based?",
       "skill_answer": "kluctl"
+    },
+    {
+      "id": 34,
+      "question": "Does Helm support a pluggable template engine such as Jinja?",
+      "skill_answer": "No"
+    },
+    {
+      "id": 35,
+      "question": "What CLI tool renders values.yaml.j2 to values.yaml without Ansible?",
+      "skill_answer": "jinja2-cli"
+    },
+    {
+      "id": 36,
+      "question": "Which command runs an Ansible playbook in dry-run mode showing file differences?",
+      "skill_answer": "ansible-playbook --check --diff"
+    },
+    {
+      "id": 37,
+      "question": "What linter checks Jinja2 template files?",
+      "skill_answer": "j2lint"
     }
   ]
 }
