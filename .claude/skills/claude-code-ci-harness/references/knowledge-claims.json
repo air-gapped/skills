@@ -1,0 +1,137 @@
+{
+  "skill": "claude-code-ci-harness",
+  "extracted": "2026-12-14",
+  "extractor_model": "session-default",
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "da20169c3624",
+  "extraction_cost_usd": 0.1009,
+  "claims": [
+    {
+      "id": 0,
+      "question": "Which Claude Code CLI flag disables loading CLAUDE.md, skills, plugins and hooks for a run?",
+      "skill_answer": "--safe-mode"
+    },
+    {
+      "id": 1,
+      "question": "Which Claude Code permission mode denies every tool not listed in --allowed-tools?",
+      "skill_answer": "dontAsk"
+    },
+    {
+      "id": 2,
+      "question": "Why should a headless Claude Code CI run set --permission-mode explicitly instead of relying on the -p default?",
+      "skill_answer": "The -p default permission mode changes between releases."
+    },
+    {
+      "id": 3,
+      "question": "Which Claude Code flag, combined with an empty MCP config, blocks the caller's MCP servers from loading?",
+      "skill_answer": "--strict-mcp-config"
+    },
+    {
+      "id": 4,
+      "question": "What does the Claude Code --bare flag disable that breaks subscription-token runs?",
+      "skill_answer": "OAuth authentication."
+    },
+    {
+      "id": 5,
+      "question": "Which built-in tool has the Claude Code --bare mode been observed to drop from --tools?",
+      "skill_answer": "Glob"
+    },
+    {
+      "id": 6,
+      "question": "Which environment variable, if inherited non-empty, can override the intended token in a Claude Code run?",
+      "skill_answer": "ANTHROPIC_API_KEY"
+    },
+    {
+      "id": 7,
+      "question": "Which Claude Code command generates a long-lived subscription OAuth token?",
+      "skill_answer": "claude setup-token"
+    },
+    {
+      "id": 8,
+      "question": "Which environment variable does Claude Code read a subscription OAuth token from?",
+      "skill_answer": "CLAUDE_CODE_OAUTH_TOKEN"
+    },
+    {
+      "id": 9,
+      "question": "Which file holds Claude Code's stored login credentials, including a rotating refresh token?",
+      "skill_answer": "~/.claude/.credentials.json"
+    },
+    {
+      "id": 10,
+      "question": "What happens to the user's session if a copy of ~/.claude/.credentials.json is used and its refresh token rotates?",
+      "skill_answer": "The user gets logged out."
+    },
+    {
+      "id": 11,
+      "question": "Which Claude Code output format produces newline-delimited JSON event transcripts in headless mode?",
+      "skill_answer": "stream-json"
+    },
+    {
+      "id": 12,
+      "question": "Which Claude Code CLI flag runs a single prompt non-interactively (headless)?",
+      "skill_answer": "-p"
+    },
+    {
+      "id": 13,
+      "question": "Which Anthropic API path does Claude Code call on a Messages-compatible endpoint?",
+      "skill_answer": "/v1/messages"
+    },
+    {
+      "id": 14,
+      "question": "Should an Anthropic base URL given to Claude Code include the /v1 suffix?",
+      "skill_answer": "No; endpoint root without /v1."
+    },
+    {
+      "id": 15,
+      "question": "Which environment variable points Claude Code at a non-Anthropic Messages-compatible endpoint?",
+      "skill_answer": "ANTHROPIC_BASE_URL"
+    },
+    {
+      "id": 16,
+      "question": "Which HTTP header carries an API key for Anthropic-style endpoints, as an alternative to a bearer token?",
+      "skill_answer": "X-Api-Key"
+    },
+    {
+      "id": 17,
+      "question": "Which stream-json event type marks the final outcome of a Claude Code headless run?",
+      "skill_answer": "result"
+    },
+    {
+      "id": 18,
+      "question": "Which field on a Claude Code stream-json result event flags a failed run despite a success subtype?",
+      "skill_answer": "is_error"
+    },
+    {
+      "id": 19,
+      "question": "Which Claude Code CLI flag restricts the set of built-in tools available to the model?",
+      "skill_answer": "--tools"
+    },
+    {
+      "id": 20,
+      "question": "Which Claude Code CLI flag lists tools permitted without a permission prompt?",
+      "skill_answer": "--allowed-tools"
+    },
+    {
+      "id": 21,
+      "question": "Which tokenizer files of an open-weights model list its special tokens for leak scanning?",
+      "skill_answer": "tokenizer_config.json, tokenizer.json, or *.jinja chat template"
+    },
+    {
+      "id": 22,
+      "question": "Which CI environment variable gives a runner-scoped temp directory outside the checkout on GitHub Actions?",
+      "skill_answer": "RUNNER_TEMP"
+    },
+    {
+      "id": 23,
+      "question": "What umask ensures a newly written secrets file is created with mode 0600?",
+      "skill_answer": "umask 077"
+    },
+    {
+      "id": 24,
+      "question": "Which Claude Code CLI flag prints the installed version for recording in a result row?",
+      "skill_answer": "claude --version"
+    }
+  ]
+}

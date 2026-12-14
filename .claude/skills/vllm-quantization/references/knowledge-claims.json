@@ -1,102 +1,212 @@
 {
   "skill": "vllm-quantization",
-  "extracted": "2026-12-13",
-  "extractor_model": "hand-written generic claims",
+  "extracted": "2026-12-14",
+  "extractor_model": "session-default",
   "extractor_model_resolved": [
     "claude-opus-5-5"
   ],
-  "skill_md_sha": "04d2bea4362e",
-  "extraction_cost_usd": 0.3762,
+  "skill_md_sha": "64f71e091ca5",
+  "extraction_cost_usd": 0.2129,
   "claims": [
     {
       "id": 0,
-      "question": "What KV-capacity multiplier do FP8 and NVFP4 KV cache give over BF16 KV cache?",
-      "skill_answer": "FP8 about 2x, NVFP4 about 4x."
+      "question": "In which vLLM release did `--quantization fp8` stop acting as an online quantizer for BF16 checkpoints?",
+      "skill_answer": "v0.31.0 (#53585); it redirects to fp8_per_tensor"
     },
     {
       "id": 1,
-      "question": "When serving is KV-capacity bound (long context, high concurrency), what matters more: weight format or KV-cache dtype?",
-      "skill_answer": "The KV-cache dtype (--kv-cache-dtype) matters much more than the weight format."
+      "question": "In which vLLM release was group/dynamic activation ordering (g_idx) support removed for GPTQ?",
+      "skill_answer": "v0.30.0 (#54809)"
     },
     {
       "id": 2,
-      "question": "Why does weight quantization speed up small-batch decode on large models?",
-      "skill_answer": "Decode is memory-bandwidth bound; smaller weights cut HBM traffic per token, roughly 1.5-3x decode throughput with a matched kernel."
+      "question": "Which quantization method is the only entry in vLLM's DEPRECATED_QUANTIZATION_METHODS list at v0.35.0?",
+      "skill_answer": "fbgemm_fp8"
     },
     {
       "id": 3,
-      "question": "On Hopper, does W4A16 speed up compute-bound prefill?",
-      "skill_answer": "No: W4A16 is memory-only on Hopper; the matrix multiply still runs in FP16."
+      "question": "In which vLLM release were fp_quant and QuTLASS removed?",
+      "skill_answer": "v0.34.0 (#65230)"
     },
     {
       "id": 4,
-      "question": "Which GPU architecture first makes W4A4 beat FP8 in compute-bound regimes?",
-      "skill_answer": "Blackwell, with native FP4 Tensor Cores."
+      "question": "In which vLLM release was torchao quantization deprecated, and when is it scheduled for removal?",
+      "skill_answer": "Deprecated v0.35.0, removal in v0.37.0 (#69066)"
     },
     {
       "id": 5,
-      "question": "Are quantized models equivalent to the BF16 original, and how should you validate them?",
-      "skill_answer": "No; always evaluate on actual traffic; code, math and agentic tasks degrade more."
+      "question": "In which vLLM release did bitsandbytes leave the tree, and what package replaces it?",
+      "skill_answer": "v0.28.0; vllm-bnb-plugin"
     },
     {
       "id": 6,
-      "question": "Roughly what accuracy do stock NVFP4 checkpoints recover at 70B+ versus 7B-14B?",
-      "skill_answer": "About 99% at 70B+, about 95-98% at 7B-14B."
+      "question": "What package must be installed to use GGUF models with current vLLM?",
+      "skill_answer": "vllm-gguf-plugin"
     },
     {
       "id": 7,
-      "question": "What weight format and KV-cache dtype are the default recommendation for H100/H200 in vLLM?",
-      "skill_answer": "FP8 weights (compressed-tensors or modelopt) with fp8_e4m3 KV cache."
+      "question": "Which vLLM quantization method was cpu_awq folded into?",
+      "skill_answer": "awq_marlin (PR #43841)"
     },
     {
       "id": 8,
-      "question": "For best accuracy at 4-bit on H100/H200 in vLLM, which weight-only format is recommended?",
-      "skill_answer": "W4A16 INT4 via awq_marlin or gptq_marlin with per-group scales."
+      "question": "In which vLLM release was the VLLM_TEST_FORCE_FP8_MARLIN environment variable removed?",
+      "skill_answer": "v0.29.0 (#52182)"
     },
     {
       "id": 9,
-      "question": "Which weight format does vLLM recommend on B200/B300 and why?",
-      "skill_answer": "NVFP4 (modelopt_fp4 or compressed-tensors NVFP4), because Blackwell has native FP4 Tensor Cores, winning on memory and compute."
+      "question": "On which vLLM versions does VLLM_ROCM_USE_AITER_FP4_ASM_GEMM exist (after its restoration)?",
+      "skill_answer": "v0.31.x\u2013v0.32.x only; removed again in v0.33.0"
     },
     {
       "id": 10,
-      "question": "What quantization format does GPT-OSS ship in?",
-      "skill_answer": "MXFP4."
+      "question": "In which vLLM release was the use_fp4_indexer_cache alias removed, and what field replaces it?",
+      "skill_answer": "v0.30.0; indexer_kv_dtype on AttentionConfig"
     },
     {
       "id": 11,
-      "question": "What quantization approach is validated on AMD MI300X/MI355X in vLLM?",
-      "skill_answer": "AMD Quark (W4A8 MXFP4/FP8), with FNUZ scale adjustment on MI300."
+      "question": "In which vLLM release was the VLLM_USE_FLASHINFER_MOE_MXFP4_MXFP8 environment variable removed?",
+      "skill_answer": "v0.24.0"
     },
     {
       "id": 12,
-      "question": "Does vLLM quantize models itself, or does a separate tool produce the checkpoint?",
-      "skill_answer": "A separate tool (llm-compressor or NVIDIA ModelOpt) produces the checkpoint; vLLM loads it."
+      "question": "In which vLLM release did online quantization shorthands like fp8_per_tensor first ship?",
+      "skill_answer": "v0.20.0 (PR #38138)"
     },
     {
       "id": 13,
-      "question": "Which tool outputs compressed-tensors format, and which outputs a format also usable by TRT-LLM?",
-      "skill_answer": "llm-compressor outputs compressed-tensors; NVIDIA ModelOpt outputs ModelOpt HF format, also consumable by TRT-LLM and SGLang."
+      "question": "In which vLLM release was the nvfp4 KV-cache dtype shipped?",
+      "skill_answer": "v0.21.0 (#40177)"
     },
     {
       "id": 14,
-      "question": "How do you make an FP8 checkpoint for Hopper without calibration data using llm-compressor?",
-      "skill_answer": "Use the FP8_DYNAMIC scheme (data-free)."
+      "question": "In which vLLM release did nvfp4 KV cache gain SM80/SM90/SM12x support via the FA2 path?",
+      "skill_answer": "v0.32.0"
     },
     {
       "id": 15,
-      "question": "For W4A16 AWQ or GPTQ with llm-compressor, which modifiers and roughly how many calibration samples?",
-      "skill_answer": "AWQModifier or GPTQModifier with a few hundred (256-512) calibration samples, e.g. ultrachat."
+      "question": "How many KV-cache dtype values does vLLM's CacheDType accept at v0.35.0?",
+      "skill_answer": "23"
     },
     {
       "id": 16,
-      "question": "Which --quantization value serves an llm-compressor checkpoint, and which serves a ModelOpt one?",
-      "skill_answer": "compressed-tensors for llm-compressor; modelopt or modelopt_fp4 for ModelOpt."
+      "question": "How many --quantization flag values exist in vLLM v0.35.0?",
+      "skill_answer": "35"
     },
     {
       "id": 17,
-      "question": "How much does NVFP4 reduce all-to-all traffic versus BF16 in multi-node expert parallelism?",
-      "skill_answer": "About 4x."
+      "question": "In which vLLM release was --calculate-kv-scales deprecated?",
+      "skill_answer": "v0.19 (PR #37201)"
+    },
+    {
+      "id": 18,
+      "question": "In which vLLM release were the per-token-head KV-cache dtypes (int8_per_token_head etc.) added?",
+      "skill_answer": "v0.17 (PR #34281)"
+    },
+    {
+      "id": 19,
+      "question": "In which vLLM release was the FP8 KV-cache garbage-on-multi-turn bug for MLA models fixed?",
+      "skill_answer": "v0.19.0 (PR #37054)"
+    },
+    {
+      "id": 20,
+      "question": "In which vLLM release was dropped bias weights in online FP8 quantization fixed?",
+      "skill_answer": "v0.21.0 (PR #41424)"
+    },
+    {
+      "id": 21,
+      "question": "Before which vLLM release did CUTLASS NVFP4/MXFP4 MoE ignore the EP expert_map, giving wrong output?",
+      "skill_answer": "v0.32.0 (#59042)"
+    },
+    {
+      "id": 22,
+      "question": "For compressed-tensors NVFP4, input width divided by TP must be a multiple of what number to avoid cutting a scale group?",
+      "skill_answer": "16 (32 for MXFP4)"
+    },
+    {
+      "id": 23,
+      "question": "In which vLLM release were the medusa and mlp_speculator speculative decoding methods removed?",
+      "skill_answer": "v0.33.0 (#61701)"
+    },
+    {
+      "id": 24,
+      "question": "From which vLLM release can draft_lm_head_quantization be set in --speculative-config?",
+      "skill_answer": "v0.33.0"
+    },
+    {
+      "id": 25,
+      "question": "From which vLLM release does 'auto' backend selection pick Humming over Marlin on SM90?",
+      "skill_answer": "v0.32.0 (#56997)"
+    },
+    {
+      "id": 26,
+      "question": "Which humming-kernels version fixes MXFP4 linear layers losing small-scale weights?",
+      "skill_answer": "0.1.20"
+    },
+    {
+      "id": 27,
+      "question": "Which Python and CUDA versions do vLLM v0.35.0 images use?",
+      "skill_answer": "Python 3.14 and CUDA 13.2.1"
+    },
+    {
+      "id": 28,
+      "question": "Which compressed-tensors version does vLLM v0.35.0 pin?",
+      "skill_answer": "0.20.1"
+    },
+    {
+      "id": 29,
+      "question": "Which FlashInfer version does vLLM v0.35.0 pin?",
+      "skill_answer": "0.7.6.post1"
+    },
+    {
+      "id": 30,
+      "question": "Which environment variable makes vLLM kernel selection reject weight-only kernels running W8A8/W4A4 checkpoints?",
+      "skill_answer": "VLLM_STRICT_QUANT_SCHEME=1"
+    },
+    {
+      "id": 31,
+      "question": "In vLLM v0.34.0+, what replaces VLLM_MARLIN_INPUT_DTYPE for W4A8 from GPTQ/AWQ weights?",
+      "skill_answer": "--quantization humming plus VLLM_HUMMING_INPUT_QUANT_CONFIG"
+    },
+    {
+      "id": 32,
+      "question": "Which PyTorch and Triton versions does vLLM v0.33.0 require?",
+      "skill_answer": "PyTorch 2.14.0 and Triton 3.8.0"
+    },
+    {
+      "id": 33,
+      "question": "From which vLLM release are CUDA 12.9 (cu129) wheels and images no longer published?",
+      "skill_answer": "v0.33.0 (#62575)"
+    },
+    {
+      "id": 34,
+      "question": "Which vLLM releases are affected by fused allreduce+RMSNorm+quant corrupting NVFP4 multi-GPU output?",
+      "skill_answer": "v0.25.0 and earlier; fixed in v0.25.1 (#48330)"
+    },
+    {
+      "id": 35,
+      "question": "What is the current llm-compressor release and its minimum Python version?",
+      "skill_answer": "0.15.0; Python 3.11+"
+    },
+    {
+      "id": 36,
+      "question": "In which vLLM release was the per-layer 'targets' key added to --quantization-config for online quantization?",
+      "skill_answer": "v0.30.0 (#51285)"
+    },
+    {
+      "id": 37,
+      "question": "What --quantization value did vLLM v0.35.0 add for online NVFP4 W4A16 on dense linear layers?",
+      "skill_answer": "nvfp4_weight_only (#67006)"
+    },
+    {
+      "id": 38,
+      "question": "How many bytes per token does the ROCm mxfp4_mla KV-cache dtype use versus BF16?",
+      "skill_answer": "272 bytes vs 1024 for BF16"
+    },
+    {
+      "id": 39,
+      "question": "From which vLLM release does --cpu-offload-gb work together with online quantization?",
+      "skill_answer": "v0.35.0 (#67136)"
     }
   ]
 }

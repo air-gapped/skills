@@ -1,116 +1,212 @@
 {
   "skill": "vllm-tool-parsers",
-  "extracted": "2026-12-13",
-  "extractor_model": "generic claims (sonnet, hand-reviewed)",
-  "skill_md_sha": "6cb3248b17b0",
+  "extracted": "2026-12-14",
+  "extractor_model": "session-default",
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "bc7bb004c5fe",
+  "extraction_cost_usd": 0.3229,
   "claims": [
     {
       "id": 0,
-      "question": "Which two CLI flags must be set together for vLLM auto tool choice?",
-      "skill_answer": "`--enable-auto-tool-choice` together with `--tool-call-parser <name>`; the first alone raises a TypeError.",
-      "section": "The CLI contract"
+      "question": "In which vLLM version was the vllm/entrypoints/openai/tool_parsers/ directory removed?",
+      "skill_answer": "v0.14.0"
     },
     {
       "id": 1,
-      "question": "What happens at the API level if a client sends tool_choice=\"none\"?",
-      "skill_answer": "No tool_calls are returned; calls come back only for auto, required or a named tool.",
-      "section": "Diagnostic playbook"
+      "question": "In vLLM, what directory holds all tool parser files, one per parser?",
+      "skill_answer": "vllm/tool_parsers/"
     },
     {
       "id": 2,
-      "question": "Why should you not edit a parser inside site-packages in running pods?",
-      "skill_answer": "The pod drifts from its image, the edit is lost on restart or reschedule, and there is no rollback; ship a plugin file or rebuild the image.",
-      "section": "The CLI contract"
+      "question": "What variable in vllm/tool_parsers/__init__.py maps CLI parser names to module and class?",
+      "skill_answer": "_TOOL_PARSERS_TO_REGISTER"
     },
     {
       "id": 3,
-      "question": "Why does a chat template mismatch make tool calls arrive as plain text content?",
-      "skill_answer": "Each parser expects the sentinels its reference Jinja template makes the model emit; with the wrong template the model never emits them (e.g. JSON vs pythonic flavour).",
-      "section": "The CLI contract"
+      "question": "From which vLLM version are CLI flags defined in vllm/entrypoints/common/cli_args.py?",
+      "skill_answer": "v0.33.0"
     },
     {
       "id": 4,
-      "question": "What invariant holds between current_text, previous_text and delta_text in a streaming parser?",
-      "skill_answer": "current_text == previous_text + delta_text, and likewise for token ids; deltas may span multiple tokens.",
-      "section": "Framework contract (mental model)"
+      "question": "Which function decides finish_reason for both streaming and non-streaming chat completions in vLLM v0.33.0+?",
+      "skill_answer": "resolve_finish_reason in vllm/entrypoints/serve/utils/tool_calls_utils.py"
     },
     {
       "id": 5,
-      "question": "What must a streaming tool parser's non-streaming extract method be, state-wise?",
-      "skill_answer": "extract_tool_calls is stateless (non-streaming), while extract_tool_calls_streaming is stateful per delta.",
-      "section": "Framework contract (mental model)"
+      "question": "How many tool-call-parser names does vLLM v0.35.0 register?",
+      "skill_answer": "61"
     },
     {
       "id": 6,
-      "question": "What does a streaming parser return to signal it consumed a delta but has nothing to emit?",
-      "skill_answer": "None; DeltaMessage(content=...) is pass-through and DeltaMessage(tool_calls=[...]) is tool progress.",
-      "section": "Framework contract (mental model)"
+      "question": "How many tool-call-parser names did vLLM v0.34.0 register?",
+      "skill_answer": "62"
     },
     {
       "id": 7,
-      "question": "When is the streaming finish_reason 'tool_calls'?",
-      "skill_answer": "When at least one returned DeltaMessage carried tool_calls, the request did not name a tool, and the engine stopped on stop; a max_tokens-truncated stream keeps length.",
-      "section": "Framework contract (mental model)"
+      "question": "How many tool parser names were on vLLM's unified-parser path at v0.35.0?",
+      "skill_answer": "28"
     },
     {
       "id": 8,
-      "question": "What is the purpose of adjust_request in a tool parser?",
-      "skill_answer": "Modify the request before generation, e.g. set skip_special_tokens=False or inject a grammar.",
-      "section": "Framework contract (mental model)"
+      "question": "Which parser names joined vLLM's unified-parser path at v0.35.0?",
+      "skill_answer": "muse and musespark"
     },
     {
       "id": 9,
-      "question": "Why must a tool parser be paired with a matching reasoning parser for thinking models?",
-      "skill_answer": "Otherwise the tool parser sees reasoning text as content, misses sentinels, or emits tool calls from inside the think block; several gate on the reasoning-end tag like </think>.",
-      "section": "Reasoning-parser pairing"
+      "question": "What error does vLLM raise when --enable-auto-tool-choice is passed without --tool-call-parser?",
+      "skill_answer": "TypeError: --enable-auto-tool-choice requires --tool-call-parser"
     },
     {
       "id": 10,
-      "question": "Which reasoning parser pairs with hermes on Qwen3 thinking models, and why?",
-      "skill_answer": "qwen3; hermes gates on </think>.",
-      "section": "Reasoning-parser pairing"
+      "question": "From which vLLM version does a tool parser incompatible with the tokenizer fail startup instead of returning 500 per request?",
+      "skill_answer": "v0.32.0"
     },
     {
       "id": 11,
-      "question": "What is the first thing to check when a vLLM tool call does not fire?",
-      "skill_answer": "That the serve command has both --enable-auto-tool-choice and --tool-call-parser <name>, then the request's tool_choice.",
-      "section": "Diagnostic playbook"
+      "question": "What tokenizer config field does vLLM's `--tool-call-parser hf` parse from?",
+      "skill_answer": "response_template in tokenizer_config.json"
     },
     {
       "id": 12,
-      "question": "How do you isolate whether the template or the parser is at fault for a missing tool call?",
-      "skill_answer": "Bypass the parser: call /v1/completions with the chat-rendered prompt via apply_chat_template and inspect raw model text.",
-      "section": "Diagnostic playbook"
+      "question": "What values does vLLM's --tool-strict-level flag accept?",
+      "skill_answer": "auto, function, parameter"
     },
     {
       "id": 13,
-      "question": "Why keep skip_special_tokens false when dumping raw model output while debugging tool calls?",
-      "skill_answer": "The default true strips special-token sentinels like <|tool_call|> or [TOOL_CALLS] from the text, which looks like the model never emitted them.",
-      "section": "Diagnostic playbook"
+      "question": "In which vLLM version was --tool-strict-level introduced?",
+      "skill_answer": "v0.31.0"
     },
     {
       "id": 14,
-      "question": "How do you tell a lookalike Unicode sentinel from the real one in raw output?",
-      "skill_answer": "Dump non-ASCII codepoints with unicodedata (e.g. full-width ｜ U+FF5C vs ASCII |) and diff the deployed template against the reference at character level.",
-      "section": "Diagnostic playbook"
+      "question": "Which environment variable overrides vLLM's --tool-strict-level?",
+      "skill_answer": "VLLM_ENFORCE_STRICT_TOOL_CALLING"
     },
     {
       "id": 15,
-      "question": "How do you find open bugs for a specific parser in the vLLM tracker?",
-      "skill_answer": "Use gh search issues --repo vllm-project/vllm \"<parser-name> tool\" --state open, and gh search prs for merged fixes; read the issue directly rather than trusting memory.",
-      "section": "Bug archaeology (don't trust static lists — search)"
+      "question": "What is the default tool strict level for vLLM's glm45/glm47 parsers from v0.32.0?",
+      "skill_answer": "function"
     },
     {
       "id": 16,
-      "question": "What decorator registers a custom tool parser and how is it loaded?",
-      "skill_answer": "@ToolParserManager.register_module([\"name\"]); launch with --tool-parser-plugin /abs/path/file.py --tool-call-parser name.",
-      "section": "Writing a custom parser"
+      "question": "Which environment variable enables vLLM's experimental Rust frontend that auto-detects tool and reasoning parsers?",
+      "skill_answer": "VLLM_USE_RUST_FRONTEND=1"
     },
     {
       "id": 17,
-      "question": "What is the recommended approach to writing a new custom tool parser?",
-      "skill_answer": "Copy the existing parser closest in output format (pythonic, hermes JSON-in-tags, or XML) and honor the four state fields; follow tests/tool_parsers/common_tests.py.",
-      "section": "Writing a custom parser"
+      "question": "From which vLLM version can --tool-parser-plugin take a dotted module name instead of a file path?",
+      "skill_answer": "v0.30.0"
+    },
+    {
+      "id": 18,
+      "question": "Which vLLM tool parser names became one class, Qwen3EngineToolParser, at v0.24.0?",
+      "skill_answer": "qwen3_coder and qwen3_xml"
+    },
+    {
+      "id": 19,
+      "question": "Before vLLM v0.24.0, how did the qwen3_coder parser stream tool-call arguments?",
+      "skill_answer": "All arguments in one final delta (issue #30439)"
+    },
+    {
+      "id": 20,
+      "question": "In which vLLM version was the bare `minimax` tool-call-parser name removed?",
+      "skill_answer": "v0.24.0"
+    },
+    {
+      "id": 21,
+      "question": "Which vLLM tool parser name is an alias of the hermes Hermes2ProToolParser class?",
+      "skill_answer": "qwen3_json"
+    },
+    {
+      "id": 22,
+      "question": "Which external Python package does vLLM's cohere_command3/4 parser require?",
+      "skill_answer": "cohere-melody (CI pins 0.14.0)"
+    },
+    {
+      "id": 23,
+      "question": "Which vLLM tool parser handles gpt-oss models?",
+      "skill_answer": "openai"
+    },
+    {
+      "id": 24,
+      "question": "Which vLLM tool parser is used for DeepSeek-V4.1-Flash, and from which version?",
+      "skill_answer": "deepseek_v41, v0.30.0+"
+    },
+    {
+      "id": 25,
+      "question": "Which vLLM tool parser serves Step-5 Preview, and from which version?",
+      "skill_answer": "step5, v0.33.0+"
+    },
+    {
+      "id": 26,
+      "question": "What is the exact CLI name of vLLM's Granite 4.2 tool parser?",
+      "skill_answer": "granite_toolcall_parser"
+    },
+    {
+      "id": 27,
+      "question": "In which vLLM version was the Granite tool chat template's system-message render failure fixed?",
+      "skill_answer": "v0.35.0"
+    },
+    {
+      "id": 28,
+      "question": "Which vLLM tool parser does Ling 3.0 Flash use, and which parser does it subclass?",
+      "skill_answer": "ling3; Ling3Parser subclasses Glm47MoeParser"
+    },
+    {
+      "id": 29,
+      "question": "From which vLLM version did the llama3_json parser move to the engine path, losing incremental argument streaming?",
+      "skill_answer": "v0.34.0"
+    },
+    {
+      "id": 30,
+      "question": "What initial value does a vLLM ToolParser's current_tool_id start at?",
+      "skill_answer": "-1"
+    },
+    {
+      "id": 31,
+      "question": "In vLLM v0.31.0+, what streaming finish_reason does a max_tokens-truncated tool-call stream keep?",
+      "skill_answer": "length"
+    },
+    {
+      "id": 32,
+      "question": "From which vLLM version does an explicit tool_choice \"none\" suppress tool_calls in streaming responses?",
+      "skill_answer": "v0.33.0"
+    },
+    {
+      "id": 33,
+      "question": "From which vLLM version does an explicit tool_choice null mean auto?",
+      "skill_answer": "v0.35.0"
+    },
+    {
+      "id": 34,
+      "question": "Which reasoning parser should pair with vLLM's seed_oss tool parser, and what end sentinel does it gate on?",
+      "skill_answer": "seed_oss; </seed:think>"
+    },
+    {
+      "id": 35,
+      "question": "What vLLM completions request field must be false to keep special-token tool sentinels in output text?",
+      "skill_answer": "skip_special_tokens"
+    },
+    {
+      "id": 36,
+      "question": "Which vLLM parsers still carry the prev_tool_call_arr = [{\"arguments\": {}}] hack at v0.35.0?",
+      "skill_answer": "pythonic, llama4_pythonic, olmo3, lfm2"
+    },
+    {
+      "id": 37,
+      "question": "Which vLLM tool parser sets supports_required_and_named = False and uses <ifm|tool_calls> wrappers?",
+      "skill_answer": "k2_horizon"
+    },
+    {
+      "id": 38,
+      "question": "What does vLLM do with a --chat-template value containing `{`, `}` or a newline that is not an openable file?",
+      "skill_answer": "Uses the string itself as a literal template"
+    },
+    {
+      "id": 39,
+      "question": "Which vLLM tool parser is absent from the Rust frontend from v0.35.0?",
+      "skill_answer": "phi4_mini_json"
     }
   ]
 }

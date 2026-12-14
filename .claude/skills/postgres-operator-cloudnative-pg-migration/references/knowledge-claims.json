@@ -1,59 +1,212 @@
 {
   "skill": "postgres-operator-cloudnative-pg-migration",
-  "extracted": "2026-08-19",
+  "extracted": "2026-12-14",
   "extractor_model": "session-default",
-  "skill_md_sha": "e2a58be53f21",
-  "extraction_cost_usd": 0.1118,
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "9d2ce707c6fc",
+  "extraction_cost_usd": 0.1332,
   "claims": [
     {
       "id": 0,
-      "question": "Which CNPG version is the in-tree `barmanObjectStore` backup configuration scheduled to be removed in?",
-      "skill_answer": "CNPG 1.32.0 (1.31 is the last minor shipping it)"
+      "question": "Which Zalando postgres-operator release versions in the v2.0 line are defective?",
+      "skill_answer": "v2.0.0 and v2.0.1"
     },
     {
       "id": 1,
-      "question": "What is the minimum CloudNativePG version providing the Publication and Subscription CRDs for logical replication migration?",
-      "skill_answer": "CNPG 1.25"
+      "question": "What PostgreSQL major versions does Zalando postgres-operator v2.0.3 support?",
+      "skill_answer": "PG 14\u201318"
     },
     {
       "id": 2,
-      "question": "What glibc version do Spilo images use when `USE_OLD_LOCALES=true` is set?",
-      "skill_answer": "glibc 2.27 (bundled Ubuntu 18.04 archive)"
+      "question": "Which Spilo image version ships with Zalando postgres-operator v2.0.3?",
+      "skill_answer": "Spilo-18 4.1-p2"
     },
     {
       "id": 3,
-      "question": "What locale does CNPG's initdb default to, versus Zalando/Spilo's initdb default?",
-      "skill_answer": "CNPG defaults to `C`; Zalando defaults to `en_US.UTF-8`"
+      "question": "What PostgreSQL major versions does CloudNativePG 1.30.3 support?",
+      "skill_answer": "PG 15\u201319"
     },
     {
       "id": 4,
-      "question": "Which PostgreSQL major versions do CloudNativePG operand images support?",
-      "skill_answer": "PostgreSQL 15\u201318 on CNPG 1.30 (PG 19 from 1.31)"
+      "question": "On what date does CloudNativePG 1.29 reach end of life?",
+      "skill_answer": "2026-09-29"
     },
     {
       "id": 5,
-      "question": "What object-store layouts do WAL-G and Barman Cloud use respectively?",
-      "skill_answer": "WAL-G: `basebackups_005`/`wal_005`; Barman: `base`/`wals`"
+      "question": "What happens to existing clusters when upgrading the CloudNativePG operator to 1.31.0?",
+      "skill_answer": "Every cluster rolls (restarts) once"
     },
     {
       "id": 6,
-      "question": "What CNPG service names replace Zalando's `<cluster>` and `<cluster>-repl` services?",
-      "skill_answer": "`<cluster>-rw`, `<cluster>-ro`, `<cluster>-r`"
+      "question": "What minimum CloudNativePG version does plugin-barman-cloud v0.16.0 require?",
+      "skill_answer": "CNPG 1.30"
     },
     {
       "id": 7,
-      "question": "What secret names does CNPG use in place of Zalando's `<user>.<cluster>.credentials` secrets?",
-      "skill_answer": "`<cluster>-app` and `<cluster>-superuser`"
+      "question": "How long is each CloudNativePG minor release supported after the next minor is released?",
+      "skill_answer": "About 3 months"
     },
     {
       "id": 8,
-      "question": "What is the default value of CNPG's `enableSuperuserAccess` setting?",
-      "skill_answer": "false"
+      "question": "What glibc version do current Spilo (Ubuntu-based) images use?",
+      "skill_answer": "glibc 2.35"
     },
     {
       "id": 9,
-      "question": "Which extensions do CNPG `standard` operand images bundle beyond core PostgreSQL?",
+      "question": "What glibc version is used by Spilo when USE_OLD_LOCALES=true?",
+      "skill_answer": "glibc 2.27 (bundled Ubuntu 18.04 archive)"
+    },
+    {
+      "id": 10,
+      "question": "Which Debian releases are CloudNativePG operand images based on?",
+      "skill_answer": "Debian bookworm and trixie"
+    },
+    {
+      "id": 11,
+      "question": "What glibc versions ship in Debian bookworm and trixie respectively?",
+      "skill_answer": "2.36 and 2.41"
+    },
+    {
+      "id": 12,
+      "question": "At which glibc version did the ISO-14651 collation change break text index ordering?",
+      "skill_answer": "glibc 2.28"
+    },
+    {
+      "id": 13,
+      "question": "What is the Zalando postgres-operator's default initdb locale?",
+      "skill_answer": "en_US.UTF-8 (libc)"
+    },
+    {
+      "id": 14,
+      "question": "Does ALTER DATABASE ... REFRESH COLLATION VERSION fix indexes corrupted by a glibc collation change?",
+      "skill_answer": "No, it only silences the warning"
+    },
+    {
+      "id": 15,
+      "question": "What backup tool does current Spilo use for WAL archiving and base backups?",
+      "skill_answer": "WAL-G"
+    },
+    {
+      "id": 16,
+      "question": "What object-store directory layout does WAL-G use?",
+      "skill_answer": "basebackups_005 and wal_005"
+    },
+    {
+      "id": 17,
+      "question": "What object-store directory layout does Barman Cloud use?",
+      "skill_answer": "base and wals"
+    },
+    {
+      "id": 18,
+      "question": "Is there a tool to convert a WAL-G archive into Barman Cloud format?",
+      "skill_answer": "No, no interop or conversion tool exists"
+    },
+    {
+      "id": 19,
+      "question": "From which CloudNativePG version are Publication and Subscription CRDs available?",
+      "skill_answer": "CNPG 1.25"
+    },
+    {
+      "id": 20,
+      "question": "What is the minimum source PostgreSQL version for native logical replication?",
+      "skill_answer": "PostgreSQL 10"
+    },
+    {
+      "id": 21,
+      "question": "Which kubectl cnpg subcommand copies sequence values to the subscriber at cutover?",
+      "skill_answer": "kubectl cnpg subscription sync-sequences"
+    },
+    {
+      "id": 22,
+      "question": "What object types does PostgreSQL logical replication not carry?",
+      "skill_answer": "DDL, sequence values, large objects, materialized views"
+    },
+    {
+      "id": 23,
+      "question": "Which CloudNativePG GitHub issue has the maintainer discouraging physical replication to migrate from Zalando?",
+      "skill_answer": "#5736"
+    },
+    {
+      "id": 24,
+      "question": "Does any tool convert Zalando acid.zalan.do postgresql manifests to CNPG Cluster manifests?",
+      "skill_answer": "No, translation is manual"
+    },
+    {
+      "id": 25,
+      "question": "In which CloudNativePG version is password auto-generation added, and for which resource?",
+      "skill_answer": "1.31, for DatabaseRole only"
+    },
+    {
+      "id": 26,
+      "question": "What does the CNPG nodeMaintenanceWindow field actually control?",
+      "skill_answer": "PVC reuse during node maintenance, not upgrade timing"
+    },
+    {
+      "id": 27,
+      "question": "Roughly how many PostgreSQL parameters does CloudNativePG treat as operator-owned (fixed)?",
+      "skill_answer": "About 60"
+    },
+    {
+      "id": 28,
+      "question": "Which extensions do CloudNativePG standard images add beyond the minimal image?",
       "skill_answer": "PGAudit, pgvector, pg_failover_slots, locales, JIT"
+    },
+    {
+      "id": 29,
+      "question": "Is the timescale/timescaledb-ha image compatible as a CloudNativePG operand image?",
+      "skill_answer": "No; TimescaleDB has no official CNPG image"
+    },
+    {
+      "id": 30,
+      "question": "In which CloudNativePG version did primary isolation self-fencing become default-on?",
+      "skill_answer": "1.27"
+    },
+    {
+      "id": 31,
+      "question": "In which CloudNativePG version was quorum-gated failover (failoverQuorum) introduced?",
+      "skill_answer": "1.28"
+    },
+    {
+      "id": 32,
+      "question": "In which CloudNativePG version was the primary lease introduced?",
+      "skill_answer": "1.30"
+    },
+    {
+      "id": 33,
+      "question": "Which CNPG synchronous settings give Patroni-equivalent durability on a 3-instance cluster?",
+      "skill_answer": "method: any, number: 1, dataDurability: required, failoverQuorum: true"
+    },
+    {
+      "id": 34,
+      "question": "Which CloudNativePG minor is the last to include the in-tree barmanObjectStore?",
+      "skill_answer": "1.31"
+    },
+    {
+      "id": 35,
+      "question": "In which CloudNativePG version is in-tree barmanObjectStore removal scheduled?",
+      "skill_answer": "1.32.0"
+    },
+    {
+      "id": 36,
+      "question": "What are the CNPG service name suffixes for read-write, read-only, and any-instance?",
+      "skill_answer": "-rw, -ro, -r"
+    },
+    {
+      "id": 37,
+      "question": "What prefix do CloudNativePG exporter metrics use?",
+      "skill_answer": "cnpg_"
+    },
+    {
+      "id": 38,
+      "question": "What locale does CloudNativePG initdb default to?",
+      "skill_answer": "C"
+    },
+    {
+      "id": 39,
+      "question": "What is the CloudNativePG default for enableSuperuserAccess?",
+      "skill_answer": "false"
     }
   ]
 }

@@ -1,162 +1,212 @@
 {
   "skill": "ceph-s3",
-  "extracted": "2026-09-23",
+  "extracted": "2026-12-14",
   "extractor_model": "session-default",
   "extractor_model_resolved": [
-    "claude-opus-5-5[1m]"
+    "claude-opus-5-5"
   ],
-  "skill_md_sha": "6d1d90857bb4",
-  "extraction_cost_usd": 0.2091,
+  "skill_md_sha": "18efe89c3ce9",
+  "extraction_cost_usd": 0.1287,
   "claims": [
     {
       "id": 0,
-      "question": "Which CVE covers Ceph RGW SigV4 failing to verify that added x-amz-* headers on presigned requests were signed?",
+      "question": "Which CVE covers Ceph RGW SigV4 not checking that added x-amz-* headers on presigned requests were signed?",
       "skill_answer": "CVE-2026-54330"
     },
     {
       "id": 1,
-      "question": "In which Ceph releases was the RGW SigV4 presigned-header vulnerability CVE-2026-54330 fixed?",
+      "question": "In which Ceph releases was the SigV4 presigned-header CVE-2026-54330 first fixed?",
       "skill_answer": "19.2.6 and 20.2.4"
     },
     {
       "id": 2,
-      "question": "Which CVE allowed bit-flipping Ceph RGW STS session-token fields such as is_admin to gain RGW admin?",
+      "question": "Which CVE allowed bit-flipping STS session-token fields like is_admin to gain RGW admin?",
       "skill_answer": "CVE-2026-39944"
     },
     {
       "id": 3,
-      "question": "Which Ceph tracker issue covers presigned PUTs with unsigned Content-Type being rejected after the SigV4 hardening?",
-      "skill_answer": "Tracker 79674"
+      "question": "Which CVE lets any CephX key with 'mon allow r' read the whole mon config-key store?",
+      "skill_answer": "CVE-2026-50152"
     },
     {
       "id": 4,
-      "question": "Which Ceph config option relaxes the SigV4 hardening so clients sending unsigned Content-Type on presigned PUTs work again?",
-      "skill_answer": "rgw_sigv4_insecure (set true on client.rgw)"
+      "question": "Which Ceph config option temporarily restores the old SigV4 behaviour for clients sending unsigned Content-Type headers?",
+      "skill_answer": "rgw_sigv4_insecure"
     },
     {
       "id": 5,
-      "question": "In which Ceph releases is the presigned-PUT regression from the SigV4 hardening expected to be fixed?",
-      "skill_answer": "19.2.7 and 20.2.5"
+      "question": "Does setting rgw_sigv4_insecure require an RGW restart?",
+      "skill_answer": "No, it applies at runtime."
     },
     {
       "id": 6,
-      "question": "Which Ceph tracker issue covers RGW multisite forwarding from non-master to master zone returning 403 AccessDenied after the SigV4 fix?",
-      "skill_answer": "Tracker 79698"
+      "question": "What error do clients with an unsigned Content-Type or x-amz-content-sha256 get from RGW after the 19.2.6 SigV4 fix?",
+      "skill_answer": "Bare 403 AccessDenied"
     },
     {
       "id": 7,
-      "question": "Which two RGW options, with what values, work around the multisite forwarding 403 after 19.2.6/20.2.4?",
-      "skill_answer": "rgw_sigv4_insecure \"true\" and rgw_s3_client_max_sig_ver \"2\""
+      "question": "What does RGW log at debug_rgw 5 when it rejects such a request after the SigV4 fix?",
+      "skill_answer": "Signature rejected"
     },
     {
       "id": 8,
-      "question": "What is the default value of rgw_s3_client_max_sig_ver to revert to once all zones run a fixed release?",
-      "skill_answer": "-1"
+      "question": "Which Squid release fixes the SigV4 regression breaking presigned PUTs with unsigned Content-Type?",
+      "skill_answer": "19.2.7"
     },
     {
       "id": 9,
-      "question": "Does setting rgw_sigv4_insecure alone fix the RGW multisite forwarding 403 after 19.2.6/20.2.4?",
-      "skill_answer": "No; rgw_s3_client_max_sig_ver 2 is also needed"
+      "question": "Which Tentacle release fixes the SigV4 regression breaking presigned PUTs with unsigned Content-Type?",
+      "skill_answer": "20.2.5"
     },
     {
       "id": 10,
-      "question": "In which Ceph release did RGW first support the CRC64NVME checksum?",
-      "skill_answer": "Tentacle 20.2.0"
+      "question": "Which Ceph PR backported the unsigned-Content-Type SigV4 fix to Tentacle?",
+      "skill_answer": "pr#71364"
     },
     {
       "id": 11,
-      "question": "Has the RGW CRC64NVME support backport to Squid (tracker 70736) shipped?",
-      "skill_answer": "No, not shipped"
+      "question": "Which Ceph option, set to 2, works around 403s on multisite forwarded requests after the SigV4 fix?",
+      "skill_answer": "rgw_s3_client_max_sig_ver"
     },
     {
       "id": 12,
-      "question": "Which environment variables make AWS SDKs send and validate checksums only when required?",
-      "skill_answer": "AWS_REQUEST_CHECKSUM_CALCULATION=when_required and AWS_RESPONSE_CHECKSUM_VALIDATION=when_required"
+      "question": "What is the default (revert) value of rgw_s3_client_max_sig_ver?",
+      "skill_answer": "-1"
     },
     {
       "id": 13,
-      "question": "Since roughly when have AWS SDKs sent x-amz-checksum headers on every supported request by default?",
-      "skill_answer": "Early 2025"
+      "question": "Does Squid 19.2.6 break multisite request forwarding even between zones all on 19.2.6?",
+      "skill_answer": "Yes (tracker 79698 / 74579); fixed in 19.2.7"
     },
     {
       "id": 14,
-      "question": "What is the default of rgw_max_objs_per_shard in Ceph RGW?",
-      "skill_answer": "100000"
+      "question": "Since which Tentacle release is the multisite forwarding SigV4 issue fixed?",
+      "skill_answer": "20.2.2"
     },
     {
       "id": 15,
-      "question": "What is the default of rgw_max_dynamic_shards in Ceph RGW?",
-      "skill_answer": "1999"
+      "question": "In which Ceph release did RGW first support CRC64NVME checksums?",
+      "skill_answer": "Tentacle 20.2.0"
     },
     {
       "id": 16,
-      "question": "What is the default osd_deep_scrub_large_omap_object_key_threshold in Ceph?",
-      "skill_answer": "200000 keys"
+      "question": "Which Ceph tracker covers adding CRC64NVME checksum support to RGW?",
+      "skill_answer": "Tracker 70040 (ceph/ceph#61878)"
     },
     {
       "id": 17,
-      "question": "When does a LARGE_OMAP_OBJECTS health warning clear after resharding an RGW bucket index?",
-      "skill_answer": "After the next deep scrub of that PG"
+      "question": "Has the CRC64NVME support backport to Ceph Squid shipped?",
+      "skill_answer": "No; tracker 70736 still not shipped"
     },
     {
       "id": 18,
-      "question": "Which Ceph release introduced two-phase bucket resharding that copies before blocking writes?",
-      "skill_answer": "Tentacle (20.x)"
+      "question": "Which environment variable makes AWS SDKs compute request checksums only when required?",
+      "skill_answer": "AWS_REQUEST_CHECKSUM_CALCULATION=when_required"
     },
     {
       "id": 19,
-      "question": "Is radosgw-admin reshard stale-instances rm permitted in RGW multisite deployments?",
-      "skill_answer": "No, docs forbid it in multisite"
+      "question": "Which environment variable makes AWS SDKs validate response checksums only when required?",
+      "skill_answer": "AWS_RESPONSE_CHECKSUM_VALIDATION=when_required"
     },
     {
       "id": 20,
-      "question": "What is the default rgw_lifecycle_work_time in Ceph RGW?",
-      "skill_answer": "00:00-06:00"
+      "question": "Since roughly when do AWS SDKs send checksums on every supported request by default?",
+      "skill_answer": "Early 2025 releases"
     },
     {
       "id": 21,
-      "question": "What is the default rgw_lc_max_worker in Ceph RGW?",
-      "skill_answer": "3"
+      "question": "What is the default of rgw_max_objs_per_shard?",
+      "skill_answer": "100000"
     },
     {
       "id": 22,
-      "question": "What is the default rgw_gc_obj_min_wait before RGW garbage-collects deleted tail objects?",
-      "skill_answer": "2 hours"
+      "question": "What is the default of rgw_max_dynamic_shards?",
+      "skill_answer": "1999"
     },
     {
       "id": 23,
-      "question": "Which Ceph tracker issue covers silent data corruption from bucket rm --bypass-gc on buckets with CopyObject copies?",
-      "skill_answer": "Tracker 73348"
+      "question": "What is the default of osd_deep_scrub_large_omap_object_key_threshold?",
+      "skill_answer": "200000 keys"
     },
     {
       "id": 24,
-      "question": "How does Ceph Tentacle RGW change the precision of S3 LastModified timestamps?",
-      "skill_answer": "Truncated to the second"
+      "question": "Is rgw_dynamic_resharding enabled by default?",
+      "skill_answer": "Yes, true"
     },
     {
       "id": 25,
-      "question": "Which RGW S3 auth features are deprecated in Tentacle in favour of RGW accounts?",
-      "skill_answer": "Tenant-level IAM APIs and STS Lite/GetSessionToken"
+      "question": "When does a LARGE_OMAP_OBJECTS warning clear after resharding the bucket?",
+      "skill_answer": "After the next deep scrub of that PG"
     },
     {
       "id": 26,
+      "question": "Which Ceph release introduced two-phase bucket reshard that copies before blocking writes?",
+      "skill_answer": "Tentacle (20.x)"
+    },
+    {
+      "id": 27,
+      "question": "Is 'radosgw-admin reshard stale-instances rm' safe in multisite deployments?",
+      "skill_answer": "No, docs forbid it in multisite"
+    },
+    {
+      "id": 28,
+      "question": "What is the default rgw_lifecycle_work_time?",
+      "skill_answer": "00:00-06:00"
+    },
+    {
+      "id": 29,
+      "question": "What is the default rgw_lc_max_worker?",
+      "skill_answer": "3"
+    },
+    {
+      "id": 30,
+      "question": "What is the default rgw_gc_obj_min_wait?",
+      "skill_answer": "2 hours"
+    },
+    {
+      "id": 31,
+      "question": "Which Ceph tracker covers corruption from 'bucket rm --bypass-gc' on buckets with server-side copied objects?",
+      "skill_answer": "Tracker 73348"
+    },
+    {
+      "id": 32,
+      "question": "From which Squid and Tentacle releases is 'bucket rm --bypass-gc' safe with CopyObject tail sharing?",
+      "skill_answer": "19.2.4 and 20.2.1 (Reef 18.2.8)"
+    },
+    {
+      "id": 33,
+      "question": "How does Tentacle RGW change the precision of S3 LastModified?",
+      "skill_answer": "Truncated to the second"
+    },
+    {
+      "id": 34,
+      "question": "What do Tentacle's deprecated tenant-level IAM APIs and GetSessionToken get replaced by?",
+      "skill_answer": "RGW accounts"
+    },
+    {
+      "id": 35,
       "question": "What erasure-code plugin do new EC pools default to in Ceph Tentacle?",
       "skill_answer": "ISA-L"
     },
     {
-      "id": 27,
-      "question": "Which Rook issue covers RGW rolling before OSDs finish during Squid\u2192Tentacle upgrade, breaking multipart uploads?",
-      "skill_answer": "rook#18367"
+      "id": 36,
+      "question": "Which Rook versions fix RGW rolling before OSDs on Squid\u2192Tentacle upgrades (rook#18367)?",
+      "skill_answer": "v1.20.8 and v1.19.12"
     },
     {
-      "id": 28,
-      "question": "Which Ceph image is required for Rook's experimental CephObjectStoreAccount to work?",
-      "skill_answer": "quay.ceph.io/ceph-ci/ceph:main"
+      "id": 37,
+      "question": "What is the status of COSI support in Rook v1.21.3?",
+      "skill_answer": "Experimental"
     },
     {
-      "id": 29,
+      "id": 38,
       "question": "Since which Rook version does CephObjectStoreUser purge undeclared extra keys?",
       "skill_answer": "v1.17"
+    },
+    {
+      "id": 39,
+      "question": "Which Ceph image does Rook's CephObjectStoreAccount CRD require to work?",
+      "skill_answer": "quay.ceph.io/ceph-ci/ceph:main"
     }
   ]
 }

@@ -1,112 +1,167 @@
 {
   "skill": "prometheus-mimir-grafana",
-  "extracted": "2026-12-11",
+  "extracted": "2026-12-14",
   "extractor_model": "session-default",
   "extractor_model_resolved": [
     "claude-opus-5-5"
   ],
-  "skill_md_sha": "5d3becded7fe",
-  "extraction_cost_usd": 0.0955,
+  "skill_md_sha": "086a9a4232fd",
+  "extraction_cost_usd": 0.1038,
   "claims": [
     {
       "id": 0,
-      "question": "In PromQL, is the regex matcher =~\"foo\" anchored or a substring match?",
-      "skill_answer": "Fully anchored, equivalent to ^foo$; prefix match needs =~\"foo.*\"."
+      "question": "In PromQL, is the regex label matcher =~ anchored or a substring match?",
+      "skill_answer": "Fully anchored; =~\"foo\" means ^foo$."
     },
     {
       "id": 1,
-      "question": "What does Mimir's /api/v1/status/config endpoint return?",
-      "skill_answer": "An empty config (Prometheus-compatibility stub)."
+      "question": "How do you write a prefix match for value foo with the PromQL regex matcher?",
+      "skill_answer": "=~\"foo.*\""
     },
     {
       "id": 2,
+      "question": "What does Mimir's /api/v1/status/config endpoint return?",
+      "skill_answer": "An empty config (a Prometheus-compatibility stub)."
+    },
+    {
+      "id": 3,
       "question": "Which Mimir endpoint returns the live running configuration?",
       "skill_answer": "/config"
     },
     {
-      "id": 3,
-      "question": "Which Mimir endpoint returns per-tenant overrides?",
+      "id": 4,
+      "question": "Which Mimir endpoint returns the per-tenant overrides?",
       "skill_answer": "/runtime_config"
     },
     {
-      "id": 4,
+      "id": 5,
       "question": "Which Grafana major version added the /apis/dashboard.grafana.app/ dashboard API?",
       "skill_answer": "Grafana 12"
     },
     {
-      "id": 5,
+      "id": 6,
       "question": "Which Grafana major version deprecated the legacy dashboard /api?",
       "skill_answer": "Grafana 13"
     },
     {
-      "id": 6,
-      "question": "Has the legacy Grafana /api/dashboards/db endpoint been removed?",
-      "skill_answer": "No; it still works and removal is deferred."
-    },
-    {
       "id": 7,
-      "question": "What is the current stable Grafana release line as of late 2026?",
-      "skill_answer": "13.4"
+      "question": "Has the legacy Grafana endpoint /api/dashboards/db been removed?",
+      "skill_answer": "No; it still works, removal is deferred."
     },
     {
       "id": 8,
-      "question": "In the Grafana v2 dashboard schema, which top-level keys replace the classic panels array?",
-      "skill_answer": "elements, variables, and layout; there is no panels key."
+      "question": "What is the current stable Grafana release line?",
+      "skill_answer": "13.4"
     },
     {
       "id": 9,
-      "question": "What does an HTTP 422 from a Mimir query indicate?",
-      "skill_answer": "A per-tenant query limit was exceeded; it is not transient."
+      "question": "What top-level keys does a Grafana v2 dashboard schema use instead of panels?",
+      "skill_answer": "elements, variables, layout"
     },
     {
       "id": 10,
-      "question": "Name the Mimir per-tenant limits that commonly cause a 422 on queries.",
-      "skill_answer": "max_samples_per_query, max_query_length, max_fetched_series_per_query."
+      "question": "Can the same Grafana dashboard UID come back as classic JSON from one API and v2 from another?",
+      "skill_answer": "Yes; classic from /api/dashboards/uid, v2 from /apis or the Grafana MCP."
     },
     {
       "id": 11,
+      "question": "What does an HTTP 422 from a Mimir query mean?",
+      "skill_answer": "A per-tenant query limit was exceeded; not transient."
+    },
+    {
+      "id": 12,
+      "question": "Name the Mimir per-tenant limit that caps samples a query may load.",
+      "skill_answer": "max_samples_per_query"
+    },
+    {
+      "id": 13,
+      "question": "Name the Mimir per-tenant limit that caps a query's time range.",
+      "skill_answer": "max_query_length"
+    },
+    {
+      "id": 14,
+      "question": "Name the Mimir per-tenant limit that caps series fetched per query.",
+      "skill_answer": "max_fetched_series_per_query"
+    },
+    {
+      "id": 15,
       "question": "From which Prometheus version do /api/v1/query and query_range accept a limit= parameter?",
       "skill_answer": "Prometheus 3.2"
     },
     {
-      "id": 12,
-      "question": "What do Prometheus servers older than 3.2 do with a limit= parameter on query endpoints?",
-      "skill_answer": "They ignore it."
-    },
-    {
-      "id": 13,
-      "question": "Which HTTP header selects the tenant in Grafana Mimir?",
-      "skill_answer": "X-Scope-OrgID"
-    },
-    {
-      "id": 14,
-      "question": "How do you query multiple tenants at once in Mimir via X-Scope-OrgID?",
-      "skill_answer": "Pipe-separate them, e.g. a|b|c (tenant federation)."
-    },
-    {
-      "id": 15,
-      "question": "What error does Mimir return when the X-Scope-OrgID header is missing?",
-      "skill_answer": "401/403 mentioning \"org id\"."
-    },
-    {
       "id": 16,
-      "question": "What is the Prometheus API path prefix for Grafana Cloud Mimir endpoints?",
-      "skill_answer": "/api/prom"
+      "question": "What do Prometheus servers older than 3.2 do with the limit= query parameter?",
+      "skill_answer": "Ignore it."
     },
     {
       "id": 17,
-      "question": "What Basic auth credential format does Grafana Cloud Mimir accept?",
-      "skill_answer": "instance_id:access_token (or Bearer access_token)."
+      "question": "Which HTTP header selects the tenant on a Mimir request?",
+      "skill_answer": "X-Scope-OrgID"
     },
     {
       "id": 18,
-      "question": "What is the Grafana datasource proxy URL path by datasource UID?",
-      "skill_answer": "/api/datasources/proxy/uid/<ds-uid>"
+      "question": "How do you query several Mimir tenants at once with X-Scope-OrgID?",
+      "skill_answer": "Pipe-separate them, e.g. a|b|c (tenant federation)."
     },
     {
       "id": 19,
-      "question": "What is the minimum Grafana MCP server version that handles v2 dashboards without breaking or silently rewriting them?",
+      "question": "What error does Mimir return when X-Scope-OrgID is missing?",
+      "skill_answer": "401/403 mentioning \"org id\"."
+    },
+    {
+      "id": 20,
+      "question": "What is the URL path suffix for querying Grafana Cloud Mimir with the Prometheus API?",
+      "skill_answer": "/api/prom"
+    },
+    {
+      "id": 21,
+      "question": "What is the path prefix for Prometheus API on a self-hosted Mimir gateway?",
+      "skill_answer": "/prometheus"
+    },
+    {
+      "id": 22,
+      "question": "Which auth forms does Grafana Cloud Mimir accept?",
+      "skill_answer": "Basic instance_id:access_token or Bearer access_token."
+    },
+    {
+      "id": 23,
+      "question": "What is the Grafana datasource proxy path by datasource UID?",
+      "skill_answer": "/api/datasources/proxy/uid/<ds-uid>"
+    },
+    {
+      "id": 24,
+      "question": "What is the default Prometheus HTTP port?",
+      "skill_answer": "9090"
+    },
+    {
+      "id": 25,
+      "question": "Which Grafana API endpoint creates an annotation?",
+      "skill_answer": "POST /api/annotations"
+    },
+    {
+      "id": 26,
+      "question": "Below which Grafana MCP server version do v2 dashboards break or get silently rewritten?",
       "skill_answer": "v2.1.1"
+    },
+    {
+      "id": 27,
+      "question": "Which Prometheus API endpoint lists series matching a selector?",
+      "skill_answer": "/api/v1/series?match[]=<metric>"
+    },
+    {
+      "id": 28,
+      "question": "Which Prometheus API endpoint lists all metric names?",
+      "skill_answer": "/api/v1/label/__name__/values"
+    },
+    {
+      "id": 29,
+      "question": "Does a metric name appearing in /label/__name__/values guarantee it has current samples?",
+      "skill_answer": "No; confirm with an instant query and up{job=\u2026}."
+    },
+    {
+      "id": 30,
+      "question": "Is the HTTP status-code label name standard across exporters?",
+      "skill_answer": "No; it varies (status, status_code, code)."
     }
   ]
 }

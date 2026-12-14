@@ -1,0 +1,212 @@
+{
+  "skill": "openshell-best-practices",
+  "extracted": "2026-12-14",
+  "extractor_model": "session-default",
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "25caf8ca4ba7",
+  "extraction_cost_usd": 0.1225,
+  "claims": [
+    {
+      "id": 0,
+      "question": "What is the latest OpenShell release version as of the 2026-12-08 snapshot?",
+      "skill_answer": "0.1.12"
+    },
+    {
+      "id": 1,
+      "question": "In which OpenShell version did the project move from NVIDIA/OpenShell to ai-openshell/openshell?",
+      "skill_answer": "0.1.10"
+    },
+    {
+      "id": 2,
+      "question": "Which container registry hosts OpenShell images and Helm chart after the repo move?",
+      "skill_answer": "quay.io/ai-openshell"
+    },
+    {
+      "id": 3,
+      "question": "Around what date did OpenShell's 0.1.0 cutover happen, before which material describes 0.0.x?",
+      "skill_answer": "2026-09-25"
+    },
+    {
+      "id": 4,
+      "question": "When were the ghcr.io/nvidia/openshell-community images archived?",
+      "skill_answer": "2026-10-07"
+    },
+    {
+      "id": 5,
+      "question": "Do ghcr.io/nvidia/openshell-community/* images work on OpenShell 0.1.x?",
+      "skill_answer": "No, they are broken on 0.1.x"
+    },
+    {
+      "id": 6,
+      "question": "Up to which NemoClaw version was OpenShell pinned to 0.0.116?",
+      "skill_answer": "v0.0.140"
+    },
+    {
+      "id": 7,
+      "question": "Which OpenShell version did NemoClaw up to v0.0.140 pin?",
+      "skill_answer": "0.0.116"
+    },
+    {
+      "id": 8,
+      "question": "Does `inference.local` / `openshell inference set` still exist in OpenShell 0.1.x?",
+      "skill_answer": "No, removed in 0.1.x"
+    },
+    {
+      "id": 9,
+      "question": "Does OpenShell 0.1.x ship built-in provider profiles or aliases like `claude` and `gh`?",
+      "skill_answer": "No"
+    },
+    {
+      "id": 10,
+      "question": "Does `openshell sandbox create --from base` or `--from ./Dockerfile` work in 0.1.x?",
+      "skill_answer": "No, outdated 0.0.x pattern"
+    },
+    {
+      "id": 11,
+      "question": "Are gateway.toml keys `version = 1` and `compute_drivers` valid in OpenShell 0.1.x?",
+      "skill_answer": "No, they are 0.0.x"
+    },
+    {
+      "id": 12,
+      "question": "Is `openshell gateway start` a valid command in OpenShell 0.1.x?",
+      "skill_answer": "No"
+    },
+    {
+      "id": 13,
+      "question": "Is `tls: terminate` a valid OpenShell 0.1.x policy setting?",
+      "skill_answer": "No, it is outdated 0.0.x"
+    },
+    {
+      "id": 14,
+      "question": "How must one upgrade OpenShell from 0.0.x to 0.1.x?",
+      "skill_answer": "Clean reinstall only"
+    },
+    {
+      "id": 15,
+      "question": "Which OpenShell release paired supervisor and sandbox runtime versions?",
+      "skill_answer": "0.1.6"
+    },
+    {
+      "id": 16,
+      "question": "Which OpenShell release paired gateway and supervisor versions?",
+      "skill_answer": "0.1.12"
+    },
+    {
+      "id": 17,
+      "question": "What is the default network policy for an OpenShell sandbox?",
+      "skill_answer": "Deny-all"
+    },
+    {
+      "id": 18,
+      "question": "Which path is the persistent $HOME in an OpenShell sandbox?",
+      "skill_answer": "/sandbox"
+    },
+    {
+      "id": 19,
+      "question": "Which kernel mechanisms confine an OpenShell sandbox workload?",
+      "skill_answer": "Landlock, seccomp and a network namespace"
+    },
+    {
+      "id": 20,
+      "question": "Which OpenShell component terminates TLS with a per-sandbox CA and injects real credentials?",
+      "skill_answer": "The supervisor"
+    },
+    {
+      "id": 21,
+      "question": "What protocol does the OpenShell gateway control plane use?",
+      "skill_answer": "gRPC on one HTTPS port"
+    },
+    {
+      "id": 22,
+      "question": "Which compute drivers can the OpenShell gateway use?",
+      "skill_answer": "Docker, Podman, Kubernetes, VM"
+    },
+    {
+      "id": 23,
+      "question": "Which CLI command switches between OpenShell gateways?",
+      "skill_answer": "openshell gateway select"
+    },
+    {
+      "id": 24,
+      "question": "What does an OpenShell sandbox receive when a provider is attached?",
+      "skill_answer": "A placeholder, never the real secret"
+    },
+    {
+      "id": 25,
+      "question": "What is the default enforcement mode for OpenShell L7 policy rules?",
+      "skill_answer": "audit (traffic is forwarded)"
+    },
+    {
+      "id": 26,
+      "question": "Is OpenShell telemetry on or off by default?",
+      "skill_answer": "On"
+    },
+    {
+      "id": 27,
+      "question": "Which key-sequences detach from an OpenShell sandbox session?",
+      "skill_answer": "Ctrl-D or Ctrl-P Ctrl-Q"
+    },
+    {
+      "id": 28,
+      "question": "Which command reattaches to an OpenShell sandbox?",
+      "skill_answer": "openshell sandbox connect"
+    },
+    {
+      "id": 29,
+      "question": "Which Helm value sets a private CA for supervisor egress on OpenShell 0.1.7+?",
+      "skill_answer": "supervisor.network.additionalCaConfigMapName"
+    },
+    {
+      "id": 30,
+      "question": "When is supervisor.network.additionalCaConfigMapName read by OpenShell?",
+      "skill_answer": "Only at gateway start"
+    },
+    {
+      "id": 31,
+      "question": "On OpenShell 0.1.6, which Helm value supplies a private CA bundle as a workaround?",
+      "skill_answer": "upstreamProxy.caBundle with unused proxy URL and noProxy \"*\""
+    },
+    {
+      "id": 32,
+      "question": "Which Kubernetes API group does Agent Sandbox use?",
+      "skill_answer": "agents.x-k8s.io"
+    },
+    {
+      "id": 33,
+      "question": "Under which Helm values key should new OpenShell gateway settings be written?",
+      "skill_answer": "gatewayConfig"
+    },
+    {
+      "id": 34,
+      "question": "Can the OpenShell data StorageClass be changed after Helm install?",
+      "skill_answer": "No, it is immutable"
+    },
+    {
+      "id": 35,
+      "question": "Which policy endpoint field must internal (RFC 1918/CGNAT) destinations have in OpenShell?",
+      "skill_answer": "allowed_ips"
+    },
+    {
+      "id": 36,
+      "question": "Do OpenShell sandboxes resolve short (non-FQDN) hostnames?",
+      "skill_answer": "No"
+    },
+    {
+      "id": 37,
+      "question": "Does an `openshell policy validate` command exist?",
+      "skill_answer": "No; use openshell policy lint or openshell-prover check"
+    },
+    {
+      "id": 38,
+      "question": "From which OpenShell version is `openshell policy lint` available?",
+      "skill_answer": "0.1.10"
+    },
+    {
+      "id": 39,
+      "question": "Which flags name the rule and binary on `openshell policy update` in 0.1.x?",
+      "skill_answer": "--rule-name and --binary"
+    }
+  ]
+}

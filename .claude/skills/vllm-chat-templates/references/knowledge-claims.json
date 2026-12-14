@@ -1,116 +1,212 @@
 {
   "skill": "vllm-chat-templates",
-  "extracted": "2026-12-13",
-  "extractor_model": "generic claims (sonnet, hand-reviewed)",
-  "skill_md_sha": "2d925acba8df",
+  "extracted": "2026-12-14",
+  "extractor_model": "session-default",
+  "extractor_model_resolved": [
+    "claude-opus-5-5"
+  ],
+  "skill_md_sha": "2f5daaeb4be4",
+  "extraction_cost_usd": 0.1897,
   "claims": [
     {
       "id": 0,
-      "question": "In vLLM, when several sources could supply a chat template, which one wins if the --chat-template CLI flag is given?",
-      "skill_answer": "The --chat-template CLI flag is highest precedence; first hit wins.",
-      "section": "Template resolution precedence"
+      "question": "In vLLM, what is the highest-priority source when resolving which chat template to use?",
+      "skill_answer": "The --chat-template CLI flag."
     },
     {
       "id": 1,
-      "question": "If a checkpoint's tokenizer defines no chat template and none is supplied, what happens when a chat request arrives in vLLM?",
-      "skill_answer": "A ChatTemplateResolutionError is raised because default chat templates are no longer allowed; you must provide one.",
-      "section": "Template resolution precedence"
+      "question": "When does vLLM consult the AutoProcessor chat template during template resolution?",
+      "skill_answer": "Only when the request has tools=None."
     },
     {
       "id": 2,
-      "question": "Why might a launch recipe with --chat-template examples/foo.jinja fail inside a container even though it works on a dev checkout?",
-      "skill_answer": "The relative path resolves against the process cwd; pip wheels ship no examples/ dir, so operators must ls the path inside the serving container.",
-      "section": "Template resolution precedence"
+      "question": "How many model types have a bundled chat template fallback in vLLM v0.35.0?",
+      "skill_answer": "17 model types over 11 .jinja files."
     },
     {
       "id": 3,
-      "question": "If a chat template silently renders wrongly, how do you check what prompt vLLM actually built?",
-      "skill_answer": "Log the actual prompt (request logging at DEBUG level) and compare against the model card example.",
-      "section": "When nothing works"
+      "question": "Does vLLM ship a bundled fallback chat template for Qwen or Qwen-VL model types?",
+      "skill_answer": "No."
     },
     {
       "id": 4,
-      "question": "How can you tell whether a bad prompt comes from the template or from vLLM's kwarg forwarding?",
-      "skill_answer": "Load the same tokenizer in a Python REPL, call tokenizer.apply_chat_template(messages, add_generation_prompt=True) and compare; same bad output means the template is wrong.",
-      "section": "When nothing works"
+      "question": "In which vLLM version was the fuyu model dropped?",
+      "skill_answer": "v0.26.0."
     },
     {
       "id": 5,
-      "question": "How do you tell whether a missing tool call is the prompt's fault or the output parser's fault?",
-      "skill_answer": "Capture raw model output with no tool-call/reasoning parser; if the model emits the expected tags/JSON the prompt is fine and the parser is at fault, otherwise the template misrenders.",
-      "section": "Reasoning parser vs chat template"
+      "question": "For which model types does vLLM v0.35.0+ use the bundled template even when the tokenizer ships its own?",
+      "skill_answer": "siglip, siglip2 and shieldgemma2."
     },
     {
       "id": 6,
-      "question": "What does a chat template control versus what a reasoning parser controls?",
-      "skill_answer": "The template controls the prompt going in (where think tags go, how tool definitions render); the reasoning parser extracts think content from the output into the reasoning field.",
-      "section": "Reasoning parser vs chat template"
+      "question": "What exception does vLLM raise when no chat template can be resolved?",
+      "skill_answer": "ChatTemplateResolutionError."
     },
     {
       "id": 7,
-      "question": "With OpenAI-style tool_choice, what is the difference between 'auto' and 'required' for tool calling?",
-      "skill_answer": "auto is free-form generation plus regex parsing (schema-free, brittle); required/named uses a structured-outputs FSM giving schema-valid calls.",
-      "section": "Top 16 patterns"
+      "question": "Which characters in a --chat-template value make vLLM skip the path-existence check and treat it as literal Jinja?",
+      "skill_answer": "{, } or a newline."
     },
     {
       "id": 8,
-      "question": "Why does passing a file path to a Jinja chat template work better than passing its contents through the shell?",
-      "skill_answer": "Shell-interpolated contents double-convert \\n escape sequences and break template parsing; pass the file path, don't shell-escape.",
-      "section": "Top 16 patterns"
+      "question": "What is the working directory of the vllm/vllm-openai Docker image where examples/ resolves?",
+      "skill_answer": "/vllm-workspace."
     },
     {
       "id": 9,
-      "question": "What goes wrong when a request's chat_template_kwargs contains a variable the template never references?",
-      "skill_answer": "Unknown kwargs are silently filtered: dropped with no warning and no error.",
-      "section": "What chat_template_kwargs accepts"
+      "question": "What is the WORKDIR of the vLLM -nonroot container image?",
+      "skill_answer": "/home/vllm."
     },
     {
       "id": 10,
-      "question": "How are chat_template_kwargs given in the server default and in the request merged when both set the same key?",
-      "skill_answer": "Server defaults (--default-chat-template-kwargs) are merged with request kwargs and the request wins.",
-      "section": "What chat_template_kwargs accepts"
+      "question": "Below which vLLM version should operators upgrade due to CVE-2026-115911 and CVE-2026-115918?",
+      "skill_answer": "v0.32.0."
     },
     {
       "id": 11,
-      "question": "Why can chat_template_kwargs like add_generation_prompt and continue_final_message not both be true?",
-      "skill_answer": "continue_final_message is mutually exclusive with add_generation_prompt=True.",
-      "section": "What chat_template_kwargs accepts"
+      "question": "In which vLLM version range does the Rust frontend render a request-supplied template without --trust-request-chat-template?",
+      "skill_answer": "v0.22.0\u2013v0.32.x; fixed in v0.33.0 (GHSA-pg33-83w5-55qm)."
     },
     {
       "id": 12,
-      "question": "When a chat request includes images but the template has no image placeholder, what does vLLM do with them?",
-      "skill_answer": "vLLM prepends the placeholders to the final prompt; some models tolerate this, others produce garbage.",
-      "section": "Multimodal template notes"
+      "question": "Below which vLLM version can request chat_template_kwargs containing padding/max_length OOM-kill the server?",
+      "skill_answer": "v0.35.0 (GHSA-6gwm-4grm-wq99)."
     },
     {
       "id": 13,
-      "question": "What error occurs when a template has more image placeholders than actual image items in the request?",
-      "skill_answer": "ValueError: Found more '<image>' placeholders in input prompt than actual multimodal data items.",
-      "section": "Multimodal template notes"
+      "question": "What is the default timeout for chat template rendering in vLLM?",
+      "skill_answer": "30.0 seconds."
     },
     {
       "id": 14,
-      "question": "What is the effect of interleave_strings in multimodal chat rendering?",
-      "skill_answer": "interleave_strings=True enables in-order substitution of media; the default is to prepend all.",
-      "section": "Multimodal template notes"
+      "question": "From which vLLM version is the response reasoning field named reasoning instead of reasoning_content?",
+      "skill_answer": "v0.16.0 (PR #33402)."
     },
     {
       "id": 15,
-      "question": "Why does tool-calling in a model with a processor template skip the processor template in vLLM?",
-      "skill_answer": "Intentional: when the request has tools, the AutoProcessor step is skipped and it falls through to the tokenizer template, because tool templates must be explicit.",
-      "section": "Template resolution precedence"
+      "question": "Which vLLM PR whitelisted standard HF params like add_generation_prompt in chat_template_kwargs forwarding?",
+      "skill_answer": "PR #27622."
     },
     {
       "id": 16,
-      "question": "Why can a client reading reasoning_content get null even though the reasoning parser works?",
-      "skill_answer": "The response field was renamed to reasoning; check message keys with jq before debugging parsers.",
-      "section": "Top 16 patterns"
+      "question": "What minimum vLLM version forwards add_generation_prompt/enable_thinking after the kwarg allowlist restriction?",
+      "skill_answer": "v0.11.1."
     },
     {
       "id": 17,
-      "question": "Why does a request's reasoning_effort have no effect on some templates?",
-      "skill_answer": "A template that declares neither reasoning_effort nor enable_thinking ignores the effort silently; it reaches the template only as a kwarg.",
-      "section": "Top 16 patterns"
+      "question": "Which vLLM PR restricted **kwargs forwarding to chat templates for security?",
+      "skill_answer": "PR #25794."
+    },
+    {
+      "id": 18,
+      "question": "Which vLLM tool-call parser should be used for Qwen3-Coder models?",
+      "skill_answer": "qwen3_xml."
+    },
+    {
+      "id": 19,
+      "question": "Which vLLM tool-call parser is used for DeepSeek-V3.1?",
+      "skill_answer": "deepseek_v31."
+    },
+    {
+      "id": 20,
+      "question": "Which --tokenizer-mode does vLLM use for DeepSeek-V3.2?",
+      "skill_answer": "deepseek_v32."
+    },
+    {
+      "id": 21,
+      "question": "Which vLLM tool-call parser is recommended for Phi-4-mini?",
+      "skill_answer": "llama3_json."
+    },
+    {
+      "id": 22,
+      "question": "Which vLLM tool-call parser pairs with the Gemma-3 pythonic tool template?",
+      "skill_answer": "pythonic."
+    },
+    {
+      "id": 23,
+      "question": "Which vLLM endpoint should be used for gpt-oss tool calling?",
+      "skill_answer": "/v1/responses."
+    },
+    {
+      "id": 24,
+      "question": "Since which vLLM version does the deepseek_r1 parser treat text before </think> as reasoning when <think> is absent?",
+      "skill_answer": "v0.7.3 (PR #13025)."
+    },
+    {
+      "id": 25,
+      "question": "How many digits does Mistral require for tool-call IDs?",
+      "skill_answer": "9 digits."
+    },
+    {
+      "id": 26,
+      "question": "Which vLLM PR fixed the Kimi-K2 tool-call ID format mismatch?",
+      "skill_answer": "PR #27565."
+    },
+    {
+      "id": 27,
+      "question": "From which vLLM version does a request reasoning_effort also set enable_thinking?",
+      "skill_answer": "v0.23.0 (PR #43401)."
+    },
+    {
+      "id": 28,
+      "question": "Which vLLM flag (v0.33.0+) rewrites a request reasoning_effort before template rendering?",
+      "skill_answer": "--reasoning-effort-map."
+    },
+    {
+      "id": 29,
+      "question": "What error does gpt-oss return on /v1/chat/completions for reasoning_effort='none'?",
+      "skill_answer": "Harmony does not support reasoning_effort='none'."
+    },
+    {
+      "id": 30,
+      "question": "Which token does Gemma-4 generate under parallel tool-call requests in vLLM (issue #39392)?",
+      "skill_answer": "<pad>, token id 0."
+    },
+    {
+      "id": 31,
+      "question": "In which vLLM version did the Rust frontend gain proper continue_final_message semantics?",
+      "skill_answer": "v0.26.0 (PR #47844)."
+    },
+    {
+      "id": 32,
+      "question": "In which vLLM version was return_assistant_tokens_mask removed from /render?",
+      "skill_answer": "v0.31.0 (PR #57520)."
+    },
+    {
+      "id": 33,
+      "question": "Which chat_template_kwargs keys does vLLM v0.35.0+ reject with HTTP 400 as server-owned tokenizer options?",
+      "skill_answer": "tokenize, padding, max_length, tokenizer_kwargs (HF also return_dict, return_tensors)."
+    },
+    {
+      "id": 34,
+      "question": "What is vLLM's internal image placeholder string in chat rendering?",
+      "skill_answer": "<##IMAGE##>."
+    },
+    {
+      "id": 35,
+      "question": "In which vLLM version was double BOS in offline LLM.chat() for multimodal models fixed?",
+      "skill_answer": "v0.30.0 (PR #55288)."
+    },
+    {
+      "id": 36,
+      "question": "In which vLLM version was --disable-log-requests removed?",
+      "skill_answer": "v0.17.0."
+    },
+    {
+      "id": 37,
+      "question": "From which vLLM version is vllm/renderers/chat_utils a package rather than a single file?",
+      "skill_answer": "v0.33.0 (PR #60972)."
+    },
+    {
+      "id": 38,
+      "question": "How many registered reasoning parsers does vLLM v0.35.0 have?",
+      "skill_answer": "44."
+    },
+    {
+      "id": 39,
+      "question": "How many examples/tool_chat_template_*.jinja files does vLLM ship at v0.35.0?",
+      "skill_answer": "27."
     }
   ]
 }
