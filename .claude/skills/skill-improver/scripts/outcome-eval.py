@@ -19,8 +19,10 @@ measures that). `--natural` drops the line.
         [--write-benchmark] [--natural] [--reasons]
     outcome-eval.py --selfcheck
 
-Runs keep their logs (`--keep-temp`, ~140 KB each under /tmp), and the script
-reads them for what the test cost: tokens per model for the answering runs
+Each `claude plugin eval` runs with TMPDIR set to a private folder and
+`--keep-temp`; right after a phase ends the script copies what it needs from
+each run log into the results and removes that folder (also on error or
+Ctrl-C), so no `claude-eval-*` folder is left behind. From the logs it takes what the test cost: tokens per model for the answering runs
 (grader calls excluded), and the plan's 5-hour and weekly usage before the first
 run and after the last, from each log's `rate_limit_event`. Plan usage is whole
 percents, includes anything else using the plan meanwhile, and is absent for
@@ -123,7 +125,68 @@ def build_plugin(skill: Path, evals: list, name: str, natural: bool) -> Path:
     return root
 
 
+def remove_tree(p: Path) -> None:
+    """Remove a run folder; its sealed/ parts are mode 000, so open them first."""
+    if not p.exists():
+        return
+    subprocess.run(["chmod", "-R", "u+rwx", str(p)], check=False)
+    try:
+        shutil.rmtree(p)
+    except OSError as e:
+        print(f"outcome-eval: could not remove {p}: {e}", file=sys.stderr)
+
+
+def trace_usage(p: Path) -> dict:
+    """{"tokens": {model: [in, out, cache_read, cache_write]}, "windows": last
+    unifiedWindows or None} from one run log."""
+    tokens: dict = {}
+    last = None
+    for line in p.read_text(errors="replace").splitlines():
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if e.get("type") == "rate_limit_event":
+            last = (e.get("rate_limit_info") or {}).get("unifiedWindows") or last
+        elif e.get("type") == "result":
+            for m, u in (e.get("modelUsage") or {}).items():
+                t = tokens.setdefault(m, [0, 0, 0, 0])
+                for i, k in enumerate(
+                    (
+                        "inputTokens",
+                        "outputTokens",
+                        "cacheReadInputTokens",
+                        "cacheCreationInputTokens",
+                    )
+                ):
+                    t[i] += u.get(k) or 0
+    return {"tokens": tokens, "windows": last}
+
+
+def harvest(result: dict) -> None:
+    """Copy each run log's usage into its run entry ("usage"; None when the log
+    is missing), so the logs can be removed."""
+    for c in result["cases"]:
+        for runs in c["arms"].values():
+            for r in runs:
+                if "usage" in r:
+                    continue
+                p = Path(r.get("tracePath") or "")
+                r["usage"] = trace_usage(p) if p.is_file() else None
+
+
 def run(plugin: Path, out: Path, a, ablation: str) -> dict:
+    tmp = Path(tempfile.mkdtemp(prefix="outcome-eval-tmp."))
+    try:
+        res = run_in(plugin, out, a, ablation, tmp)
+        harvest(res)
+        out.write_text(json.dumps(res, indent=2) + "\n")
+        return res
+    finally:
+        remove_tree(tmp)
+
+
+def run_in(plugin: Path, out: Path, a, ablation: str, tmp: Path) -> dict:
     cmd = [
         "claude",
         "plugin",
@@ -151,10 +214,17 @@ def run(plugin: Path, out: Path, a, ablation: str) -> dict:
     ]
     print("running:", " ".join(cmd), flush=True)
     global CHILD
-    CHILD = subprocess.Popen(cmd, start_new_session=True)
+    CHILD = subprocess.Popen(
+        cmd, start_new_session=True, env={**os.environ, "TMPDIR": str(tmp)}
+    )
     try:
         CHILD.wait()
     finally:
+        if CHILD.poll() is None:  # interrupted: let the stopped group exit first
+            try:
+                CHILD.wait(30)
+            except subprocess.TimeoutExpired:
+                pass
         CHILD = None
     return json.loads(out.read_text())
 
@@ -268,32 +338,19 @@ def run_usage(results: list) -> tuple[dict, list, int]:
         for c in res["cases"]:
             for runs in c["arms"].values():
                 for r in runs:
-                    p = Path(r.get("tracePath") or "")
-                    if not p.is_file():
+                    if "usage" in r:
+                        u = r["usage"]
+                    else:
+                        p = Path(r.get("tracePath") or "")
+                        u = trace_usage(p) if p.is_file() else None
+                    if u is None:
                         missing += 1
                         continue
-                    last = None
-                    for line in p.read_text(errors="replace").splitlines():
-                        try:
-                            e = json.loads(line)
-                        except json.JSONDecodeError:
-                            continue
-                        if e.get("type") == "rate_limit_event":
-                            last = (e.get("rate_limit_info") or {}).get(
-                                "unifiedWindows"
-                            ) or last
-                        elif e.get("type") == "result":
-                            for m, u in (e.get("modelUsage") or {}).items():
-                                t = tokens.setdefault(m, [0, 0, 0, 0])
-                                for i, k in enumerate(
-                                    (
-                                        "inputTokens",
-                                        "outputTokens",
-                                        "cacheReadInputTokens",
-                                        "cacheCreationInputTokens",
-                                    )
-                                ):
-                                    t[i] += u.get(k) or 0
+                    for m, t4 in u["tokens"].items():
+                        t = tokens.setdefault(m, [0, 0, 0, 0])
+                        for i in range(4):
+                            t[i] += t4[i]
+                    last = u["windows"]
                     if last:
                         windows.append((r.get("startedAt") or "", last))
     return tokens, windows, missing
@@ -691,6 +748,48 @@ def selfcheck() -> int:
         and "not comparable" in text
         and "1 run log(s) missing" in text
     ), text
+    # Each phase's claude-eval folders land in a private TMPDIR; their usage is
+    # copied into the results and the folder removed, sealed parts included,
+    # after success and after a failed or interrupted phase alike.
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "bin").mkdir()
+        fake = t / "bin" / "claude"
+        fake.write_text(
+            "#!/bin/sh\n"
+            'd=$(mktemp -d "$TMPDIR/claude-eval-XXXXXX")\n'
+            'mkdir -p "$d/out" "$d/sealed/x" && echo s > "$d/sealed/x/f"\n'
+            'chmod 000 "$d/sealed/x" "$d/sealed"\n'
+            'echo "$TMPDIR" > ' + str(t / "seen") + "\n"
+            '[ -n "$FAIL" ] && exit 1\n'
+            "printf '%s\\n' '"
+            + json.dumps({"type": "result", "modelUsage": {"m": {"inputTokens": 7}}})
+            + '\' > "$d/out/trace.jsonl"\n'
+            'for o; do [ "$prev" = --json ] && out=$o; prev=$o; done\n'
+            'printf \'{"costUsd": 0, "cases": [{"name": "x", "arms": {"with": [{"tracePath": "%s"}]}}]}\' "$d/out/trace.jsonl" > "$out"\n'
+        )
+        fake.chmod(0o755)
+        ns = argparse.Namespace(
+            model="m", judge_model="j", jobs=1, max_cost_usd=1, runs=1
+        )
+        path0 = os.environ["PATH"]
+        os.environ["PATH"] = f"{t / 'bin'}:{path0}"
+        try:
+            res = run(t, t / "r.json", ns, "none")
+            assert not Path((t / "seen").read_text().strip()).exists()
+            assert not Path(res["cases"][0]["arms"]["with"][0]["tracePath"]).exists()
+            assert run_usage([res])[0] == {"m": [7, 0, 0, 0]}, run_usage([res])
+            assert json.loads((t / "r.json").read_text()) == res
+            os.environ["FAIL"] = "1"
+            try:
+                run(t, t / "r2.json", ns, "none")
+                raise AssertionError("a phase without results must raise")
+            except (OSError, ValueError):
+                pass
+            assert not Path((t / "seen").read_text().strip()).exists()
+        finally:
+            os.environ["PATH"] = path0
+            os.environ.pop("FAIL", None)
     # A stored without-skill score is reused only for the same case text, model
     # and judge; a reworded case or another judge must be measured again.
     e1, e2 = (
