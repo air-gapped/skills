@@ -1,0 +1,98 @@
+[
+  {
+    "query": "How do I install nvidia-open-580 with nvidia-driver-pinning-580 on Ubuntu 24.04, and do I need nvlink5-580 as well for a B300 box?",
+    "should_trigger": true,
+    "source": "body: 10-step install order",
+    "bucket": "explicit"
+  },
+  {
+    "query": "nvidia-fabricmanager keeps failing on our HGX B200 - do I need to install DOCA-OFED before the driver so ib_umad autoloads?",
+    "should_trigger": true,
+    "source": "body: pitfall 2",
+    "bucket": "explicit"
+  },
+  {
+    "query": "Brand new 8-GPU Blackwell server, Ubuntu 24.04 just installed, no internet on the network. What do I need to mirror and in what order to get the GPUs working?",
+    "should_trigger": true,
+    "source": "body: air-gap decision tree",
+    "bucket": "implicit"
+  },
+  {
+    "query": "nvidia-smi shows no GPUs after I installed the server driver on our new B300 machines, the package installed without errors",
+    "should_trigger": true,
+    "source": "body: pitfall 1",
+    "bucket": "implicit"
+  },
+  {
+    "query": "The Dell XE9780 firmware update said it succeeded but the old baseboard version still shows. I did a full power cycle from the iDRAC web UI.",
+    "should_trigger": true,
+    "source": "body: pitfall 3",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Getting this in the cuda-validator pod logs:\ncudaErrorSystemNotReady: system not yet initialized\nPod is in CrashLoopBackOff on our HGX H200 node, driver is installed on the host. What's wrong?",
+    "should_trigger": true,
+    "source": "body: pitfall 6",
+    "bucket": "contextual"
+  },
+  {
+    "query": "$ systemctl status nvidia-fabricmanager\n● nvidia-fabricmanager.service - NVIDIA fabric manager service\n   Active: failed (Result: exit-code)\nfabric manager NVSwitch ... version mismatch with driver\nHow do I fix this on branch 580?",
+    "should_trigger": true,
+    "source": "body: pitfall 6/validation",
+    "bucket": "contextual"
+  },
+  {
+    "query": "operator-validator logs: unable to get device name: failed to find device with id '3182'. Is this breaking my B300 gpu-operator install?",
+    "should_trigger": true,
+    "source": "body: pitfall 7",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Which vLLM attention backend should I use on SM103 B300 and how much HBM does it have per GPU?",
+    "should_trigger": false,
+    "source": "neighbour vllm-nvidia-hardware",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write an autoinstall.yaml for Ubuntu Server 24.04 with LVM storage and a late-command that installs openssh-server",
+    "should_trigger": false,
+    "source": "neighbour ubuntu-autoinstall",
+    "bucket": "negative"
+  },
+  {
+    "query": "Will our Dell servers still boot after the Microsoft 2011 Secure Boot CA expires? How do I check KEK and db with efi-readvar?",
+    "should_trigger": false,
+    "source": "neighbour secure-boot-cert-rotation",
+    "bucket": "negative"
+  },
+  {
+    "query": "Audit our inference host: set the CPU governor to performance, mask C-states and check the PCIe link width and NUMA layout",
+    "should_trigger": false,
+    "source": "neighbour gpu-host-tuning",
+    "bucket": "negative"
+  },
+  {
+    "query": "Write #cloud-config user-data that creates an admin user, adds an internal CA via ca_certs and seeds a NoCloud cidata ISO",
+    "should_trigger": false,
+    "source": "neighbour ubuntu-cloud-init",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Fabric-Manager-style service in our Node app keeps failing to start with ECONNREFUSED on startup, how do I add a retry with backoff?",
+    "should_trigger": false,
+    "source": "keyword-collision decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I install CUDA toolkit and PyTorch with a GeForce RTX 4090 on Windows 11 for a hobby project?",
+    "should_trigger": false,
+    "source": "adjacent-domain decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "What's a good way to structure a README for a small open source Python library?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]
