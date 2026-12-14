@@ -10,9 +10,8 @@ when_to_use: |-
 
 This skill COMPLEMENTS the official `netboxlabs/skills` marketplace
 (`/plugin marketplace add netboxlabs/skills`). For data modeling, IPAM design,
-API patterns, Diode ingestion, or validation, consult those skills first —
-they are maintained upstream and authoritative. This skill covers five areas
-they do not:
+API patterns, Diode ingestion, or validation, consult those skills first.
+This skill covers five areas they do not:
 
 1. **netbox-chart (helm) deployment gotchas** → `references/helm-chart-gotchas.md`
 2. **NetBox 4.2→4.7 version-delta cheat sheet** → `references/version-deltas.md`
@@ -49,15 +48,12 @@ moving or restoring a 4.7 database, read §4.7 "Moving or restoring".
 | 4.5: Python | NetBox 4.5+ needs Python 3.12, 3.13 or 3.14; 3.10/3.11 are dropped. Rebuild a bare-metal venv or image on a newer Python. |
 | 4.5: GraphQL | Filters on IDs or enums need an explicit lookup: `id: 123` becomes `id: {exact: 123}`. Arrived in **4.5**, not 4.3. |
 | 4.5: REST | `/api/dcim/cable-terminations/` is read-only (set terminations via `/api/dcim/cables/`); token plaintext retrieval is gone (`ALLOW_TOKEN_RETRIEVAL` defaulted to False in 4.3, removed in 4.5). |
-| 4.7: PostgreSQL | 15+ required; the upgrade script aborts on 14. |
-| 4.7: custom fields | Selection values read back as `{"value","label"}`; writes still take the raw value. |
 
 ## The five rules that prevent the worst failures
 
 1. **Never commit rendered helm templates.** With `superuser.password`,
    `secretKey`, and `apiTokenPeppers` left empty, every OFFLINE render
-   regenerates them (`lookup` returns nothing without a live cluster), so
-   `helm template` output contains fresh random secret material every time.
+   regenerates them (`lookup` returns nothing without a live cluster).
    Gitignore `template-*.yaml`. During a real `helm upgrade` the chart
    preserves existing values via `lookup`. [source: templates/_helpers.tpl]
 
@@ -86,16 +82,15 @@ moving or restoring a 4.7 database, read §4.7 "Moving or restoring".
 
 ## When deploying fresh
 
-Read `references/helm-chart-gotchas.md` end-to-end first — it is ordered as a
-pre-flight checklist (external DB, valkey sentinel wiring, secrets layout,
-first-boot expectations, metrics). First boot runs all Django migrations and
+Read `references/helm-chart-gotchas.md` end-to-end first (pre-flight checklist
+order). First boot runs all Django migrations and
 takes several minutes before the pod goes Ready; that is normal.
 
 ## When upgrading NetBox or writing automation against it
 
 Read `references/version-deltas.md` — it lists what changed in each minor
 release 4.2→4.7 with dates and PR numbers, plus two "anti-facts" (plausible
-claims that are FALSE) to avoid repeating common misinformation.
+claims that are FALSE).
 
 ## When putting NetBox data in git, or letting an agent edit NetBox
 
@@ -104,14 +99,13 @@ exactly one owner, git or NetBox; an edit on both sides, or a delete on one
 side and an edit on the other, cannot be resolved automatically. Default to
 ownership per object type (git owns sites, racks, device types, VLANs,
 prefixes; NetBox owns interfaces, IPs, cables; everything exported to git
-nightly). It has the pattern decision table with delete handling, the YAML
-layout, GitLab CI plan/apply, safe agent write paths, MCP server choice, and
-the `netbox.netbox` / `netbox-branching` version pins.
+nightly). It also has the pattern decision table, YAML layout, GitLab CI
+plan/apply, safe agent write paths, MCP server choice and version pins.
 
 ## When wiring SSO/OIDC (after the official skill gets it turned on)
 
 Read `references/sso-hardening.md`. The official `netbox-administration` skill
-covers enabling each backend; this file covers the gap it leaves: that the
+covers enabling each backend; this file covers the gap: the
 `REMOTE_AUTH_SUPERUSER_GROUPS`/group-sync settings work ONLY with the
 header/proxy backend — native OIDC/SAML ignores them and needs a custom
 `SOCIAL_AUTH_PIPELINE` function to map IdP groups to NetBox roles — plus OIDC
@@ -120,9 +114,8 @@ break-glass / header-spoofing / SSO≠API-token / associate_by_email hardening
 rules. [source]
 
 **Deploying SSO on the helm chart** (Keycloak etc.): start from the **worked
-example at the end of `references/sso-hardening.md`** — the complete Keycloak
-wiring [live] (client, mapper, values, pipeline module,
-self-check, verification) — and read `references/helm-chart-gotchas.md` §9 — there are no dedicated OIDC chart
+example at the end of `references/sso-hardening.md`** (complete Keycloak
+wiring [live]) and read `references/helm-chart-gotchas.md` §9 — there are no dedicated OIDC chart
 values (maintainers declined, netbox-community/netbox-chart#987); everything rides in `extraConfig`, custom
 pipeline code must be volume-mounted as a `netbox.*` module, and the chart's
 own `docs/auth.md` examples carry a dated KeycloakOAuth2 config (legacy /auth

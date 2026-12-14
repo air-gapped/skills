@@ -779,7 +779,7 @@
       "name": "netbox-best-practices",
       "source": "./",
       "description": "NetBox deployment and upgrade knowledge the official netboxlabs skills lack: the netbox-community Helm chart on Kubernetes (external PostgreSQL and Valkey, release-name collisions, rendered-template…",
-      "version": "0.20261214.45",
+      "version": "0.20261214.46",
       "author": {
         "name": "Jörgen"
       },

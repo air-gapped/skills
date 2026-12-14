@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "content_hash": "7a68dd92a133802b",
+  "content_hash": "ede5bb37ca7558f4",
   "cases": [
     "00-sot-ownership-rule",
     "01-sot-pattern-choice",
@@ -26,13 +26,13 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-sot-ownership-rule": "sonnet",
+    "00-sot-ownership-rule": "haiku",
     "01-sot-pattern-choice": "sonnet",
     "02-agent-edit-path-branch-header": "haiku",
     "03-mcp-server-choice": "haiku",
     "04-airgap-collection-pinning": "sonnet",
     "05-chart-valkey-rename-upgrade": "haiku",
-    "06-v2-token-bootstrap-chart": "haiku",
+    "06-v2-token-bootstrap-chart": "sonnet",
     "07-upgrade-4-2-to-4-7-breaking": "haiku",
     "08-branching-install-docker-image": "haiku",
     "09-ansible-collection-version-matrix": "sonnet",
@@ -43,21 +43,21 @@
     "14-upgrade-4-7-ltree-maintenance": "sonnet",
     "15-ci-writes-changelog-background": "sonnet"
   },
-  "with_skill": 0.6583,
-  "without_skill": 0.1042,
+  "with_skill": 0.6403,
+  "without_skill": 0.1181,
   "without_from": "this run",
   "baselines": {
     "00-sot-ownership-rule": {
-      "score": 0.0556,
-      "id": "d0b4ba547f95",
-      "judge": "sonnet",
+      "score": 0.2222,
+      "id": "9fdfa4cb07f0",
+      "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
       "date": "2026-12-14"
     },
     "01-sot-pattern-choice": {
-      "score": 0.1667,
+      "score": 0.2222,
       "id": "6f4f9351e19a",
       "judge": "sonnet",
       "models": [
@@ -66,7 +66,7 @@
       "date": "2026-12-14"
     },
     "02-agent-edit-path-branch-header": {
-      "score": 0.2222,
+      "score": 0.2778,
       "id": "e924b1b5a460",
       "judge": "haiku",
       "models": [
@@ -93,7 +93,7 @@
       "date": "2026-12-14"
     },
     "05-chart-valkey-rename-upgrade": {
-      "score": 0.0,
+      "score": 0.1111,
       "id": "166617ca1d03",
       "judge": "haiku",
       "models": [
@@ -102,9 +102,9 @@
       "date": "2026-12-14"
     },
     "06-v2-token-bootstrap-chart": {
-      "score": 0.3333,
-      "id": "70b84f8a7bf2",
-      "judge": "haiku",
+      "score": 0.1667,
+      "id": "16551e41459f",
+      "judge": "sonnet",
       "models": [
         "claude-haiku-5-5"
       ],
@@ -138,7 +138,7 @@
       "date": "2026-12-14"
     },
     "10-oidc-group-mapping-pipeline": {
-      "score": 0.0556,
+      "score": 0.1667,
       "id": "6a5c2e6e7f36",
       "judge": "sonnet",
       "models": [
@@ -147,7 +147,7 @@
       "date": "2026-12-14"
     },
     "11-module-type-profile-attributes": {
-      "score": 0.1111,
+      "score": 0.0,
       "id": "75064073328d",
       "judge": "haiku",
       "models": [
@@ -165,7 +165,7 @@
       "date": "2026-12-14"
     },
     "13-chart-external-sentinel-postgres": {
-      "score": 0.1111,
+      "score": 0.0556,
       "id": "369c2a93ff60",
       "judge": "sonnet",
       "models": [
@@ -183,7 +183,7 @@
       "date": "2026-12-14"
     },
     "15-ci-writes-changelog-background": {
-      "score": 0.0,
+      "score": 0.0556,
       "id": "26342ba9f588",
       "judge": "sonnet",
       "models": [
