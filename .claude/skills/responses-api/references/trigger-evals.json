@@ -1,0 +1,98 @@
+[
+  {
+    "query": "Show me how to call /v1/responses with previous_response_id so the server keeps the conversation state between turns",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "How do I set include reasoning.encrypted_content when I run with store false? Do I need it every turn?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "explicit"
+  },
+  {
+    "query": "I want to chain turns without resending the whole history to the model, what's the newer OpenAI way to do that?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "my agent's first message keeps getting shown as the final answer after I switched to gpt-5.4 through my own proxy, think I'm dropping something",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Long agent sessions are blowing past the context window. Is there a way for the server to shrink the history automatically instead of me trimming it?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "implicit"
+  },
+  {
+    "query": "Getting 404 'Response with id resp_abc123 not found' on the second turn. Running 3 replicas of vllm behind nginx, store true in the request. Here's the call:\ncurl localhost:8000/v1/responses -d '{\"model\":\"qwen\",\"input\":\"and then?\",\"previous_response_id\":\"resp_abc123\"}'",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Here's my tool def: {\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"parameters\":{}}} and the Responses endpoint returns 400 missing 'name'. What's wrong?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "Stuck on this MCP config for the responses tool:\n{\"type\":\"mcp\",\"server_label\":\"docs\",\"require_approval\":{\"never\":{\"tool_names\":[]}}}\nNothing ever asks for approval, even for the delete tool. Why?",
+    "should_trigger": true,
+    "source": "body",
+    "bucket": "contextual"
+  },
+  {
+    "query": "My OpenAI-SDK client gets tool-call arguments in pieces from /v1/chat/completions on a local server, how do I assemble the deltas?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I point Claude Code at a local model using ANTHROPIC_BASE_URL and have /v1/messages translate properly?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Open WebUI API returns HTML instead of JSON when I call /api/v1/users with my API key. How do I script group permissions?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "Set up an opencode headless harness to run a multi-step tool-calling scenario against my endpoint and dump an NDJSON transcript",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "enable_thinking=False seems ignored by my chat template on vLLM, how can I see the exact prompt it renders?",
+    "should_trigger": false,
+    "source": "neighbour",
+    "bucket": "negative"
+  },
+  {
+    "query": "My Postgres query response times are slow when the API response payload includes the big jsonb column, how do I index it?",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "How do I upload a file to an S3 bucket from a Lambda and return a presigned URL via API Gateway?",
+    "should_trigger": false,
+    "source": "decoy",
+    "bucket": "negative"
+  },
+  {
+    "query": "Can you review this Python function and suggest cleaner naming?",
+    "should_trigger": false,
+    "source": "generic",
+    "bucket": "negative"
+  }
+]

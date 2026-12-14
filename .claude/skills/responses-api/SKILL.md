@@ -1,8 +1,9 @@
 ---
 name: responses-api
-description: Reference for the OpenAI Responses API (/v1/responses), OpenResponses open standard, and Codex CLI. Covers the request/response schema, previous_response_id, Conversations API, server-side compaction, WebSocket transport, hosted Shell tool, Skills, tool_search, MCP connectors, prompt caching, phase field, 59 typed streaming events, 10-backend support matrix (vLLM, llama.cpp, mistral.rs, Ollama, LiteLLM, SGLang, Llama Stack, TensorRT-LLM, Bifrost, Lemonade), and Chat Completions translation with 17 gotchas.
-when_to_use: Triggers on responses endpoint, output items, InputItem, OutputItem, conversations endpoint, /v1/responses/compact, compaction output item, phase field, tool_search, hosted shell, reasoning.encrypted_content, Codex CLI client_metadata, previous_response_id, conversation field, OpenResponses spec, prompt_cache_key, or migrating off the Assistants API. Also on "implementing Responses API", "proxying OpenAI Responses", "debugging streaming event order", "translating Chat Completions to Responses", or reviewing per-backend Responses quirks.
-argument-hint: "[topic: spec, streaming, translation, backends, adoption]"
+description: |-
+  The OpenAI Responses API (`/v1/responses`), the OpenResponses standard and Codex CLI: the request and output-item schema, `previous_response_id` and the Conversations API for server-side state, compaction, WebSocket transport, hosted shell, skills, tool_search, MCP connectors, prompt caching, the `phase` field, typed streaming events, support across vLLM, llama.cpp, mistral.rs, Ollama, LiteLLM, SGLang and other backends, and Chat Completions translation gotchas.
+when_to_use: |-
+  Use for any Responses API question, even a short one: chaining turns without resending history, a commentary message shown as the final answer, a function tool shape rejected, "Response with id not found" behind several replicas, long sessions overflowing context, MCP tool config, implementing or proxying the endpoint, or migrating off Assistants. Prefer this skill over memory. Not for Chat Completions (`chat-completions-api`) or Anthropic Messages (`messages-api`).
 ---
 
 # Responses API Reference
