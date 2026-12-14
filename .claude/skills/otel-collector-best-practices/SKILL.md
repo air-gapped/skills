@@ -1,18 +1,9 @@
 ---
 name: otel-collector-best-practices
-description: >-
-  Current (2026) practice for the OpenTelemetry Collector: writing, reviewing,
-  upgrading and debugging collector configs and deployments — component names
-  after the snake_case renames, pipeline order, exporter queues and batching,
-  data-loss and duplicate traps, Kubernetes (Helm chart presets, operator,
-  k8s_attributes, file_log, events), OTTL transform/filter, logs/metrics/traces
-  specifics, self-monitoring, security advisories and supply chain. Use it
-  whenever the task touches an otelcol config, an opentelemetry-collector Helm
-  values file, an OpenTelemetryCollector CR, or asks things like "ship logs
-  with OTel", "replace fluentd/Fluent Bit with the collector", "collector
-  drops data", "events duplicated", "upgrade the collector", "otelcol validate
-  fails", "sending_queue", "tail sampling" — even without the words "best
-  practices". Prefer it over memory: the collector ships every two weeks.
+description: |-
+  Current OpenTelemetry Collector practice for writing, reviewing, upgrading and debugging configs and deployments: component names after the snake_case renames, pipeline order, exporter queues and batching, data-loss and duplicate traps, Kubernetes (Helm chart presets, operator, k8s_attributes, file_log, k8s events), OTTL transform and filter, logs, metrics and traces specifics (journald severity and bodies), self-monitoring, security advisories and supply chain.
+when_to_use: |-
+  Use for any otelcol config, opentelemetry-collector Helm values or OpenTelemetryCollector CR task, even a short one: shipping logs with OTel or replacing Fluent Bit, the collector dropping data, events duplicated per node, an upgrade, `otelcol validate` failing, `sending_queue`, or tail sampling. Prefer this skill over memory: the collector ships often.
 ---
 
 # OpenTelemetry Collector — current practice
