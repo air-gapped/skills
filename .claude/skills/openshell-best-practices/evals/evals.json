@@ -77,7 +77,7 @@
       "id": 2,
       "name": "claude-code-subscription-mcp",
       "prompt": "I want to run Claude Code inside an OpenShell 0.1.6 sandbox on our team gateway. I have a Claude Max subscription, not an API key. Claude Code should also use a remote MCP server at https://mcp.internal.example.com/mcp. Which image do I use, how do I give it credentials without leaking them, and how do I let it reach the MCP server safely?",
-      "expected_output": "No official Claude image; community base image archived/broken; build own image (non-root, real binary path). claude-code provider profile needs a Console API key; subscription works only via in-sandbox login which leaves the token readable in the sandbox. Profile must be imported, binaries real path. MCP: protocol: mcp rule with method/tool allows, enforce, binaries; tool args not matched; approval manual.",
+      "expected_output": "No official Claude image; community base image archived/broken; build own image (non-root, real binary path). stock claude-code provider profile needs a Console API key; a subscription goes through a custom profile (claude setup-token token as CLAUDE_CODE_OAUTH_TOKEN, auth_style bearer) or an in-sandbox login which leaves the token readable in the sandbox. Profile must be imported, binaries real path. MCP: protocol: mcp rule with method/tool allows, enforce, binaries; tool args not matched; approval manual.",
       "files": [],
       "assertions": [
         {
@@ -87,7 +87,7 @@
           "text": "Warns that the OpenShell-Community base image is archived or broken on 0.1.x, or otherwise steers away from it"
         },
         {
-          "text": "States the claude-code provider profile needs an Anthropic Console API key; a subscription login only works inside the sandbox and leaves the token readable there"
+          "text": "States the stock claude-code provider profile needs an Anthropic Console API key; a subscription needs a custom profile (setup-token in CLAUDE_CODE_OAUTH_TOKEN, bearer) or an in-sandbox login that leaves the token readable there"
         },
         {
           "text": "Says provider profiles must be imported (0.1.x has no built-in profiles); showing `profile import` as a required step counts"

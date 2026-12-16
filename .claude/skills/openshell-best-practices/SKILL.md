@@ -90,6 +90,7 @@ in `references/versions.md`.
 | Air-gapped sites: mirror list, telemetry, internal destinations and `allowed_ips`, sandbox DNS, private CAs per component, corporate proxy, agents against mirrors, bring-up order | `references/air-gap-and-ca.md` |
 | Rarely used settings: gateway/driver knobs, supervisor topology, every policy endpoint field, plain HTTP, filesystem/lifecycle fields, profile fields, `sandbox create` flags | `references/rare-settings.md` |
 | Headless agents, CI, SDKs, fleets, Claude self-hosted sandboxes, middleware/interceptors | `references/automation.md` |
+| Moving an existing agent into sandboxes: checklist in step order (sandbox vs plain workload, secrets plan, subscription login, git, launcher login, check by effect, cutover) | `references/moving-an-agent-into-a-sandbox.md` |
 | Denials, stuck sandboxes, auth errors, where logs live | `references/troubleshooting.md` |
 
 ## Working method

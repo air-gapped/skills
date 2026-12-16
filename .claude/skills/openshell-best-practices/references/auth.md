@@ -88,6 +88,9 @@ directly, holding the secret and token in memory. CLI client-credentials logins 
 working when the access token expired up to 0.1.7 (#4287); 0.1.8 repeats the grant, given
 `OPENSHELL_OIDC_CLIENT_SECRET`.
 
+A launcher on a person's login stops when the IdP session ends; keepalive, `offline_access` and
+client-credential fixes in order: `moving-an-agent-into-a-sandbox.md` step 8.
+
 ## Tokens: lifetimes and the TUI
 
 Access tokens are short (Keycloak default 5 min) because the gateway validates JWTs offline

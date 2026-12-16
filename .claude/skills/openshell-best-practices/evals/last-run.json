@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-11",
-  "content_hash": "e711e439b940e7e9",
+  "date": "2026-12-16",
+  "content_hash": "cf4293137049ae7e",
   "cases": [
     "02-claude-code-subscription-mcp"
   ],
-  "runs_per_case": 5,
-  "model": "haiku",
+  "runs_per_case": 3,
+  "model": "sonnet",
   "models_resolved": [
-    "claude-haiku-5-5"
+    "claude-sonnet-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
     "02-claude-code-subscription-mcp": "haiku"
   },
-  "with_skill": 0.8222,
+  "with_skill": 0.8889,
   "without_skill": 0.1111,
   "without_from": "this run",
   "baselines": {
@@ -46,12 +46,12 @@
     },
     "02-claude-code-subscription-mcp": {
       "score": 0.1111,
-      "id": "6a6fc8daf36e",
+      "id": "7886879361a8",
       "judge": "haiku",
       "models": [
-        "claude-haiku-5-5"
+        "claude-sonnet-5-5"
       ],
-      "date": "2026-12-11"
+      "date": "2026-12-16"
     }
   }
 }

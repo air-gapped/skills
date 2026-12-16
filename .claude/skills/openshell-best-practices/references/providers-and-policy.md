@@ -69,7 +69,7 @@ and traffic is denied, because `binaries` don't match the image.
 
 | Agent | Credential path |
 |---|---|
-| Claude Code | `claude-code` profile takes a Console **API key** (`ANTHROPIC_API_KEY`, sent as `x-api-key`); subscription tokens don't work through the provider. A subscription works only by `claude auth login --claudeai` *inside* the sandbox — the OAuth token then lives on the sandbox disk |
+| Claude Code | Stock `claude-code` profile takes a Console **API key** (`ANTHROPIC_API_KEY`, sent as `x-api-key`). A subscription needs a **custom profile**: a `claude setup-token` token in `CLAUDE_CODE_OAUTH_TOKEN`, `auth_style: bearer`, `header_name: authorization` (`moving-an-agent-into-a-sandbox.md` step 5). `claude auth login --claudeai` *inside* the sandbox also works, but the OAuth token then lives on the sandbox disk |
 | Codex | `codex` profile: ChatGPT OAuth tokens (`CODEX_AUTH_ACCESS_TOKEN`, `_REFRESH_TOKEN`, `_ACCOUNT_ID`, `_ID_TOKEN`) taken from the host's `~/.codex/auth.json`, gateway-managed `oauth2_refresh_token` refresh only in the `examples/codex-app-server` profile (the stock `providers/codex.yaml` has no refresh block). Codex also fetches `*.oaiusercontent.com`, which no profile allows (#4885) |
 | OpenCode | Reads provider keys from env (`OPENAI_API_KEY`, …) → works with providers. Its own ChatGPT login inside the sandbox ("Codex device code") stores tokens in `/sandbox/.local/share/opencode/` |
 | Local models | Profile naming the real endpoint, `credentials: []`, `--env OPENAI_BASE_URL=http://host.openshell.internal:<port>/v1` (never `localhost`) |
