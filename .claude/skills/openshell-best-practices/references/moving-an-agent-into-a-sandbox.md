@@ -17,6 +17,7 @@ sandboxes (`openshell sandbox create/exec/delete`).
 - 4. State and data
 - 5. Model credential
 - 6. Git
+- 6a. Reports to a chat server
 - 7. Policy and the inner wall
 - 8. Gateway login for the launcher
 - 9. Check by effect
@@ -71,6 +72,31 @@ which host it goes to, and how it reaches the sandbox.
 - Test a credential's rights with that credential. Authenticating proxies in front of the
   Kubernetes API may ignore `--as` impersonation and answer as the caller.
 - Logins done inside the agent leave the token on the sandbox disk; prefer providers.
+- Declare a placement (`auth_style`, and `header_name` for bearer or header) for **every**
+  credential the tool sends, not only the main token. A placeholder in a header the profile does
+  not declare is refused with 403 `credential_placement_mismatch` (for example an account-id
+  header sent beside the bearer token).
+- Provider `--config` values do not reach the sandbox environment (checked on 0.1.13). Put
+  non-secret settings (URLs, IDs, default channels) in the image or in a file the launcher
+  writes.
+- Cluster access for an agent: its own ServiceAccount, read-only, and a bound token with an
+  expiry (`kubectl create token <sa> --duration=…`) passed from the command's output straight
+  into `provider create`. Read the expiry from the token's `exp` claim in memory, never by
+  printing it. The kubeconfig in the image holds no secret: its exec plugin prints the
+  value of the token variable, which in the sandbox is the placeholder.
+- Keep a register, one row per credential and no values: where it is used, who made it, when it
+  ends, and the command that rotates it. Read each end date from metadata: the issuer's token
+  list or self API, the token's `exp` claim, or the gateway's refresh status. A weekly job warns
+  some days ahead through an existing alert route; a source it cannot read is a warning too.
+- `provider create|update --credential-expires-at KEY=<RFC3339>` stores an end date that
+  `provider list -o json` shows (`credential_expires_at_ms`). The proxy enforces it, so only
+  store exact dates; an estimate there can cut off a key that still works.
+- Write each provider script so a second run rotates: create the provider or update it, check
+  the new credential by effect, and leave the old state in place on failure (delete the new key,
+  restore the old file). Secrets come through a hidden prompt or a pipe, never argv.
+- A script that checks a key against an API behind a CDN may get 403 from the edge, not the API
+  (default library User-Agents are often refused). Send a named User-Agent and tell an edge
+  refusal apart from an auth refusal before you blame the key.
 
 ## 3. Image
 
@@ -127,6 +153,20 @@ which host it goes to, and how it reaches the sandbox.
   `POST …/git-upload-pack`; `git-receive-pack` stays denied.
 - Git's HTTPS runs as `git-remote-http(s)` under `git`; list `/usr/bin/git` (children inherit).
 
+## 6a. Reports to a chat server
+
+- One bot account per sandbox agent, made by an admin tool that loads its own admin token. Each
+  bot token goes from the API response straight into its own provider (one provider per
+  agent); keep no other copy. If the provider step fails, revoke the new token.
+- One private channel per project; its members are the people, a reader identity for whoever
+  reviews the reports, and that project's bots. Membership is the real boundary.
+- The provider profile is the second fence: the chat host only, and L7 rules for exactly the
+  API routes the chat client calls (post, upload, channel lookup, read, file fetch), for the
+  client binary only.
+- Check by effect: the agent posts a report and a file to its channel; the reader reads both
+  back; a post to a channel the bot is not in is refused (some servers answer 404, not 403);
+  a request with the placeholder from another binary (for example `curl`) is blocked.
+
 ## 7. Policy and the inner wall
 
 - Deny-all network; one rule per host, port and binary; `enforcement: enforce`.
@@ -158,6 +198,9 @@ starts fail once it expires. In order of strength:
   `curl` (wrong binary), and an unlisted host all fail; `/usr` is not writable.
 - Never open a secret to check it. Check that the service logs in or the request succeeds.
   Run checks with view-only identities that cannot read Secrets, so a check cannot print one.
+- A model smoke test must expect an answer that is not in the prompt (for example ask for
+  a computed value): some agent CLIs echo the prompt, so a check that greps for a word in the
+  prompt passes with no model answer at all.
 - No competing credential: `env | grep -cE '^(ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN)='` is 0.
   `CLAUDE_CODE_OAUTH_TOKEN` holds the placeholder: test its form (prefix, length), never echo it.
 
