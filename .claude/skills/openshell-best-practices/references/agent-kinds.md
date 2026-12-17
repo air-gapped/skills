@@ -141,14 +141,24 @@ Claude Code; `auth.openai.com` and an experiments host for Codex) ([claude-code.
   approval policy ([sandbox][c-sbx], [non-interactive][c-exec]). Managed requirements can
   limit both. **Lab:** inside an OpenShell sandbox Codex's own sandbox printed a bubblewrap
   warning; the OpenShell sandbox stays the outer wall.
-- Codex first tries a WebSocket upgrade to the responses endpoint; a `rest` endpoint refuses it
-  (403 `unsupported_l7_protocol`) and Codex falls back to HTTPS (**lab**; fallback logic in
-  [client.rs][c-client], [responses_retry.rs][c-retry]). Upstream reports a case where the
-  fallback did not save the run (#6408). The alternative, a narrow `protocol: websocket`
-  endpoint for the responses path, also needs the upgrade request and client text frames
-  allowed, and must agree with the REST rule on the same path ([schema][u-schema]); not tested
-  here. Judge the run by its final answer,
-  not by the absence of the warning.
+- **Network:** Codex needs HTTPS to `chatgpt.com`, paths `/backend-api/codex/**`. It first
+  tries a WebSocket upgrade to the responses path; a `rest` endpoint refuses it (403
+  `unsupported_l7_protocol`) and Codex falls back to HTTPS for the rest of the session with the
+  same answers, losing only the WebSocket prewarm and connection reuse ([client.rs][c-client],
+  [responses_retry.rs][c-retry]). OpenAI's network guide lists `wss://chatgpt.com/` for Codex
+  ([network recommendations][oai-net]), but leave the upgrade denied: **lab** on 0.1.13, a
+  `protocol: websocket` endpoint beside the `rest` endpoint on the same host is refused, and
+  allowing the upgrade means giving up L7 inspection of the whole host. Upstream reports a case
+  where the fallback did not save the run (#6408): judge the run by its final answer, not by
+  the absence of the warning.
+- Each denied upgrade also puts `Boundary gRPC exchange failed` warnings in the sandbox's
+  boundary log, in bursts of 1–3 within milliseconds (**lab**). Ignore them when the run
+  answered; the log line drops the error text (#6318, fix #6482 open).
+- Turn plugins off: `[features] plugins = false` in `/etc/codex/config.toml` (default on,
+  [features][c-feat]). With plugins on, Codex requests plugin bundles from
+  `*.oaiusercontent.com`, which no profile allows (#4885); **lab:** turning plugins off took
+  the denied requests per start from 21 to 0 with no loss for tasks. Do this instead of
+  allowing the host.
 - `codex exec` prints the prompt on stderr and the final answer on stdout
   ([exec output][c-out]): a check on the combined streams that greps for a word from the
   prompt passes with no answer (see the smoke test). Read stdout only, or use `-o`/`--json`.
@@ -278,6 +288,8 @@ Issue numbers refer to https://github.com/ai-openshell/openshell/issues.
 [c-req]: https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/config/src/config_requirements.rs
 [c-client]: https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/core/src/client.rs
 [c-retry]: https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/core/src/responses_retry.rs
+[c-feat]: https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/features/src/lib.rs
+[oai-net]: https://help.openai.com/en/articles/9247338
 [c-out]: https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/exec/src/event_processor_with_human_output.rs
 [o-go]: https://opencode.ai/docs/console/go/
 [o-api]: https://opencode.ai/docs/console/api

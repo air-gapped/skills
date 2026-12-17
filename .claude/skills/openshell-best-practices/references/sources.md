@@ -119,6 +119,13 @@ Cited by `moving-an-agent-into-a-sandbox.md` and `agent-kinds.md`. Vendor docs f
 | https://github.com/ai-openshell/openshell/blob/v0.1.13/docs/tutorials/run-pi-with-openrouter.mdx | Pi in a sandbox: Node binary, writable agent dir, OpenRouter | v0.1.13 |
 | https://github.com/ai-openshell/openshell/issues/5875 | Codex app-server example not runnable or image-safe (open 2026-12-17) | — |
 | https://github.com/ai-openshell/openshell/issues/6408 | Codex Responses WebSocket upgrades denied on REST endpoints (open) | — |
+| https://github.com/ai-openshell/openshell/issues/4885 | Codex policy blocks oaiusercontent.com (open 2026-12-17) | — |
+| https://github.com/ai-openshell/openshell/issues/6318 | Shorthand log line drops the error field of `Boundary gRPC exchange failed` (open 2026-12-17; warning at `crates/openshell-sandbox/src/boundary_server.rs` v0.1.13) | v0.1.13 |
+| https://github.com/ai-openshell/openshell/pull/6482 | Fix for #6318 (open 2026-12-17) | — |
+| https://github.com/openai/codex/blob/rust-v0.178.0/codex-rs/features/src/lib.rs | Feature key `plugins` (Stable, default on), same at rust-v0.177.4; `remote_plugin` also default on | rust-v0.177.4, rust-v0.178.0 |
+| https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/core/src/client.rs | `force_http_fallback` disables WebSockets for the session; module doc: prewarm and connection reuse are WebSocket-only | rust-v0.177.4 |
+| https://help.openai.com/en/articles/9247338 | OpenAI network recommendations: `wss://chatgpt.com/` for Codex sampling and streaming; `*.oaiusercontent.com` for file uploads (read 2026-12-17) | — |
+| (lab, 2026-12-17) | OpenShell 0.1.13 refused a `protocol: websocket` endpoint beside the `rest` endpoint on the same host; Codex 0.177.4 with `[features] plugins = false`: denied requests per start 21 → 0; `Boundary gRPC exchange failed` bursts of 1–3 per denied upgrade | — |
 | https://github.com/ai-openshell/openshell/issues/5293 | Restart needed after static provider credential updates (open) | — |
 | https://github.com/ai-openshell/openshell/issues/5796 | A credential refresh closes the sandbox's open connections (open) | — |
 | https://github.com/ai-openshell/openshell/issues/5832 | A credential placeholder in a conversation breaks the session (open) | — |
