@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-16",
-  "content_hash": "cf4293137049ae7e",
+  "date": "2026-12-17",
+  "content_hash": "6b4db06123b5f29e",
   "cases": [
     "02-claude-code-subscription-mcp"
   ],
@@ -13,7 +13,7 @@
   "judges": {
     "02-claude-code-subscription-mcp": "haiku"
   },
-  "with_skill": 0.8889,
+  "with_skill": 0.9259,
   "without_skill": 0.1111,
   "without_from": "this run",
   "baselines": {
@@ -51,7 +51,7 @@
       "models": [
         "claude-sonnet-5-5"
       ],
-      "date": "2026-12-16"
+      "date": "2026-12-17"
     }
   }
 }
