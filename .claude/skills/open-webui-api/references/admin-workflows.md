@@ -54,6 +54,10 @@ curl -X POST $B/api/v1/users/{user_id}/update -H "Authorization: Bearer $T" -H "
 # List (paginated 30/page, fixed) / delete
 curl "$B/api/v1/users/?page=1&query=" -H "Authorization: Bearer $T"
 curl -X DELETE $B/api/v1/users/{user_id} -H "Authorization: Bearer $T"
+
+# Offboard without losing data (v0.14.1+): archive blocks sign-in and API keys, keeps chats and groups; restore reverses it
+curl -X POST $B/api/v1/users/{user_id}/archive -H "Authorization: Bearer $T"
+curl "$B/api/v1/users/?archived=true" -H "Authorization: Bearer $T"
 ```
 
 Deactivate = set role `"pending"`. The first-created user is protected: not modifiable/deletable by other admins, cannot self-demote.

@@ -10,6 +10,9 @@ Mounts come from `backend/open_webui/main.py` `include_router` calls; auth level
 |---|---|---|
 | `/api/v1/{pipelines,system_model,images,audio,retrieval,configs,auths,users,channels,chats,notes,models,knowledge,prompts,tools,skills,memories,folders,groups,files,functions,evaluations,utils,machines,automations,calendars}` | routers/*.py | calendar mounts at plural `/calendars`. v0.14.0: `system_model` was `tasks` (≤0.13.x); `machines` was `terminals` (≤0.13.4, renamed v0.13.5), no alias |
 | `/api/v1/{teams,tasks,mcp,activity,runs}` | teams.py, tasks.py, mcp.py, activity.py, main.py | new in 0.14.0. `tasks` = folder tasks (14 routes [user]), not the old task-model router; `teams` 16 routes (`/teams/all` [admin], rest [user]); `mcp` = Open WebUI as an MCP server, [user], so API keys reach it; `runs`: `GET /api/v1/runs` [admin] → `{runs}`, `POST /api/v1/runs/{run_id}/cancel` [admin] |
+| `/api/v1/{canvases,artifacts,pins}` | canvases.py, artifacts.py, pins.py | new in 0.14.1, unconditional, [user]. `canvases` and `artifacts` 403 when `canvas.enable` / `artifacts.enable` (env `ENABLE_CANVAS`, `ENABLE_ARTIFACTS`, default true) or the `features.canvas` / `features.artifacts` permission is off; both have `/{id}/access/update`. `pins`: `GET|POST /`, `DELETE /{resource_type}/{resource_id}` |
+| `/api/v1/runtimes` | runtimes.py | new in 0.14.1, all [admin], only if `ENABLE_RUNTIMES` (default true, false under `OFFLINE_MODE`): install, update, restart, logs of Ollama / llama.cpp runtimes |
+| `/oauth/saml/{login,metadata,acs}` | saml.py | new in 0.14.1, only if `SAML_IDP_METADATA_URL` is set (needs OAuth enabled; reuses the OAuth claim mappings) |
 | `/api/v1/notifications` | notifications.py | new in 0.11.0; unconditional mount (`main.py:844` at v0.13.0); inbox routes added in 0.13.0 |
 | `/api/v1/{auths/mfa,apps,search}` | mfa.py, apps.py, search.py | mfa from 0.12.0; apps and search present by 0.12.4 |
 | `/api/v1/comments` | comments.py | new in 0.13.0; mounted unconditionally, but every route 403s "Comments are disabled" until `comments.enable` (env `ENABLE_COMMENTS`, default false) |
@@ -32,6 +35,7 @@ Mounts come from `backend/open_webui/main.py` `include_router` calls; auth level
 ### users
 - `GET /users/?query=&order_by=&direction=&page=` [admin] — 30/page fixed, returns `{users:[...incl group_ids], total}`
 - `GET /users/all` [admin]; `GET /users/search` [user]
+- `POST /users/{id}/archive`, `POST /users/{id}/restore` [admin] (0.14.1) — blocks sign-in and API keys, keeps data and groups, frees the seat; 403 on yourself and on the primary admin; `GET /users/?archived=true|false` filters
 - `GET|POST /users/default/permissions` [admin] — global permission template (see config-system.md for shape)
 - `GET /users/{id}`, `/{id}/groups`, `/{id}/oauth/sessions` [admin]
 - ⚠️ `GET /users/{id}/info` and `/{id}/active` are **[user], not [admin]** (`routers/users.py:765,852`) — any verified user can read any other account's name, email, role, group memberships and online status by id. Treat as an info-disclosure surface when reviewing a deployment.
@@ -97,7 +101,7 @@ Neither router appears elsewhere in this map; a config-backup or secret-audit sc
 - analytics [admin]: `/analytics/{summary,daily,tokens,users,messages,models}`, `/analytics/models/{id}/chats|overview`. From 0.13.5 `/analytics/messages` and `/analytics/models/{id}/chats` also 403 unless `ENABLE_ADMIN_CHAT_ACCESS` (open-webui/open-webui#34720)
 - events (app-level, [admin]): `GET /api/events` (catalog), `GET|POST /api/events/webhooks`, `PUT|DELETE /api/events/webhooks/{id}` — outbound event webhooks
 - `GET /api/usage` [user]; `GET /api/tasks` [admin], `POST /api/tasks/stop/{id}` [admin] — **removed in 0.14.0**: use `GET /api/v1/runs`, `POST /api/v1/runs/{run_id}/cancel` [admin], per chat `GET /api/v1/chats/{id}/runs` → `{run_ids}`, `POST /api/v1/chats/{id}/runs/cancel|resume` [user]
-- `GET /utils/db/download` [admin, `ENABLE_ADMIN_EXPORT`, SQLite only — 400 on Postgres]; `POST /utils/code/format` [admin] (black); `POST /utils/code/execute` [**user**] — note the asymmetry: formatting code is admin-gated, *executing* it is not (`utils.py:32,44`).
+- `GET /utils/db/download` [admin, `ENABLE_ADMIN_EXPORT`, SQLite only — 400 on Postgres]; `POST /utils/code/execute` [**user**]. `POST /utils/code/format` was removed in 0.14.1 (the editor formats in the browser). From 0.14.1 `db/download` streams a consistent SQLite snapshot, not the live file.
 - chats admin: `GET /chats/list/user/{id}?page=` (needs `ENABLE_ADMIN_CHAT_ACCESS`), `GET /chats/all/db` (needs `ENABLE_ADMIN_EXPORT`); own export `GET /chats/all` (NDJSON stream)
 - evaluations [admin]: `/evaluations/config` (removed 0.14.0 → `/configs/router_models`), `/feedbacks/list`, `/feedbacks/all/export`, `DELETE /feedbacks/all`; plus `GET /evaluations/leaderboard?query=` (Elo over all feedback), `GET /evaluations/leaderboard/{model_id}/history?days=` (default 30d), `GET /evaluations/feedbacks/models` (distinct model ids — cheap discovery before paging), `GET /evaluations/feedbacks/all/ids` (ids only, for diffing backups without pulling bodies)
 
@@ -115,6 +119,7 @@ Only one addition is admin-gated; the rest are user-level. Route set diffed AST-
 - **`/notifications/*` [user]** — per-user outbound webhook targets, stored in `user.settings['notifications']`, not a table. `GET /events` (catalog), `GET|POST /targets`, `PUT|DELETE /targets/{id}`, `PUT /targets/{id}/default`, `POST /targets/{id}/test`. Double-gated: **404** if config `ui.enable_user_webhooks` (env `ENABLE_USER_WEBHOOKS`) is falsy, **403** for non-admins lacking the `features.webhooks` permission. Subscribable events (v0.11.0): `chat.finished`, `chat.failed`, `channel.message`, `calendar.alert` (0.14.0 names: `chat.response_completed`, `chat.response_failed`, `channel.message_posted`, `calendar.alert_triggered`; old names still accepted, payloads carry the new ones); `retrieval.content.process_failed` was offered until 0.12.5 and removed in 0.13.0, `automation.run_failed` added in 0.12.5 — read `GET /notifications/events` rather than hardcoding. Responses mask the URL (`config.url_masked`) — secrets never round-trip, so a GET cannot be used to back up a target's URL.
 - `GET /users/usage` [user] — own token/message stats; query `days` (7–732) or `start_date`/`end_date` epoch-seconds.
 - `GET /users/user/variables`, `POST /users/user/variables/update` [user] — chat variables; update **replaces** the whole dict and validates key regex / value length (400 on violation).
+- `GET /folders/` [user] — own and shared folders in one list; each item has `write_access` (0.14.1; `GET /folders/shared` and the `permission` field are gone). `GET /folders/{id}/library` returns the folder's notes, canvases and artifacts.
 - `POST /chats/read`, `POST /chats/{id}/unread`, `POST /folders/{id}/read` [user] — unread tracking; responses carry `folder_unread_counts`.
 - `POST /chats/{id}/fork` [user] — needs the `chat.import` permission; 409 if the chat has active tasks or an unfinished assistant message.
 - `GET|POST /notes/{id}/chat`, `GET /notes/{id}/chats` [user] — hidden note-attached chats (`internal_meta.type='note'`).
@@ -131,7 +136,7 @@ AST route diff `v0.12.4..v0.13.0` (614 → 655 method+path routes; 0.12.5 alone 
 
 ### Public (no auth) — complete list, v0.11.0 (24 routes)
 
-`/auths/signin|signup|signout|ldap`, `POST /auths/oauth/{provider}/token/exchange`, oauth login/callback/backchannel-logout, SCIM discovery trio (ServiceProviderConfig/ResourceTypes/Schemas), `GET|HEAD /ollama/`, channels inbound webhook `POST /api/v1/channels/webhooks/{webhook_id}/{token}`, `/health`, `/health/db`, `/ready`, `/api/config`, `/api/version`, `/api/changelog`, `/manifest.json`, `/opensearch.xml`.
+`/auths/signin|signup|signout|ldap`, `POST /auths/oauth/{provider}/token/exchange`, oauth login/callback/backchannel-logout, SCIM discovery trio (ServiceProviderConfig/ResourceTypes/Schemas), `GET|HEAD /ollama/`, channels inbound webhook `POST /api/v1/channels/webhooks/{webhook_id}/{token}`, `/health` (always 200), `/health/db` (503 `Database not ready`), `/ready` (503 until startup finished, or when the DB or configured Redis does not answer; use it as the readiness probe), `/api/config`, `/api/version`, `/api/changelog`, `/manifest.json`, `/opensearch.xml`.
 
 v0.14.0 adds three public routes authenticated by a token in the URL: `GET|HEAD /api/v1/calendars/{calendar_id}/publish/{token}.ics` (published calendar), `GET|POST /api/v1/automations/hooks/{id}/{token}` (automation trigger; rotate with `POST /automations/{id}/token/regenerate`), and `GET /oauth/clients/{client_id}/metadata` (OAuth client metadata document).
 

@@ -1,46 +1,36 @@
 {
-  "date": "2026-12-13",
-  "content_hash": "62eaa6107299f3bd",
+  "date": "2026-12-17",
+  "content_hash": "d79177380898a359",
   "cases": [
-    "00-provision-team",
     "01-upgrade-breakage-triage",
     "02-config-as-code",
-    "03-model-catalog-gitops-0110",
-    "04-responses-api-param-drop",
-    "05-analytics-token-401",
     "06-okta-automation-credential-model",
-    "07-bulk-wildcard-write-grant",
     "08-upgrade-0140-integrations"
   ],
   "runs_per_case": 3,
-  "model": "haiku",
+  "model": "sonnet",
   "models_resolved": [
-    "claude-haiku-5-5"
+    "claude-sonnet-5-5"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-provision-team": "haiku",
     "01-upgrade-breakage-triage": "haiku",
     "02-config-as-code": "haiku",
-    "03-model-catalog-gitops-0110": "sonnet",
-    "04-responses-api-param-drop": "haiku",
-    "05-analytics-token-401": "haiku",
     "06-okta-automation-credential-model": "haiku",
-    "07-bulk-wildcard-write-grant": "haiku",
     "08-upgrade-0140-integrations": "haiku"
   },
-  "with_skill": 0.7604,
-  "without_skill": 0.4139,
+  "with_skill": 0.8353,
+  "without_skill": 0.381,
   "without_from": "this run",
   "baselines": {
     "02-config-as-code": {
-      "score": 0.5238,
-      "id": "41c5c16d54cd",
+      "score": 0.5714,
+      "id": "5315cc2d76d6",
       "judge": "haiku",
       "models": [
-        "claude-haiku-5-5"
+        "claude-sonnet-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-17"
     },
     "00-provision-team": {
       "score": 0.619,
@@ -61,13 +51,13 @@
       "date": "2026-12-13"
     },
     "06-okta-automation-credential-model": {
-      "score": 0.3333,
-      "id": "c5068bdf6859",
+      "score": 0.5,
+      "id": "f15874f648a5",
       "judge": "haiku",
       "models": [
-        "claude-haiku-5-5"
+        "claude-sonnet-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-17"
     },
     "07-bulk-wildcard-write-grant": {
       "score": 0.6667,
@@ -79,22 +69,22 @@
       "date": "2026-12-13"
     },
     "08-upgrade-0140-integrations": {
-      "score": 0.1905,
-      "id": "43940e24dcc9",
+      "score": 0.2857,
+      "id": "6ccdfc2f8bfe",
       "judge": "haiku",
       "models": [
-        "claude-haiku-5-5"
+        "claude-sonnet-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-17"
     },
     "01-upgrade-breakage-triage": {
-      "score": 0.125,
-      "id": "b03546a2b409",
+      "score": 0.1667,
+      "id": "67227a27c934",
       "judge": "haiku",
       "models": [
-        "claude-haiku-5-5"
+        "claude-sonnet-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-17"
     },
     "03-model-catalog-gitops-0110": {
       "score": 0.4444,
