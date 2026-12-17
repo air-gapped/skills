@@ -1,11 +1,9 @@
 {
   "date": "2026-12-17",
-  "content_hash": "d79177380898a359",
+  "content_hash": "b69a7e2280c27bc7",
   "cases": [
-    "01-upgrade-breakage-triage",
     "02-config-as-code",
-    "06-okta-automation-credential-model",
-    "08-upgrade-0140-integrations"
+    "06-okta-automation-credential-model"
   ],
   "runs_per_case": 3,
   "model": "sonnet",
@@ -14,13 +12,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "01-upgrade-breakage-triage": "haiku",
     "02-config-as-code": "haiku",
-    "06-okta-automation-credential-model": "haiku",
-    "08-upgrade-0140-integrations": "haiku"
+    "06-okta-automation-credential-model": "haiku"
   },
-  "with_skill": 0.8353,
-  "without_skill": 0.381,
+  "with_skill": 0.8016,
+  "without_skill": 0.5357,
   "without_from": "this run",
   "baselines": {
     "02-config-as-code": {

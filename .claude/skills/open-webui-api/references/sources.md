@@ -66,6 +66,14 @@ Added in v0.11.0 and worth reading directly: `routers/notifications.py` (226 lin
 - taylorwilsdon/open-webui-postgres-migration — SQLite→Postgres tooling (last push 2026-10-09)
 - docs.openwebui.com/reference/api-endpoints — the ~4%-coverage official reference
 
+## Config file, bootstrap and grants (added 2026-12-17)
+
+| Source | Claim | Version |
+|---|---|---|
+| https://github.com/open-webui/open-webui/blob/v0.14.1/backend/open_webui/config.py | `import_legacy_config_json` reads `$DATA_DIR/config.json` on every start, `Config.upsert`, renames to `old_config.json`; called in `main.py` lifespan after `RESET_CONFIG_ON_START`; live effect of import and `/openai/config/update` on one pod tested 2026-12-17 on a v0.14.1 lab instance | v0.14.1 |
+| https://github.com/open-webui/open-webui/blob/v0.14.1/backend/open_webui/utils/auth.py | `create_admin_user` returns early when `Users.has_users()` | v0.14.1 |
+| https://github.com/open-webui/open-webui/blob/v0.14.1/backend/open_webui/models/access_grants.py | `set_access_grants` → `replace_access_grants`: every `access/update` replaces all grant rows | v0.14.1 |
+
 ## Freshen guidance
 
 1. `gh release view --repo open-webui/open-webui` — new minor ⇒ sweep CHANGELOG for: auth/key changes, router adds/renames, access_grants/config shape changes, outlet/filter behavior. Extend the ledger; never rewrite verified history.

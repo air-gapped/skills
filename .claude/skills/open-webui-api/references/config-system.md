@@ -39,6 +39,9 @@ jq -e --slurpfile want config/owui.json '. as $got | $want[0] | to_entries | all
 
 - A failed verify means a misspelled key or a key that is not read (see the traps above). Inject secrets with `jq --arg` at apply time, never into the committed file.
 - Keep out of the file: `auth.mfa.*` (403, nothing applied), `oauth.*` (env-driven; leave in Helm values), env-only settings (DB URL, secret key, audit, logging).
+- `configs/import` and `POST /openai/config/update` take effect at once on a single pod: `/api/models` reflects them with no restart.
+- **Restart-time config without a credential:** on every start, after `RESET_CONFIG_ON_START`, Open WebUI reads `$DATA_DIR/config.json` if it exists, upserts its flat dot-keys over the DB and renames it to `old_config.json` (`config.py` `import_legacy_config_json`). An init container that copies a ConfigMap to `$DATA_DIR/config.json` applies config at each restart with no admin key. Same no-schema rules as import; never put secrets in the ConfigMap.
+- **Post-deploy reconcile** (Argo CD `PostSync` hook Job on the open-webui image, stdlib Python, admin key from a Secret): `configs/import` and verify each key; create groups by name; upsert models, then set grants with `…/access/update`. Snapshot the database in an init container before every start, which is before migrations run.
 - `ENABLE_PERSISTENT_CONFIG=false` is the alternative (env always wins) but loses UI edits at restart and cannot manage keys that have no env var. Prefer import.
 - Credential for the pipeline: `references/admin-workflows.md` section "Credential for a CI pipeline".
 
