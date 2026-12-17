@@ -360,6 +360,16 @@ spec:
       app.kubernetes.io/name: open-webui
 ```
 
+## GitOps with Argo CD
+
+- **Source:** OCI, `repoURL: ghcr.io/open-webui/helm-charts` (no `oci://` prefix in an Argo CD Application), `chart: open-webui`. Do not use `https://helm.openwebui.com`: its `index.yaml` comes back empty to clients that send `Accept-Encoding: gzip` (helm-charts#469, #470, open).
+- **Follow releases:** `targetRevision: "*"` or a range such as `">=19.0.0 <20.0.0"`. A constraint without a prerelease part skips the `-dev.*` builds the repo publishes several times a day. Leave `image.tag` empty to run the chart's `appVersion`; the chart trails the app by up to a day, and when it trails, pin `image.tag`.
+- **Defaults to switch off:** `ollama.enabled`, `pipelines.enabled` and the bundled `websocket.redis` are on by default.
+- **Moving a hand-written StatefulSet or Deployment to the chart:**
+  - The chart mounts data at `/app/backend/data`. The `file` table stores **absolute** upload paths, so keep the old `DATA_DIR` path: mount the same volume a second time there (`volumeMounts`/`volumes` values) and set `DATA_DIR` to it.
+  - With `persistence.existingClaim` the chart renders no PVC, so Argo CD sees the existing PVC as unmanaged. Annotate it `argocd.argoproj.io/sync-options: Prune=false,Delete=false` before the first sync.
+  - Every schema-changing hop still needs `Recreate` (§Recent chart history).
+
 ## See also
 
 - `references/configuration.md` for what each env var does.

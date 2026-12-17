@@ -175,6 +175,15 @@ https://helm.openwebui.com/                             # helm repository URL
 - `luke-wren` — auditor of remaining icon-bloated endpoints (#18950 thread).
 - `HANIHALILI` — author of the earlier, unmerged RedisCluster `publish()` fixes (#19840); the change that finally landed was PR #29165 (2026-08-29).
 
+## GitOps with Argo CD (added 2026-12-17)
+
+| Source | Claim | Version |
+|---|---|---|
+| https://github.com/open-webui/helm-charts/issues/469 , /issues/470 | `helm.openwebui.com` index.yaml empty (gzip clients), both open 2026-12-17 | — |
+| https://github.com/open-webui/helm-charts/blob/main/.github/workflows/helm-release.yml | Charts pushed to `oci://ghcr.io/open-webui/helm-charts`; `helm show chart` there returned 19.0.0 / appVersion 0.14.0 on 2026-12-17; dev prereleases `19.0.1-dev.*` published several times a day | 19.0.0 |
+| https://github.com/open-webui/helm-charts/blob/open-webui-19.0.0/charts/open-webui/templates/pvc.yaml | No PVC rendered when `persistence.existingClaim` is set; data mounted at `/app/backend/data` (`workload-manager.yaml`); `ollama.enabled`, `pipelines.enabled`, `websocket.redis` default on (`values.yaml`) | 19.0.0 |
+| https://github.com/open-webui/open-webui/blob/v0.14.1/backend/open_webui/storage/provider.py | Local storage stores `os.path.join(UPLOAD_DIR, filename)` and `get_file` returns the stored path as-is: absolute paths in the `file` table | v0.14.1 |
+
 ## Refresh procedure
 
 To refresh this skill against current upstream state:
