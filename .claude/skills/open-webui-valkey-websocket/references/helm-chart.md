@@ -1,6 +1,6 @@
 # Helm chart reference (`open-webui/helm-charts`)
 
-Chart **v19.0.0 → appVersion 0.14.0** (2026-12-08), which meets the v0.14.0 floor with the default `image.tag`. The chart follows the app release by release (18.1.0–18.5.0 for 0.13.1–0.13.5, 19.0.0 for 0.14.0), but only after a delay of hours to days. Every 17.x, 18.x and 19.0.0 bump is an appVersion bump only: `values.yaml` and the templates are byte-identical from 17.0.0 to 19.0.0, and the major moves with each 0.x minor because it "may include breaking migrations". 0.13.0, 0.13.1, 0.13.5 and 0.14.0 change the schema: on a Deployment set `strategy: {type: Recreate}` for the hop (values `strategy:`; `workload-manager.yaml` renders it as `updateStrategy` on a StatefulSet, which accepts only `RollingUpdate`/`OnDelete` — scale that to 0 instead). See SKILL.md §Version upgrades. The `websocket:` block, `replicaCount: 1`, `workload.kind` auto-selection, the env wiring and the no-PVC bundled Redis below are unchanged at 19.0.0. Repo URL: `https://helm.openwebui.com/`. The maintainers describe the repo as volunteer-run: *"this repo is maintained by volunteers and is admittedly not always perfect."*
+Chart **v19.0.0 → appVersion 0.14.0** (2026-12-08), which meets the v0.14.0 floor with the default `image.tag`. The chart follows the app release by release (18.1.0–18.5.0 for 0.13.1–0.13.5, 19.0.0 for 0.14.0), but only after a delay of hours to days. Every 17.x, 18.x and 19.0.0 bump is an appVersion bump only: `values.yaml` and the templates are byte-identical from 17.0.0 to 19.0.0, and the major moves with each 0.x minor because it "may include breaking migrations". No chart carries 0.14.1 yet (the bump PR is unmerged): set `image.tag: 0.14.1` explicitly. 0.13.0, 0.13.1, 0.13.5, 0.14.0 and 0.14.1 change the schema: on a Deployment set `strategy: {type: Recreate}` for the hop (values `strategy:`; `workload-manager.yaml` renders it as `updateStrategy` on a StatefulSet, which accepts only `RollingUpdate`/`OnDelete` — scale that to 0 instead). See SKILL.md §Version upgrades. The `websocket:` block, `replicaCount: 1`, `workload.kind` auto-selection, the env wiring and the no-PVC bundled Redis below are unchanged at 19.0.0. Repo URL: `https://helm.openwebui.com/`. The maintainers describe the repo as volunteer-run: *"this repo is maintained by volunteers and is admittedly not always perfect."*
 
 This is the supported Kubernetes deployment path (per the maintainer's own confirmation on issue #338, 2026-02-01) but it ships sparse defaults. The list below is what to override and what the chart doesn't cover.
 
@@ -159,7 +159,7 @@ Strictly required only with polling fallback. With `WEBSOCKET_MANAGER=redis` and
 |---|---|---|
 | `HorizontalPodAutoscaler` | No template | Add an `autoscaling/v2` HPA externally. CPU @ 70% is a reasonable start, but OWUI is mostly I/O-bound waiting on upstream LLMs — a custom metric (active sessions or request rate) via Prometheus Adapter is preferable when available. |
 | `PodDisruptionBudget` | No template | `minAvailable: 2` so rolling updates don't drop the cluster below capacity for 1000 users. |
-| `livenessProbe` / `readinessProbe` / `startupProbe` | All default to `{}` | Liveness `/health`, readiness `/ready` (added in 0.9.0; only returns 200 once startup + DB ping + Valkey ping all succeed). |
+| `livenessProbe` / `readinessProbe` / `startupProbe` | All default to `{}` | Liveness `/health`, readiness `/ready` (added in 0.9.0; only returns 200 once startup + DB ping + Valkey ping all succeed; otherwise 503 `Startup not complete`, `Database not ready` or `Redis not ready`). `/health/db` returns 503 `Database not ready` when the database is down. |
 | `Service` `sessionAffinity` | Not set | Add at ingress level (above) instead. |
 | Migration init container | No | Either run migrations from a separate `Job` before rollout, or designate one pod with `ENABLE_DB_MIGRATIONS=true` and the rest with `false`. |
 | `topologySpreadConstraints` | Field exposed (`workload.topologySpreadConstraints`), no defaults | Add explicit topology constraints across zones / nodes for HA. |
@@ -304,7 +304,7 @@ extraEnvVars:
     value: "tika"
   - name: TIKA_SERVER_URL
     value: "http://tika.openwebui.svc.cluster.local:9998"
-  - name: RAG_EMBEDDING_ENGINE
+  - name: EMBEDDING_ENGINE   # v0.14.0+; RAG_EMBEDDING_ENGINE still read
     value: "openai"
   - name: WEBUI_SECRET_KEY
     valueFrom:

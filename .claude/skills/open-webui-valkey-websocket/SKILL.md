@@ -37,7 +37,7 @@ Default is `1` (emit on every token). It batches N tokens per emit, so it bounds
 |---|---|---|
 | Multi-pod + WS works at 10 users, melts at 100+ on **<v0.11.1** | #23733 amplification — every token re-broadcast the full message via Valkey pub/sub; **fixed in v0.11.1** (streaming rebuild, commit `a1579a01f`) — frames now carry deltas | `references/issue-23733.md` |
 | `/api/models` response is multi-MB; reconnect storms during rollouts | Pre-0.6.37 base64 model icons in `model.meta.profile_image_url` | `references/icons-thumbnails.md` |
-| `POST /api/tasks/stop/{id}` does nothing across pods | Worker-local task tracking — fixed for Sentinel, and **fixed for RedisCluster too from v0.11.2** (#19840 / PR #29165); still broken on RedisCluster at v0.11.1 and earlier (#19840) | `references/known-issues.md` §#19840 |
+| Cancelling a reply (`POST /api/v1/runs/{run_id}/cancel`; `/api/tasks/stop/{id}` before v0.14.0) does nothing across pods | Worker-local task tracking — fixed for Sentinel, and **fixed for RedisCluster too from v0.11.2** (#19840 / PR #29165); still broken on RedisCluster at v0.11.1 and earlier (#19840) | `references/known-issues.md` §#19840 |
 | "Model not found" intermittent under load | `RedisDict.set()` race (DELETE + HSET non-atomic) — fixed in 0.8.x (#22734) | `references/known-issues.md` §#22734 |
 | Login loop / 401 on session validation across pods | `WEBUI_SECRET_KEY` differs across replicas | `references/configuration.md` §Secrets — must be identical |
 | Direct-connection chat hangs with `workers > 1` | WS lands on one worker, API request on another (#15162); fixed in v0.11.4 | `references/known-issues.md` §#15162 |
@@ -51,6 +51,7 @@ Default is `1` (emit on every token). It batches N tokens per emit, so it bounds
 | Every Redis call fails with `No master found` under Sentinel | Pre-v0.12.1: a master name with capitals in `REDIS_URL` was lowercased, and the URL's credentials were not sent to password-protected Sentinels. Upgrade (≥v0.12.1) | `references/configuration.md` §Core Valkey/Redis |
 | New browser connections hang after a Valkey blip, until the pod restarts | v0.12.3 regression with `retry_on_timeout` in `WEBSOCKET_REDIS_OPTIONS`; fixed in v0.12.4 | `references/configuration.md` §WebSocket-specific |
 | Valkey publish volume and CPU climb with each extra tab or shared-chat viewer on v0.12.0–v0.13.5 | Other tabs received the accumulated reply about every 150 ms, and saved chats published those copies to Valkey (#35445); fixed in v0.14.0 | this file, §Streaming frames |
+| After a Sentinel failover some writes fail or are lost; pods keep talking to the old master on connections that were busy during the switch | redis-py stale-master bug; fixed in v0.14.1 (`redis==8.2.1`). Upgrade | `references/known-issues.md` §Sentinel failover on busy connections |
 | Every request, `/health` included, freezes 5–10 s when a Sentinel master stops answering (no TCP reset) | Sync Redis calls on the event loop (#35628); fixed in v0.14.0 (commit `c8d07ed15`). Upgrade | `references/known-issues.md` §#35628 |
 | Helm chart bundled Redis loses state on restart | Bundled Redis is a no-PVC Deployment; unsuitable for production | `references/helm-chart.md` §Bundled Redis is not for production |
 | Pods fail to start on 0.11.0 with a non-root securityContext | #27651 — `runAsNonRoot: true` broke on 0.11.0; **fixed in v0.11.1** | this file, §Version upgrades |
@@ -93,7 +94,7 @@ CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=10
 # --- Memory-leak guard (default pypdf + SentenceTransformers leak in long-running pods) ---
 CONTENT_EXTRACTION_ENGINE=tika
 TIKA_SERVER_URL=http://tika:9998
-RAG_EMBEDDING_ENGINE=openai
+EMBEDDING_ENGINE=openai                      # v0.14.0+ name; RAG_EMBEDDING_ENGINE is still read
 
 # --- Concurrency model: 1 worker per pod, scale via replicas ---
 UVICORN_WORKERS=1
@@ -113,7 +114,7 @@ OAUTH_CLIENT_INFO_ENCRYPTION_KEY=<same>        # falls back to WEBUI_SECRET_KEY
 
 Per-variable defaults, semantics, and version-added details live in `references/configuration.md`. Helm chart override block in `references/helm-chart.md`.
 
-Every variable in that block still exists and is still read in v0.14.0. Also set `THREAD_POOL_SIZE=500` on a multi-user instance: the default leaves 40 concurrent blocking operations, and requests queue while CPU and memory look idle. 0.11.0 added one worth knowing: **`REDIS_SOCKET_TIMEOUT`** (`env.py`), a read/write timeout that complements the existing `REDIS_SOCKET_CONNECT_TIMEOUT` — a hung Valkey read previously had no ceiling.
+Every variable in that block still exists and is still read in v0.14.1. Also set `ENABLE_RUNTIMES=false` unless admins install Ollama or llama.cpp on remote machines: local runtime installs are single-instance only (default `true`, `false` in offline mode). To run migrations through a direct database address instead of a pooler such as PgBouncer, set `DATABASE_MIGRATION_URL` (defaults to `DATABASE_URL`). Also set `THREAD_POOL_SIZE=500` on a multi-user instance: the default leaves 40 concurrent blocking operations, and requests queue while CPU and memory look idle. 0.11.0 added one worth knowing: **`REDIS_SOCKET_TIMEOUT`** (`env.py`), a read/write timeout that complements the existing `REDIS_SOCKET_CONNECT_TIMEOUT` — a hung Valkey read previously had no ceiling.
 
 ### Raising the #23733 mitigation per model, not just globally
 
@@ -121,13 +122,13 @@ Every variable in that block still exists and is still read in v0.14.0. Also set
 
 Practical use: keep the global at `10`, and set `stream_delta_chunk_size: 20` (or higher) in `params` on the reasoning and long-output models specifically — those produce the most emits per reply — without coarsening streaming for short chat models. This predates 0.11.0 (present in 0.10.2) but is absent from most deployment guides.
 
-## Security floor: v0.14.0, and the advisory feeds trail the release
+## Security floor: v0.14.1, and the advisory feeds trail the release
 
-**Run v0.14.0 or later.** Open WebUI ships security fixes before it publishes
+**Run v0.14.1 or later.** Open WebUI ships security fixes before it publishes
 the advisories, so no advisory feed gives you the floor on its own:
 
-- **v0.14.0's notes say it contains security fixes that are "not listed in this
-  changelog"**; the advisories follow CVE assignment. v0.13.5, v0.13.1, v0.13.0,
+- **v0.14.1's notes say it contains security fixes that are "not listed in this
+  changelog"**; the advisories follow CVE assignment. v0.14.0, v0.13.5, v0.13.1, v0.13.0,
   v0.12.5, v0.12.4, v0.12.0 and v0.11.1 carry the same warning. The newest
   release is the floor until its advisories appear.
 - **Read the repository's advisory list, not the global database.** `gh api
@@ -136,9 +137,9 @@ the advisories, so no advisory feed gives you the floor on its own:
   read). Take the floor from the highest `vulnerable_version_range`
   ceiling / `patched_versions` there, then raise it to the newest release if
   that release announced unlisted fixes.
-- Releases that changed the floor so far: v0.11.1, v0.11.4, v0.12.2 (published
-  ceilings) and v0.12.4, v0.12.5, v0.13.0, v0.13.1, v0.13.5, v0.14.0 (unlisted
-  fixes). The highest published ceiling is still `< 0.12.2`.
+- Releases that changed the floor so far: v0.11.1, v0.11.4, v0.12.2, v0.12.4, v0.12.5,
+  v0.13.0, v0.13.1, v0.13.5, v0.14.0, v0.14.1. The highest published ceiling is
+  `< 0.14.1`.
 
 **Do not assume an internal-only deployment behind an authenticating proxy is
 covered.** The proxy removes one narrow slice — advisories needing an
@@ -169,10 +170,10 @@ For a schema-changing upgrade on Kubernetes:
 - **Back up the database first.** The 0.11.0 migration set includes a case-insensitive unique index on user email (`uq_user_email_lower`) whose migration **raises `RuntimeError` and aborts startup** if two accounts differ only by case — a real possibility on OAuth-provisioned instances. Dedupe before upgrading.
 - Accept a hard maintenance window. There is no zero-downtime path across a schema change.
 
-**The same warning is on v0.11.1, v0.12.0, v0.12.1, v0.13.0, v0.13.1, v0.13.5 and v0.14.0**
-— eight schema-changing releases from 0.11.0 through 0.14.0 (v0.13.1 adds 3 migrations,
-v0.13.5 adds 4, v0.14.0 adds 9). Only v0.12.2–v0.12.5 and v0.13.2–v0.13.4 add none. Any
-hop that crosses one of the eight is a `Recreate` upgrade.
+**The same warning is on v0.11.1, v0.12.0, v0.12.1, v0.13.0, v0.13.1, v0.13.5, v0.14.0 and v0.14.1**
+— nine schema-changing releases from 0.11.0 through 0.14.1 (v0.13.1 adds 3 migrations,
+v0.13.5 adds 4, v0.14.0 adds 9, v0.14.1 adds 5: pins, note links and history, archived users, canvas, artifacts). Only v0.12.2–v0.12.5 and v0.13.2–v0.13.4 add none. Any
+hop that crosses one of the nine, v0.14.0 to v0.14.1 included, is a `Recreate` upgrade.
 
 **From v0.12.0 a mixed-version fleet also drops live chat updates even without a
 schema change.** With `WEBSOCKET_REDIS_ROOM_CHANNELS` on (the default), updates
@@ -197,13 +198,13 @@ Re-check a values file carried from an older release against `references/configu
 
 For deployments that ran multi-pod + WS in early 2026 and disabled it after performance died, custom model thumbnails are a strong suspect alongside #23733. Pre-0.6.37 (Nov 2025) the entire base64 image lived in `model.meta.profile_image_url` and was returned in `/api/models` for every model on every page load and every WS reconnect. With ~350 models and HD icons, the response payload exceeded 4 MB (issue #18950). On reconnect storms during rollouts: N pods × M users × 4 MB simultaneously, on top of the WS amplification.
 
-The full audit of fixes (PR #19097 Nov 2025, tjbck commit drops `meta.profile_image_url` Nov 21, PR #19519 Dec 2025 strips from "most endpoints", PR #24015 Apr 2026 default-avatar redirect, PR #23796 reuse DB session) lives in `references/icons-thumbnails.md`. **Most of the bloat is gone in ≥0.6.42, fully cleaned up by 0.9.4** — so any currently supported release is past it (the line is at v0.14.0). A couple of admin endpoints (`/api/v1/users`, `/api/v1/tools`, etc.) lagged behind the model-list fix — verify on the deployment's target version.
+The full audit of fixes (PR #19097 Nov 2025, tjbck commit drops `meta.profile_image_url` Nov 21, PR #19519 Dec 2025 strips from "most endpoints", PR #24015 Apr 2026 default-avatar redirect, PR #23796 reuse DB session) lives in `references/icons-thumbnails.md`. **Most of the bloat is gone in ≥0.6.42, fully cleaned up by 0.9.4** — so any currently supported release is past it (the line is at v0.14.1). A couple of admin endpoints (`/api/v1/users`, `/api/v1/tools`, etc.) lagged behind the model-list fix — verify on the deployment's target version.
 
 ## Reference index
 
 - **`references/issue-23733.md`** — The Socket.IO frame amplification bug. Architecture explanation, full maintainer quote with rationale, the four PRs that didn't merge, the mitigation knob, and what the eventual fix likely looks like (Yjs document streaming).
 - **`references/configuration.md`** — Every multi-pod-relevant env var with default, source-file location, and version added. Valkey/Redis configuration (`maxclients`, `timeout`, `maxmemory-policy`). Why `WEBUI_SECRET_KEY` must be shared.
-- **`references/helm-chart.md`** — `open-webui/helm-charts` v19.0.0 (appVersion 0.14.0) specifics. The bundled Redis is unsuitable for production — disable it. What the chart doesn't ship (HPA, PDB, probes, sticky sessions). The values.yaml override block. `service.appProtocol` for Gateway API. The chart trails the app by hours to days: when a release has no chart yet, set `image.tag` explicitly; on a Deployment set `strategy: {type: Recreate}` for a schema-changing hop.
+- **`references/helm-chart.md`** — `open-webui/helm-charts` v19.0.0 (appVersion 0.14.0; no chart carries 0.14.1 yet, so set `image.tag`) specifics. The bundled Redis is unsuitable for production — disable it. What the chart doesn't ship (HPA, PDB, probes, sticky sessions). The values.yaml override block. `service.appProtocol` for Gateway API. The chart trails the app by hours to days: when a release has no chart yet, set `image.tag` explicitly; on a Deployment set `strategy: {type: Recreate}` for a schema-changing hop.
 - **`references/icons-thumbnails.md`** — Why custom model icons crashed multi-pod pre-0.6.37. The full chronology of fixes. Endpoints to spot-check on the upgrade target. SSO avatar mitigation.
 - **`references/known-issues.md`** — #23733, #15162 direct-connection multi-worker routing, #19840 RedisCluster publish — fixed from v0.11.2, #22734 RedisDict race, #23987 Sentinel 0.9.1 regression, the inflated user count, plus the April-2026 batch of merged fixes (#23571 keepalive, #23709 ASGI middleware, #23642 stale Socket.IO sessions).
 - **`references/sources.md`** — Authoritative source files in the open-webui codebase, GitHub issue/PR numbers with dates, and docs.openwebui.com URLs underlying every claim. Load to verify a specific fact or run `freshen` mode.
@@ -216,7 +217,7 @@ The full audit of fixes (PR #19097 Nov 2025, tjbck commit drops `meta.profile_im
 
 These are the few things that will sink a deployment if missed. The env block above and the references cover the full configuration; this list is the irreducible minimum to internalize.
 
-- **≥v0.14.0.** It is the security floor (§Security floor) and carries the v0.12.1 Sentinel fixes, the v0.12.4 websocket-reconnect fix and the v0.14.0 fixes for the full-reply resend to other tabs and the silent-Sentinel-master freeze. Plan the hop with §Version upgrades (`Recreate`, not a rolling update), then run §Staging validation; release notes are not a scaling test.
+- **≥v0.14.1.** It is the security floor (§Security floor) and carries the v0.12.1 Sentinel fixes, the v0.12.4 websocket-reconnect fix, the v0.14.0 fixes for the full-reply resend to other tabs and the silent-Sentinel-master freeze, and the v0.14.1 fix for writes to a stale master after a Sentinel failover. Plan the hop with §Version upgrades (`Recreate`, not a rolling update), then run §Staging validation; release notes are not a scaling test.
 - **`CHAT_RESPONSE_STREAM_DELTA_CHUNK_SIZE=10`.** Bounds emit frequency and the continued-reply full-message path (§Streaming frames).
 - **Identical `WEBUI_SECRET_KEY` on every pod.** Different keys → login loops and OAuth-token decryption failures across pods.
 - **One pod runs migrations** (or a separate Job). Other pods set `ENABLE_DB_MIGRATIONS=false`. Pods that start together otherwise migrate concurrently and corrupt schema state — `Recreate` upgrades start them together.

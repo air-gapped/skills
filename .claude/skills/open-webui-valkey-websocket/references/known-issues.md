@@ -1,6 +1,6 @@
 # Known issues, fixes shipped, and what to watch
 
-Issue states re-probed 2026-12-07 against v0.14.0: #23733 closed won't-fix but its amplification is fixed from v0.11.1; #15162 fixed in v0.11.4; #19840 fixed from v0.11.2; #23650 closed unmerged; #27622 and #27651 fixed in v0.11.1. Cross-reference for the triage table in `SKILL.md` and the timeline in `references/icons-thumbnails.md`.
+Issue states re-probed 2026-12-07 against v0.14.0 (no new multi-pod issue opened 2026-12-17): #23733 closed won't-fix but its amplification is fixed from v0.11.1; #15162 fixed in v0.11.4; #19840 fixed from v0.11.2; #23650 closed unmerged; #27622 and #27651 fixed in v0.11.1. Cross-reference for the triage table in `SKILL.md` and the timeline in `references/icons-thumbnails.md`.
 
 ## Open issues that affect multi-pod
 
@@ -50,6 +50,10 @@ From v0.12.0 through v0.13.5 the tab that sent a message received only new text,
 ### #35628 — silent Sentinel master freezes the whole process (v0.14.0)
 
 `RedisLock` and `RedisDict` used the synchronous Redis client on the event loop, so a Sentinel master that stopped answering without a TCP reset (lost host, partition, frozen process) blocked every request, `/health` included, and every websocket event for 5–10 s. Fixed in v0.14.0 (PR #35659, commit `c8d07ed15`).
+### Sentinel failover on busy connections (v0.14.1)
+
+After a Sentinel failover, connections that were busy during the switch kept sending commands to the old master, so writes failed or were lost. Redis Cluster treated the whole cluster as down when the node named in `REDIS_URL` failed, and moved keys returned "TTL exhausted". Fixed in v0.14.1 by the `redis==8.2.1` bump (PR #36372); no env var. After the upgrade rerun the Sentinel failover check in SKILL.md §Staging validation.
+
 ### #34752 — per-deployment Socket.IO channel (declined)
 
 A `WEBSOCKET_REDIS_CHANNEL` setting to isolate deployments sharing one Valkey was closed without implementation. Room channels already keep chat, user and note traffic apart; only small control traffic stays on the shared `socketio` channel. The project does not recommend sharing one Valkey between deployments.

@@ -1,6 +1,6 @@
 # Configuration reference — multi-pod env vars and Valkey config
 
-Defaults and source locations are based on `backend/open_webui/env.py` and `backend/open_webui/config.py`; anchors are symbols, last resolved at v0.14.0. Versions noted are when each variable was added or its semantics last changed.
+Defaults and source locations are based on `backend/open_webui/env.py` and `backend/open_webui/config.py`; anchors are symbols, last resolved at v0.14.1. Versions noted are when each variable was added or its semantics last changed.
 
 ## Streaming (#23733 mitigation)
 
@@ -56,6 +56,7 @@ These default to the `REDIS_*` versions if unset, but separating them is documen
 | `DATABASE_URL` | SQLite | **Postgres mandatory for multi-pod.** SQLite-on-shared-storage corrupts under concurrent writes. |
 | `DATABASE_POOL_SIZE` | `0` (no pool) | Set to `15` per replica. With 6 replicas → 90 conns base. |
 | `DATABASE_POOL_MAX_OVERFLOW` | `0` | Set to `20` per replica. With 6 replicas → 120 conns max overflow. Bump Postgres `max_connections` to ≥ `(replicas × 35) + 50` to leave headroom for migrations and ad-hoc tools. |
+| `DATABASE_MIGRATION_URL` | `DATABASE_URL` | Added v0.14.1. Address Alembic migrations use; point it at Postgres directly when `DATABASE_URL` goes through a pooler such as PgBouncer. |
 | `ENABLE_DB_MIGRATIONS` | `True` | **Set `False` on every pod except one designated migration pod.** Or run migrations as a separate Job before the pods start. Without this, pods that start together (a `Recreate` upgrade, a scale-up, a node drain) run migrations concurrently, race, and corrupt schema state. Added 0.6.34 (`9824f0e33`). |
 
 ## Vector DB
@@ -83,7 +84,7 @@ Default `pypdf` and `SentenceTransformers` are documented (in the official scali
 |---|---|---|
 | `CONTENT_EXTRACTION_ENGINE` | `''` (built-in loaders) | Set to `tika` and run an Apache Tika sidecar/service. |
 | `TIKA_SERVER_URL` | `http://tika:9998` | Set it when the Tika service has another name or port. |
-| `RAG_EMBEDDING_ENGINE` | `sentencetransformers` | Set to `openai` (works for any OpenAI-compat) or `ollama`. Saves ~500 MB per worker. |
+| `EMBEDDING_ENGINE` (v0.14.0+; `RAG_EMBEDDING_ENGINE` still read as fallback) | `sentencetransformers` | Set to `openai` (works for any OpenAI-compat) or `ollama`. Saves ~500 MB per worker. |
 
 ## Secrets — must be identical across all pods
 
@@ -254,6 +255,15 @@ Both hold on every current release. Check a values file carried from an older re
   - Several pods starting together no longer crash on a duplicate-key insert of a new default setting (#35740).
   - Deleting an OpenAI or Ollama connection reaches every worker through Valkey (#35114).
   - `REDIS_CLUSTER_DYNAMIC_STARTUP_NODES` is new.
+
+## Behaviour changes in v0.14.1
+
+- Five migrations: the ninth schema-changing release since 0.11.0; `Recreate` from v0.14.0 too (SKILL.md §Version upgrades).
+- `redis==8.2.1`: after a Sentinel failover, busy connections stop sending commands to the old master; Redis Cluster survives loss of the node named in `REDIS_URL` and moved keys ("TTL exhausted").
+- `ENABLE_RUNTIMES` (default `true`, `false` offline): Admin > Connections > Runtimes installs Ollama or llama.cpp on the server or a remote machine; a local install is single-instance only.
+- `/ready` returns 503 `Startup not complete`, `Database not ready` or `Redis not ready`; `/health/db` returns 503 `Database not ready`.
+- A socket connect error is logged (`Socket connect failed for <sid>`) instead of leaving the client waiting; archived users are refused at sign-in and their sockets are not tracked.
+- Shared canvases and artifacts add `canvas:` documents and `artifact:` rooms to the existing Yjs and room-channel traffic; no new env var.
 
 ## See also
 
