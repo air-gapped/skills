@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "content_hash": "6b4db06123b5f29e",
+  "content_hash": "e23685e1e162dde4",
   "cases": [
     "02-claude-code-subscription-mcp"
   ],
@@ -13,7 +13,7 @@
   "judges": {
     "02-claude-code-subscription-mcp": "haiku"
   },
-  "with_skill": 0.9259,
+  "with_skill": 0.8519,
   "without_skill": 0.1111,
   "without_from": "this run",
   "baselines": {

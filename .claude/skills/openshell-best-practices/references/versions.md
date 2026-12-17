@@ -1,6 +1,6 @@
 # Versions, upgrade notes and outdated patterns
 
-Snapshot: 0.1.12 (2026-12-08). OpenShell ships roughly weekly; re-list releases before acting
+Snapshot: 0.1.13 (released 2026-12-16, reviewed 2026-12-17). OpenShell ships roughly weekly; re-list releases before acting
 (`gh release list --repo ai-openshell/openshell`; the repo moved from `NVIDIA/OpenShell` in
 November 2026, old URLs redirect) and read every note between installed and target.
 From 0.1.5 on, upgrade notes live in the release notes, not in `docs/upgrade/` (#4398).
@@ -28,6 +28,7 @@ From 0.1.5 on, upgrade notes live in the release notes, not in `docs/upgrade/` (
 | **0.1.9** | 11-17 | Wildcard endpoints no longer allow private IP literals alone — exact endpoint or `allowed_ips` (#5522); Postgres migration `010` builds indexes with a plain `CREATE INDEX` that **blocks writes** to `objects` while it runs — plan a window on large installs (#5506); chart `metrics.enabled` replaces `service.metricsPort: 0` (which now fails to render) (#5478); OIDC CA no longer process-wide `SSL_CERT_FILE` (#3673); middleware selectors with a port fail validation, legacy HTTP middleware hooks deprecated for 0.2.0 (#4359); every write is an OCSF API Activity event, select denials by `class_uid: 6003` + `status_id: 2` (#5606); startup-timeout settings and `sandbox create --timeout` (#5321, #5545); russh GHSA-9264-jvgf-6w2f / GHSA-736f-c93q-9fwx |
 | **0.1.10** | 11-24 | Repo, images and chart move to `ai-openshell`: images `quay.io/ai-openshell/*`, mirrors pull `<mirror>/ai-openshell/<name>`, chart renamed `openshell` at `oci://quay.io/ai-openshell/charts/openshell` (old releases upgrade in place) (#5822, #5823); **Helm turns off gateway service routing** — set `enable_gateway_service_routing: true` first if you use sandbox service URLs (#5672); app listener `domain` → `base_url`, recreate dedicated sandbox pods (#4956); TypeScript SDK is `@ai-openshell/sdk` on npmjs (#5685); Kubernetes 1.33 minimum tested; `openshell policy lint`, workspace secrets (`enable_workspace_secrets`), GitHub App token minting, audit records name touched resources. Regression: egress EIO on kernels < 6.4 (RHEL 9, RHCOS 9.6), fixed in 0.1.11 (#6076) |
 | **0.1.11** | 12-01 | **Clients verify the sandbox SSH host key** and refuse unverifiable ones: regenerate old `ssh-config` entries, restart `openshell`/`openshell term` processes, stop/start sandboxes without a fingerprint; `OPENSHELL_SSH_REQUIRE_HOST_KEY=0` opts out (#5703); SSH tokens leave process arguments — regenerate custom proxy commands (#5944); chart sets gateway/shared-supervisor resources (2Gi gateway memory limit; a requests-only override gets the Pod rejected) (#6018); gateway `readOnlyRootFilesystem` by default (#6011); Docker/Podman/VM drivers become separate binaries, `gateway_port`/`guest_tls_ca` rejected in driver tables, `driver_dir` moves to `[openshell.gateway]` (#5914); supervisor image defaults to UID/GID 65534 (#6014); `sandbox create` retries up to 60 s on a busy lock (`--no-create-retry`) (#5745); policy reloads no longer drop every open connection (#5361); Rust 1.95 to build |
+| **0.1.13** | 12-16 | **Fixes two Critical L7 advisories** (GHSA-g344-x5pr-jph6, GHSA-3wpq-8cfx-pc7f: ambiguous or repeated JSON-RPC/MCP/GraphQL fields, GraphQL POST parameters; #6462, #6544): upgrade before relying on MCP or GraphQL rules. **Linux packages dropped from `install.sh`** and the standalone Docker/Podman/VM driver binaries removed (#6423, #6463): use the signed OCI chart on Kubernetes. Stopped-sandbox updates **always enabled**; `enable_sandbox_updates = false` no longer disables them (#6351). Discovery needs shared supervision and a coordinated gateway + driver upgrade; recreate sandboxes for per-sandbox endpoint resolution (#6364); Kubernetes node topology (#6074). A named host's own `allowed_ips` now take precedence over a hostless rule (#5088, closes #4662). OTLP endpoints must be http(s) without credentials (#6473). Helm rolling upgrades drain relays (#6506). Images and charts signed (#5451). Optional ephemeral workspace `workspace_volume = "empty_dir"` (#4473). |
 | **0.1.12** | 12-08 | Application ingress and service discovery use route reports: **upgrade gateways and supervisors together**; rollback needs the new records removed first (#6183); gateway merges `gateway.d/*.toml` drop-ins next to `--config` (#5489); chart **drops** the 0.1.11 default resources again — set `resources` and `supervisor.resources` yourself (#6161); `firewall_rule.name` on HTTP decisions now names the request's deciding policy, plus `unmapped.matched_policies` (#6244); `python3-openshell` RPM gone (#6197); warm-pool templates `--ready-within` / `--max-burst` (#5518); `enable_gateway_service_auth` (#4963); `--gw` / `--ws` aliases |
 
 ## Security history and support policy
@@ -35,9 +36,14 @@ From 0.1.5 on, upgrade notes live in the release notes, not in `docs/upgrade/` (
 - NVIDIA bulletin 2026-08-25 (`github.com/NVIDIA/product-security`, 2026/5872): six OpenShell
   CVEs (sandbox escape CVE-2026-65093 9.9, provisioning denylist CVE-2026-65083 9.9, command
   injection via malicious gateway, L7 path traversal, exec handler injection, inference proxy
-  escaping) — all `0 to 0.0.33`, fixed in 0.0.34. None published against 0.1.x so far.
-- GitHub Security Advisories on `ai-openshell/openshell` (first published 2026-11-24, all
-  medium, no CVE IDs): GHSA-94c7-w546-2p4f (Landlock follows a planted workdir symlink,
+  escaping) — all `0 to 0.0.33`, fixed in 0.0.34. No CVE published against 0.1.x so far (advisories
+  below carry none).
+- **2026-12-16, two Critical** GitHub advisories, both fixed first in 0.1.13 with no 0.0.x
+  backport: GHSA-g344-x5pr-jph6 (L7 field ambiguity in GraphQL HTTP from 0.0.37, GraphQL
+  WebSocket from 0.0.39, JSON-RPC/MCP from 0.0.72, through 0.1.12) and GHSA-3wpq-8cfx-pc7f
+  (GraphQL POST parameter interpretation, 0.0.37–0.1.12).
+- Earlier GitHub Security Advisories on `ai-openshell/openshell` (published from 2026-11-24,
+  moderate, no CVE IDs): GHSA-94c7-w546-2p4f (Landlock follows a planted workdir symlink,
   0.1.0–0.1.7, fixed 0.1.8); GHSA-ph5m-9489-x9qm (provider secret resolved outside its
   declared location and reflected back, supervisor 0.1.5–0.1.7, fixed 0.1.8 — upgrading the
   gateway alone leaves the runtime exposed); GHSA-rh98-cmrc-mr4w (policy DNS destination
@@ -60,7 +66,7 @@ Blog posts and AI answers written before 2026-09-25 (and some after, copied from
 | `--provider` inferred from the command | `--provider <name>` explicit (or `--auto-providers`) |
 | gateway.toml `version = 1`, `compute_drivers = [..]` | `version = 2`, `compute_driver = ".."`, driver tables `[openshell.drivers.<name>]` |
 | `tls: terminate` / `tls: passthrough` in policies | Omit `tls` (automatic inspection); `skip` disables inspection |
-| `openshell gateway start/stop`, `uv tool install openshell` | Package-managed user service (`install.sh`) or the Helm chart |
+| `openshell gateway start/stop`, `uv tool install openshell` | The Helm chart (signed OCI) on Kubernetes; from 0.1.13 `install.sh` has no Linux deb/rpm (#6423, #6463) — check packages per platform |
 | `policy update` without `--rule-name`/`--binary` | Both mandatory (or `--any-binary`) |
 | Offset pagination, scalar time fields, `deleted` booleans in SDKs | Page tokens, protobuf Timestamp/Duration, `DeletionOutcome` |
 | `ghcr.io/nvidia/openshell-community/sandboxes/*` images | Archived 2026-10-07; `base` ships a policy with `tls: terminate` → `ConfigurationInvalid` (#4467) |

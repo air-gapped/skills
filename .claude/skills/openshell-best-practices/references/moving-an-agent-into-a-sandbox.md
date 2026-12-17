@@ -1,7 +1,9 @@
 # Moving an agent into a sandbox (0.1.x)
 
 A checklist in step order for taking an agent that runs today on a workstation or server
-and running it in OpenShell. Every check tests the effect, not the config. Details live in the other references; this file gives the order and the traps.
+and running it in OpenShell. Every check tests the effect, not the config. Built from lab runs
+on 0.1.13 and checked against upstream docs, examples and issues on 2026-12-17; links at the
+end. Where the lab and upstream differ, both are given. Details live in the other references; this file gives the order and the traps.
 
 Terms: **provider** = a credential the gateway stores; the sandbox env holds only a placeholder,
 which the egress proxy swaps for the real value on matching requests (`providers-and-policy.md`).
@@ -72,13 +74,18 @@ which host it goes to, and how it reaches the sandbox.
 - Test a credential's rights with that credential. Authenticating proxies in front of the
   Kubernetes API may ignore `--as` impersonation and answer as the caller.
 - Logins done inside the agent leave the token on the sandbox disk; prefer providers.
-- Declare a placement (`auth_style`, and `header_name` for bearer or header) for **every**
-  credential the tool sends, not only the main token. A placeholder in a header the profile does
-  not declare is refused with 403 `credential_placement_mismatch` (for example an account-id
-  header sent beside the bearer token).
-- Provider `--config` values do not reach the sandbox environment (checked on 0.1.13). Put
-  non-secret settings (URLs, IDs, default channels) in the image or in a file the launcher
-  writes.
+- Without placement metadata a credential resolves only in the `Authorization` header
+  ([profiles][u-prof]; enforced since 0.1.8). Every other slot needs `auth_style` (and
+  `header_name` for a header) in the profile; a placeholder in an undeclared header is refused
+  with 403 `credential_placement_mismatch`, for example an account-id header beside the bearer
+  token. Upstream's stock Codex profile declares that header ([codex.yaml][u-codex]); its
+  app-server example does not ([example][u-cxex]). Declaring every credential explicitly is
+  our house rule.
+- Arbitrary provider `--config` values are not exported into the sandbox environment (**lab**,
+  0.1.13); some provider types do export selected non-secret values, such as a GCP project id
+  ([google][u-google]). Put plain settings in the image, in `sandbox create --env`, or in a
+  file the launcher writes. `--env-from` keeps a value out of argv, but the process still
+  sees it ([sandboxes][u-sbx]).
 - Cluster access for an agent: its own ServiceAccount, read-only, and a bound token with an
   expiry (`kubectl create token <sa> --duration=…`) passed from the command's output straight
   into `provider create`. Read the expiry from the token's `exp` claim in memory, never by
@@ -88,12 +95,18 @@ which host it goes to, and how it reaches the sandbox.
   ends, and the command that rotates it. Read each end date from metadata: the issuer's token
   list or self API, the token's `exp` claim, or the gateway's refresh status. A weekly job warns
   some days ahead through an existing alert route; a source it cannot read is a warning too.
-- `provider create|update --credential-expires-at KEY=<RFC3339>` stores an end date that
-  `provider list -o json` shows (`credential_expires_at_ms`). The proxy enforces it, so only
-  store exact dates; an estimate there can cut off a key that still works.
+- `provider update <name> --credential KEY --credential-expires-at KEY=<RFC3339>` stores an
+  end date that `provider list -o json` shows (`credential_expires_at_ms`). `provider create`
+  has no such flag in 0.1.13: create, then update ([CLI][u-cli], [overview][u-pov]). The proxy
+  checks the expiry, so store exact dates only; an estimate there can cut off a key that still
+  works.
 - Write each provider script so a second run rotates: create the provider or update it, check
   the new credential by effect, and leave the old state in place on failure (delete the new key,
   restore the old file). Secrets come through a hidden prompt or a pipe, never argv.
+- After a static credential update, a running client may keep the old value: test a fresh
+  process, and restart long-running agents before retiring the old key (#5293). Use
+  `provider update --wait` to wait for attached sandboxes. A gateway refresh can close a
+  sandbox's open connections (#5796); clients must reconnect.
 - A script that checks a key against an API behind a CDN may get 403 from the edge, not the API
   (default library User-Agents are often refused). Send a named User-Agent and tell an edge
   refusal apart from an auth refusal before you blame the key.
@@ -103,8 +116,9 @@ which host it goes to, and how it reaches the sandbox.
 - Own image (`sandboxes-and-agents.md`): non-root user that exists in the image, `WORKDIR`
   writable by that user (else `Image workspace validation failed`), every tool and MCP server
   baked in, config baked in.
-- `process.run_as_user` naming a user the image lacks fails startup on the Docker/Podman
-  drivers; Kubernetes uses the driver's identity instead.
+- `process.run_as_user` takes `sandbox` or a numeric UID ([schema][u-schema]); a value the
+  image cannot use fails startup on the Docker/Podman drivers; Kubernetes uses the driver's
+  identity instead. Check the effective UID/GID and a write test after start.
 - A terminal multiplexer inside needs `/dev/pts` in the policy's `read_write` paths; bake it
   into `/etc/openshell/policy.yaml` (`sandboxes-and-agents.md`).
 - Claude Code: seed `hasCompletedOnboarding` and set `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`,
@@ -117,8 +131,11 @@ which host it goes to, and how it reaches the sandbox.
   any sandbox or pod can restart without losing data. Prove it: restart, compare, count local
   files (target 0).
 - A `protocol: tcp` endpoint needs a DNS hostname; an IP literal is refused there.
-- Internal and in-cluster hosts: name the exact FQDN in a rule that lists the calling binary.
-  Wildcards, approved proposals and other binaries need `allowed_ips` (`air-gap-and-ca.md`).
+- Internal and in-cluster hosts: name the exact FQDN in a rule that lists the calling binary;
+  an exact host may reach the private addresses it resolves to. Wildcard and hostless
+  destinations and approved proposals need `allowed_ips`; on an exact host it is optional
+  pinning ([schema][u-schema], `air-gap-and-ca.md`). From 0.1.13 a named host's own
+  `allowed_ips` win over a hostless rule (#5088).
   Loopback, link-local and `0.0.0.0` stay blocked even with `allowed_ips`.
 - Sandboxes resolve no short names or search domains.
 
@@ -127,7 +144,7 @@ which host it goes to, and how it reaches the sandbox.
 | Billing | Profile | Notes |
 |---|---|---|
 | Console API key | Stock `claude-code` profile, `ANTHROPIC_API_KEY` as `x-api-key` | Works for SDK callers too |
-| Claude subscription | Custom profile: credential env `CLAUDE_CODE_OAUTH_TOKEN`, `auth_style: bearer`, `header_name: authorization`, endpoint `api.anthropic.com:443` `rest` `enforce`, `binaries` = the real `claude` path | Token from `claude setup-token` (one year, no refresh), made by the subscription owner and fed to `provider create --credential` without printing it. Check the plan's terms for automated use |
+| Claude subscription | Custom profile: credential env `CLAUDE_CODE_OAUTH_TOKEN`, `auth_style: bearer`, `header_name: authorization`, endpoint `api.anthropic.com:443` `rest` `enforce`, `binaries` = the real `claude` path | Token from `claude setup-token` (one year), made by the subscription owner. It prints the token to its terminal ([Claude auth][u-cauth]): run it in a private pty, capture the token in memory and feed it to `provider create --credential` through the environment. Check the plan's terms for automated use |
 
 - Subscription only: `CLAUDE_CODE_USE_BEDROCK`/`_VERTEX`/`_FOUNDRY`, `ANTHROPIC_AUTH_TOKEN`,
   `ANTHROPIC_API_KEY` and `apiKeyHelper` (settings files) all outrank `CLAUDE_CODE_OAUTH_TOKEN`.
@@ -139,8 +156,9 @@ which host it goes to, and how it reaches the sandbox.
 - Check: `claude auth status` shows `authMethod: oauth_token`; the `-p --output-format
   stream-json --verbose` init event shows `apiKeySource: none` and the expected model.
 - Environment set on the template may not reach shells opened over `sandbox ssh-config`
-  (terminal multiplexers, editors). Check with `env` in such a shell; if missing, the launcher writes
-  per-sandbox values (for example `ANTHROPIC_MODEL`) into the sandbox's shell profile.
+  (terminal multiplexers, editors). Check presence without printing values (`test -n "${ANTHROPIC_MODEL:-}" && echo set`),
+  never by dumping `env`; if missing, the launcher writes non-secret per-sandbox values (for
+  example `ANTHROPIC_MODEL`) into the sandbox's shell profile, never a credential or placeholder.
 
 ## 6. Git
 
@@ -162,19 +180,29 @@ which host it goes to, and how it reaches the sandbox.
   reviews the reports, and that project's bots. Membership is the real boundary.
 - The provider profile is the second fence: the chat host only, and L7 rules for exactly the
   API routes the chat client calls (post, upload, channel lookup, read, file fetch), for the
-  client binary only.
+  client binary only. A rule also covers processes that the listed binary starts
+  ([network rules][u-net]), so the fence is per binary tree, not per tool.
 - Check by effect: the agent posts a report and a file to its channel; the reader reads both
   back; a post to a channel the bot is not in is refused (some servers answer 404, not 403);
-  a request with the placeholder from another binary (for example `curl`) is blocked.
+  a request with the placeholder from an unrelated binary (for example `curl` started from a
+  plain shell) is blocked. Test cross-channel read, upload and write separately.
 
 ## 7. Policy and the inner wall
 
 - Deny-all network; one rule per host, port and binary; `enforcement: enforce`.
-- Read-only APIs: L7 rules allowing only GET on the needed paths. For Kubernetes, explicit
+- Read-only APIs: explicit L7 rules allowing only GET on the needed paths (`access: read-only`
+  on a REST endpoint also allows HEAD and OPTIONS, [schema][u-schema]). For Kubernetes, explicit
   denies for `secrets` paths and every `…/proxy` subresource path.
 - OpenShell has no command allowlist. Keep the agent's own permission system on (for Claude
   Code: auto mode or allow lists, bypass mode disabled in managed settings). The sandbox is
-  the outer wall, the agent's permissions the inner one.
+  the outer wall, the agent's permissions the inner one, where one exists: OpenCode's defaults
+  allow most actions (set explicit `permission` rules for unattended runs), and Pi does not ask
+  before tool calls, so for Pi the sandbox and the tools you enable are the only fence
+  ([Pi security][x-pisec], [OpenCode permissions][x-ocperm]). Test a denied
+  action for each agent.
+- `claude -p` loads project hooks and MCP servers without a trust prompt: run the first model
+  check in an empty directory, and review or disable a repo's hooks and MCP config before an
+  agent opens it. `--bare` skips them but also skips subscription login.
 - A second kernel boundary: Kata via a RuntimeClass labelled
   `openshell.ai/sandbox-attachable: "true"` (or `server.defaultRuntimeClassName`); raise the
   startup deadlines (`kubernetes-gateway.md`). gVisor does not work: it lacks Landlock
@@ -187,15 +215,23 @@ starts fail once it expires. In order of strength:
 
 | Fix | Effect | Cost |
 |---|---|---|
-| Keepalive timer running a cheap CLI command (`sandbox list --names`) more often than the idle limit, alerting on failure | Survives idle limit | Session max still ends it |
+| Keepalive timer running a cheap CLI command (`sandbox list --names`) more often than the idle limit, alerting on failure | Survived the idle limit with one IdP and CLI version (**lab**); a call that only reuses a cached access token may not reach the IdP, so confirm refresh events in the IdP | Session max still ends it |
 | `offline_access` scope (`gateway add … --oidc-scopes offline_access`, or `oidc_scopes` in the gateway metadata), then log in again | Refresh token outside SSO idle/max; offline idle/max apply | Token file survives `gateway logout`; revoke in the IdP's offline sessions |
-| Confidential client with client credentials (`auth.md`) | No lapse | A client secret on disk; its own role mapping |
+| Confidential client with client credentials (`auth.md`) | No user-session lapse; the client secret's own expiry and revocation still apply | A client secret on disk; its own role mapping; monitor its expiry |
 
 ## 9. Check by effect
 
 - A smoke script inside the sandbox that tries what must work and what must fail: the API read
   succeeds; Secrets read, write verbs, `git push` to a denied path, the placeholder sent from
-  `curl` (wrong binary), and an unlisted host all fail; `/usr` is not writable.
+  `curl` (wrong binary), and an unlisted host all fail; `/usr` is not writable. A tool started
+  **by** a listed binary inherits its rules ([network rules][u-net]): test what the agent itself
+  can launch too, not only a plain shell.
+- Never put a credential placeholder into a prompt or a conversation. A stale or malformed one
+  in the history can make every later request fail with `credential_placeholder_in_request_body`
+  (#5832); start a clean conversation rather than printing the reference to find it.
+- An allowed upstream that echoes request headers or returns credential-bearing URLs can hand
+  the real value back to the sandbox: OpenShell does not rewrite responses (#6653). Exclude
+  echo, diagnostic and token-export routes, and test with a disposable fake credential.
 - Never open a secret to check it. Check that the service logs in or the request succeeds.
   Run checks with view-only identities that cannot read Secrets, so a check cannot print one.
 - A model smoke test must expect an answer that is not in the prompt (for example ask for
@@ -216,3 +252,25 @@ starts fail once it expires. In order of strength:
 - Teardown removes the sandboxes and everything made for them on the client (SSH config
   entries, known-host keys, terminal or editor remote entries), then fails loudly if any remain.
 - Deleted sandboxes can stay listed as `Deleting` for minutes; check the workload pods.
+- Deleting a sandbox revokes nothing. When a project ends, also revoke its dedicated upstream
+  credentials (bot, git and cluster tokens), remove refresh configurations, providers and then
+  profiles that nothing else uses ([overview][u-pov]), and remove its identities and grants;
+  check that shared providers still work.
+
+## Sources (read 2026-12-17)
+
+Upstream OpenShell at v0.1.13 unless noted; issue numbers refer to
+https://github.com/ai-openshell/openshell/issues. More rows in `sources.md`.
+
+[u-prof]: https://github.com/ai-openshell/openshell/blob/v0.1.13/docs/how-it-works/providers/profiles.mdx
+[u-pov]: https://github.com/ai-openshell/openshell/blob/v0.1.13/docs/how-it-works/providers/overview.mdx
+[u-cli]: https://github.com/ai-openshell/openshell/blob/v0.1.13/crates/openshell-cli/src/main.rs#L919-L1125
+[u-codex]: https://github.com/ai-openshell/openshell/blob/v0.1.13/providers/codex.yaml
+[u-cxex]: https://github.com/ai-openshell/openshell/blob/v0.1.13/examples/codex-app-server/codex.yaml
+[u-google]: https://github.com/ai-openshell/openshell/blob/v0.1.13/docs/how-it-works/providers/google.mdx
+[u-sbx]: https://github.com/ai-openshell/openshell/blob/v0.1.13/docs/how-it-works/sandboxes/overview.mdx
+[u-schema]: https://github.com/ai-openshell/openshell/blob/v0.1.13/docs/how-it-works/policies/schema.mdx
+[u-net]: https://github.com/ai-openshell/openshell/blob/v0.1.13/docs/how-it-works/policies/network-rules.mdx
+[u-cauth]: https://code.claude.com/docs/en/authentication
+[x-pisec]: https://docs.pi.dev/latest/security
+[x-ocperm]: https://opencode.ai/docs/permissions/
