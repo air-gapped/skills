@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "content_hash": "e23685e1e162dde4",
+  "content_hash": "afc6bbe084709be6",
   "cases": [
     "02-claude-code-subscription-mcp"
   ],
@@ -14,7 +14,7 @@
     "02-claude-code-subscription-mcp": "haiku"
   },
   "with_skill": 0.8519,
-  "without_skill": 0.1111,
+  "without_skill": 0.0741,
   "without_from": "this run",
   "baselines": {
     "01-k8s-airgap-keycloak-traefik": {
@@ -45,7 +45,7 @@
       "date": "2026-12-08"
     },
     "02-claude-code-subscription-mcp": {
-      "score": 0.1111,
+      "score": 0.0741,
       "id": "7886879361a8",
       "judge": "haiku",
       "models": [

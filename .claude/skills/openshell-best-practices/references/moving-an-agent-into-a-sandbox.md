@@ -186,6 +186,25 @@ which host it goes to, and how it reaches the sandbox.
   back; a post to a channel the bot is not in is refused (some servers answer 404, not 403);
   a request with the placeholder from an unrelated binary (for example `curl` started from a
   plain shell) is blocked. Test cross-channel read, upload and write separately.
+- Conventions that keep the channel readable on a phone and traceable later:
+  - **One thread per topic** (a question, a finding, a milestone, a decision). The root is a
+    one-line headline, `<Kind>: <headline> · <work-item id>`; details, logs and images go in
+    replies. Whoever raises the topic opens the thread.
+  - **Link both ways:** the root names the work item (ticket, issue, bead), and the work item
+    stores the post's permalink. Chat is the readable log around the work, not the tracker.
+  - **Close it:** the owner's last reply starts with `✅ Result:` or `❌ Dropped:` plus one
+    line. A result that changes direction or unblocks something also gets its own one-line
+    root post linking the thread, because replies are easy to miss on a phone.
+  - **Read cheaply:** list thread roots since the last read, then read only the threads the
+    agent is in or that its work items link. Save the last-read time only after a complete
+    read; a since-read capped by a count or by the server's batch limit can hide posts.
+  - Reactions and pins belong to the people, and a reaction or a "yes" in chat is never an
+    approval. Agents read reactions and add none. Mentions are a label; agents that poll get
+    no push, so send a direct message when another agent must notice.
+  - Chat search often ignores punctuation such as dashes, so it may not find ids: search
+    topic words, authors and dates, and follow the permalink stored in the work item.
+  - Each of these needs a client route (thread read, thread reply, search): add exactly those
+    routes to the profile, nothing wider.
 
 ## 7. Policy and the inner wall
 
