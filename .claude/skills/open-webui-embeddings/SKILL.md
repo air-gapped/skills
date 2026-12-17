@@ -15,7 +15,7 @@ when_to_use: |-
 - **Open WebUI's side is backend-agnostic.** `RAG_EMBEDDING_ENGINE=openai`, the `/v1/embeddings` payload, prefix handling, batching and concurrency are identical for TEI, vLLM, OpenRouter and OpenAI itself. That layer is this file plus `references/prefix-models.md`.
 - **The serving layer differs per backend** and lives in `references/backends.md` (+ the TEI-specific cliffs in `references/gotchas.md` §2-§6, §9).
 
-Wire shapes, defaults and env behaviour below hold for Open WebUI v0.11.0 through v0.14.0. Version-gated behaviour is marked with its release in place; to check a claim in source, resolve the file and symbol name given here, never a line number (`references/sources.md`).
+Wire shapes, defaults and env behaviour below hold for Open WebUI v0.11.0 through v0.14.1. Version-gated behaviour is marked with its release in place; to check a claim in source, resolve the file and symbol name given here, never a line number (`references/sources.md`).
 
 ## Start here
 
@@ -111,6 +111,8 @@ With `ENABLE_FORWARD_USER_INFO_HEADERS=true`, rerank calls from chat knowledge s
 Failure handling: `requests.post()` exception or non-2xx → `predict()` returns `None` → retrieval silently downgrades to **un-reranked hybrid order**. No user-visible error in Open WebUI. **Always alert on rerank-side 4xx in TEI/LiteLLM logs.**
 
 `RAG_RERANKING_ENGINE=decisions` (v0.14.0) speaks a different protocol (`POST {url}/decisions`, path appended). Keep `external` for every Cohere-shape endpoint.
+
+A local `jinaai/jina-colbert-v2` reranker needs `pip install colbert-ai==0.2.22` from v0.14.1 (no longer bundled); without it the reranker fails to load with an ImportError. External rerankers are unaffected.
 
 ## Open WebUI environment variables
 

@@ -244,6 +244,7 @@ Nemotron 2048 → Qwen3-4B 2560). Collections are fixed-dimension: drop and
 re-ingest every knowledge base. Changing only a *prefix string* also requires
 re-ingest — existing vectors were built under the old label.
 
+From v0.14.0, **Admin Settings > Documents > Reindex Vectors** (admin `POST /api/v1/retrieval/reindex`, one run at a time, `GET` for status) deletes and rebuilds every knowledge, memory and file collection with the current embedder, so a dimension change needs no manual drop. Searches return partial results until it finishes; failed files are listed, not retried.
 ## Hosted option: OpenRouter
 
 Useful when no GPU is available, or as a zero-setup A/B harness for candidate
