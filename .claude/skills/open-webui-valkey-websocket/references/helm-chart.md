@@ -369,6 +369,8 @@ spec:
   - The chart mounts data at `/app/backend/data`. The `file` table stores **absolute** upload paths, so keep the old `DATA_DIR` path: mount the same volume a second time there (`volumeMounts`/`volumes` values) and set `DATA_DIR` to it.
   - With `persistence.existingClaim` the chart renders no PVC, so Argo CD sees the existing PVC as unmanaged. Annotate it `argocd.argoproj.io/sync-options: Prune=false,Delete=false` before the first sync.
   - Every schema-changing hop still needs `Recreate` (§Recent chart history).
+  - **cert-manager TLS when the Ingress name changes:** the ingress-shim owns the Certificate through the old Ingress and silently skips the new one (controller log only: "refusing to update non-owned certificate resource"). Deleting the old Ingress garbage-collects the Certificate, and nothing requeues the new Ingress, not even the periodic resync. Order: delete the old Ingress first, then sync the new one; if the new one already exists, change any annotation on it. The new Certificate reuses the existing TLS Secret without a new order while issuer, key type and SANs still match.
+  - **Fields the chart no longer sets:** client-side apply removes them through the old `kubectl.kubernetes.io/last-applied-configuration`. With `ServerSideApply=true` they are removed only when the client-side apply migration covers the old field manager: it moves only `kubectl-client-side-apply` (the default; set another with the Application annotation `argocd.argoproj.io/client-side-apply-migration-manager`). Check `metadata.managedFields` before the takeover sync.
 
 ## See also
 

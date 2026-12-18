@@ -184,6 +184,15 @@ https://helm.openwebui.com/                             # helm repository URL
 | https://github.com/open-webui/helm-charts/blob/open-webui-19.0.0/charts/open-webui/templates/pvc.yaml | No PVC rendered when `persistence.existingClaim` is set; data mounted at `/app/backend/data` (`workload-manager.yaml`); `ollama.enabled`, `pipelines.enabled`, `websocket.redis` default on (`values.yaml`) | 19.0.0 |
 | https://github.com/open-webui/open-webui/blob/v0.14.1/backend/open_webui/storage/provider.py | Local storage stores `os.path.join(UPLOAD_DIR, filename)` and `get_file` returns the stored path as-is: absolute paths in the `file` table | v0.14.1 |
 
+## kubectl-to-chart takeover: cert-manager and apply mode (added 2026-12-18)
+
+| Source | Checked | What it backs |
+|---|---|---|
+| cert-manager v1.22.0 `pkg/controller/certificate-shim/sync.go` l.460-467, `ingresses/controller.go` l.124-141, `pkg/controller/util.go` `onlyUpdateWhenResourceChanged` | 2026-12-18 | Non-owned Certificate skipped with an info log; delete event requeues only the controlling (old) Ingress; resync with an unchanged resourceVersion is dropped |
+| cert-manager v1.22.0 `internal/controller/certificates/policies/policies.go`, `checks.go` | 2026-12-18 | A new Certificate adopts a Secret whose cert still matches issuer, key and spec (no reissue) |
+| Argo CD v3.5.13 `docs/user-guide/sync-options.md` "Client-Side Apply Migration"; `gitops-engine/pkg/sync/common/types.go` l.55 | 2026-12-18 | Migration on by default (since 3.3.0), one manager, default `kubectl-client-side-apply`, annotation override |
+| Lab move to the chart under Argo CD | 2026-12-18 | Certificate gone after old Ingress deletion, recreated after an annotation change on the new Ingress, existing Secret kept |
+
 ## Refresh procedure
 
 To refresh this skill against current upstream state:
