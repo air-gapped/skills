@@ -74,6 +74,13 @@ Added in v0.11.0 and worth reading directly: `routers/notifications.py` (226 lin
 | https://github.com/open-webui/open-webui/blob/v0.14.1/backend/open_webui/utils/auth.py | `create_admin_user` returns early when `Users.has_users()` | v0.14.1 |
 | https://github.com/open-webui/open-webui/blob/v0.14.1/backend/open_webui/models/access_grants.py | `set_access_grants` → `replace_access_grants`: every `access/update` replaces all grant rows | v0.14.1 |
 
+## API-key switch and model reconcile (added 2026-12-18)
+
+| Source | Checked | What it backs |
+|---|---|---|
+| v0.14.1 `routers/auths.py` `_check_api_key_permission` l.1587-1595, `AdminConfig` l.1216 (required fields), `update_admin_config`, key map l.119; `config.py` l.2681 | 2026-12-18 | Key routes 403 while `auth.enable_api_keys` is false, admins included; turn on via full-object `POST /auths/admin/config`; env default False |
+| v0.14.1 `models/models.py` `_write_model` l.304-360, `models/model_history.py` `model_snapshot`; `routers/models.py` `update_model_by_id` l.1217-1287; `model_history.py` first at v0.12.0 | 2026-12-18 | History entry only when the name/base/params/meta snapshot changes; `updated_at` and `model.updated` on every call |
+
 ## Freshen guidance
 
 1. `gh release view --repo open-webui/open-webui` — new minor ⇒ sweep CHANGELOG for: auth/key changes, router adds/renames, access_grants/config shape changes, outlet/filter behavior. Extend the ledger; never rewrite verified history.
