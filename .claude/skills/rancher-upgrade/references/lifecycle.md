@@ -169,7 +169,12 @@ Fleet it installs (`fleetVersion` in the tag's `build.yaml`): community 2.14.3 r
 0.14.11`; CVE-2026-94290 (CRITICAL) `0.16.3 / 0.15.8 / 0.14.12 / 0.13.17`; CVE-2026-104616 (high,
 multi-tenant Fleet copies Secrets/ConfigMaps via `downstreamResources`) hits every Fleet
 0.16.0–0.16.3 and is fixed in 0.16.4 / 0.17.0, which Rancher ships as 2.15.4 (not community) or
-2.16.0. So 2.15.3 clears every critical but not CVE-2026-104616; only 2.16.0 clears all feeds.
+2.16.0.
+**CVE-2026-144836** (CRITICAL, privilege escalation through an unsafe kubeconfig Secret),
+**-144837** (high, path traversal from GitRepo bundle paths) and **-144838** (high, one connected
+cluster takes over another cluster's Fleet namespace), published 2026-12-17: fixed in Fleet
+`0.13.19 / 0.14.14 / 0.15.10 / 0.16.5 / 0.17.1`. As of 2026-12-24 **no community Rancher release
+ships the fix**: neither 2.15.3 (Fleet 0.16.3) nor 2.16.0 (Fleet 0.17.0) clears the Fleet feed.
 Webhook feed: CVE-2026-88810 (medium) floors `0.11.4 / 0.12.1`, shipped by 2.15.3 / 2.16.0.
 Sweep all three feeds.
 

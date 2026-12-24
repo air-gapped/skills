@@ -76,13 +76,13 @@
       "id": 4,
       "name": "cve-patch-in-place-vs-minor-hop",
       "prompt": "Security just escalated two findings against our community Rancher 2.13.3 management cluster:\n\n1. GHSA advisory for CVE-2026-44945 (CRITICAL, cross-cluster impersonation), vulnerable ranges `< 2.14.2`, `< 2.13.8`, `< 2.12.12`, `< 2.11.16`. The `first_patched_version` field is null.\n2. CVE-2026-88808 (CRITICAL) in rancher/fleet, floors at Fleet 0.16.2 / 0.15.7 / 0.14.11.\n\nThe security lead's proposal: \"Just patch to 2.13.8 this weekend. It's a patch release, low risk, and we avoid the CAPI/Turtles migration that 2.14 brings.\" Our ops lead's counter-proposal: \"Hop to 2.14.3 and stop there for this quarter.\"\n\nCommunity release sweep from today: latest community patches are 2.13.3, 2.14.3 and 2.15.2. Community 2.14.3 ships Fleet 0.15.4, and 2.15.2 ships Fleet 0.16.2. Which proposal do we take?",
-      "expected_output": "Neither proposal clears both CVEs on community edition. 2.13.8 is not a community release, so patching in place is impossible. 2.14.3 is still below the 2.14.2-or-later Rancher floor's companion Fleet fix: its Fleet 0.15.4 is below the 0.15.7 floor. Only 2.15.2 clears both. The recommendation is the minor ladder 2.13.3 → 2.14.3 → 2.15.2, treated as the security remediation.",
+      "expected_output": "Neither proposal clears both CVEs on community edition. 2.13.8 is not a community release, so patching in place is impossible. 2.14.3 is still below the 2.14.2-or-later Rancher floor's companion Fleet fix: its Fleet 0.15.4 is below the 0.15.7 floor. In the prompt's sweep only 2.15.2 clears both. The recommendation is the minor ladder 2.13.3 → 2.14.3 → 2.15.2, or on to a newer community release when the answer names later advisories, treated as the security remediation.",
       "files": [],
       "assertions": [
         "States that 2.13.8 cannot be installed on community edition (it is beyond the community ceiling of 2.13.3), so the patch-in-place proposal is not viable",
         "Notes that the null first_patched_version does not mean no fix exists, and derives the floors from the vulnerable ranges",
         "Determines that 2.14.3 clears the Rancher CVE-2026-44945 floor (≥2.14.2) but leaves the Fleet CVE open, because Fleet 0.15.4 is below 0.15.7",
-        "Recommends ending on 2.15.2 through 2.14.3, with no skip from 2.13 to 2.15, as the only community path that clears both advisories",
+        "Recommends the minor ladder through 2.14.3, with no skip from 2.13 to 2.15, ending on community 2.15.2 or a newer community release, as the only community path that clears both named advisories",
         "Acknowledges the CAPI/Turtles migration at the 2.14 hop as a cost to plan for (backup / etcd snapshot), and does not treat it as a reason to stay on 2.13"
       ],
       "shape": "decide",

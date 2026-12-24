@@ -106,7 +106,9 @@ mgmt-cluster k8s window per minor is NOT restated — cite `compat/rancher.md`.
   CVE-2026-104623 (medium) on Rancher; CVE-2026-94290 (critical) and CVE-2026-104615 (high) on Fleet
   0.16.3; CVE-2026-88810 on webhook 0.11.4. The Fleet and webhook items live in the
   **`rancher/fleet` and `rancher/webhook` advisory feeds** — a Rancher-only sweep does not see them.
-  Fleet 0.16.3 is still inside CVE-2026-104616 (fixed only by 2.15.4, not community, or 2.16.0).
+  Fleet 0.16.3 is still inside CVE-2026-104616 (fixed only by 2.15.4, not community, or 2.16.0),
+  and inside CVE-2026-144836 (critical), -144837 and -144838 (fixed in Fleet 0.16.5; 2.16.0's Fleet
+  0.17.0 is inside them too). See `lifecycle.md`.
 - **Open on this line — re-check state before committing to the hop:**
   - **#57078 (OPEN)** — after 2.14.2 → 2.15.1, downstream clusters stuck `Provisioning` with
     "Failed to get token secret … crt-token-system not found". The reporter rolled back to 2.14.2
