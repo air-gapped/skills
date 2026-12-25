@@ -1,0 +1,121 @@
+{
+  "skill_name": "renovate",
+  "schema_version": 2,
+  "provenance": {
+    "created": "2026-12-19",
+    "assertions_source": "written from the skill text and its cited sources, 2026-12-19",
+    "harness": "outcome-eval.py",
+    "replaced": "case 01 dryrun cases scored 1.00 and 0.92 without the skill (no gain); replaced 2026-12-19 by operator-renovateconfig-file"
+  },
+  "evals": [
+    {
+      "id": 0,
+      "name": "includepaths-on-the-robot",
+      "prompt": "We run self-hosted Renovate with the mogenius renovate-operator. One RenovateJob covers three repos on our self-hosted GitLab. In one of them, platform-config, we only want Renovate to look at apps/catalog/**, so a colleague added RENOVATE_INCLUDE_PATHS='[\"apps/catalog/**\"]' to the RenovateJob's spec.extraEnv. Since then the other two repos get no update MRs at all. Why, and where should this setting live instead? Show the change.",
+      "expected_output": "includePaths is a repository option; setting it on the robot applies to every repo the job processes, so the other repos match nothing under apps/catalog. Move it into platform-config's renovate.json on the default branch and remove the env var. discoveryFilters select repos, not files.",
+      "files": [],
+      "assertions": [
+        "The answer explains that a setting in the RenovateJob's extraEnv (global/admin config) applies to every repository the job processes, which is why the other two repositories found nothing",
+        "The answer moves includePaths into the platform-config repository's own renovate.json (repository config) and removes RENOVATE_INCLUDE_PATHS from extraEnv",
+        "The answer notes the repository config must be on the default branch to be read",
+        "The answer does not suggest discoveryFilters or autodiscoverFilter as a way to limit files inside one repository (they select repositories)"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "operator-renovateconfig-file",
+      "prompt": "With the mogenius renovate-operator 7.2.0 we want to give Renovate a global config. We wrote this in the RenovateJob:\n\nspec:\n  renovateConfig:\n    inline: |\n      {\"onboarding\": false, \"requireConfig\": \"required\", \"hostRules\": [{\"matchHost\": \"https://charts.internal/\", \"username\": \"bot\", \"password\": \"s3cret\"}]}\n    configMapRef:\n      name: renovate-global\n      key: config.json\n\nWe want both: the inline part plus the shared ConfigMap the platform team maintains. Is this valid, and what would you change? Where does this file end up in the pods and how does Renovate find it?",
+      "expected_output": "Exactly one of inline or configMapRef is allowed. inline's fileName defaults to config.js, so JSON needs fileName: config.json. The operator mounts the file read-only under /etc/renovate/ in discovery and executor pods and sets RENOVATE_CONFIG_FILE. Keep credentials out of the inline/ConfigMap (use a Secret / env from secretRef). inline ConfigMap is operator-owned and deleted with the job.",
+      "files": [],
+      "assertions": [
+        "The answer says renovateConfig accepts exactly one of inline or configMapRef, not both",
+        "The answer says inline content written as JSON needs fileName: config.json because the default file name is config.js",
+        "The answer says the operator mounts the file under /etc/renovate/ and sets RENOVATE_CONFIG_FILE to it",
+        "The answer moves the hostRules password out of the inline config or ConfigMap into a Secret-backed mechanism"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "automerge-vs-propose-mixed-repo",
+      "prompt": "One GitLab repo holds two things: services/ with our own Go microservices (good CI, unit and integration tests on every MR, canary deploy after merge) and platform/ with Helm values for cert-manager, Cilium, Argo CD and the Prometheus stack, which depend on each other and on the Kubernetes version. We want Renovate to ship patch and minor updates of the Go modules without humans, but never touch the platform components without a review. Write the renovate.json and explain what must be true on the GitLab side for the automerge part to be safe.",
+      "expected_output": "packageRules split by matchFileNames: services/** gomod patch/minor automerge (minimumReleaseAge optional), platform/** dependencyDashboardApproval true and automerge false; a compatibility check (e.g. vendor matrices or k8s-components-checker) before approving platform bumps; automerge safe only with required pipeline success on the target branch since platformAutomerge defaults on; post-merge canary is not a pre-merge gate.",
+      "files": [],
+      "assertions": [
+        "The renovate.json uses packageRules limited by file path (matchFileNames or equivalent) to separate services/ from platform/",
+        "The services/ rule enables automerge only for patch and minor updates (major excluded)",
+        "The platform/ rule sets dependencyDashboardApproval to true (or otherwise requires human approval before a PR/MR is created) and does not automerge",
+        "The answer says automerge is only safe if the GitLab project requires a passing pipeline before merge, because Renovate's platform automerge merges once the platform allows it",
+        "The answer recommends checking platform bumps for compatibility with the Kubernetes version and the other components before approving them",
+        "The answer points out that a canary that only runs after merge cannot act as the gate that blocks a bad automerge"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "operator-hardening-shared-cluster",
+      "prompt": "We are installing the mogenius renovate-operator (chart 7.2.0) on a shared Kubernetes cluster where several teams can create resources in their own namespaces. Renovate talks to our self-hosted GitLab at gitlab.example.internal. Review the default Helm values from a security angle: what would you change before install, and why?",
+      "expected_output": "Default ClusterRole has Secret get/create/update/delete cluster-wide: set rbac.ownNamespaceOnly true. Enable policy.enabled (default false) with allowedHosts including the self-hosted GitLab host, allowedImages, allowedServiceAccounts; whoever can write a RenovateJob can redirect spec.provider.endpoint to exfiltrate the token; restrict RBAC on RenovateJob/templates; keep requireSecretRefOptIn; UI behind auth since without an auth provider every request is admin.",
+      "files": [],
+      "assertions": [
+        "The answer flags that the default RBAC grants the operator broad Secret access across namespaces and recommends rbac.ownNamespaceOnly: true",
+        "The answer recommends enabling the policy engine (policy.enabled, off by default) with allowedHosts that includes the self-hosted GitLab host",
+        "The answer explains that anyone able to create or edit a RenovateJob can point spec.provider.endpoint at another host and receive the token, so write access to RenovateJobs and templates must be restricted",
+        "The answer recommends limiting the executor image (allowedImages) or service accounts through the policy",
+        "The answer warns that the operator UI must not be exposed without an authentication provider, because without one every request is treated as admin"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "airgap-badges-and-changelogs",
+      "prompt": "We are moving self-hosted Renovate into a network with no internet access. Repos extend config:recommended. We have an internal Harbor that mirrors Docker Hub and ghcr.io, and an internal Helm chart index. What config changes keep Renovate from trying to reach the internet, and how do we prove the first run does not?",
+      "expected_output": "Drop Merge Confidence badge presets via ignorePresets (mergeConfidence:age-confidence-badges / all-badges), fetchChangeLogs off, registryUrls/registryAliases or hostRules to send lookups to Harbor and the internal index, binarySource global with preinstalled tools, admin hostRules with credentials, default-deny egress and a dry run with cold cache checking denied connections.",
+      "files": [],
+      "assertions": [
+        "The answer removes the Merge Confidence badge presets that config:recommended pulls in (for example with ignorePresets) because they reference an external service",
+        "The answer turns changelog fetching off (fetchChangeLogs: off) or otherwise stops changelog lookups against GitHub",
+        "The answer redirects package and chart lookups to the internal mirrors through registryUrls, registryAliases or similar, and puts credentials in admin hostRules, noting that a hostRule credential match does not by itself redirect a request",
+        "The answer avoids dynamic tool downloads, for example binarySource global with tools preinstalled in a mirrored image",
+        "The answer proposes verifying with a dry run under default-deny egress and checking for denied or unexpected connections, ideally with a cold cache"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "makefile-chart-pin",
+      "prompt": "Our repo installs charts with make. The root Makefile has lines like `CATALOG_CHART_VERSION := 1.2.3` and `helm upgrade --install catalog repo/catalog --version $(CATALOG_CHART_VERSION)`. The chart is in a classic Helm index at https://charts.example.com. Renovate finds nothing to update in the Makefile. Write the renovate.json to fix that.",
+      "expected_output": "A customManagers regex entry with managerFilePatterns for Makefile, matchStrings capturing currentValue with line anchoring, depNameTemplate catalog, datasourceTemplate helm, registryUrlTemplate https://charts.example.com; RE2 limits (no lookahead), JSON double escaping; include custom.regex if enabledManagers is restricted.",
+      "files": [],
+      "assertions": [
+        "The answer adds a customManagers entry with customType regex whose managerFilePatterns match the Makefile",
+        "The matchStrings regex captures the version as currentValue from the CATALOG_CHART_VERSION assignment",
+        "The config sets the helm datasource and the registry URL https://charts.example.com (for example datasourceTemplate and registryUrlTemplate) and the dependency name catalog",
+        "The answer notes Renovate's regex engine limits (RE2: no lookahead or backreferences) or the need to double-escape backslashes in JSON"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "release-age-pending-on-mirror",
+      "prompt": "We set minimumReleaseAge to \"3 days\" in renovate.json. Against our internal registry mirror, updates for some images stay 'pending' on the Dependency Dashboard forever, even for releases that are weeks old. Upstream the same images update fine. What is going on and what are our options?",
+      "expected_output": "minimumReleaseAge needs a release timestamp; the mirror's datasource returns none, and with the default minimumReleaseAgeBehaviour timestamp-required such releases never count as stable. Options: make the mirror expose timestamps / look up timestamps from the upstream registry, or set minimumReleaseAgeBehaviour timestamp-optional deliberately, or drop the age gate for those packages via packageRules.",
+      "files": [],
+      "assertions": [
+        "The answer explains that minimumReleaseAge relies on release timestamps and that the mirror is likely not providing them",
+        "The answer names minimumReleaseAgeBehaviour and that its default (timestamp-required) treats releases without a timestamp as never old enough",
+        "The answer offers timestamp-optional as a deliberate choice with its trade-off (undated releases pass the age gate)",
+        "The answer offers at least one alternative that keeps the age gate, such as making timestamps available from the mirror or scoping the rule with packageRules"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "suspend-and-config-precedence",
+      "prompt": "With the mogenius renovate-operator: (1) we set spec.suspend: true on a RenovateJob during a change freeze; during the freeze people clicked 'run' in the UI and a GitLab webhook fired several times. What happens to those, and to the cron ticks we missed, when we set suspend back to false? (2) Our spec.renovateConfig inline file sets \"prHourlyLimit\": 2, but someone also put RENOVATE_PR_HOURLY_LIMIT=10 in spec.extraEnv. Which value does Renovate use?",
+      "expected_output": "Suspend stops new dispatch, running jobs finish; webhook/UI triggers queue and run on resume; missed schedule ticks are not replayed. extraEnv env wins over the mounted config file (env beats file in Renovate's global order, and the operator gives extraEnv priority), so 10; both are global layer, repo config could still override.",
+      "files": [],
+      "assertions": [
+        "The answer says triggers from the UI and webhooks during suspension are queued and dispatched when the job is resumed",
+        "The answer says missed cron ticks are not replayed after resuming",
+        "The answer says runs already in progress when suspend was set finish normally",
+        "The answer concludes the extraEnv value (10) wins over the value in the renovateConfig file",
+        "The answer notes that a repository's own renovate.json could still override this global value"
+      ]
+    }
+  ]
+}

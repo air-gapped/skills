@@ -1,6 +1,6 @@
 # skills
 
-Claude Code plugin marketplace — 79 installable reference skills across vLLM/SGLang inference, Kubernetes & Harvester, GPU host bring-up, observability, security, and agent workflows.
+Claude Code plugin marketplace — 80 installable reference skills across vLLM/SGLang inference, Kubernetes & Harvester, GPU host bring-up, observability, security, and agent workflows.
 
 ## Install
 
@@ -94,6 +94,7 @@ Versioning scheme per plugin: `0.YYYYMMDD.N` where `YYYYMMDD` is the UTC date of
 | `opencode-ci-harness` | [`opencode-ci-harness`](.claude/skills/opencode-ci-harness/SKILL.md) | Run opencode headless as an isolated test harness (`isolated-run.sh`) against any Chat Completions, Responses or Messages endpoint (a local inference engine or a remote API), or a provider credential stored in an opencode profile, without touching… |
 | `openshell-best-practices` | [`openshell-best-practices`](.claude/skills/openshell-best-practices/SKILL.md) | Run NVIDIA OpenShell, the sandboxed runtime for AI agents: gateway and supervisor, network policy, providers and credentials, Helm deployment with Agent Sandbox, OIDC, and air-gapped operation. Use whenever the user mentions OpenShell, the… |
 | `postgres-operator-best-practices` | [`postgres-operator-best-practices`](.claude/skills/postgres-operator-best-practices/SKILL.md) | Run, configure, upgrade and troubleshoot the Zalando postgres-operator (acid.zalan.do `postgresql` CRs, Spilo, Patroni, WAL-G) on Kubernetes: the major operator upgrade and its three silently changed defaults (`kubernetes_use_configmaps`, the Spilo… |
+| `renovate` | [`renovate`](.claude/skills/renovate/SKILL.md) | Self-hosted Renovate (the dependency-update bot) and the mogenius renovate-operator on Kubernetes: where each setting belongs (admin config, inherited config, presets, renovate.json), RenovateJob and operator security, when to automerge and when to… |
 | `secure-boot-cert-rotation` | [`secure-boot-cert-rotation`](.claude/skills/secure-boot-cert-rotation/SKILL.md) | Triage and fix the Microsoft Secure Boot 2011 to 2023 UEFI certificate rotation on Dell PowerEdge (iDRAC), Ubuntu and other Linux servers, and Harvester or KubeVirt VMs. The 2011 CAs have expired but firmware ignores expiry, so the real risks are… |
 <!-- skills-end -->
 
