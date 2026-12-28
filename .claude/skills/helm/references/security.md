@@ -182,13 +182,13 @@ spec:
     - Ingress
     - Egress
   ingress:
+    {{- if .Values.networkPolicy.allowSameNamespace }}
     - from:
-        {{- if .Values.networkPolicy.allowSameNamespace }}
         - podSelector: {}
-        {{- end }}
       ports:
         - protocol: TCP
-          port: {{ .Values.service.port }}
+          port: http      # container port (name or number), never the Service port
+    {{- end }}
     {{- with .Values.networkPolicy.additionalIngress }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
@@ -254,7 +254,7 @@ Vault-backed, cloud IAM, continuous sync. Best for multi-cloud.
 ```yaml
 # templates/external-secret.yaml
 {{- if .Values.externalSecret.enabled }}
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: {{ include "mychart.fullname" . }}

@@ -52,6 +52,9 @@ helm.sh/chart: {{ include "mychart.chart" . }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- with .Values.commonLabels }}
+{{ toYaml . }}
+{{- end }}
 {{- end }}
 
 {{- define "mychart.selectorLabels" -}}
@@ -774,7 +777,8 @@ Makefile
 
 # Security
 .env
-*secret*
+# Not `*secret*`: it also drops templates/secret.yaml and external-secret.yaml
+/secrets*.yaml
 *.key
 *.pem
 *.crt

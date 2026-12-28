@@ -170,13 +170,15 @@ merge both. See `references/chart-structure.md` § Common Labels and Annotations
 
 1. **`release-type` as an action input** makes the action ignore
    `release-please-config.json` entirely — `extra-files`, `changelog-sections`,
-   `draft`. An unbumped `Chart.yaml` and a misfiled changelog can share this one
-   cause. Put `release-type` in the config file only.
-2. **The string form of `extra-files`** strips YAML comments, including
-   `x-release-please-version`, so the chart version never bumps. Use
+   `draft`. An unbumped `Chart.yaml` and a changelog that ignores your sections can
+   share this one cause. Put `release-type` in the config file only.
+2. **The string form of `extra-files`** bumps only the top-level `version` and
+   strips the YAML comments, so any other field marked `x-release-please-version`
+   (such as `appVersion`) never bumps. Use
    `{"type": "generic", "path": "charts/mychart/Chart.yaml"}`.
-3. **No `changelog-sections`** puts `ci:` and `chore:` commits under "Breaking
-   Changes". Configure the sections, `hidden: true` for non-user-facing types.
+3. **`changelog-sections` replaces the default list.** The defaults already hide
+   `ci:` and `chore:`; when setting it, list every type, `hidden: true` for
+   non-user-facing ones.
 
 Full config: `references/testing-ci.md` § Release-Please Integration.
 
@@ -263,7 +265,7 @@ helm unittest ./mychart                                       # every suite pass
 helm template t ./mychart --set bogusKey=1                    # exit non-zero (closed values.schema.json)
 helm template t ./mychart | grep -A3 matchLabels              # only name and instance
 helm template t ./mychart --api-versions security.openshift.io/v1 \
-  | grep -e runAsUser -e runAsGroup -e fsGroup                # no match
+  | grep -e runAsUser -e runAsGroup -e 'fsGroup:'             # no match (fsGroupChangePolicy may stay)
 ct install --upgrade --config ct.yaml                         # passes on kind
 ```
 

@@ -211,7 +211,7 @@ When using Ingress auto-conversion, control Route behavior via annotations:
 ```yaml
 annotations:
   route.openshift.io/termination: edge
-  route.openshift.io/insecureEdgeTerminationPolicy: Redirect
+  route.openshift.io/insecure-edge-termination-policy: Redirect   # OpenShift 5.1+; older: always Redirect, edit the Route
   haproxy.router.openshift.io/balance: roundrobin
   haproxy.router.openshift.io/timeout: 60s
 ```
@@ -233,16 +233,15 @@ UID in that range by default.
 ### Dockerfile Pattern
 
 ```dockerfile
-# Create app directory with correct permissions
-RUN mkdir -p /app && chgrp -R 0 /app && chmod -R g=u /app
+# Group 0 owns the app; chmod runs after COPY because copied files keep their mode
+COPY --chown=1001:0 . /app
+RUN chmod -R g=u /app
 
 # For apps that need /etc/passwd entry
 RUN chmod g=u /etc/passwd
 
 # Set non-root user (used on vanilla K8s, ignored on OpenShift)
 USER 1001
-
-COPY --chown=1001:0 . /app
 ```
 
 ### Entrypoint for /etc/passwd
@@ -251,7 +250,7 @@ Some apps require a passwd entry for the running UID:
 
 ```bash
 #!/bin/sh
-if ! whoami &> /dev/null; then
+if ! whoami > /dev/null 2>&1; then
   if [ -w /etc/passwd ]; then
     echo "myuser:x:$(id -u):0:My User:${HOME}:/sbin/nologin" >> /etc/passwd
   fi

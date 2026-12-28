@@ -229,7 +229,7 @@ helm template ./mychart | kubeconform -strict -output junit > results.xml
 ### Helm Plugin
 
 ```bash
-helm plugin install https://github.com/melmorabity/helm-kubeconform
+helm plugin install https://github.com/melmorabity/helm-kubeconform --verify=false   # the flag is Helm 4 only
 helm kubeconform ./mychart
 ```
 
@@ -277,7 +277,7 @@ Example policy (`policy/main.rego`):
 ```rego
 package main
 
-deny[msg] {
+deny contains msg if {
   input.kind == "Deployment"
   not input.spec.template.spec.securityContext.runAsNonRoot
   msg := sprintf("Deployment %s must set runAsNonRoot", [input.metadata.name])
@@ -418,6 +418,11 @@ jobs:
 
       - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
 
+      - name: Configure Git       # chart-releaser commits index.yaml to gh-pages
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
+
       - uses: helm/chart-releaser-action@cae68fefc6b5f367a0275617c9f83181ba54714f # v1.7.0
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
@@ -502,8 +507,8 @@ features. Always put `release-type` in the config file, not the action input:
 
 #### Use `changelog-sections` and `draft: true`
 
-Hide non-user-facing commit types from release notes. Without this config,
-`ci:` and `chore:` commits appear in a misleading "Breaking Changes" section.
+The default sections already hide `ci:`, `chore:`, `docs:` and the like. Setting
+`changelog-sections` replaces that list, so name every type.
 Use `draft: true` so maintainers can add highlights before publishing:
 
 ```jsonc
@@ -548,8 +553,9 @@ appVersion: "1.2.0"
 **WARNING**: The string shorthand `extra-files: ["charts/mychart/Chart.yaml"]`
 causes release-please to run the GenericYaml updater first, which parses and
 re-serializes the YAML — **stripping all comments** including the
-`x-release-please-version` annotation. The Generic updater then finds nothing
-to replace, and the version is never bumped.
+`x-release-please-version` annotation. The top-level `version` is still
+bumped, but the Generic updater then finds no annotation, so any other marked
+field (such as `appVersion`) never bumps.
 
 ```jsonc
 // WRONG — strips YAML comments, breaks annotation-based versioning
@@ -623,8 +629,8 @@ releases:
   - name: postgresql
     namespace: db
     chart: bitnami/postgresql
-    version: 12.x
-    values:
+    version: 12.x           # its image tags left docker.io/bitnami: set image.repository
+    values:                 # to bitnamilegacy/postgresql or your mirror
       - values/postgresql.yaml
       - values/postgresql-{{ .Environment.Name }}.yaml
 

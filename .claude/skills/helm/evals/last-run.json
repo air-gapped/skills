@@ -1,14 +1,8 @@
 {
-  "date": "2026-12-13",
-  "content_hash": "649b5d10d63339d3",
+  "date": "2026-12-28",
+  "content_hash": "d19fcc41e92c2f89",
   "cases": [
-    "00-lb-service-template-with-passthrough",
-    "01-oci-push-then-cosign-sign-workflow",
-    "02-port-values-across-major-with-renamed-key",
-    "03-selector-immutable-after-helper-edit",
-    "04-crd-new-field-rejected-after-chart-upgrade",
     "05-release-please-ignores-chart-extra-files",
-    "06-stay-on-helm3-or-move-to-helm4",
     "07-openshift-hardcoded-uid-anyuid-request"
   ],
   "runs_per_case": 3,
@@ -18,17 +12,11 @@
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-lb-service-template-with-passthrough": "sonnet",
-    "01-oci-push-then-cosign-sign-workflow": "haiku",
-    "02-port-values-across-major-with-renamed-key": "haiku",
-    "03-selector-immutable-after-helper-edit": "sonnet",
-    "04-crd-new-field-rejected-after-chart-upgrade": "haiku",
     "05-release-please-ignores-chart-extra-files": "haiku",
-    "06-stay-on-helm3-or-move-to-helm4": "haiku",
     "07-openshift-hardcoded-uid-anyuid-request": "haiku"
   },
-  "with_skill": 0.9354,
-  "without_skill": 0.7375,
+  "with_skill": 0.8917,
+  "without_skill": 0.5167,
   "without_from": "this run",
   "baselines": {
     "00-lb-service-template-with-passthrough": {
@@ -50,13 +38,13 @@
       "date": "2026-12-13"
     },
     "05-release-please-ignores-chart-extra-files": {
-      "score": 0.5833,
-      "id": "3542127866e9",
+      "score": 0.5,
+      "id": "72399a648af5",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     },
     "03-selector-immutable-after-helper-edit": {
       "score": 0.9167,
@@ -95,13 +83,13 @@
       "date": "2026-12-13"
     },
     "07-openshift-hardcoded-uid-anyuid-request": {
-      "score": 0.6,
+      "score": 0.5333,
       "id": "0cb2d72f1c16",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     }
   }
 }

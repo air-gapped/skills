@@ -55,6 +55,9 @@ spec:
   selector:
     matchLabels:
       {{- include "mychart.selectorLabels" . | nindent 6 }}
+  namespaceSelector:      # default is the ServiceMonitor's own namespace
+    matchNames:
+      - {{ .Release.Namespace }}
   endpoints:
     - port: http-metrics
       interval: {{ .Values.metrics.serviceMonitor.interval | default "30s" }}
@@ -158,7 +161,7 @@ spec:
 ```yaml
 pdb:
   enabled: false
-  minAvailable: ""       # Use one or the other, not both
+  minAvailable: ""       # When set, maxUnavailable is ignored (the API rejects both)
   maxUnavailable: 1
 ```
 
@@ -174,11 +177,10 @@ metadata:
   labels:
     {{- include "mychart.labels" . | nindent 4 }}
 spec:
-  {{- with .Values.pdb.minAvailable }}
-  minAvailable: {{ . }}
-  {{- end }}
-  {{- with .Values.pdb.maxUnavailable }}
-  maxUnavailable: {{ . }}
+  {{- if regexMatch "^[0-9]" (toString .Values.pdb.minAvailable) }}
+  minAvailable: {{ .Values.pdb.minAvailable }}
+  {{- else }}
+  maxUnavailable: {{ .Values.pdb.maxUnavailable }}
   {{- end }}
   selector:
     matchLabels:
@@ -463,13 +465,13 @@ on upgrades.
 
 ```yaml
 upgradeCompatibility:
-  enabled: true
+  fromVersion: ""   # chart version first installed, e.g. "1.13.0"; the user sets it on upgrade
 ```
 
 ### Template Logic
 
 ```yaml
-{{- if and .Values.upgradeCompatibility.enabled .Release.IsUpgrade }}
+{{- if and .Release.IsUpgrade .Values.upgradeCompatibility.fromVersion }}
 {{- if semverCompare "<1.14.0" .Values.upgradeCompatibility.fromVersion }}
 # Apply legacy behavior for upgrades from pre-1.14
 {{- end }}
