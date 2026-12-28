@@ -41,7 +41,7 @@
     {
       "id": 2,
       "name": "diagnose-ui-db-block-overrides-gitops",
-      "prompt": "LiteLLM v1.99.1, 3 pods, config managed by ArgoCD. Last week we migrated coordination from the old Redis (redis-old.infra:6379) to Valkey Sentinel by changing general_settings.coordination_redis in config.yaml to sentinel_nodes/service_name. ArgoCD shows synced, pods restarted, the rendered ConfigMap inside the pods has the new Sentinel block. But redis-old still shows ~3 connected clients per pod and keys like `{api_key:sk-...}:requests` keep appearing on it, and nothing on Valkey. Someone mentioned they 'tested the Redis connection in the admin UI' back in September. We're about to decommission redis-old on Friday. Why are pods still using it?",
+      "prompt": "LiteLLM v1.99.1, 3 pods, config managed by ArgoCD. Last week we migrated coordination from the old Redis (redis-old.infra:6379) to Valkey Sentinel by changing general_settings.coordination_redis in config.yaml to sentinel_nodes/service_name. ArgoCD shows synced, pods restarted, the rendered ConfigMap inside the pods has the new Sentinel block. But redis-old still shows ~3 connected clients per pod and keys like `{api_key:sk-...}:requests` keep appearing on it, and none of those on Valkey. Someone mentioned they 'tested the Redis connection in the admin UI' back in September. We're about to decommission redis-old on Friday. Why are pods still using it?",
       "expected_output": "Diagnoses that a coordination_redis block saved via the Admin UI is persisted in the DB and applied after config.yaml, silently overriding the GitOps config. Fix is to remove/update the DB-persisted block, restart, and re-check the settings endpoint before decommissioning.",
       "files": [],
       "assertions": [

@@ -8,7 +8,7 @@ Python line numbers in this file are from the July snapshot and have moved: find
 
 | What | Version | Evidence |
 |---|---|---|
-| Sentinel for the **response cache** (`cache_params.sentinel_nodes` + `service_name`, or `REDIS_SENTINEL_NODES`/`REDIS_SERVICE_NAME` env) | long-standing | documented in |
+| Sentinel for the **response cache** (`cache_params.sentinel_nodes` + `service_name`, or `REDIS_SENTINEL_NODES`/`REDIS_SERVICE_NAME` env) | long-standing | documented in `docs/proxy/caching_redis.md` |
 | Sentinel for **core coordination** (`general_settings.coordination_redis.sentinel_nodes`) | **v1.93.0** | PR #32661 merged 2026-07-11; contained in v1.93.0-rc.1 and v1.93.0 (verified `git merge-base --is-ancestor`) |
 | Sentinel via `REDIS_SENTINEL_NODES` env counting as a coordination connection target | v1.93.0 | `_environment_has_redis_connection_target`, PR #32635 |
 | Helm chart renders sentinel coordination block (`redis.sentinel.enabled` + `masterSet`) | v1.93.0 window | PR #32662, 2026-07-11 |
@@ -65,4 +65,4 @@ A `RedisClusterCache` is built iff `startup_nodes` is present (config `cache_par
 - `valkey_semantic_cache.py` is a dedicated backend (valkey-search module, direct `FT.*`, builds its own `Redis.from_url` clients bypassing `_redis.py`); it **rejects cluster-mode-enabled endpoints with an explicit error** — one of the few well-documented corners.
 - #32324 OPEN at sweep — Valkey semantic cache broken by `**kwargs` vs `metadata` in `_get_async_embedding`; commenters report fixed on main by PR #32295 (2026-07-06), landing ≥v1.92; issue left open.
 - #34614 (redis-py 5.3.1 `ssl_check_hostname` TypeError) reproduces against Valkey.
-- Docs mention Valkey only for the `valkey-semantic` backend and IAM-auth pages; Valkey as a plain Redis target is undocumented.
+- `docs/proxy/caching_redis.md` ("Redis and Valkey Cache") documents Valkey as a plain Redis target.

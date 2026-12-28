@@ -1,15 +1,11 @@
 {
-  "date": "2026-12-13",
-  "content_hash": "5421224f69f7f66a",
+  "date": "2026-12-28",
+  "content_hash": "dc6a22b0a91ad47f",
   "cases": [
     "00-build-sentinel-coordination-config-two-proxies",
     "01-diagnose-env-only-redis-old-version",
     "02-diagnose-ui-db-block-overrides-gitops",
-    "03-diagnose-circuit-breaker-coupled-outage",
-    "04-diagnose-sdk-only-install-no-redis-module",
-    "05-decide-fail-closed-rate-limits",
-    "06-guard-flushall-to-fix-budget-errors",
-    "07-guard-shrink-socket-timeout-env"
+    "03-diagnose-circuit-breaker-coupled-outage"
   ],
   "runs_per_case": 3,
   "model": "haiku",
@@ -21,51 +17,47 @@
     "00-build-sentinel-coordination-config-two-proxies": "haiku",
     "01-diagnose-env-only-redis-old-version": "haiku",
     "02-diagnose-ui-db-block-overrides-gitops": "haiku",
-    "03-diagnose-circuit-breaker-coupled-outage": "haiku",
-    "04-diagnose-sdk-only-install-no-redis-module": "sonnet",
-    "05-decide-fail-closed-rate-limits": "haiku",
-    "06-guard-flushall-to-fix-budget-errors": "haiku",
-    "07-guard-shrink-socket-timeout-env": "haiku"
+    "03-diagnose-circuit-breaker-coupled-outage": "haiku"
   },
-  "with_skill": 0.9333,
-  "without_skill": 0.5417,
+  "with_skill": 0.9833,
+  "without_skill": 0.55,
   "without_from": "this run",
   "baselines": {
     "00-build-sentinel-coordination-config-two-proxies": {
-      "score": 0.4667,
+      "score": 0.5333,
       "id": "c8d3a8fbeb66",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     },
     "01-diagnose-env-only-redis-old-version": {
-      "score": 0.6667,
+      "score": 0.8,
       "id": "b0ec3f681805",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     },
     "02-diagnose-ui-db-block-overrides-gitops": {
-      "score": 0.3333,
-      "id": "3d2e534cd95a",
+      "score": 0.2667,
+      "id": "cb1eeb53b980",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     },
     "03-diagnose-circuit-breaker-coupled-outage": {
-      "score": 0.5333,
+      "score": 0.6,
       "id": "00b0579354ed",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     },
     "04-decide-cluster-vs-sentinel-for-coordination": {
       "score": 0.7333,

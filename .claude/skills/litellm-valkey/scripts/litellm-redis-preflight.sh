@@ -10,7 +10,7 @@
 #   3. GET  /cache/ping                        -> response cache health (independent of coordination)
 #
 # Exit codes: 0 = coordinating and healthy (source=environment: ping untestable, check boot logs),
-#             1 = usage error, 2 = per-pod mode, 3 = unhealthy or ping failed.
+#             1 = usage error or key rejected, 2 = per-pod mode or endpoint missing, 3 = unhealthy or ping failed.
 
 set -euo pipefail
 
@@ -40,8 +40,12 @@ do_fetch() { # method path [json-body] -> sets BODY, STATUS, CTYPE (no subshell:
 
 echo "== 1. Coordination source (${BASE}/coordination_redis/settings)"
 do_fetch GET /coordination_redis/settings
+if [ "$STATUS" = "401" ] || [ "$STATUS" = "403" ]; then
+  echo "   HTTP ${STATUS} — key rejected or not a proxy admin; this says nothing about coordination" >&2
+  exit 1
+fi
 if [ "$STATUS" != "200" ]; then
-  echo "   HTTP ${STATUS} — pre-v1.93.0 proxy (endpoint missing), non-admin key, or lazy-load failure" >&2
+  echo "   HTTP ${STATUS} — pre-v1.93.0 proxy (endpoint missing) or lazy-load failure" >&2
   echo "   On <v1.93.0 there is no dedicated coordination config: coordination borrows the" >&2
   echo "   response-cache Redis (cache: true) or is per-pod. See references/coordination-redis.md" >&2
   exit 2
@@ -80,6 +84,9 @@ if [ "$STATUS" = "200" ]; then
 elif [ "$source_val" = "environment" ] && [ "$STATUS" = "400" ]; then
   echo "   HTTP 400 (expected for source=environment): $(printf '%s' "$BODY" | head -c 300)"
   ping="ping NOT tested — confirm via the pod boot logs above"
+elif [ "$source_val" = "cache_backend" ] && [ "$STATUS" = "400" ]; then
+  echo "   HTTP 400 (expected for source=cache_backend: no saved block to test) — step 3 pings the borrowed client"
+  ping="borrowed client pinged in step 3"
 else
   echo "   HTTP ${STATUS}: $(printf '%s' "$BODY" | head -c 300)"
   echo "   *** coordination ping FAILED — treat as per-pod until it returns 200 healthy ***"
@@ -92,6 +99,10 @@ do_fetch GET /cache/ping
 if [ "$STATUS" = "200" ]; then
   printf '%s' "$BODY" | jq '{status: (.status // .cache_type // "ok")}' 2>/dev/null || printf '%.300s\n' "$BODY"
 else
+  if [ "$source_val" = "cache_backend" ]; then
+    echo "   HTTP ${STATUS}: *** borrowed coordination client FAILED its ping ***"
+    exit 3
+  fi
   echo "   HTTP ${STATUS} (no response cache configured is fine — coordination is separate)"
 fi
 

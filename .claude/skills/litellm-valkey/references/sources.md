@@ -4,6 +4,16 @@ Freshened: 2026-12-09 — every row probed. Behaviour checked at v1.113.0 (lates
 
 Every claim traces to one of these groups. Load to verify a specific fact or run `freshen` mode.
 
+## Partial fact pass: 2026-12-28
+
+The stamp above is kept. Latest stable **v1.115.1** (2026-12-25), LTS **v1.108.35** (2026-12-23), `gh api repos/BerriAI/litellm/releases`. Version claims: `gh api compare` of merge commit and tag.
+
+- `POST /coordination_redis/settings/test` without a saved block raises 400 (`_validated_params`, `coordination_redis_endpoints.py` at v1.115.1), also when the response-cache client is borrowed. Preflight script run against a mock that answers so: `cache_backend` exit 0, or 3 when `/cache/ping` is 503; 401 exit 1; 404 exit 2.
+- Chart at v1.115.1, `helm template`: `gateway.config.proxy_config` reaches the ConfigMap, a top-level `proxy_config` renders nothing and no error.
+- PR [#58305](https://github.com/BerriAI/litellm/pull/58305) (saved block attached to every consumer) and PR [#57883](https://github.com/BerriAI/litellm/pull/57883) (buffer cap and TTL): in v1.115.0, not in v1.114.3. PR [#50473](https://github.com/BerriAI/litellm/pull/50473) (one breaker per Redis server): in v1.110.0, not in v1.109.0. PR [#52344](https://github.com/BerriAI/litellm/pull/52344): not in v1.108.35.
+- Issues: #26233 closed as fixed by #32635 (v1.93.0) after a two-instance run; #33321 closed, fixed by PR [#51535](https://github.com/BerriAI/litellm/pull/51535) (v1.111.0); #34534 and #34728 closed, not reproduced on main; #26239 closed, not planned; #33330 open.
+- Docs repo main: `docs/proxy/coordination_redis.md` and `rate_limits.md` exist, `users.md` is gone; `rate_limits.md` describes counting in Redis per request.
+
 ## Verification log
 
 | Source group | Last verified | Notes |

@@ -675,7 +675,7 @@ GROUPS: dict[str, dict] = {
             "LiteLLM proxy operator suite — multi-pod Redis/Valkey "
             "coordination (the silent per-pod-fallback failure mode, the "
             "4-way coordination-Redis resolution order incl. the "
-            "undocumented general_settings.coordination_redis block since "
+            "general_settings.coordination_redis block since "
             "v1.93.0, Sentinel/Cluster support matrix with fix versions, "
             "per-pod-vs-shared truth table with real staleness bounds, "
             "no-op documented knobs, open-issue catalog) and the "

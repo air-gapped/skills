@@ -18,7 +18,6 @@ Kwarg precedence: explicit kwargs (including `RedisCache.__init__` defaults!) be
 
 | Knob | Location | Why it matters |
 |---|---|---|
-| `general_settings.coordination_redis` (full block) | | see `coordination-redis.md` — the headline undocumented surface, incl. UI/DB persistence |
 | `cache_params.default_redis_batch_cache_expiry` |; default **10s** | the routing/cooldown staleness bound |
 | `REDIS_AZURE_AD_TOKEN` + `AZURE_CLIENT_ID/TENANT_ID/CLIENT_SECRET` for Redis | | Entra ID auth for Azure Managed Redis, fully implemented, undocumented |
 | `REDIS_CLUSTER_HEALTH_CHECK_INTERVAL` | — **hardcoded 25, not env-read** | cluster conns get `health_check_interval=25` + forced keepalive; not tunable |
@@ -30,7 +29,7 @@ Kwarg precedence: explicit kwargs (including `RedisCache.__init__` defaults!) be
 
 - **`REDIS_CONNECTION_POOL_KWARGS`**: no such variable; `connection_pool_kwargs` is not a `redis.Redis.__init__` argument, so it never enters the introspected mapping. Older docs listed it; current docs recommend `cache_params.max_connections` (URL path and `BlockingConnectionPool`), which works.
 - **`REDIS_SOCKET_TIMEOUT`** (documented default 5): each client constructor passes its own `socket_timeout` (5.0), which beats the env var, and the sentinel initialisers' `setdefault` is likewise pre-empted. The env var is only the fallback for clients built without an explicit value. Set `socket_timeout` per block: `cache_params`, `general_settings.coordination_redis`, `router_settings.cache_kwargs`.
-- ** "Multi-instance rate limiting"** describes the **v1** limiter ("in-memory cache synced with redis every 0.01s", drift ≤10 requests). The default is v3 (`PROXY_HOOKS["parallel_request_limiter"] = _PROXY_MaxParallelRequestsHandler_v3`), Lua-per-request; no 0.01s sync exists; `DEFAULT_REDIS_SYNC_INTERVAL` is 1s. `LEGACY_MULTI_INSTANCE_RATE_LIMITING=true` restores v1.
+- **"Multi-instance rate limiting" in older docs (`docs/proxy/users.md`, since removed)** describes the **v1** limiter ("in-memory cache synced with redis every 0.01s", drift ≤10 requests). The default is v3 (`PROXY_HOOKS["parallel_request_limiter"] = _PROXY_MaxParallelRequestsHandler_v3`), Lua-per-request; no 0.01s sync exists; `DEFAULT_REDIS_SYNC_INTERVAL` is 1s. `LEGACY_MULTI_INSTANCE_RATE_LIMITING=true` restores v1.
 - ** "Redis (7.0 or newer)"**: the code carries `<7` compat branches for `LPOP count` (`1644-1670`) via `DEFAULT_REDIS_MAJOR_VERSION`; the real floor is lower — but the version probe fails on cluster (see `cluster-sentinel.md`), so on cluster the assumed version is always 7.
 - **#34727 (docs issue)**: caching docs still warn against `REDIS_URL` in prod for perf; the underlying ~2-connections-per-request bug (#3188, 2024) is fixed (v1.95+). Still true: URL mode drops kwargs not encoded in the URL string.
 

@@ -6,7 +6,7 @@ LiteLLM's tracker moves fast (a stale bot closes real bugs — "closed" ≠ "fix
 
 | Issue | State | Impact |
 |---|---|---|
-| #34534 | OPEN (07-24) | Every MCP tool call permanently leaks a `max_parallel_requests` slot; key wedges into 100% 429s; only restart (or 3600s TTL) clears |
+| #34534 | closed 12-18, not reproducible on main 2026-12-17 (first good tag unknown) | Every MCP tool call permanently leaks a `max_parallel_requests` slot; key wedges into 100% 429s; only restart (or 3600s TTL) clears |
 | #34140 | closed 11-09 (COMPLETED, no matching fix PR) | v3 double-counts team per-model descriptors → effective RPM/TPM is **half** configured; load-test the deployed tag before trusting it |
 | #27736 | stale-closed 08-19 | Deployment-level TPM per-pod (RPM batch-syncs since #9357, TPM doesn't) → ceiling `tpm × N` through v1.109; the Rust router (v1.110.0+) writes deployment tpm and rpm to Redis together, so re-run the 429 canary there |
 | #24677 | FIXED v1.103.0 (PR #41838) | TPM fires ~30% below configured, 2–5 min cooldown; recurrence of "fixed" #18953 |
@@ -14,7 +14,7 @@ LiteLLM's tracker moves fast (a stale bot closes real bugs — "closed" ≠ "fix
 | #27748 | stale-closed 08-19 | `x-ratelimit-*` headers dropped on streaming responses |
 | #27900 | stale-closed 08-21 | `global_max_parallel_requests` not enforced |
 | #28991 / #35197 | #28991 stale-closed; #35197 FIXED v1.96.0 (PR #35207) | Internal `_litellm_*` reservation fields leak to upstream providers (chat + /v1/responses); recurring (#30544, #28146 closed earlier) |
-| #34728 / #32865 | #34728 OPEN; #32865 stale-closed | /v1/responses token accounting: reserves 1 token / massively over-estimates base64 images |
+| #34728 / #32865 | #34728 closed 12-14 (counters matched usage on main); #32865 stale-closed | /v1/responses token accounting: reserves 1 token / massively over-estimates base64 images |
 | #27738 | closed 06-10 | Embedding/TextCompletion/Responses never counted toward TPM — fix version matters |
 | #14820 | closed | v3 requests failed outright when Redis down (now: silent fallback instead) |
 
@@ -23,14 +23,14 @@ LiteLLM's tracker moves fast (a stale bot closes real bugs — "closed" ≠ "fix
 | Issue | State | Impact |
 |---|---|---|
 | #30460 | stale-closed 09-21 | Redis spend counters inflate over time (multi-pod + ElastiCache timeouts; Redis=50 vs DB=14) → false BudgetExceededError; flush fixes for hours |
-| #26233 | OPEN (04-22) | Any key in `cache_params` suppresses `REDIS_*` env for the usage cache → silent in-memory spend tracking |
+| #26233 | FIXED v1.93.0 for coordination (PR #32635), closed 12-14; the response cache still stays in memory | Any key in `cache_params` suppresses `REDIS_*` env for the usage cache → silent in-memory spend tracking |
 | #34238 | OPEN (07-23) | End-user budget bypass via stale per-pod fallback after Redis clean miss |
-| #26239 | OPEN (04-22) | Team-key spend also increments personal user spend (maintainer: intentional, default changed ~1.94) |
+| #26239 | closed 12-14, not planned | Team-key spend also increments personal user spend (maintainer: intentional, default changed ~1.94) |
 | #26672 | OPEN | Key/user max_budget not enforced on fresh v1.82.3 deploys (regression from v1.81.0) |
 | #27735 | OPEN | BudgetExceededError on stale spend while `/key/info` shows under-budget |
 | #52577 | OPEN | Budget holds from a crashed proxy stay in the spend counter while the team keeps sending requests |
 | #50317 | OPEN | Daily tag spend already drained from the Redis buffer is lost if the writer exits before the DB commit |
-| #33321/33323/33325/33330 | #33321, #33330 OPEN; #33323 closed 09-27; #33325 FIXED v1.101.0 | Family: team/end-user/tag budgets admit at exact limit (per-model now rejects); spend-lookup errors reject only under `fail_closed_budget_enforcement` (limiter hook removed); `model_max_budget` read pod-local spend (PRs #37736, #39375); soft budgets use stale spend |
+| #33321/33323/33325/33330 | #33330 OPEN; #33321 FIXED v1.111.0 (PR #51535); #33323 closed 09-27; #33325 FIXED v1.101.0 | Family: team/end-user/tag budgets admitted at the exact limit before v1.111.0; spend-lookup errors reject only under `fail_closed_budget_enforcement` (limiter hook removed); `model_max_budget` read pod-local spend (PRs #37736, #39375); soft budgets use stale spend |
 | #32614, #34732, #34733 | #32614 FIXED v1.104.0 (PR #43125); others OPEN | Races: budget sync overwrites memory with stale Redis; concurrent window resets bypass caps |
 | #33872 | FIXED v1.98.0 (PR #33881) | Redis spend buffer loses dequeued transactions on DB commit failure (silent loss) |
 | #33923 | closed 07-23 | `fail_closed_budget_enforcement` didn't reject failed atomic reservations — flag is only trustworthy after this fix |

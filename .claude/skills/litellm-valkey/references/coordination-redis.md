@@ -19,7 +19,7 @@ Each `RedisCache` builds a sync client + async client + `BlockingConnectionPool`
 Mirrored by `_coordination_redis_source`:
 
 1. **`general_settings.coordination_redis`** — `CoordinationRedisParams`: `host, port, username, password, url, ssl, startup_nodes, sentinel_nodes, sentinel_password, service_name, aws_iam_auth, aws_iam_user_name, aws_iam_cache_name, aws_iam_region, aws_iam_serverless` plus any extra key, forwarded to the client (`socket_timeout`, `max_connections`, `namespace`, `ssl_*`). Raise `socket_timeout` here for `Timeout reading from` errors. Validated at (`_init_coordination_redis`); runs **before** cache init, so it takes precedence. First-class since **v1.93.0** (PR #32661, merged 2026-07-11). Values support `os.environ/VAR` refs. **No `namespace` field** — see §namespacing.
-2. **DB-persisted block** (Admin UI writes it): loaded at, `7718-7755`; applied after the file config, so the DB copy **silently outranks config.yaml**. Audit-logged, but nothing warns that the file value is being shadowed.
+2. **DB-persisted block** (Admin UI writes it): loaded at, `7718-7755`; applied after the file config, so the DB copy **silently outranks config.yaml** (before v1.115.0 for the rate limiter only: spend counters, auth cache and router kept the Redis resolved first, PR #58305). Audit-logged, but nothing warns that the file value is being shadowed.
 3. **Borrowed response cache**: `_init_cache` — the cache backend is attached as the usage cache iff it is a `RedisCache`/`RedisClusterCache`. Semantic/disk/s3 backends are not borrowed.
 4. **`REDIS_*` env fallback**: `_build_redis_usage_cache_from_environment`, gated by `_environment_has_redis_connection_target`, which counts `REDIS_HOST`+`REDIS_PORT`, `REDIS_URL`, `REDIS_CLUSTER_NODES`, and `REDIS_SENTINEL_NODES`. Added in the v1.93.0 window (PR #32635: "build redis usage cache from REDIS_* env when cache backend is not Redis").
 
@@ -27,11 +27,11 @@ Mirrored by `_coordination_redis_source`:
 
 - `REDIS_HOST`/`REDIS_URL` env alone, **no** `litellm_settings.cache: true`, **no** `coordination_redis` block → `redis_usage_cache` stays `None` → rate limits, spend counters, pod locks all per-pod. ("Redis … shares rate limit counters, router state, and the response cache across instances") and ("Required once you run more than one instance") both omit this precondition.
 - The env fallback is otherwise reachable only via `_get_transaction_buffer_redis_cache` when `use_redis_transaction_buffer: true`.
-- Open **#26233**: the guard `len(cache_params.keys()) == 0` means *any* key in `cache_params` — even `mode: default_off` — suppresses the env fallback. Symptom: single knob added to cache config, multi-pod spend tracking silently breaks.
+- **#26233 (<v1.93.0; closed as fixed 2026-12-14)**: the guard `len(cache_params.keys()) == 0` means *any* key in `cache_params` — even `mode: default_off` — suppresses the env fallback. Symptom: single knob added to cache config, multi-pod spend tracking silently breaks.
 
 **The router gate.** `Router.__init__` creates its Redis cache only when `redis_url` or (`redis_host` **and** `redis_port`) is passed; it does not read env vars. `router_settings: {redis_host: x}` without `redis_port` → in-memory router cache, no warning. Mitigation: back-fills `router.cache.redis_cache` from `redis_usage_cache` when one exists — so the visible symptom depends on whether another source produced a coordination Redis.
 
-## Verification endpoints (undocumented, admin-only)
+## Verification endpoints (admin-only)
 
 - `GET /coordination_redis/settings` — returns the live (credential-redacted) config **and `source`**: `"coordination_redis"` (explicit block, file or DB), `"cache_backend"` (borrowed), `"environment"`, or null (per-pod mode).. `_coordination_redis_source` evaluates config/env, never the live `redis_usage_cache`: `"environment"` is reported even when the env client was never built (<v1.101.0 without `cache: true`) or failed its boot ping, and a DB-saved block shows before the restart that applies it.
 - `POST /coordination_redis/settings` — persists a block to the DB (this is how the UI shadows the config file).
@@ -46,11 +46,11 @@ The single `litellm/deploy/helm/litellm` chart (upstream repo; the old `helm/lit
 
 - `redis.host` (or `passwordSecret.hostKey` / `urlKey`), `redis.port`, `redis.passwordSecret.*`, `redis.ssl`, `redis.sslCertReqs`, `redis.sslCaCerts` render `REDIS_HOST`/`REDIS_PORT`/`REDIS_PASSWORD`/`REDIS_SSL*` env vars, which feed the env fallback (§Resolution order, source 4; needs v1.101.0+).
 - `redis.cluster: true` renders `REDIS_CLUSTER_NODES` with `host:port` as the single seed.
-- Sentinel: put an explicit `general_settings.coordination_redis` block (`sentinel_nodes`, `service_name`, `sentinel_password`) in `proxy_config`; it overrides the chart's env vars.
-- Response caching stays off unless `proxy_config.litellm_settings.cache` enables it.
+- Sentinel: put an explicit `general_settings.coordination_redis` block (`sentinel_nodes`, `service_name`, `sentinel_password`) under `gateway.config.proxy_config`; a top-level `proxy_config` (the old chart's key) is silently ignored. The block overrides the chart's env vars.
+- Response caching stays off unless `gateway.config.proxy_config.litellm_settings.cache` enables it.
 - Migrating a values file from the old chart: `redis.enabled: true` has no equivalent; point `redis.host` at your own Redis or Valkey.
 
-Validate the rendered config with `helm template | yq '.data' | grep -A8 coordination_redis` before rollout.
+Validate the rendered config with `helm template <release> <chart> -f <values.yaml> | grep -A8 coordination_redis` before rollout; no output means the block did not reach the ConfigMap.
 
 ## Namespacing — two deployments, one Valkey
 
@@ -62,12 +62,12 @@ Before v1.100.0, `check_and_fix_namespace` used `key.startswith(self.namespace)`
 
 For a fleet where coordination borrows the response-cache client (source `cache_backend`) — the standard pre-v1.93 Sentinel topology:
 
-1. Add a `general_settings.coordination_redis` block mirroring the current `cache_params` connection values (same Redis is fine initially — the win is decoupling the *clients*, which un-shares the circuit breaker; see `silent-degradation.md`).
+1. Add a `general_settings.coordination_redis` block mirroring the current `cache_params` connection values (same Redis is fine initially; before v1.110.0 this already gives coordination its own circuit breaker, from v1.110.0 the breaker is per Redis server, so only a block on a different server decouples enforcement from cache failures; see `silent-degradation.md`).
 2. Roll all pods (the block is read at startup), then confirm `GET /coordination_redis/settings` reports `source: "coordination_redis"` on every pod — the explicit block outranks the borrow, no cache config change needed.
 3. Optionally repoint the block at a dedicated Redis/Valkey later; keys are unprefixed (§Namespacing), so counters and locks start fresh on the new instance — expect one rate-limit window and one spend-sync cycle of discontinuity, and roll during low traffic.
 4. Keep `cache_params` untouched throughout — response caching and coordination are now independent.
 
-Do NOT do this by deleting `cache_params` first: dropping the cache while env vars carry any `cache_params` key leaves the #26233 trap live, and removing `cache: true` without an explicit block lands in per-pod mode (the `cache: true` gate above).
+Do NOT do this by deleting `cache_params` first: removing `cache: true` without an explicit block lands in per-pod mode (the `cache: true` gate above).
 
 ## History: how the Sentinel/Cluster asymmetry arose
 
