@@ -10,7 +10,7 @@ Starting below Rook v1.18:
 1. Rook → v1.18.11+
 2. Ceph → 19.2.5 (**not** 19.2.6 yet — needs Rook ≥ v1.19.10)
 3. Rook → v1.19.10+ (prefer the newest v1.19.x)
-4. Ceph → 19.2.6+ (or 20.2.4+ if going to Tentacle) with daemon key rotation
+4. Ceph → 19.2.7+ (or 20.2.5+ if going to Tentacle; 19.2.6 / 20.2.4 break S3 clients) with daemon key rotation
 5. Optional: Rook → v1.20.6+ (requires v1.19.5+ and the CSI migration below)
 
 The advisory first named v1.19.9 / v1.20.5 as minimums; a maintainer raised
@@ -38,8 +38,9 @@ them to v1.19.10 / v1.20.6. Use the higher floor.
 | v1.21.0 | 2026-10-06 | K8s 1.32–1.37. **msgr2 required by default** (kernel clients 5.11+, else `network.connections.requireMsgr2: false`; existing mounts stay on msgr1 until remounted). Helm OCI chart tags drop the `v` prefix (`1.21.0`). New NFS installs must create the `.nfs` CephBlockPool. Rook sets no CSI images: `rook-csi-operator-image-set-configmap` is empty, so custom CSI images must be re-added there. Umbrella supported (Ceph 21.2.0 released 2026-10-28). |
 | v1.21.1 | 2026-10-26 | Docs: delete the chart's `ceph-block` StorageClass before upgrading `rook-ceph-cluster` to v1.21 (new immutable CSI secret parameters; PVs unaffected). With no legacy clients, sets `auth_allow_insecure_global_id_reclaim=false` instead of muting the warning. |
 | v1.20.10 / v1.21.2 | 2026-11-05 | Patch releases: secrets and credentials redacted from logs and errors; v1.21.2 also stops msgr1 on osd, mgr and mds when msgr2 is required. |
-| v1.20.11 / v1.21.4 | 2026-12-09 | Patch releases: four security advisories fixed (secrets redaction, keyring file permissions, crash-collector caps). v1.20.11 backports the v1.21.3 upgrade-gate fix and `monitoring.metricsDisabled` chart pass-through. v1.21.4 removes the unused `csi.serviceMonitor` operator-chart values. |
+| v1.20.11 / v1.21.4 | 2026-12-09 | Patch releases: v1.20.11 fixes five security advisories (secrets redaction, keyring file permissions, crash-collector caps); v1.21.4 fixes four of them, v1.21.3 already had the fifth (GHSA-3677-89f9-8p44). v1.20.11 backports the v1.21.3 upgrade-gate fix and `monitoring.metricsDisabled` chart pass-through. v1.21.4 removes the unused `csi.serviceMonitor` operator-chart values. |
 | v1.21.3 | 2026-11-24 | Upgrade no longer refuses on the two expected `AUTH_INSECURE_SERVICE_*` HEALTH_ERR codes after an operator restart mid-upgrade (backported to v1.20.11; not in v1.20.10). `rook-ceph-cluster` chart passes `monitoring.metricsDisabled` to the CephCluster. Node plugin custom volumes (`/nix`, `/lib/modules`) are set under `nodePlugin.volumes` of the ceph-csi-drivers values, replacing the removed `CSI_*_PLUGIN_VOLUME` settings. |
+| v1.21.5 | 2026-12-18 | Security: GHSA-9955-2rcm-hw79 (OSD keys in the ceph-volume log) and GHSA-j2pg-5qw9-w5c6 (bucket notifications); no v1.20 release has them. Accepts the `ceph status` format of Ceph 21.2.1+. ceph-csi-operator 1.1.1, cephcsi 3.18.2. |
 
 ## v1.19 → v1.20 checklist
 

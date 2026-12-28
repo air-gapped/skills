@@ -37,7 +37,8 @@ could use them on an old kernel.
 | RBD mirror peer | `CephCluster.spec.security.cephx.rbdMirrorPeer` | `peerToken` on mirrored pools | Independent. `aes` while any peer cluster lacks AES256K. |
 
 Rotation: `keyRotationPolicy: KeyGeneration` plus `keyGeneration` greater than
-the current `status.cephx` value. Changing `keyType` also triggers a rotation.
+the current `status.cephx` value. With that policy set, changing `keyType` also triggers a
+rotation; with the policy unset it does nothing to existing keys.
 Always set `keyType` explicitly on CSI, CephClient and rbdMirrorPeer.
 
 ## Health codes
@@ -147,7 +148,10 @@ restarted daemons out.
 ## Outside Rook (cephadm / packages)
 
 `ceph auth rotate --key-type=aes256k <entity>` per entity, starting with
-`mon.`. cephadm rotates daemon keys during the upgrade itself, which is why
+`mon.`. When `AUTH_INSECURE_SERVICE_KEY_TYPE` is gone and every service daemon runs
+19.2.6+ / 20.2.4+, run `ceph mon set auth_service_cipher aes256k`: without it the
+mons keep issuing `aes` tickets and the CVE stays open (Rook and cephadm do this
+step themselves). cephadm rotates daemon keys during the upgrade itself, which is why
 those upgrades run noticeably longer. Rotating a client key (e.g.
 `client.crash`) and restarting it before the service side accepts AES256K
 gives `handle_auth_bad_method server allowed_methods [2] and I support [1]`.

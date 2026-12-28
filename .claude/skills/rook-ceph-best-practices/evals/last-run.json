@@ -1,15 +1,11 @@
 {
-  "date": "2026-12-13",
-  "content_hash": "d5001e391d21fde3",
+  "date": "2026-12-28",
+  "content_hash": "6137aa3df7205d49",
   "cases": [
     "00-cve-fix-plan-from-old-rook",
     "01-health-err-after-bump",
-    "02-csi-keytype-mixed-kernels",
-    "03-rook-120-csi-broken",
     "04-tentacle-prep",
     "05-toolbox-permission-denied-mid-rotation",
-    "06-leftover-err-after-rotation",
-    "07-monitoring-forbidden-helm",
     "08-allowedciphers-lockout"
   ],
   "runs_per_case": 3,
@@ -21,16 +17,12 @@
   "judges": {
     "00-cve-fix-plan-from-old-rook": "haiku",
     "01-health-err-after-bump": "haiku",
-    "02-csi-keytype-mixed-kernels": "haiku",
-    "03-rook-120-csi-broken": "haiku",
     "04-tentacle-prep": "haiku",
     "05-toolbox-permission-denied-mid-rotation": "haiku",
-    "06-leftover-err-after-rotation": "haiku",
-    "07-monitoring-forbidden-helm": "haiku",
     "08-allowedciphers-lockout": "haiku"
   },
-  "with_skill": 0.9519,
-  "without_skill": 0.2852,
+  "with_skill": 0.91,
+  "without_skill": 0.2011,
   "without_from": "this run",
   "baselines": {
     "00-cve-fix-plan-from-old-rook": {
@@ -40,7 +32,7 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     },
     "01-health-err-after-bump": {
       "score": 0.2,
@@ -49,7 +41,7 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     },
     "02-csi-keytype-mixed-kernels": {
       "score": 0.2,
@@ -76,16 +68,16 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     },
     "05-toolbox-permission-denied-mid-rotation": {
-      "score": 0.6667,
+      "score": 0.5556,
       "id": "5f8ca008e697",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     },
     "06-leftover-err-after-rotation": {
       "score": 0.5833,
@@ -112,7 +104,7 @@
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-13"
+      "date": "2026-12-28"
     }
   }
 }

@@ -8,7 +8,7 @@ when_to_use: |-
 
 # rook-ceph-best-practices
 
-Facts cover Rook through v1.21.4 and Ceph through 19.2.7 / 20.2.5 / 21.2.0.
+Facts cover Rook through v1.21.5 and Ceph through 19.2.8 / 20.2.6 / 21.2.2.
 Everything here is version-gated: re-check `references/sources.md` before
 relying on it for a newer release.
 
@@ -19,21 +19,21 @@ relying on it for a newer release.
 | v1.18.x | 1.29–1.34 | Reef 18.2, Squid 19.2 | Last line that runs Reef. ceph-csi-operator becomes the default CSI config path. Key rotation experimental. |
 | v1.19.x | 1.30–1.35 | Squid 19.2.0+, Tentacle | **Reef dropped** (min Ceph 19.2.0). AES256K from **v1.19.9**; CVE floor **v1.19.10**. v1.19.11 ships ceph-csi 3.16.3 (AES256K backport). |
 | v1.20.x | 1.31–1.37 | Squid 19.2.0+, Tentacle 20.2.1+; Umbrella only with `allowUnsupported: true` | **Rook no longer deploys CSI** — ceph-csi-operator + new `ceph-csi-drivers` chart required. AES256K from v1.20.5; CVE floor **v1.20.6**. v1.20.7 ships ceph-csi 3.17.1. |
-| v1.21.x | 1.32–1.37 | Squid 19.2.0+, Tentacle 20.2.1+, Umbrella 21.2.0+ (no `allowUnsupported`) | **msgr2 required by default**: kernel clients need 5.11+, else set `network.connections.requireMsgr2: false` before the hop. Rook pins no CSI images. |
+| v1.21.x | 1.32–1.37 | Squid 19.2.0+, Tentacle 20.2.1+, Umbrella 21.2.0+ (no `allowUnsupported`; 21.2.1+ needs Rook **v1.21.5**) | **msgr2 required by default**: kernel clients need 5.11+, else set `network.connections.requireMsgr2: false` before the hop. Rook pins no CSI images. |
 
-**Security floor: v1.21.4 or v1.20.11.** Five high-severity advisories (cephx keys leaked in OSD prepare logs, the OSD status ConfigMap and world-readable keyrings on the node; a crash-collector key with full mgr command rights; forged OSD prepare ConfigMaps that run commands in privileged OSD pods; `requireMsgr2` leaving the msgr v1 port open on dual-stack) are fixed only there. v1.19.x and older get no fix: move to v1.20.11+.
+**Security floor: v1.21.5.** v1.20.x has no release with the two high-severity fixes of 2026-12-18 (ceph-volume log on the node holds OSD cephx keys and is world-readable: rotate the OSD keys after the hop; bucket notification controllers act on another claim's bucket). Five earlier high-severity advisories (cephx keys leaked in OSD prepare logs, the OSD status ConfigMap and world-readable keyrings on the node; a crash-collector key with full mgr command rights; forged OSD prepare ConfigMaps that run commands in privileged OSD pods; `requireMsgr2` leaving the msgr v1 port open on dual-stack) are fixed in v1.21.4 and v1.20.11. v1.19.x and older get no fix: go through v1.20 to v1.21.5+.
 
 Ceph lines: Reef 18.2.x is EOL (last 18.2.8, 2026-03-20). Squid 19.2.x
-latest 19.2.7, estimated EOL **2026-12-02** (passed) — plan the Tentacle
-or Umbrella hop. Tentacle 20.2.x latest 20.2.5. Umbrella 21.2.0 (2026-10-28)
-is the first stable Umbrella; `v21.1.z` are release candidates. Umbrella
+latest 19.2.8, estimated EOL **2026-12-02** (passed) — plan the Tentacle
+or Umbrella hop. Tentacle 20.2.x latest 20.2.6. Umbrella latest 21.2.2; 21.2.0 (2026-10-28)
+was the first stable one; `v21.1.z` are release candidates. Umbrella
 images are Rocky Linux 10 and need an x86-64-v3 CPU; older hosts cannot run
 the daemons. Ceph tests rolling upgrades only from the last two stable
 releases, so Umbrella is entered from Squid or Tentacle, never Reef. Existing
 pools may autoscale to more PGs after the hop (`mon_target_pg_per_osd` 100 →
-200). Before 21.2.0 (mgr memory leak, fixed after it), set
-`ceph config set mgr mgr_map_cache_enabled false` or wait for the first 21.2.x
-point release; under Rook set it in the toolbox, or `spec.cephConfig.mgr.mgr_map_cache_enabled: "false"`
+200). Go to 21.2.1 or newer, not 21.2.0: its mgr leaks memory. A cluster already on
+21.2.0 that cannot move yet: `ceph config set mgr mgr_map_cache_enabled false`;
+under Rook set it in the toolbox, or `spec.cephConfig.mgr.mgr_map_cache_enabled: "false"`
 in the CephCluster, then `ceph mgr fail`. Do not run **20.2.0** (data corruption with CSI read affinity,
 rook#16839) or **18.2.5/18.2.6**
 (BlueStore corruption regression, fixed 18.2.7). `x.2.z` is a stable
@@ -83,7 +83,7 @@ outage.
 
 ### Pin images by digest
 
-Use full build tags plus digest: `quay.io/ceph/ceph:v19.2.6-20260818@sha256:…`.
+Use full build tags plus digest: `quay.io/ceph/ceph:v19.2.8-20261219@sha256:…`.
 A floating tag (`:v20`) with `imagePullPolicy: IfNotPresent` keeps running
 a stale cached image — root cause of the toolbox `Malformed input` keyring
 error in rook#18240. The CVE quick-fix patch in Rook docs up to v1.19.11 /
@@ -131,7 +131,7 @@ Then apply image + rotation in one patch:
 ```yaml
 spec:
   cephVersion:
-    image: quay.io/ceph/ceph:v19.2.6-20260818   # or v20.2.4-20260818; pin the digest
+    image: quay.io/ceph/ceph:v19.2.8-20261219   # or v20.2.6-20261219; pin the digest. Not 19.2.6 / 20.2.4: they break S3 clients
   security:
     cephx:
       daemon:
@@ -181,7 +181,7 @@ rook-csi-operator-image-set-configmap`; without the image set
 ceph-csi-operator runs its built-in cephcsi — 3.17.0 in the operator
 versions Rook v1.20.x bundles, below the AES256K floor
 (ceph-csi-operator#605). From v1.21 Rook leaves that configmap empty and
-the bundled operator's default (cephcsi 3.18.1) applies. Verify the running
+the bundled operator's default applies (cephcsi 3.18.1; 3.18.2 from v1.21.5). Verify the running
 cephcsi image after the hop; AES256K needs cephcsi ≥ 3.17.1.
 
 ## Tentacle: disable the rook mgr module first
@@ -227,11 +227,11 @@ chart field splits, S3 credential purge) are in `references/upgrade-path.md`.
 |---|---|
 | OSDs with `encryptedDevice: true`: daemon key rotation can leave them in `Init:CrashLoopBackOff` with `Unable to retrieve dmcrypt secret` — ceph-volume's tmpfs remount discards the refreshed lockbox keyring; pod/operator restarts do not fix it (reporter fixed the lockbox LVM tag by hand). Open; rotate a single encrypted OSD's node first | rook#18282 |
 | 19.2.6 → Tentacle below 20.2.4 drops AES256K (20.2.0–20.2.3 predate it): go 19.2.6 → 20.2.4+ only | ceph-users 2026-09-03 |
-| After 19.2.6 → 20.2.4, re-check `ceph config get mon auth_allowed_ciphers`: a cephadm upgrade reset `aes256k` to `aes, aes256k` | tracker 80295 |
-| RGW SigV4 fix (19.2.6 / 20.2.4) breaks S3 clients sending unsigned headers (restic, PHP, minio-go: Mimir, Thanos, Loki). Go to 19.2.7 / 20.2.5 (released 2026-11-02); details → `ceph-s3` | tracker 79674 |
+| After 19.2.6 → 20.2.4, re-check `auth_allowed_ciphers` in `ceph mon dump -f json` (a monmap value, not a config option): a cephadm upgrade reset `aes256k` to `aes, aes256k` | tracker 80295 |
+| RGW SigV4 fix (19.2.6 / 20.2.4) breaks S3 clients sending unsigned headers (restic, PHP, minio-go: Mimir, Thanos, Loki). Go to 19.2.7 / 20.2.5 or later; details → `ceph-s3` | tracker 79674 |
 | Squid→Tentacle below Rook v1.19.12 / v1.20.8: Rook rolls RGW before all OSDs are upgraded, breaking S3 multipart during the window — upgrade Rook first. MDS still rolls once the mons are done (v1.21.3) | rook#18367 |
-| RGW multisite on 19.2.6: SigV4 rejects RGW's own forwarded requests (`403 AccessDenied`, e.g. bucket creation on a non-master zone); `rgw_sigv4_insecure` alone does not help. Upgrade Squid to 19.2.7 (fixed). A zone that must run 19.2.6 needs `rgw_sigv4_insecure: "true"` **and** `rgw_s3_client_max_sig_ver: "2"` in each store's `gateway.rgwConfig` **before** upgrading; revert to `"false"` / `"-1"` once every zone is fixed. Tentacle has the fix since 20.2.2, though Rook docs also list 20.2.4 |
-| Squid or Tentacle → Umbrella 21.2.0 under Rook: use v1.21.x (v1.20 and older need `allowUnsupported: true`), pin a full build tag (`v21.2.0-20261027`), check host CPUs for x86-64-v3 first, rotate daemon keys as for 19.2.6 / 20.2.4 | Ceph 21.2.0 release notes; Rook v1.21.3 | tracker 79698 → 74579; Rook ceph-object-multisite.md |
+| RGW multisite on 19.2.6: SigV4 rejects RGW's own forwarded requests (`403 AccessDenied`, e.g. bucket creation on a non-master zone); `rgw_sigv4_insecure` alone does not help. Upgrade Squid to 19.2.7 (fixed). A zone that must run 19.2.6 needs `rgw_sigv4_insecure: "true"` **and** `rgw_s3_client_max_sig_ver: "2"` in each store's `gateway.rgwConfig` **before** upgrading; revert to `"false"` / `"-1"` once every zone is fixed. Releases before 19.2.6 / 20.2.4 do not know `rgw_sigv4_insecure`: until the mons are upgraded Rook logs `failed to set keys [rgw_sigv4_insecure]`, so put it in the `rook-config-override` ConfigMap instead. Tentacle has the fix since 20.2.2, though Rook docs also list 20.2.4 | tracker 79698 → 74579; Rook ceph-object-multisite.md |
+| Squid or Tentacle → Umbrella 21.2.0 or newer under Rook: upgrade Rook to **v1.21.5 or newer first**. Older Rook cannot parse the standby mgr list of Ceph 21.2.1+, reports the healthy cluster as HEALTH_ERR and stops all reconciles. Pin a full build tag (`v21.2.2-20261219`), check host CPUs for x86-64-v3 first, rotate daemon keys as for 19.2.6 / 20.2.4 | rook#19075; Ceph 21.2.x release notes |
 | Mons of a fresh cluster never hold quorum when the container runtime passes an unbounded open-files limit into pods (`Max open files 2147483584`): every `ceph` CLI spawn hangs, the admin-socket probe times out, kubelet kills healthy mons. Cap the runtime's default nofile (e.g. 1048576). Not a kernel 7.0 regression | rook#18370 |
 | 1500-OSD-scale 18.2.8 → 19.2.6 upgrade: mon slow ops climbing into tens of thousands on each mon restart; did not reproduce in staging | ceph-users 2026-09-14 |
 | NFS-Ganesha per-export keys cannot be rotated (Ceph has no mechanism) | Rook cephx-key-rotation.md |

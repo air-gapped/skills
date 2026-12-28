@@ -2,6 +2,15 @@
 
 Freshened: 2026-12-09 — every row probed; Rook releases enumerated unfiltered through v1.21.4 / v1.20.11, Ceph through 19.2.7 / 20.2.5 / 21.2.0.
 
+Partial pass 2026-12-28, the stamp above is kept:
+
+- Rook v1.21.5 (2026-12-18), newest release; no v1.20.12. Notes: GHSA-9955-2rcm-hw79, GHSA-j2pg-5qw9-w5c6, ceph-csi-operator 1.1.1 and cephcsi 3.18.2 (#19089), both mgr standby shapes (#19075). `gh api repos/rook/rook/security-advisories`: both advisories patched in 1.21.5 only; of the five of 2026-12-09, v1.20.11 has all, v1.21.4 four, v1.21.3 GHSA-3677-89f9-8p44.
+- `src/mon/MgrMap.cc` `print_summary`: writes `standbys` as names at v21.2.2, writes no `standbys` at v21.2.0, v20.2.6 and v19.2.8.
+- [Ceph releases.yml](https://github.com/ceph/ceph/blob/main/doc/releases/releases.yml): 19.2.8, 20.2.6 and 21.2.2 on 2026-12-21, 21.2.1 on 2026-12-16 (its notes: "Fixed a leak of erased MgrMapCache Python objects"). quay.io tags `v19.2.8-20261219`, `v20.2.6-20261219`, `v21.2.2-20261219`.
+- `auth-config-ref.rst` at v19.2.8: `ceph mon set auth_service_cipher aes256k` after the daemon keys; cipher lists are read with `ceph --format=json mon dump`. No `auth_allowed_ciphers` in `mon.yaml.in` or `global.yaml.in` at v19.2.8, v20.2.6 and v21.2.2. Rook (`pkg/operator/ceph/cluster/cephx.go`) and cephadm (`upgrade.py`) set `auth_service_cipher` themselves.
+- Rook v1.21.5 `ShouldRotateCephxKeys` returns false on an unset or `Disabled` policy before it compares `keyType`.
+- `rgw_sigv4_insecure` is absent from `rgw.yaml.in` at v19.2.5 and v20.2.3; Rook `SetAll` (`monstore.go`) returns `failed to set keys` for an option the mons skip. Read in source, not run.
+
 | Source | URL | Notes |
 |---|---|---|
 | Rook releases | https://github.com/rook/rook/releases | v1.16.0 (2024-12-17) … v1.19.12 / v1.20.9 (2026-10-14), v1.21.0 (2026-10-06), v1.21.1 (2026-10-26), v1.20.10 / v1.21.2 (2026-11-05), v1.21.3 (2026-11-24), v1.20.11 / v1.21.4 (2026-12-09). Dates from `gh api repos/rook/rook/releases`. |
