@@ -8,8 +8,8 @@ when_to_use: |-
 
 # ceph-s3
 
-Defaults read from `src/common/options/rgw.yaml.in` at v19.2.7, v20.2.5 and
-v21.2.0; Rook docs at v1.21.3; tracker as cited. Check dates: `references/sources.md`.
+Defaults read from `src/common/options/rgw.yaml.in` at v19.2.8, v20.2.6 and
+v21.2.2; Rook docs at v1.21.3; tracker as cited. Check dates: `references/sources.md`.
 
 Focus argument → section: `security` → §19.2.6 / 20.2.4 fixes;
 `compat` → §AWS SDK checksums and §Tentacle S3 behaviour changes;
@@ -25,15 +25,16 @@ argument: match the symptom to a section heading.
 | CVE-2026-39944 | STS session-token fields (`is_admin`, account type) could be bit-flipped → RGW admin | 19.2.6, 20.2.4 |
 | CVE-2026-50152 | Any CephX key with `mon allow r` reads the whole mon config-key store (gateway credentials, certificates, LUKS keys) — after upgrading, rotate secrets kept there | 19.2.6, 20.2.4 |
 | CVE-2025-30156 | CephX (cluster-wide, not RGW-only) — see rook-ceph-best-practices | 19.2.6, 20.2.4 |
+| GHSA-hx7p-2crw-hxhc | Swift TempURL: a user with a write grant reads another user's objects by adding `X-Copy-From` (both URLs made with `radosgw-admin`, shared anonymous tenant) | 19.2.8, 20.2.6, 21.2.2 |
 
 The SigV4 fix breaks two things:
 
 1. **Clients sending an unsigned `Content-Type` or `x-amz-content-sha256`**
    (boto3 presigned PUTs with a content type, aws-sdk-php, minio-go — so
    restic, Thanos, Loki, Mimir): bare `403 AccessDenied`, `debug_rgw` 5 logs
-   `Signature rejected` (trackers 79674, 79803). Fixed in 19.2.7: upgrade
-   Squid straight to it, Tentacle to 20.2.5 (pr#71364); Umbrella 21.2.0 has it
-   (pr#71363). Until then:
+   `Signature rejected` (trackers 79674, 79803). Fixed in 19.2.7,
+   20.2.5 (pr#71364) and 21.2.0 (pr#71363): upgrade straight to 19.2.8, 20.2.6 or
+   21.2.2, which also hold every fix above. Until then:
    `ceph config set client.rgw rgw_sigv4_insecure true`, runtime, no restart.
    Other unsigned `x-amz-*` headers fail on AWS too: fix the client.
    Mimir: per-version verdict and symptoms → `k8s-components-checker` → `compat/mimir.md`
@@ -44,8 +45,12 @@ The SigV4 fix breaks two things:
    `403 AccessDenied`, also set `rgw_s3_client_max_sig_ver: "2"` — Squid
    19.2.6 breaks forwarding even between all-19.2.6 zones (tracker 79698 →
    74579); fixed in 19.2.7, in Tentacle since 20.2.2 and in
-   Umbrella 21.2.0. Under Rook, put
+   Umbrella 21.2.0, but Rook docs set both options on 20.2.4 too. Under Rook, put
    them in the CephObjectStore `gateway.rgwConfig` or `rook-config-override`.
+
+Mons older than 19.2.6 / 20.2.4 do not know `rgw_sigv4_insecure`. To set it before
+the upgrade use `rook-config-override` (`gateway.rgwConfig` fails with `failed to
+set keys`) or `ceph config set … --force`.
 
 Both workarounds re-open CVE-2026-54330: scope them to the affected
 clients/zones and revert (`"false"` / `"-1"`) once everything runs a fixed
@@ -118,6 +123,8 @@ pin the SDK/tool to a version before the change.
 - Tenant-level IAM APIs (CreateRole, PutRolePolicy, PutUserPolicy) and
   STS Lite / `GetSessionToken` are deprecated in favour of RGW accounts.
 - New EC pools default to ISA-L — relevant for EC data pools.
+- Umbrella 21.2.1+: S3 Select (`SelectObjectContent`) is disabled and
+  deprecated; move the filtering to the client before the upgrade.
 - Squid → Tentacle under Rook before v1.20.8 / v1.19.12: RGW rolls before
   the OSDs finish, breaking multipart uploads in the window (rook#18367) —
   upgrade Rook first; see rook-ceph-best-practices.
@@ -130,7 +137,7 @@ pin the SDK/tool to a version before the change.
 | Kubernetes-native buckets | COSI (`CephCOSIDriver`, `BucketClaim`) | **Experimental**; the COSI controller repo has moved — take the URL from the current Rook `cosi.md` |
 | Users and keys | `CephObjectStoreUser` (`spec.keys` to supply keys) | Stable; since v1.17 undeclared extra keys are purged |
 | RGW accounts / IAM | `CephObjectStoreAccount`, `accountRef` on users | **Experimental — only works with `quay.ceph.io/ceph-ci/ceph:main`**, no released Ceph |
-| Notifications | `CephBucketTopic` + `CephBucketNotification` | Kafka SASL via `mechanism` + secret refs; topics are owned by their creating user |
+| Notifications | `CephBucketTopic` + `CephBucketNotification` | Kafka SASL via `mechanism` + secret refs; topics are owned by their creating user. Below Rook v1.21.5 whoever creates an ObjectBucketClaim can change notifications on another namespace's bucket (GHSA-j2pg-5qw9-w5c6): no tenant claims there |
 | Multisite | `CephObjectRealm` / `ZoneGroup` / `Zone` | Set the multisite SigV4 workaround above before upgrading to 19.2.6+ / 20.2.4+ |
 
 ## References

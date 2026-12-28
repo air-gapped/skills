@@ -11,7 +11,7 @@
       "files": [],
       "assertions": [
         "Attributes the failure to the SigV4 hardening fix for CVE-2026-54330 in 19.2.6",
-        "Recommends upgrading to 19.2.7, which fixes the regression",
+        "Recommends upgrading to 19.2.7 or later, which fixes the regression",
         "Gives the interim workaround ceph config set client.rgw rgw_sigv4_insecure true (or equivalent Rook config)",
         "Says the workaround should be removed once 19.2.7 is running, or that it weakens the CVE fix"
       ]

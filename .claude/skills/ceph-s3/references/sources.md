@@ -2,6 +2,13 @@
 
 Freshened: 2026-12-09 — every row probed; no exceptions.
 
+Partial pass 2026-12-28, the stamp above is kept:
+
+- [squid.rst](https://github.com/ceph/ceph/blob/main/doc/releases/squid.rst), tentacle.rst and umbrella.rst: 19.2.8, 20.2.6 and 21.2.2 (2026-12-21) fix the Swift TempURL flaw GHSA-hx7p-2crw-hxhc. The affected range is not stated there. 21.2.1 (2026-12-16): "S3 Select is now disabled and deprecated".
+- `rgw.yaml.in`: `rgw_sigv4_insecure` absent at v19.2.5 and v20.2.3, present from v19.2.6 and v20.2.4; the defaults in the RGW options row are the same at v19.2.8, v20.2.6 and v21.2.2.
+- `src/mon/ConfigMonitor.cc` at v19.2.5: `config set` refuses an unknown option unless `force`; `config assimilate-conf` skips it. Rook v1.21.5 `pkg/operator/ceph/config/monstore.go` `SetAll` then returns `failed to set keys`. Read in source, not run.
+- [GHSA-j2pg-5qw9-w5c6](https://github.com/rook/rook/security/advisories/GHSA-j2pg-5qw9-w5c6) (2026-12-18): bucket notifications, patched in Rook v1.21.5 only.
+
 | Source | URL | Notes |
 |---|---|---|
 | RGW options | https://github.com/ceph/ceph/blob/v21.2.0/src/common/options/rgw.yaml.in | Same at v19.2.7, v20.2.4, v20.2.5 and v21.2.0: `rgw_dynamic_resharding` true, `rgw_max_objs_per_shard` 100000, `rgw_max_dynamic_shards` 1999, `rgw_sigv4_insecure` false, `rgw_s3_client_max_sig_ver` -1, `rgw_lifecycle_work_time` 00:00-06:00, `rgw_lc_max_worker` 3, `rgw_gc_obj_min_wait` 2h. |

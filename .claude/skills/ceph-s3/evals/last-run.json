@@ -1,18 +1,11 @@
 {
-  "date": "2026-12-14",
-  "content_hash": "9c76b24a38c74f61",
+  "date": "2026-12-28",
+  "content_hash": "7e0ce318e6650318",
   "cases": [
     "00-restic-presigned-broke",
-    "01-multisite-403-after-upgrade",
-    "02-aws-sdk-checksum-squid",
-    "03-large-omap-index",
-    "04-lifecycle-not-running",
-    "05-rgw-accounts-rook",
-    "06-reshard-stale-multisite",
-    "07-tentacle-lastmodified",
-    "08-bypass-gc-copyobject"
+    "01-multisite-403-after-upgrade"
   ],
-  "runs_per_case": 3,
+  "runs_per_case": 5,
   "model": "haiku",
   "models_resolved": [
     "claude-haiku-5-5"
@@ -20,36 +13,29 @@
   "judge_model": "haiku",
   "judges": {
     "00-restic-presigned-broke": "haiku",
-    "01-multisite-403-after-upgrade": "sonnet",
-    "02-aws-sdk-checksum-squid": "haiku",
-    "03-large-omap-index": "haiku",
-    "04-lifecycle-not-running": "haiku",
-    "05-rgw-accounts-rook": "haiku",
-    "06-reshard-stale-multisite": "haiku",
-    "07-tentacle-lastmodified": "haiku",
-    "08-bypass-gc-copyobject": "haiku"
+    "01-multisite-403-after-upgrade": "haiku"
   },
-  "with_skill": 0.9753,
-  "without_skill": 0.4198,
+  "with_skill": 1.0,
+  "without_skill": 0.0,
   "without_from": "this run",
   "baselines": {
     "00-restic-presigned-broke": {
       "score": 0.0,
-      "id": "260ac8b62b94",
+      "id": "30db673ef551",
       "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-14"
+      "date": "2026-12-28"
     },
     "01-multisite-403-after-upgrade": {
       "score": 0.0,
-      "id": "93f539575e74",
-      "judge": "sonnet",
+      "id": "8098b3411c8a",
+      "judge": "haiku",
       "models": [
         "claude-haiku-5-5"
       ],
-      "date": "2026-12-14"
+      "date": "2026-12-28"
     },
     "02-aws-sdk-checksum-squid": {
       "score": 0.5556,
