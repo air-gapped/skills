@@ -185,7 +185,7 @@ prune: ## Remove unused Docker resources
 	docker system prune -f
 	docker volume prune -f
 
-prune-all: ## Remove ALL unused resources (requires CONFIRM=1)
+prune-all: ## Remove all unused resources except named volumes (requires CONFIRM=1)
 ifndef CONFIRM
 	$(error Run with CONFIRM=1 to prune all)
 endif

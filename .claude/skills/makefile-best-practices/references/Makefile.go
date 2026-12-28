@@ -64,7 +64,7 @@ run: build ## Build and run
 	./$(BUILD_DIR)/$(BINARY_NAME)
 
 dev: ## Run with hot reload (requires air)
-	@command -v air >/dev/null 2>&1 || (echo "Installing air..." && go install github.com/cosmtrek/air@latest)
+	@command -v air >/dev/null 2>&1 || (echo "Installing air..." && go install github.com/air-verse/air@latest)
 	air --build.cmd "make build" --build.bin "$(BUILD_DIR)/$(BINARY_NAME)"
 
 # =============================================================================
@@ -106,7 +106,7 @@ tidy: ## Tidy and verify dependencies
 	$(GOMOD) verify
 
 # Full audit: all quality checks
-audit: tidy fmt vet lint test-race ## Run full quality audit
+audit: vet lint test-race ## Run full quality audit (changes no file)
 	$(GOMOD) tidy -diff
 	@test -z "$$(gofmt -l .)" || (echo "Files need formatting:" && gofmt -l . && exit 1)
 	@echo "Audit passed"
@@ -141,9 +141,9 @@ release: audit no-dirty ## Build release binaries for all platforms
 	  GOARCH=$$(echo $$platform | cut -d/ -f2); \
 	  output=$(DIST_DIR)/$(BINARY_NAME)-$(VERSION)-$$GOOS-$$GOARCH; \
 	  echo "Building $$output..."; \
-	  GOOS=$$GOOS GOARCH=$$GOARCH $(GOBUILD) $(LDFLAGS) -o $$output $(MAIN_PACKAGE); \
+	  GOOS=$$GOOS GOARCH=$$GOARCH $(GOBUILD) $(LDFLAGS) -o $$output $(MAIN_PACKAGE) || exit 1; \
 	done
-	cd $(DIST_DIR) && sha256sum * > checksums.txt
+	cd $(DIST_DIR) && sha256sum $(BINARY_NAME)-$(VERSION)-* > checksums.txt
 	@echo "Release artifacts in $(DIST_DIR)/"
 
 # =============================================================================
@@ -169,7 +169,7 @@ clean: ## Remove build artifacts
 	rm -rf $(BUILD_DIR) $(DIST_DIR) coverage.out coverage.html
 
 install: build ## Install binary to GOPATH/bin
-	cp $(BUILD_DIR)/$(BINARY_NAME) $(GOPATH)/bin/
+	cp $(BUILD_DIR)/$(BINARY_NAME) $$($(GOCMD) env GOPATH)/bin/
 
 version: ## Show version info
 	@echo "Version:    $(VERSION)"

@@ -11,6 +11,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']        # without this the release job below never runs
   pull_request:
     branches: [main]
 

@@ -25,7 +25,7 @@ question here; the template body itself is `jinja-expert`.
    |---|---|
    | `make -n <goal>` | prints the recipe; no `missing separator`, no `overriding recipe for target` |
    | `make --warn-undefined-variables -n <goal>` | no `undefined variable` warning for the Makefile's own variables (it warns, it never fails) |
-   | `make <goal> && make <goal>` | the second run of a file target prints `Nothing to be done` |
+   | `make <goal> && make <goal>` | for a file target, the second run prints `'<file>' is up to date` and runs no recipe |
    | `make clean && make --shuffle=random -j <goal>` (4.4+), twice | both runs succeed |
    | `make help` | lists every target a user runs directly |
 
@@ -195,15 +195,16 @@ Flags: `-MMD` generates `.d` files, `-MP` adds phony targets for headers (preven
 For rules producing multiple outputs, use `&:` instead of sentinel files:
 
 ```makefile
-# Modern: grouped target
+# Modern: grouped target (without -o, bison writes parser.tab.c)
 parser.c parser.h &: parser.y
-	bison -d $<
+	bison -d -o parser.c $<
 
-# Legacy: sentinel file pattern
+# Legacy: sentinel file pattern. The final `;` (empty recipe) keeps make from
+# running its built-in yacc rule for parser.c.
 .parser.sentinel: parser.y
-	bison -d $<
+	bison -d -o parser.c $<
 	touch $@
-parser.c parser.h: .parser.sentinel
+parser.c parser.h: .parser.sentinel ;
 ```
 
 ### Target-Specific Variables, CI-Safe Guards, Color Output
@@ -260,9 +261,9 @@ gen:
 ```
 
 On a terminal it does not even error: `python3 -` inherits stdin, never sees EOF,
-and the build **hangs**. `.ONESHELL:` does not fix it — recipe tabs are
-preserved, so the `PY` terminator stops matching at column 0 and leaks into
-stdout. Use a sidecar script:
+and the build **hangs**. `.ONESHELL:` is no fix: make strips the
+leading blanks of every line, so a flat body runs but indented Python breaks.
+Use a sidecar script:
 
 ```makefile
 # RIGHT

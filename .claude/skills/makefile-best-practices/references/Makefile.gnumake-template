@@ -134,7 +134,7 @@ check: lint test ## Run all checks (lint + test)
 
 lint: ## Run linters
 > @echo "$(CLR_CYAN)Running linters...$(CLR_RESET)"
-> $(Q)cppcheck --enable=all $(SRC_DIR) $(QUIET) 2>/dev/null || true
+> $(Q)cppcheck --enable=warning,style,performance,portability --error-exitcode=1 $(QUIET) $(SRC_DIR)
 
 format: ## Format source code
 > @echo "$(CLR_CYAN)Formatting code...$(CLR_RESET)"

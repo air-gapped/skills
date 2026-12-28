@@ -44,6 +44,7 @@ CONFIG ?= a
 # Helm repository
 REPO_NAME := myrepo
 REPO_URL := https://charts.example.com
+OCI_REPO_URL := oci://registry.example.com/charts
 
 # Cluster settings
 NAMESPACE ?= default
@@ -78,7 +79,7 @@ verify-context: ## Verify kubectl context is allowed
 		echo "ERROR: No kubectl context configured"; \
 		exit 1; \
 	fi
-	@if ! echo "$(ALLOWED_CONTEXTS)" | grep -qw "$(CURRENT_CONTEXT)"; then \
+	@if [ -z "$(filter $(CURRENT_CONTEXT),$(ALLOWED_CONTEXTS))" ]; then \
 		echo "ERROR: Context '$(CURRENT_CONTEXT)' not in allowed list"; \
 		echo "Allowed contexts: $(ALLOWED_CONTEXTS)"; \
 		echo "Current context:  $(CURRENT_CONTEXT)"; \
@@ -88,7 +89,7 @@ verify-context: ## Verify kubectl context is allowed
 
 .PHONY: verify-env
 verify-env: ## Verify ENV is valid
-	@if ! echo "$(ENVIRONMENTS)" | grep -qw "$(ENV)"; then \
+	@if [ -z "$(filter $(ENV),$(ENVIRONMENTS))" ]; then \
 		echo "ERROR: Invalid ENV='$(ENV)'"; \
 		echo "Valid environments: $(ENVIRONMENTS)"; \
 		exit 1; \
@@ -129,7 +130,7 @@ pull: ## Download chart from repository
 
 .PHONY: pull-oci
 pull-oci: ## Download chart from OCI registry
-	helm pull oci://$(REPO_URL)/$(CHART_NAME) --version $(VERSION)
+	helm pull $(OCI_REPO_URL)/$(CHART_NAME) --version $(VERSION)
 	@echo "Downloaded $(CHART)"
 
 .PHONY: default-values
@@ -207,7 +208,7 @@ helm-diff: ## Show diff using helm-diff plugin
 # =============================================================================
 
 .PHONY: upgrade
-upgrade: ## Install or upgrade release
+upgrade: verify-context ## Install or upgrade release
 	helm upgrade -i $(RELEASE_NAME) $(CHART) \
 		--namespace $(NAMESPACE) \
 		--create-namespace \
@@ -222,11 +223,11 @@ history: ## Show release history
 	helm history $(RELEASE_NAME) --namespace $(NAMESPACE)
 
 .PHONY: rollback
-rollback: ## Rollback to previous revision
+rollback: verify-context ## Rollback to previous revision
 	helm rollback $(RELEASE_NAME) --namespace $(NAMESPACE)
 
 .PHONY: rollback-to
-rollback-to: ## Rollback to specific revision (REVISION=N)
+rollback-to: verify-context ## Rollback to specific revision (REVISION=N)
 ifndef REVISION
 	$(error REVISION required. Usage: make rollback-to REVISION=3)
 endif
@@ -316,7 +317,8 @@ ifndef TARGET_REGISTRY
 	$(error TARGET_REGISTRY required. Usage: make mirror-images TARGET_REGISTRY=registry.internal.local)
 endif
 	@while read image; do \
-		target=$(TARGET_REGISTRY)/$$(echo $$image | cut -d/ -f2-); \
+		case $${image%%/*} in *.*|*:*|localhost) path=$${image#*/};; *) path=$$image;; esac; \
+		target=$(TARGET_REGISTRY)/$$path; \
 		echo "Mirroring $$image -> $$target"; \
 		skopeo copy --all docker://$$image docker://$$target; \
 	done < $(IMAGES_FILE)
@@ -362,8 +364,7 @@ MANIFESTS_DIR ?= manifests
 
 .PHONY: k-diff
 k-diff: ## kubectl diff against cluster
-	@$(KUBECTL_DIFF_CMD) -n $(NAMESPACE) -f $(MANIFESTS_DIR)/ 2>/dev/null || \
-		$(KUBECTL_DIFF_FALLBACK) -n $(NAMESPACE) -f $(MANIFESTS_DIR)/ || true
+	kubectl diff -n $(NAMESPACE) -f $(MANIFESTS_DIR)/ || [ $$? -eq 1 ]  # 1 = differences, above 1 = error
 
 .PHONY: k-apply
 k-apply: verify-context k-diff ## kubectl apply with diff preview
@@ -380,6 +381,10 @@ k-delete: verify-context guard-CONFIRM ## kubectl delete (requires CONFIRM=1)
 # =============================================================================
 # MULTI-ENVIRONMENT WORKFLOWS
 # =============================================================================
+
+.PHONY: deploy
+deploy: verify-context verify-env ## Deploy with the values file of ENV
+	$(MAKE) upgrade VALUES_FILE=values-$(CHART_NAME)-$(VERSION)-$(ENV).yaml
 
 .PHONY: deploy-dev
 deploy-dev: ## Deploy to dev
@@ -446,7 +451,7 @@ help: ## Show this help
 	@echo "Examples:"
 	@echo "  make pull VERSION=1.2.0          # Download specific version"
 	@echo "  make diff                        # Preview changes"
-	@echo "  make deploy ENV=staging          # Deploy to staging"
+	@echo "  make deploy-staging              # Deploy to staging"
 	@echo "  make deploy-prod CONFIRM=1       # Deploy to production"
 	@echo "  make images                      # Extract images for air-gap"
 	@echo "  make rollback-to REVISION=3      # Rollback to revision 3"

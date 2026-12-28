@@ -163,7 +163,7 @@
       "name": "dev",
       "source": "./",
       "description": "Developer tooling suite — BAML (typed LLM functions), Jinja2 templates (HuggingFace chat templates, Ansible), GNU Make best practices.",
-      "version": "0.20261214.73",
+      "version": "0.20261228.74",
       "author": {
         "name": "Jörgen"
       },
@@ -835,7 +835,7 @@
       "name": "renovate",
       "source": "./",
       "description": "Self-hosted Renovate (the dependency-update bot) and the mogenius renovate-operator on Kubernetes: where each setting belongs (admin config, inherited config, presets, renovate.json), RenovateJob and…",
-      "version": "0.20261225.2",
+      "version": "0.20261225.1",
       "author": {
         "name": "Jörgen"
       },

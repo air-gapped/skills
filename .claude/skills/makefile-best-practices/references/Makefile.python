@@ -70,8 +70,8 @@ test-cov: venv ## Run tests with coverage
 	  --cov-report=html:htmlcov
 	@echo "Coverage report: htmlcov/index.html"
 
-test-watch: venv ## Run tests in watch mode
-	$(VENV_ACTIVATE) $(PYTEST) tests/ -v --watch
+test-watch: venv ## Run tests in watch mode (needs the pytest-watcher package)
+	$(VENV_ACTIVATE) ptw . tests/ -v
 
 # =============================================================================
 # Code Quality
