@@ -555,7 +555,7 @@ in `argocd-cm` (Sprig + Go text/template).
 ### 11.5 Best-practice rules
 
 - `syncSource.path` MUST be non-root (source-hydrator.md 115–117). Hydrator
-  cleans the configured path before writing — root would wipe CI / READMEs.
+  does not clean the path: delete stale files there by hand.
 - Argo CD must be the ONLY writer to the wet branch. Enable branch protection.
 - Hydration triggers only on new dry-source commits. Adding/removing Apps
   doesn't kick a run — push an empty commit if needed.

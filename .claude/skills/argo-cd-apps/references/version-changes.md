@@ -378,7 +378,7 @@ Read `docs/operator-manual/upgrading/3.3-3.4.md` and `3.4-3.5.md`.
   ([#25753](https://github.com/argoproj/argo-cd/pull/25753)).
 - **Annotation to pause reconciliation for a specific cluster**
   ([#26442](https://github.com/argoproj/argo-cd/pull/26442)). Set
-  `argocd.argoproj.io/pause-reconcile: "true"` on a cluster Secret.
+  `argocd.argoproj.io/skip-reconcile: "true"` on a cluster Secret.
 - **Configurable hydrator commit Author Name / Email**
   ([#25746](https://github.com/argoproj/argo-cd/pull/25746)).
 - **GitHub App auth without `installationId`**

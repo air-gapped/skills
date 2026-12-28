@@ -48,7 +48,7 @@ FIRST_CLEAN_MINOR = (3, 6)
 
 ANNOTATION = re.compile(r"IncludeMutationWebhook\s*=\s*true", re.I)
 VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)")
-SUFFIXES = {".yaml", ".yml"}
+SUFFIXES = {".yaml", ".yml", ".tpl"}
 
 
 def parse_version(raw: str) -> tuple[int, int, int]:
@@ -149,6 +149,9 @@ def main() -> int:
         return selfcheck()
     if not a.paths and not a.version:
         ap.error("give paths to scan, --version, or both")
+    missing = [str(p) for p in a.paths if not p.exists()]
+    if missing:
+        ap.error(f"no such file or directory: {', '.join(missing)}")
 
     bad = False
 

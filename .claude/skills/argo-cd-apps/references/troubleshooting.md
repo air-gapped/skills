@@ -279,14 +279,15 @@ First-class types (`Deployment` etc.) are handled automatically.
 
 ### 3.9 Status-in-git footgun (operators that set spec from status)
 
-Some teams commit `status:`. Argo diffs status on CRDs by default and
-fights forever.
+Some teams commit `status:`. Since v3.0 Argo ignores `status` on every resource
+(default `all`). Drift on `status` means this key was set to `crd` or `none`:
+put the default back.
 
 ```yaml
 # argocd-cm
 data:
   resource.compareoptions: |
-    ignoreResourceStatusField: crd     # 'crd' (recommended), 'all' (default), 'none'
+    ignoreResourceStatusField: all     # default; 'crd' = only CustomResourceDefinition objects, 'none' = off
 ```
 
 ### 3.10 `IncludeMutationWebhook=true` — DO NOT USE
@@ -375,7 +376,8 @@ ingress-nginx:
         argocd.argoproj.io/hook: Skip
 ```
 
-`Skip` = "don't apply this". Helm's own hook machinery still runs.
+`Skip` = "don't apply this". The hook then does not run at all: Argo CD only
+renders the chart, Helm runs no hooks.
 
 ### 4.5 PreDelete / PostDelete hooks (v3.3+)
 
@@ -399,9 +401,9 @@ draining, notifications.
 | 5.4 | `values file glob "envs/prod/*.yaml" matched no files` | `valueFiles` glob expanded to nothing (`helm.md` 301-323) | `ignoreMissingValueFiles: true` (below) |
 | 5.5 | `RUNTIME ERROR: Top-level argument 'env' not provided` | Jsonnet expects TLAs your app spec doesn't supply | Set `directory.jsonnet.tlas` (below) |
 | 5.6 | `The order in patch list … doesn't match $setElementOrder list:` (`faq.md` 272-307) | Duplicate keys in a list — usually `env:` arrays with same `name`, different value | Dedupe |
-| 5.7 | `failed to list refs: authentication required: HTTP Basic: Access denied. If a password was provided … you are required to use a token instead of a password` — on a repo whose token is valid | Token put in `bearerToken`. **Repository credentials have no such field**; it is a *cluster* credential. Repo creds take `username`/`password` (HTTPS), `sshPrivateKey`, `githubAppPrivateKey`, or `azureServicePrincipalClientSecret` — so the token is never sent at all | Re-add with basic auth (below). **Check the field before rotating the token** |
+| 5.7 | `failed to list refs: authentication required: HTTP Basic: Access denied. If a password was provided … you are required to use a token instead of a password` — on a repo whose token is valid | Token put in `bearerToken`. On a repository that field is **for Bitbucket Data Center** and goes out as `Authorization: Bearer`; a host that wants basic auth refuses it. Other repo creds: `username`/`password` (HTTPS), `sshPrivateKey`, `githubAppPrivateKey`, or `azureServicePrincipalClientSecret` | Re-add with basic auth (below). **Check the field before rotating the token** |
 
-### 5.7 `bearerToken` on a repository — never sent
+### 5.7 `bearerToken` on a repository — Bitbucket Data Center only
 
 ```bash
 argocd repo add https://<host>/<org>/<repo>.git --username <user> --password <token>
@@ -410,14 +412,13 @@ argocd repo add https://<host>/<org>/<repo>.git --username <user> --password <to
 Three things make this one expensive to diagnose:
 
 - **`bearerToken` reads as the modern home for a token**, so the config looks
-  right on inspection. It is valid YAML, accepted without complaint, and
-  belongs to a different object type entirely.
+  right on inspection. It is valid YAML and accepted without complaint.
 - **The error message misdirects.** It says to use a token instead of a
-  password when a token *was* supplied — in a field nothing reads. The instinct
+  password when a token *was* supplied — in the wrong field. The instinct
   is to assume expiry and mint a new one, which produces a second correct token
   in the same wrong field and confirms the wrong diagnosis.
-- **It is not host-specific.** Any git remote fails identically; the host named
-  in the error is incidental.
+- **It is not specific to the host in the error.** Any git remote that wants
+  basic auth fails identically.
 
 **Why it is dangerous rather than merely broken.** An app with manual sync
 (`syncPolicy: null`, no selfHeal) sitting in `ComparisonError` silently stops
@@ -500,7 +501,7 @@ finalizer still present. Causes:
 
 ```bash
 kubectl get app myapp -n argocd -o yaml | yq '.metadata.finalizers,.status.conditions'
-kubectl get all,pvc,certificates,issuers -A -l app.kubernetes.io/instance=myapp
+argocd app resources myapp
 kubectl logs -n argocd statefulset/argocd-application-controller --tail=200 | grep myapp
 ```
 
@@ -518,7 +519,8 @@ Or abandon cascade: `argocd app delete myapp --cascade=false`.
 > done** — early = leak resources Argo will no longer track.
 
 ```bash
-kubectl get all,pvc,configmap,secret -A -l app.kubernetes.io/instance=myapp   # confirm empty
+# Confirm empty. v3 tracks by annotation: an `instance` label selector can be empty while resources remain
+kubectl get all,pvc,configmap,secret -A -o json | jq -r '.items[] | select((.metadata.annotations["argocd.argoproj.io/tracking-id"] // "") | startswith("myapp:")) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"'
 kubectl patch app myapp -n argocd --type=merge -p '{"metadata":{"finalizers":null}}'
 ```
 
@@ -900,7 +902,7 @@ offline — handy after upgrading Argo CD.
 | cert-manager Ingress drift | `ignoreDifferences managedFieldsManagers: [cert-manager]` | App spec |
 | Operator-managed sub-resource drift | `IgnoreExtraneous` + `RespectIgnoreDifferences=true` | App + syncOptions |
 | Resource-limit unit drift | `ServerSideDiff=true` or `knownTypeFields` | App or `argocd-cm` |
-| Status-in-git drift | `resource.compareoptions.ignoreResourceStatusField: crd` | `argocd-cm` |
+| Status-in-git drift | `resource.compareoptions.ignoreResourceStatusField: all` (the default) | `argocd-cm` |
 | `instance` label collision | switch tracking method (`installationID`) | `argocd-cm` (v3.0+ default OK) |
 | Wave hangs forever | Custom Lua reading `.status.conditions` correctly | `argocd-cm` |
 | Self-heal loop | `ignoreDifferences` + `RespectIgnoreDifferences=true` | App spec + syncOptions |

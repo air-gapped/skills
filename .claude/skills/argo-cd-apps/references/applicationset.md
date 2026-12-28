@@ -395,13 +395,14 @@ spec:
           - clusters:
               selector: { matchLabels: { use-kafka: 'false' } }
               values: { kafka: 'false' }                                 # per-cluster override
-          - list:
-              elements:
-                - { server: https://prod.example.com, values.redis: 'true' }   # override one
+          # Not a `list` element: under goTemplate its `values.redis` is a flat key, not .values.redis
+          - clusters:
+              selector: { matchLabels: { use-redis: 'true' } }
+              values: { redis: 'true' }                                  # per-cluster override
   template:
     metadata: { name: '{{.name}}' }
     spec:
-      project: '{{index .metadata.labels "environment"}}'
+      project: team-platform      # hard-coded, never templated
       source:
         repoURL: https://github.com/example/app.git
         targetRevision: HEAD
@@ -456,9 +457,9 @@ tags). Filters AND within an entry; OR across entries. Provider keys also
 exist for `gitlab`, `gitea`, `bitbucketServer`, `bitbucket`, `azureDevOps`,
 `awsCodeCommit`.
 
-Pitfalls: **token Secret must carry
-`argocd.argoproj.io/secret-type: scm-creds`** for the AppSet controller to
-recognize it. **GHE requires `api: https://ghe.example.com/api/v3`** —
+Pitfalls: **the token Secret needs the label
+`argocd.argoproj.io/secret-type: scm-creds`** when the controller runs with
+`--token-ref-strict-mode` (default off). **GHE requires `api: https://ghe.example.com/api/v3`** —
 without it, the call hits public github.com. Security: SCM generators
 expose Secrets to whoever can author the AppSet; only admins should create
 AppSets, and with templated `project`, only admins should be able to create
@@ -533,7 +534,7 @@ spec:
     spec:
       project: default
       source: { repoURL: https://github.com/example/app.git, targetRevision: HEAD, path: app }
-      destination: { server: '{{.clusterName}}', namespace: default }
+      destination: { server: '{{.server}}', namespace: default }
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -725,7 +726,7 @@ spec:
 5. **Generator dry-run before applying** — always:
 
    ```bash
-   argocd appset create -f appset.yaml --dry-run
+   argocd appset create --dry-run appset.yaml -o json
    ```
 
    Surfaces template errors, missing keys, and the would-be Applications
@@ -773,8 +774,8 @@ spec:
     PRs. Same shape applies to SCMProvider's `github:` block.
 
 12. **SCMProvider/PullRequest token Secret label is `scm-creds`** —
-    `argocd.argoproj.io/secret-type: scm-creds`. Bare token Secrets are
-    not picked up.
+    `argocd.argoproj.io/secret-type: scm-creds`. Without it the Secret is
+    refused in `--token-ref-strict-mode` (default off).
 
 13. **Nested merge keys break under `goTemplate: true`** — `mergeKeys:
     [values.selector]` works in fasttemplate; with `goTemplate: true`,

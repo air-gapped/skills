@@ -77,7 +77,7 @@ reconcile because the apply still writes the ignored field. Combine
 2. **Another controller owns a field.** SSA's `--force-conflicts` (Argo
    CD's default in SSA mode) takes ownership; with selfHeal, the
    field-ownership war repeats silently. Visible only via `kubectl get -o
-   yaml | yq .metadata.managedFields`.
+   yaml --show-managed-fields | yq .metadata.managedFields`.
 3. **Multi-source apps.** Per `auto_sync.md`: "Disabling self-heal does not
    guarantee that live cluster changes in multi-source applications will
    persist." A change in *another* source can still trigger autosync. For
@@ -85,7 +85,7 @@ reconcile because the apply still writes the ignored field. Combine
 4. **Mutating-webhook fields** (Linkerd / Istio sidecars, OPA Gatekeeper
    labels). selfHeal keeps re-firing as the webhook re-mutates. Fix:
    `RespectIgnoreDifferences=true` + `ignoreDifferences`, or Server-Side
-   Diff with `IncludeMutationWebhook=true`.
+   Diff, which leaves webhook changes out. Never add `IncludeMutationWebhook=true`.
 
 selfHeal cadence is `--self-heal-timeout-seconds` on
 `argocd-application-controller`. The
@@ -395,7 +395,8 @@ Notable rules:
 * Deployment/StatefulSet/DaemonSet/ReplicaSet: `observedGeneration ==
   generation` AND `updatedReplicas == desiredReplicas`. **It's
   `updatedReplicas`, not `readyReplicas`** — a stuck rollout reports
-  `Progressing`, not `Degraded`.
+  `Progressing`; a Deployment turns `Degraded` only once its
+  `progressDeadlineSeconds` (default 600) has passed.
 * Service `LoadBalancer`: `status.loadBalancer.ingress[*]` must have at
   least one `hostname` or `IP`. Ingress: same.
 * Job: `spec.suspended: true` → `Suspended` (App also reports `Suspended`).
@@ -515,9 +516,9 @@ Server-Side Diff.**
 Pros:
 * Validating webhooks fire at diff time. You see "this manifest is
   invalid" *before* sync.
-* With `IncludeMutationWebhook=true`, mutating-webhook defaults are
-  visible in the diff (Linkerd injection, etc.) — kills the "OutOfSync
-  after every successful sync" footgun.
+* Mutating-webhook changes (Linkerd injection, etc.) are left out of the diff,
+  which ends "OutOfSync after every successful sync". Do NOT set
+  `IncludeMutationWebhook=true`: below v3.5.1 / v3.4.7 / v3.3.14 it leaks Secrets.
 
 Cons:
 * One dry-run apply per resource (cached, re-run on refresh / new revision
@@ -532,7 +533,7 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   annotations:
-    argocd.argoproj.io/compare-options: ServerSideDiff=true,IncludeMutationWebhook=true
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
 ```
 
 Globally via `argocd-cmd-params-cm`:
@@ -575,7 +576,8 @@ spec:
 
 `name` and `namespace` can scope a rule. JQ supports list-element selection
 that JSON pointers can't. JQ timeout is **1 second** by default — bump via
-`argocd-cmd-params-cm` `ignore.normalizer.jq.timeout: "5s"`.
+`argocd-cmd-params-cm` `controller.ignore.normalizer.jq.timeout: "5s"` and a
+controller restart (`docs/user-guide/diffing.md` omits `controller.`; that key is not read).
 
 **Without `RespectIgnoreDifferences=true`, `ignoreDifferences` only affects
 the diff display.** The apply still writes the field, so on every sync the
@@ -813,12 +815,12 @@ Full per-resource and per-Application annotations (`docs/user-guide/annotations-
 | `argocd.argoproj.io/hook-delete-policy` | Resource | `HookSucceeded,HookFailed,BeforeHookCreation` | Hook lifecycle |
 | `argocd.argoproj.io/sync-options` | Resource | `Prune=false`, `Prune=confirm`, `Delete=false`, `Delete=confirm`, `Validate=false`, `SkipDryRunOnMissingResource=true`, `ServerSideApply=true\|false`, `Replace=true`, `Force=true`, `PruneLast=true` | Per-resource override of app-level option |
 | `argocd.argoproj.io/compare-options` | Resource | `IgnoreExtraneous` | Tolerate not being in git |
-| `argocd.argoproj.io/compare-options` | Application | `ServerSideDiff=true`, `IncludeMutationWebhook=true`, `ServerSideDiff=false` | Diff strategy |
+| `argocd.argoproj.io/compare-options` | Application | `ServerSideDiff=true`, `ServerSideDiff=false` (never `IncludeMutationWebhook=true`) | Diff strategy |
 | `argocd.argoproj.io/ignore-healthcheck` | Resource | `"true"` | Exclude from App health rollup |
 | `argocd.argoproj.io/skip-reconcile` | Application | `"true"`, `"false"` | Pause **all** reconciliation (alpha since v2.7); does NOT just pause auto-sync — for that, use `automated.enabled: false` |
 | `argocd.argoproj.io/refresh` | Application | `normal`, `hard` | Force refresh; controller removes the annotation after |
 | `argocd.argoproj.io/manifest-generate-paths` | Application | `.;../shared` | Avoid unnecessary refresh in monorepos |
-| `argocd.argoproj.io/deletion-approved` | Resource | ISO timestamp | Approve `Prune=confirm` / `Delete=confirm` |
+| `argocd.argoproj.io/deletion-approved` | Application | ISO timestamp | Approve `Prune=confirm` / `Delete=confirm`; same as `argocd app confirm-deletion <app>` |
 | `argocd.argoproj.io/client-side-apply-migration-manager` | Application | manager string | Migrate from a non-`kubectl` manager during SSA migration |
 | `argocd.argoproj.io/tracking-id` | Resource (Argo-managed) | `APP:GROUP/KIND:NS/NAME` | Ownership; do NOT set manually on Namespaces |
 

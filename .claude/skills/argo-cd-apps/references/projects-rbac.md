@@ -27,13 +27,13 @@ metadata:
 
 ### 1.2 `sourceRepos`
 
-**Rule.** Glob list of repo URLs Applications in this project may source from. Supports `!repo` negation. A source is allowed iff at least one allow matches AND no deny matches; `!*` is invalid (`docs/user-guide/projects.md` lines 83-88).
+**Rule.** Glob list of repo URLs Applications in this project may source from. Supports `!repo` negation, but **a `!` entry also allows every repo it does not match** (`IsSourcePermitted` in `pkg/apis/application/v1alpha1/app_project_types.go`; `docs/user-guide/projects.md` lines 83-88 does not say so). Use `!` only beside `'*'`. `!*` is invalid.
 
 ```yaml
 spec:
   sourceRepos:
-    - 'https://github.com/team-alpha/*'
-    - '!https://github.com/team-alpha/secret-repo'   # deny wins
+    - 'https://github.com/team-alpha/app-*'
+    # Not '!https://github.com/team-alpha/secret-repo': it would open every other repo on any host
 ```
 
 **Transitive reference caveat.** `sourceRepos` only restricts the **initial** clone. Helm chart `dependencies:` and Kustomize remote bases are followed transitively and are **not** subject to the allow-list (`docs/operator-manual/security.md` lines 65-88; §10). If your app pulls a chart from a museum you don't own, the second-hop fetch is unconstrained.
@@ -46,10 +46,10 @@ spec:
 spec:
   destinations:
     - { namespace: 'team-alpha-*', server: https://kubernetes.default.svc, name: in-cluster }
-    - { namespace: '!kube-system', server: '*' }     # forbid even if allowed above
+    # Not { namespace: '!kube-system', server: '*' }: it would open every other namespace on every cluster
 ```
 
-**Why both `server` and `name`?** Some clusters in `argocd-cm` are referenced by URL (`server`), others by registered name (`name`). When both fields are set on a destination entry, **both must match**. Day-one footgun — see §9. Negation is the only safe way to express "any namespace except `kube-system`".
+**Why both `server` and `name`?** Some clusters in `argocd-cm` are referenced by URL (`server`), others by registered name (`name`). When both fields are set on a destination entry, **one match is enough**: never put `server: '*'` beside a `name`. Day-one footgun — see §9. As in §1.2, a `!` entry denies its match and allows the rest: `{ namespace: '!kube-system', server: <url> }` means "any namespace on that cluster except `kube-system`".
 
 ### 1.4 `clusterResourceWhitelist` / `clusterResourceBlacklist`
 

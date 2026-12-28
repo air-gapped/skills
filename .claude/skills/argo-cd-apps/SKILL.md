@@ -285,7 +285,7 @@ spec:
       project: team-platform                # HARD-CODED — do not template (security)
       source:
         repoURL: https://github.com/example/config-repo.git
-        targetRevision: '{{ .metadata.commitSHA }}'  # available with Git generator + values
+        targetRevision: main                # same as `revision` above; the Git generator exposes no commit SHA
         path: '{{ .path.path }}'
       destination:
         name: prod-eu-1

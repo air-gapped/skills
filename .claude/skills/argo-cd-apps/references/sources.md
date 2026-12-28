@@ -13,6 +13,32 @@ Each row has `Source`, `URL`, `What it contains`, `Last verified` (YYYY-MM-DD),
 `Pinned` (version, git ref, or commit SHA — optional). Rows the author wants
 freshen to skip get `<!-- ignore-freshen -->` at the end.
 
+## Partial fact pass: 2026-12-28
+
+Read at tag v3.6.6 in a local clone; the stamp above is kept. Corrected:
+
+- **AppProject matching.** `isDestinationMatched` and `IsSourcePermitted`
+  (`pkg/apis/application/v1alpha1/app_project_types.go`): `server` and `name`
+  are ORed, and a `!` entry counts as an allow for everything it does not match.
+  A copy of the source check permits an unrelated host with
+  `[team-alpha/*, !team-alpha/secret-repo]` and refuses it without the `!` entry.
+- **Git generator parameters.** `buildPathParameters`
+  (`applicationset/generators/repo_path_utils.go`) sets `path.*` only.
+- **Merge under goTemplate.** `list.go` returns the element as is, so
+  `values.redis` stays a flat key. ClusterDecisionResource (`duck_type.go`) sets
+  `name` and `server` from the matched cluster.
+- **jq timeout key.** `controller.ignore.normalizer.jq.timeout` in
+  `manifests/base/application-controller/` at v3.6.6, v3.5.12 and v3.4.18;
+  `docs/user-guide/diffing.md` has the short key.
+- **Hydrator** does not clean its path (`docs/user-guide/source-hydrator.md`,
+  "Application Path Cleaning Behavior", v3.4.18 to v3.6.6).
+- **`skip-reconcile`** is the cluster Secret annotation
+  (`docs/operator-manual/cluster-management.md`); `deletion-approved` is read from
+  the Application (`types.go`).
+- **`bearerToken`** exists on repositories, "for Git BitBucket Data Center auth"
+  (`repository_types.go`), and is sent as a Bearer header (`util/git/creds.go`).
+- **`scm-creds`** is checked only with `--token-ref-strict-mode` (default false).
+
 ## Freshen pass: 2026-12-09
 
 Every row re-probed; 29 dated cells restamped. No finding changed skill text.

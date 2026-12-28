@@ -186,7 +186,9 @@ spec:
 ```
 
 Bootstrap once: `argocd app create root --repo <repo> --path argocd/`.
-Bulk-sync children: `argocd app sync -l app.kubernetes.io/instance=root`.
+Bulk-sync children: give every child Application a label of your own (e.g.
+`app.kubernetes.io/part-of: root`), then
+`argocd app sync -l app.kubernetes.io/part-of=root`; v3 adds no `instance` label.
 
 ### Pitfalls
 
@@ -268,8 +270,9 @@ entry, `Generators-Git.md` lines 83–84):
 
 ### Sibling docs the AppSet should ignore
 
-Drop a `README.md` or `OWNERS` file into `apps/prod/` and the generator
-will try to make a `prod-` Application out of it. Two protections:
+The generator lists directories only, so a `README.md` in `apps/prod/` is
+harmless. A docs or fixtures *directory* there becomes an Application. Two
+protections:
 
 - `.`-prefixed directories are excluded by default.
 - Otherwise use exclude patterns. **Exclude wins over include**
@@ -412,8 +415,9 @@ spec:
       path: helm-guestbook                  # MUST be non-root
 ```
 
-`syncSource.path` must be non-root because the hydrator cleans the
-path on each run; root would wipe `README.md` and CI configs.
+`syncSource.path` must be non-root (root is not supported). The hydrator
+rewrites its own files there but does not clean the path: remove stale files by
+hand.
 
 ### PR-gated promotion via `hydrateTo`
 
@@ -441,8 +445,9 @@ commits link back to the source-code commit that triggered the bump.
 
 ### Three hard incompatibilities
 
-- **Signature verification** (line 476). Hydrator does not sign its
-  pushes. Mutually exclusive with AppProject `signatureKeys`. Pick one.
+- **Signature verification.** Hydrated commits are unsigned, so they fail
+  AppProject signature checks, unless the commit server has
+  `commitserver.signing.key.path` set (Alpha since v3.6).
 - **Inline secret injection** (line 502). Helm+SOPS / Argo CD Vault
   Plugin / ESO-rendered values that hydrate plaintext secrets would
   commit them to git. Don't.
