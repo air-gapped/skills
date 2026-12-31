@@ -1,50 +1,20 @@
 {
-  "date": "2026-12-14",
-  "content_hash": "ede5bb37ca7558f4",
+  "date": "2026-12-31",
+  "content_hash": "93aeac2d3a5ab206",
   "cases": [
-    "00-sot-ownership-rule",
-    "01-sot-pattern-choice",
-    "02-agent-edit-path-branch-header",
-    "03-mcp-server-choice",
-    "04-airgap-collection-pinning",
-    "05-chart-valkey-rename-upgrade",
-    "06-v2-token-bootstrap-chart",
-    "07-upgrade-4-2-to-4-7-breaking",
-    "08-branching-install-docker-image",
-    "09-ansible-collection-version-matrix",
-    "10-oidc-group-mapping-pipeline",
-    "11-module-type-profile-attributes",
-    "12-front-port-mappings-4-5",
-    "13-chart-external-sentinel-postgres",
-    "14-upgrade-4-7-ltree-maintenance",
-    "15-ci-writes-changelog-background"
+    "16-two-way-sync-deletion-proof"
   ],
   "runs_per_case": 3,
-  "model": "haiku",
+  "model": "sonnet",
   "models_resolved": [
-    "claude-haiku-5-5"
+    "claude-sonnet-5-6"
   ],
   "judge_model": "haiku",
   "judges": {
-    "00-sot-ownership-rule": "haiku",
-    "01-sot-pattern-choice": "sonnet",
-    "02-agent-edit-path-branch-header": "haiku",
-    "03-mcp-server-choice": "haiku",
-    "04-airgap-collection-pinning": "sonnet",
-    "05-chart-valkey-rename-upgrade": "haiku",
-    "06-v2-token-bootstrap-chart": "sonnet",
-    "07-upgrade-4-2-to-4-7-breaking": "haiku",
-    "08-branching-install-docker-image": "haiku",
-    "09-ansible-collection-version-matrix": "sonnet",
-    "10-oidc-group-mapping-pipeline": "sonnet",
-    "11-module-type-profile-attributes": "haiku",
-    "12-front-port-mappings-4-5": "sonnet",
-    "13-chart-external-sentinel-postgres": "sonnet",
-    "14-upgrade-4-7-ltree-maintenance": "sonnet",
-    "15-ci-writes-changelog-background": "sonnet"
+    "16-two-way-sync-deletion-proof": "haiku"
   },
-  "with_skill": 0.6403,
-  "without_skill": 0.1181,
+  "with_skill": 0.9444,
+  "without_skill": 0.5,
   "without_from": "this run",
   "baselines": {
     "00-sot-ownership-rule": {
@@ -190,6 +160,15 @@
         "claude-haiku-5-5"
       ],
       "date": "2026-12-14"
+    },
+    "16-two-way-sync-deletion-proof": {
+      "score": 0.5,
+      "id": "89d9c0961894",
+      "judge": "haiku",
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "date": "2026-12-31"
     }
   }
 }

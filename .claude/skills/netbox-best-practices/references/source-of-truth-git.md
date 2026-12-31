@@ -14,15 +14,16 @@ editing (MCP servers) · Versions and air gap.
 
 ## The rule: one owner per object type
 
-Every object type has exactly one owner: **git** or **NetBox**. The owner is
-where edits happen; the other side only receives copies.
+In patterns A and B every object type has exactly one owner: **git** or **NetBox**. The owner is
+where edits happen; the other side only receives copies. Pattern C is the exception: both sides may
+edit the types it carries, and a person settles what conflicts.
 
 Two cases have no safe automatic answer. Design so they cannot happen, and stop
-the run when they do:
+the run when they do (pattern C asks a person instead):
 
 | Unresolvable case | Why |
 |---|---|
-| The same object edited on both sides since the last sync | No field-level merge exists; either side's edit is lost |
+| The same object edited on both sides since the last sync | Without a record of the last agreed value, either side's edit is lost |
 | An object deleted on one side and edited on the other | Re-creating loses the delete; deleting loses the edit |
 
 Write the ownership map down (a `README` in the data repo) before writing any
@@ -34,11 +35,11 @@ pipeline. An object type nobody owns is the first drift.
 |---|---|---|---|
 | Edits happen | Git for slow types; NetBox for fast types | In a NetBox branch, merged after review | Either side |
 | Git holds | Slow types as source; everything as a nightly export | Export of main after each merge | Both directions |
-| Review before change | Merge request (git types only) | Branch diff ("Changes Ahead") | Merge request on the git side only |
-| Use when | Most sites. Racks, sites and IP plans change by plan; cables and IPs change daily | Review is wanted for every type, and people prefer the NetBox UI | Only when an existing process forces both sides to be writable |
+| Review before change | Merge request (git types only) | Branch diff ("Changes Ahead") | Optional, git side only: a push to main is written at once |
+| Use when | Most sites. Racks, sites and IP plans change by plan; cables and IPs change daily | Review is wanted for every type, and people prefer the NetBox UI | People must be able to edit the same type on both sides |
 | Main risk | Someone edits a git-owned type in the UI; the next apply overwrites it | Branch goes stale or unmergeable; a token writes to main when the branch header is missing | Conflicts, renames and partial failures; the hardest to make reliable |
-| Delete handling | Git types: prune step (below). NetBox types: delete in NetBox; the export shows the removal | Deletes merge like any change. Edit-after-delete between branch and main makes an iterative merge fail | Delete on one side + edit on the other = stop the run |
-| Cleanup | Prune git-owned objects missing from git, only if tagged `git-managed` | Archive merged branches; delete abandoned ones before changelog retention (default 90 days) expires their sync window | Cursor and state file must be repaired by hand after a stopped run |
+| Delete handling | Git types: prune step (below). NetBox types: delete in NetBox; the export shows the removal | Deletes merge like any change. Edit-after-delete between branch and main makes an iterative merge fail | A deletion needs proof (merge request or change log); edited on the other side = ask |
+| Cleanup | Prune git-owned objects missing from git, only if tagged `git-managed` | Archive merged branches; delete abandoned ones before changelog retention (default 90 days) expires their sync window | None after a stopped run; protect the branch that holds the base |
 
 Default to **A**. Add **B** for the NetBox-owned types when review is wanted
 there too. Choose **C** only with an explicit owner for its failures.
@@ -90,23 +91,69 @@ there too. Choose **C** only with an explicit owner for its failures.
 
 ### C. Full two-way sync
 
-The hardest to make reliable. Every run:
+Worked example, in daily use on one install: `assets/netbox-git-sync/` (Python,
+GitLab CI, tests that need no network; its `README.md` has the set-up). It
+carries **VLANs, prefixes and cables** both ways and `devices.yml` as a
+read-only copy. It does not carry tags, tenant, comments, custom fields, VRF or
+the rest of `left_out` in `netbox.py`; its log names the ones that are filled in. Needs NetBox 4.6+ (the `ETag` header).
 
-1. Read NetBox changes since the cursor:
-   `GET /api/core/object-changes/?time_after=<cursor>&changed_object_type=<app.model>`.
-   For a quick "what changed" per type, `?last_updated__gte=<cursor>` also works
-   on the object endpoints, but it does not show deletes; the changelog does.
-2. Read git changes since the last sync commit (`git diff <sync-commit>..HEAD`).
-3. Match objects by natural key (device by name + site, IP by address + VRF).
-4. Any object in both sets, or deleted on one side and changed on the other:
-   **stop the run**, write the list, change nothing.
-5. Apply git → NetBox, then export NetBox → git, then advance the cursor and
-   the sync-commit marker in one commit. A failure before that commit leaves
-   the cursor where it was; the next run must tolerate half-applied changes.
+**Keep a third copy: the base**, what both sides held when they were last
+equal, on a branch only the job should write. It turns "they differ" into "who
+changed what", field by field:
 
-Failure modes to design for: a rename shows in git as delete + create but in
-NetBox as one update; NetBox changes made during the run; changelog retention
-expiring past the cursor.
+| Since the base | The job |
+|---|---|
+| One side changed the field | carries it to the other |
+| Both changed it, to the same value | moves the base |
+| Both changed it, to different values | writes nothing to that object; opens a merge request: merge = NetBox's value, close = git's. Until then the two differ, on purpose |
+| Gone from git through a merge request with a green pipeline, untouched in NetBox | deletes in NetBox |
+| Gone from git by a plain push | deletes nothing, asks |
+| Gone from NetBox, deletion in its change log, unchanged in git | removes it from git |
+| Gone on one side, changed on the other | asks |
+| Gone from NetBox, no deletion in the log | stops: the job's user may have lost its view permission |
+
+Match by NetBox id, stored in the YAML, so a rename is one change and not a
+delete and a create. An entry without an id is new, unless NetBox already has
+one with the same natural key. If the base is lost, an object deleted on one
+side comes back: protect that branch.
+
+**Three rules. Nearly every silent fault found in review and testing broke one:**
+
+1. **Read who wrote a value from the change log; never infer it from today's
+   value.** A run that dies after a write and before moving the base otherwise
+   takes its own write for a person's, or the reverse. The job writes as a user
+   of its own and names the fields it updated in `changelog_message`. A reference
+   proves nothing by itself: the VLAN a prefix points at may have been
+   renumbered since.
+2. **Ask when it cannot be shown.** A field with no known base value is a
+   question, not a guess.
+3. **Every deletion needs its own proof, each time:** the merge request that
+   took that id out of the parsed file, or the deletion in NetBox's change log.
+   An old approval never covers a new deletion.
+
+Also: one run at a time (`resource_group`); a limit on objects changed in
+NetBox, or deleted on either side, per run (5 in the example); after writing, read NetBox again before moving the base; a
+webhook starts the run and a schedule catches a lost webhook. Known gap: the
+job checks the object just before it deletes, but an edit in that last moment
+goes with it.
+
+**Add an object type** to the example:
+
+1. A `Kind` in `KINDS` in `netbox.py`: API path, title, natural key, sort order,
+   one `Field` per attribute, and `left_out` for what the YAML does not carry.
+   Add its type to the map in `Kind.__init__`. Order is write order: place it
+   after the types it points at. When another synced type points at it, extend
+   the places in `sync.py` and `Tables` that treat VLANs that way (written
+   first, deleted last, names that are coming).
+2. A field that points at another object: a `table`, `read=named(...)`, and its
+   lookup in `Tables.rows`. A type-plus-id reference also needs its own branch in
+   `Field.to_netbox`.
+3. In `set_rights.py` the type in `WRITES` and what it points at in `READS`; in
+   `make_webhook.py` the type in `object_types`. Run both again; `set_rights.py`
+   makes one more token each time, so take it into use or `drop` it.
+4. Rows in the tests and an empty data file. The dry run on an empty file says
+   nothing about lookups: put one new entry in the branch, read the dry run, take
+   it out before the merge.
 
 ## Git → NetBox: GitLab CI with Ansible `netbox.netbox`
 
@@ -154,7 +201,9 @@ apply:
   message, so the commit says who changed what.
 - The export never feeds back into NetBox in pattern A or B.
 
-## YAML layout
+## YAML layout (patterns A and B)
+
+Pattern C keeps ids and has its own layout: see its `README.md`.
 
 One file per object type, applied in dependency order. The export writes the
 same layout under `export/`; the source tree holds only the git-owned files.
@@ -225,6 +274,7 @@ Pick the write path by the owner of the object type:
 |---|---|---|
 | YAML in git → MR → CI plan → human merge → apply | Git-owned types; bulk cable work | The agent never holds the CI token |
 | NetBox branch via REST (`X-NetBox-Branch: <schema_id>`) | NetBox-owned types when review is wanted | Agent token lacks the merge permission; a human merges. Send every write through one wrapper that sets the header: without it the same token writes to main |
+| YAML in git, or NetBox itself, with the two-way job between them | Types that pattern C carries | Either side reaches the other within minutes and without review, unless main takes merge requests only. Never write as the job's own user: the job would take the edit for its own |
 | REST or Ansible on main with a scoped token | Small NetBox-owned fixes with no review | Object permissions limited to the types and actions the task needs; `write_enabled` tokens only for that agent |
 
 - **Never give an agent a superuser token.** Create a user per agent with
@@ -257,7 +307,7 @@ Pick the write path by the owner of the object type:
 | NetBox Labs Platform MCP Server | Yes | NetBox Cloud only; not downloadable; Enterprise "coming" | Not an option for self-hosted or air-gapped NetBox |
 
 An agent on self-hosted NetBox reads through the community MCP server and
-writes through one of the three paths above.
+writes through one of the paths above.
 
 ## Versions and air gap
 

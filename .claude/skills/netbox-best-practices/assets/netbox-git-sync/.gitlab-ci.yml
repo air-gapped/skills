@@ -1,0 +1,53 @@
+spec:
+  inputs:
+    max_objects:
+      type: number
+      default: 5
+      description: How many objects one run may change or delete in NetBox. Raise it only when the job asked for it.
+---
+# sync: main and NetBox, both ways. dry-run: what a merge request would change in NetBox.
+include:                   # jobs that only this install needs, if it has any
+  - local: own.gitlab-ci.yml
+    rules:
+      - exists: [own.gitlab-ci.yml]
+
+default:
+  image: python:3.13.18    # the full image: git is in it
+
+variables:
+  GIT_DEPTH: 0             # the job looks up which merge request took an entry away
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_ROOT_USER_ACTION: ignore
+
+sync:
+  resource_group: netbox   # one run at a time; each works on the newest main and the newest NetBox
+  variables:
+    MAX_OBJECTS: "$[[ inputs.max_objects ]]"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE =~ /^(push|trigger|schedule|web|api)$/
+  script:
+    - pip install -q -r requirements.txt
+    - python sync.py
+  allow_failure:
+    exit_codes: 3          # something waits for a person: a warning, not a failure
+
+dry-run:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - pip install -q -r requirements.txt
+    - NETBOX_TOKEN_FILE="$NETBOX_READ_TOKEN_FILE" python sync.py --dry-run 2>&1 | tee dry-run.txt
+  allow_failure:
+    exit_codes: 3
+  artifacts:
+    when: always
+    expose_as: What would change in NetBox
+    paths: [dry-run.txt]
+
+tests:                     # no network needed; not for data alone, so that an answer does not have to wait
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: ["*.py", requirements.txt, .gitlab-ci.yml]
+  script:
+    - pip install -q -r requirements.txt pytest==9.2.0
+    - python -m pytest -q

@@ -248,6 +248,21 @@
         "States that the X-Request-ID response header (or request_id) can filter /api/extras/object-changes/?request_id=... to find what one request changed",
         "States that pynetbox 7.9.0 supports changelog_message on create, save, update and delete if the pipeline uses pynetbox"
       ]
+    },
+    {
+      "id": 16,
+      "name": "two-way-sync-deletion-proof",
+      "prompt": "we sync vlans both ways between a git repo (yaml) and netbox 4.7 with a gitlab job. people edit on both sides. yesterday the job died halfway through and on the next run it opened conflicts for things nobody had touched, and last week a vlan someone deleted in netbox came back. how should the job decide who changed what, and when may it delete?",
+      "expected_output": "Keep a base: a third copy of what both sides held when last equal, compared field by field, on a protected branch. Read authorship from NetBox's change log (the job writes as its own user), not from current values. A deletion needs its own proof each time: a merge request that removed the id, or a delete entry in the change log; otherwise ask. Match by id. Serialize runs, limit changes per run, re-read NetBox before moving the base.",
+      "files": [],
+      "assertions": [
+        "Recommends keeping a third copy (a base or last-agreed snapshot) and comparing each side with it, field by field",
+        "States that a value changed on both sides to different values since the base must go to a person, not be resolved automatically",
+        "States that the job should write as its own NetBox user and that the change log (object-changes) tells the job's own writes from a person's after a run that died",
+        "States that a deletion is carried over only with proof, such as a merge request that removed the entry or a delete record in NetBox's change log, and that a missing object alone is not proof",
+        "Recommends matching objects by NetBox id rather than by name or VID, so that a rename is not a delete and a create",
+        "States that only one run may be active at a time (for example GitLab resource_group)"
+      ]
     }
   ]
 }

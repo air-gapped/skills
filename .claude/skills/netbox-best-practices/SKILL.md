@@ -94,12 +94,13 @@ claims that are FALSE).
 
 ## When putting NetBox data in git, or letting an agent edit NetBox
 
-Read `references/source-of-truth-git.md`. The rule: every object type has
-exactly one owner, git or NetBox; an edit on both sides, or a delete on one
-side and an edit on the other, cannot be resolved automatically. Default to
-ownership per object type (git owns sites, racks, device types, VLANs,
+Read `references/source-of-truth-git.md`. The rule, unless you choose the
+two-way sync: every object type has exactly one owner, git or NetBox; an edit
+on both sides, or a delete on one side and an edit on the other, cannot be
+resolved automatically. Default to ownership per object type (git owns sites, racks, device types, VLANs,
 prefixes; NetBox owns interfaces, IPs, cables; everything exported to git
-nightly). It also has the pattern decision table, YAML layout, GitLab CI
+nightly). When people must edit both sides, `assets/netbox-git-sync/` is a
+working two-way sync for VLANs, prefixes and cables. The file also has the pattern decision table, YAML layout, GitLab CI
 plan/apply, safe agent write paths, MCP server choice and version pins.
 
 ## When wiring SSO/OIDC (after the official skill gets it turned on)
